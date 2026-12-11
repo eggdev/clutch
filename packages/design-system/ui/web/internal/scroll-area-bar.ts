@@ -1,9 +1,4 @@
-import {
-  hasThumb,
-  scrollFromPointer,
-  thumbOffset,
-  thumbSize,
-} from '@repo/design-system/ui/scroll-area-geometry';
+import * as ScrollAreaGeometry from '@repo/design-system/ui/scroll-area-geometry';
 import type { ScrollSizes } from '@repo/design-system/ui/scroll-area-geometry';
 
 export type Axis = 'x' | 'y';
@@ -69,7 +64,7 @@ export function makeBar(ctx: BarContext, axis: Axis): Bar | null {
     if (thumb === null) {
       return;
     }
-    const offset = thumbOffset(sizes, position(), reversed());
+    const offset = ScrollAreaGeometry.thumbOffset(sizes, position(), reversed());
     thumb.style.transform = horizontal
       ? `translate3d(${offset}px, 0, 0)`
       : `translate3d(0, ${offset}px, 0)`;
@@ -84,9 +79,9 @@ export function makeBar(ctx: BarContext, axis: Axis): Bar | null {
       padEnd: pixels(horizontal ? style.paddingRight : style.paddingBottom),
     };
     if (thumb !== null) {
-      thumb.style[horizontal ? 'width' : 'height'] = `${thumbSize(sizes)}px`;
-      thumb.style.display = hasThumb(sizes) ? '' : 'none';
-      thumb.dataset['state'] = hasThumb(sizes) ? 'visible' : 'hidden';
+      thumb.style[horizontal ? 'width' : 'height'] = `${ScrollAreaGeometry.thumbSize(sizes)}px`;
+      thumb.style.display = ScrollAreaGeometry.hasThumb(sizes) ? '' : 'none';
+      thumb.dataset['state'] = ScrollAreaGeometry.hasThumb(sizes) ? 'visible' : 'hidden';
     }
     place();
   };
@@ -99,7 +94,7 @@ export function makeBar(ctx: BarContext, axis: Axis): Bar | null {
   const drag = (event: PointerEvent) => {
     if (box !== null) {
       const pointer = horizontal ? event.clientX - box.left : event.clientY - box.top;
-      scrollTo(scrollFromPointer(sizes, pointer, grab, reversed()));
+      scrollTo(ScrollAreaGeometry.scrollFromPointer(sizes, pointer, grab, reversed()));
     }
   };
 

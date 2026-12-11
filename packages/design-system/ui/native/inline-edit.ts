@@ -1,14 +1,10 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { InlineEditOptions } from '@repo/design-system/ui/inline-edit-options';
-import {
-  EditMessage,
-  inlineEditSpec,
-  inlineEditState,
-} from '@repo/design-system/ui/inline-edit-state';
+import * as InlineEditState from '@repo/design-system/ui/inline-edit-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { inlineEdit as inlineEditStyles } from '@repo/design-system/ui/native/styles/inline-edit';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 import { Check, Pencil, X } from 'lucide';
@@ -19,8 +15,11 @@ type Host = ThemedH<never>;
 const shown = (render: unknown, h: unknown, value: string): Content =>
   typeof render === 'function' ? render(h, value) : value;
 
-const Control = Native.component({ ...inlineEditSpec, reads: nativeThemeReads }).make({
-  ...inlineEditState,
+const Control = Native.component({
+  ...InlineEditState.inlineEditSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...InlineEditState.inlineEditState,
   view: (h, model) => {
     const { value, placeholder, disabled, className, renderValue } = h.props;
     const styles = inlineEditStyles(h.reads.theme);
@@ -39,15 +38,17 @@ const Control = Native.component({ ...inlineEditSpec, reads: nativeThemeReads })
             .prop('returnKeyType', 'done')
             .prop('submitBehavior', 'submit')
             .style({ ...styles.input.view, ...styles.input.text })
-            .on('input', ({ value: next }: { value: string }) => EditMessage.Typed({ value: next }))
-            .on('submit', () => EditMessage.Confirmed()),
-          Pressable(h, { onPress: EditMessage.Confirmed() })
+            .on('input', ({ value: next }: { value: string }) =>
+              InlineEditState.EditMessage.Typed({ value: next }),
+            )
+            .on('submit', () => InlineEditState.EditMessage.Confirmed()),
+          Pressable(h, { onPress: InlineEditState.EditMessage.Confirmed() })
             .prop('accessible', true)
             .prop('accessibilityRole', 'button')
             .prop('accessibilityLabel', h.props.confirmLabel)
             .style({ ...styles.action.view, ...styles.confirm.view })
             .children(icon(h, { icon: Check, size: 14, color: theme.onAccent })),
-          Pressable(h, { onPress: EditMessage.Cancelled() })
+          Pressable(h, { onPress: InlineEditState.EditMessage.Cancelled() })
             .prop('accessible', true)
             .prop('accessibilityRole', 'button')
             .prop('accessibilityLabel', h.props.cancelLabel)
@@ -55,7 +56,7 @@ const Control = Native.component({ ...inlineEditSpec, reads: nativeThemeReads })
             .children(icon(h, { icon: X, size: 14, color: theme.fgMuted })),
         );
     }
-    return Pressable(h, { onPress: EditMessage.Edited(), props: { disabled } })
+    return Pressable(h, { onPress: InlineEditState.EditMessage.Edited(), props: { disabled } })
       .prop('accessible', true)
       .prop('accessibilityRole', 'button')
       .prop('accessibilityLabel', value || placeholder)

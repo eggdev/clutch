@@ -1,28 +1,12 @@
-import {
-  DETAIL_MAX_QTY,
-  DETAIL_RATING,
-  DETAIL_REVIEW_TOTAL,
-  DETAIL_TITLE,
-  detailPlural,
-  detailSizeOf,
-  detailUsd0,
-} from '@repo/design-system/ui/block-product-detail-data';
+import * as BlockProductDetailData from '@repo/design-system/ui/block-product-detail-data';
 import type { BlockProductDetailOptions } from '@repo/design-system/ui/block-product-detail-options';
-import {
-  BlockProductDetailMessage as Message,
-  blockProductDetailSpec,
-  blockProductDetailState,
-} from '@repo/design-system/ui/block-product-detail-state';
+import * as BlockProductDetailState from '@repo/design-system/ui/block-product-detail-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import { starsWeb } from '@repo/design-system/ui/web/internal/block-product-detail-art';
-import {
-  galleryWeb,
-  pickersWeb,
-  promisesAndReviewsWeb,
-} from '@repo/design-system/ui/web/internal/block-product-detail-views';
+import * as BlockProductDetailArt from '@repo/design-system/ui/web/internal/block-product-detail-art';
+import * as BlockProductDetailViews from '@repo/design-system/ui/web/internal/block-product-detail-views';
 import { blockProductDetailWeb as web } from '@repo/design-system/ui/web/internal/block-product-detail.stylex';
 import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
@@ -32,14 +16,14 @@ import { Check, ChevronRight, Heart, Minus, Plus, ShoppingBag } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockProductDetailSpec).make({
-  ...blockProductDetailState,
+const Control = Html.component(BlockProductDetailState.blockProductDetailSpec).make({
+  ...BlockProductDetailState.blockProductDetailState,
   view: (h, model) => {
-    const size = detailSizeOf(model.size);
+    const size = BlockProductDetailData.detailSizeOf(model.size);
     const total = size.price * model.quantity;
     const flashing = model.token !== 0;
-    const { finishPicker, sizePicker } = pickersWeb(h, model);
-    const { promisesEl, reviewsEl, accordionEl } = promisesAndReviewsWeb(h);
+    const { finishPicker, sizePicker } = BlockProductDetailViews.pickersWeb(h, model);
+    const { promisesEl, reviewsEl, accordionEl } = BlockProductDetailViews.promisesAndReviewsWeb(h);
 
     const quantity = h.div
       .key('quantity')
@@ -51,7 +35,7 @@ const Control = Html.component(blockProductDetailSpec).make({
           variant: 'ghost',
           size: 'icon-sm',
           disabled: model.quantity <= 1,
-          onPress: Message.ChangedQuantity({ by: -1 }),
+          onPress: BlockProductDetailState.BlockProductDetailMessage.ChangedQuantity({ by: -1 }),
         })
           .key('less')
           .attr('aria-label', 'One fewer')
@@ -69,8 +53,8 @@ const Control = Html.component(blockProductDetailSpec).make({
         button(h, {
           variant: 'ghost',
           size: 'icon-sm',
-          disabled: model.quantity >= DETAIL_MAX_QTY,
-          onPress: Message.ChangedQuantity({ by: 1 }),
+          disabled: model.quantity >= BlockProductDetailData.DETAIL_MAX_QTY,
+          onPress: BlockProductDetailState.BlockProductDetailMessage.ChangedQuantity({ by: 1 }),
         })
           .key('more')
           .attr('aria-label', 'One more')
@@ -80,18 +64,19 @@ const Control = Html.component(blockProductDetailSpec).make({
     const addToBag = button(h, {
       variant: 'primary',
       className: css(web.addBagBtn),
-      onPress: Message.AddedToBag(),
+      onPress: BlockProductDetailState.BlockProductDetailMessage.AddedToBag(),
     })
       .key('add')
       .children(
         flashing
           ? h.span.key('added').children(icon(h, { icon: Check, size: 16 }), ' Added to bag')
-          : h.span
-              .key('add')
-              .children(
-                'Add to bag, ',
-                rollingNumber(h, { key: 'product-detail-total', text: detailUsd0(total) }),
-              ),
+          : h.span.key('add').children(
+              'Add to bag, ',
+              rollingNumber(h, {
+                key: 'product-detail-total',
+                text: BlockProductDetailData.detailUsd0(total),
+              }),
+            ),
       );
 
     return h.section
@@ -115,26 +100,29 @@ const Control = Html.component(blockProductDetailSpec).make({
                 .key('here')
                 .attr('aria-current', 'page')
                 .class(css(web.breadcrumbHere, blockChromeWeb.truncate))
-                .children(DETAIL_TITLE),
+                .children(BlockProductDetailData.DETAIL_TITLE),
             ),
           ),
           button(h, { variant: 'ghost', size: 'sm' })
-            .attr('aria-label', `Bag, ${detailPlural(model.bag, 'item')}`)
+            .attr('aria-label', `Bag, ${BlockProductDetailData.detailPlural(model.bag, 'item')}`)
             .children(
               icon(h, { icon: ShoppingBag, size: 16 }),
               rollingNumber(h, { key: 'product-detail-bag', text: String(model.bag) }),
             ),
         ),
         h.div.class(css(web.mainGrid)).children(
-          galleryWeb(h, model),
+          BlockProductDetailViews.galleryWeb(h, model),
           h.div.class(css(web.infoCol)).children(
             h.div.children(
               h.div.class(css(web.titleRow)).children(
-                h.h2.attr('id', 'product-detail-name').class(css(web.title)).children(DETAIL_TITLE),
+                h.h2
+                  .attr('id', 'product-detail-name')
+                  .class(css(web.title))
+                  .children(BlockProductDetailData.DETAIL_TITLE),
                 button(h, {
                   variant: 'outline',
                   size: 'icon',
-                  onPress: Message.ToggledFavourite(),
+                  onPress: BlockProductDetailState.BlockProductDetailMessage.ToggledFavourite(),
                 })
                   .attr('aria-pressed', model.favourite ? 'true' : 'false')
                   .attr('aria-label', 'Save to favourites')
@@ -144,15 +132,16 @@ const Control = Html.component(blockProductDetailSpec).make({
                 h.span.class(css(web.priceText)).children(
                   rollingNumber(h, {
                     key: 'product-detail-price',
-                    text: detailUsd0(size.price),
+                    text: BlockProductDetailData.detailUsd0(size.price),
                   }),
                 ),
-                h.span
-                  .class(css(web.ratingWrap))
-                  .children(
-                    starsWeb(h, { key: 'product-detail-stars', value: DETAIL_RATING }),
-                    `${DETAIL_RATING} (${DETAIL_REVIEW_TOTAL})`,
-                  ),
+                h.span.class(css(web.ratingWrap)).children(
+                  BlockProductDetailArt.starsWeb(h, {
+                    key: 'product-detail-stars',
+                    value: BlockProductDetailData.DETAIL_RATING,
+                  }),
+                  `${BlockProductDetailData.DETAIL_RATING} (${BlockProductDetailData.DETAIL_REVIEW_TOTAL})`,
+                ),
               ),
               h.p
                 .class(css(web.desc))

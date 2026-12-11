@@ -1,42 +1,35 @@
 import { expect, test } from 'bun:test';
 
-import {
-  areaOf,
-  changedLines,
-  changeLabels,
-  kindLabel,
-  sizeLabel,
-  workspaceGlobs,
-} from '@/labels/compute';
+import * as Compute from '@/labels/compute';
 
 const workspaces = ['apps/*', 'packages/*', 'tools/generators'];
 
 test('the kind comes from the conventional type of the title', () => {
-  expect(kindLabel('feat(cli)!: add x')?.name).toBe('kind/feat');
-  expect(kindLabel('fix: y')?.name).toBe('kind/fix');
-  expect(kindLabel('Merge pull request #1')).toBeUndefined();
-  expect(kindLabel('wip: z')).toBeUndefined();
+  expect(Compute.kindLabel('feat(cli)!: add x')?.name).toBe('kind/feat');
+  expect(Compute.kindLabel('fix: y')?.name).toBe('kind/fix');
+  expect(Compute.kindLabel('Merge pull request #1')).toBeUndefined();
+  expect(Compute.kindLabel('wip: z')).toBeUndefined();
 });
 
 test('a workspace file is the area of its package, and any other file of its top folder', () => {
-  expect(areaOf('apps/cli/src/main.ts', workspaces)).toBe('cli');
-  expect(areaOf('packages/sync/index.ts', workspaces)).toBe('sync');
-  expect(areaOf('tools/generators/x.ts', workspaces)).toBe('generators');
-  expect(areaOf('tools/check-x.ts', workspaces)).toBe('tools');
-  expect(areaOf('.github/workflows/ci.yml', workspaces)).toBe('github');
-  expect(areaOf('package.json', workspaces)).toBe('root');
+  expect(Compute.areaOf('apps/cli/src/main.ts', workspaces)).toBe('cli');
+  expect(Compute.areaOf('packages/sync/index.ts', workspaces)).toBe('sync');
+  expect(Compute.areaOf('tools/generators/x.ts', workspaces)).toBe('generators');
+  expect(Compute.areaOf('tools/check-x.ts', workspaces)).toBe('tools');
+  expect(Compute.areaOf('.github/workflows/ci.yml', workspaces)).toBe('github');
+  expect(Compute.areaOf('package.json', workspaces)).toBe('root');
   // A file directly in the workspace parent belongs to no package.
-  expect(areaOf('apps/README.md', workspaces)).toBe('apps');
+  expect(Compute.areaOf('apps/README.md', workspaces)).toBe('apps');
 });
 
 test('workspaces come from the array or the packages form of package.json', () => {
-  expect(workspaceGlobs({ workspaces: ['apps/*'] })).toEqual(['apps/*']);
-  expect(workspaceGlobs({ workspaces: { packages: ['libs/*'] } })).toEqual(['libs/*']);
-  expect(workspaceGlobs(null)).toEqual([]);
+  expect(Compute.workspaceGlobs({ workspaces: ['apps/*'] })).toEqual(['apps/*']);
+  expect(Compute.workspaceGlobs({ workspaces: { packages: ['libs/*'] } })).toEqual(['libs/*']);
+  expect(Compute.workspaceGlobs(null)).toEqual([]);
 });
 
 test('a change gets one kind and each area once, and the person labels are defined', () => {
-  const labels = changeLabels(
+  const labels = Compute.changeLabels(
     'docs: explain x',
     ['docs/a.md', 'docs/b.md', 'apps/cli/README.md'],
     workspaces,
@@ -70,12 +63,12 @@ test('changed lines skip lockfiles, snapshots, the tracker, binaries and project
     '-\t-\tassets/logo.png',
     '7\t3\tsrc/generated/api.ts',
   ].join('\n');
-  expect(changedLines(numstat, [])).toBe(25);
-  expect(changedLines(numstat, ['src/generated/**'])).toBe(15);
+  expect(Compute.changedLines(numstat, [])).toBe(25);
+  expect(Compute.changedLines(numstat, ['src/generated/**'])).toBe(15);
 });
 
 test('the size label follows the thresholds at their edges', () => {
-  expect([0, 100, 101, 300, 301, 800, 801].map((lines) => sizeLabel(lines).name)).toEqual([
+  expect([0, 100, 101, 300, 301, 800, 801].map((lines) => Compute.sizeLabel(lines).name)).toEqual([
     'size/S',
     'size/S',
     'size/M',

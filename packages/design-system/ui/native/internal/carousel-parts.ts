@@ -4,7 +4,7 @@ import { icon } from '@repo/design-system/ui/native/icon';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import { carousel } from '@repo/design-system/ui/native/styles/carousel';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { buttonParts } from '@repo/design-system/ui/options';
+import * as Options from '@repo/design-system/ui/options';
 import { ChevronLeft, ChevronRight } from 'lucide';
 
 /** The y of a cubic bezier curve at x, as CSS `cubic-bezier(x1, y1, x2, y2)` reads it. */
@@ -53,7 +53,7 @@ export function carouselControl<M>(
 ) {
   const styles = button(h.reads.theme);
   const edge = carousel(h.reads.theme);
-  const { variant, size } = buttonParts({
+  const { variant, size } = Options.buttonParts({
     variant: options?.variant ?? 'secondary',
     size: options?.size ?? 'icon',
   });

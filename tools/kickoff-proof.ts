@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { coreJourneys } from '@repo/journeys/types/catalog';
-import { isAgentPr } from '@tools/github/auto-merge-rules';
-import { branchPrefix } from '@tools/github/branch';
+import * as Catalog from '@repo/journeys/types/catalog';
+import * as AutoMergeRules from '@tools/github/auto-merge-rules';
+import * as Branch from '@tools/github/branch';
 import { parse, parseDocument } from 'yaml';
 
 /**
@@ -85,7 +85,7 @@ async function recordDecisions(file: string) {
   doc.set(
     'coreJourneys',
     Object.fromEntries(
-      coreJourneys.map((name) => [
+      Catalog.coreJourneys.map((name) => [
         name,
         { status: 'n/a', reason: 'The kickoff proof ships one catalog screen and no accounts.' },
       ]),
@@ -134,13 +134,13 @@ async function checkIdentity(shop: string) {
   if (!manifest.includes('factory/workflows/implement.machine.ts')) {
     throw new Error('LemmaScript-files.txt lost factory/workflows/implement.machine.ts.');
   }
-  const prefix = await branchPrefix(shop);
+  const prefix = await Branch.branchPrefix(shop);
   const author = { login: 'kickoff-proof', is_bot: false };
   for (const [headRefName, agent] of [
     ['shop/shop-1000-catalog', true],
     ['clutch/cl-1000-catalog', false],
   ] as const) {
-    if (isAgentPr({ headRefName, author }, prefix) !== agent) {
+    if (AutoMergeRules.isAgentPr({ headRefName, author }, prefix) !== agent) {
       throw new Error(
         `With the prefix ${prefix}, ${headRefName} ${agent ? 'is not' : 'is'} an agent's branch.`,
       );

@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { checkChangeset } from '@tools/check-changeset';
-import { changesetText } from '@tools/release/changeset';
-import { release } from '@tools/release/publish';
+import * as Changeset from '@tools/release/changeset';
+import * as Publish from '@tools/release/publish';
 
 /**
  * Each test releases a real repository through a local bare remote, so the
@@ -42,7 +42,11 @@ async function write(cwd: string, file: string, text: string) {
 }
 
 const changeset = (summary: string, bump: 'patch' | 'minor' = 'patch') => ({
-  [`.changeset/${summary.replaceAll(/\W+/gu, '-')}.md`]: changesetText('shop', bump, summary),
+  [`.changeset/${summary.replaceAll(/\W+/gu, '-')}.md`]: Changeset.changesetText(
+    'shop',
+    bump,
+    summary,
+  ),
 });
 
 /** Lands a commit on the remote's main from the seed clone. */
@@ -71,7 +75,7 @@ if (!existsSync(${JSON.stringify(marker)})) {
   writeFileSync(${JSON.stringify(marker)}, '');
   const git = (...args) => Bun.spawnSync(['git', '-C', ${JSON.stringify(seed)}, ...args]);
   git('pull', '--quiet', '--ff-only');
-  writeFileSync(${JSON.stringify(path.join(seed, '.changeset/fix-second.md'))}, ${JSON.stringify(changesetText('shop', 'patch', 'fix: second'))});
+  writeFileSync(${JSON.stringify(path.join(seed, '.changeset/fix-second.md'))}, ${JSON.stringify(Changeset.changesetText('shop', 'patch', 'fix: second'))});
   git('add', '--all');
   git('commit', '--quiet', '--no-verify', '-m', 'fix: second');
   git('push', '--quiet', '--no-verify', 'origin', 'HEAD:main');
@@ -150,7 +154,7 @@ test('a release consumes the changesets, pushes the commit and the tag, and publ
   );
   const before = remoteRef('main');
   const userHead = git(root, 'rev-parse', 'HEAD');
-  const result = await release({ root, log: quiet });
+  const result = await Publish.release({ root, log: quiet });
 
   expect(result).toEqual({
     outcome: 'released',
@@ -185,23 +189,23 @@ test('the push carries only the release tag, even with push.followTags', async (
   await land(changeset('fix: first'), 'fix: first');
   git(root, 'config', 'push.followTags', 'true');
   git(root, 'tag', '--annotate', '--message', 'not for the remote', 'local-only', 'origin/main');
-  await release({ root, log: quiet });
+  await Publish.release({ root, log: quiet });
   expect(remoteRef('refs/tags/v1.0.1')).toBe(remoteRef('main'));
   expect(git(remote, 'tag')).toBe('v1.0.1');
 });
 
 test('with no changesets it commits only a changed tracker, and otherwise nothing', async () => {
-  expect(await release({ root, log: quiet })).toEqual({ outcome: 'nothing' });
+  expect(await Publish.release({ root, log: quiet })).toEqual({ outcome: 'nothing' });
   expect(subject()).toBe('chore: start');
 
   await land({ '.clutch/issues/CL-002.md': '---\n' }, 'chore(tracker): file CL-002');
-  expect(await release({ root, log: quiet })).toEqual({ outcome: 'tracker' });
+  expect(await Publish.release({ root, log: quiet })).toEqual({ outcome: 'tracker' });
   expect(subject()).toBe('chore(tracker): regenerate the tracker');
   expect(remoteFile('.clutch/TRACKER.md')).toContain('- CL-002.md');
   expect(git(remote, 'tag')).toBe('');
   expect(await ghCalls()).toEqual([]);
 
-  expect(await release({ root, log: quiet })).toEqual({ outcome: 'nothing' });
+  expect(await Publish.release({ root, log: quiet })).toEqual({ outcome: 'nothing' });
 });
 
 test('a lost push race lands nothing and leaves no tag, and the next run releases every changeset', async () => {
@@ -210,7 +214,7 @@ test('a lost push race lands nothing and leaves no tag, and the next run release
     { ...changeset('fix: first'), 'tools/clutch.ts': racingTool(path.join(dir, 'raced')) },
     'fix: first',
   );
-  const result = await release({ root, log: quiet });
+  const result = await Publish.release({ root, log: quiet });
   expect(result.outcome).toBe('raced');
   expect(result.outcome === 'raced' && result.message).toContain('Run the release again');
   expect(subject()).toBe('fix: second');
@@ -219,7 +223,7 @@ test('a lost push race lands nothing and leaves no tag, and the next run release
   const calls = await ghCalls();
   expect(calls.some((call) => call.startsWith('release create'))).toBe(false);
 
-  const again = await release({ root, log: quiet });
+  const again = await Publish.release({ root, log: quiet });
   expect(again).toMatchObject({ outcome: 'released', version: '1.0.1' });
   expect(remoteFile('CHANGELOG.md')).toContain('- fix: first\n- fix: second');
 });
@@ -227,7 +231,7 @@ test('a lost push race lands nothing and leaves no tag, and the next run release
 test('a failed GitHub release after the push says how to finish it', async () => {
   await land(changeset('fix: first'), 'fix: first');
   await writeFile(path.join(dir, 'gh-fails'), '');
-  await expect(release({ root, log: quiet })).rejects.toThrow(
+  await expect(Publish.release({ root, log: quiet })).rejects.toThrow(
     /Pushed v1\.0\.1, but the GitHub release failed: HTTP 401\nFinish it with: gh release create v1\.0\.1 --repo acme\/shop /u,
   );
   expect(remoteRef('refs/tags/v1.0.1')).toBe(remoteRef('main'));
@@ -244,7 +248,7 @@ test('a refused push that is not a race fails, and lands nothing', async () => {
   // A tag of the next version already exists, so the atomic push refuses both refs.
   git(seed, 'push', '--quiet', '--no-verify', 'origin', 'HEAD:refs/tags/v1.0.1');
   const before = remoteRef('main');
-  await expect(release({ root, log: quiet })).rejects.toThrow('The release push failed');
+  await expect(Publish.release({ root, log: quiet })).rejects.toThrow('The release push failed');
   expect(remoteRef('main')).toBe(before);
   expect(git(root, 'worktree', 'list').split('\n')).toHaveLength(1);
 });
@@ -254,10 +258,12 @@ test('a release that expects another commit than the branch tip lands nothing', 
   const verified = git(remote, 'rev-parse', 'main');
   // A landing arrives after the promoter verified `verified`.
   await land(changeset('fix: unverified'), 'fix: unverified');
-  const result = await release({ root, log: quiet, expect: verified });
+  const result = await Publish.release({ root, log: quiet, expect: verified });
   expect(result.outcome).toBe('raced');
   expect(subject()).toBe('fix: unverified');
   expect(remoteRef('refs/tags/v1.0.1')).toBeNull();
   const tip = git(remote, 'rev-parse', 'main');
-  expect(await release({ root, log: quiet, expect: tip })).toMatchObject({ outcome: 'released' });
+  expect(await Publish.release({ root, log: quiet, expect: tip })).toMatchObject({
+    outcome: 'released',
+  });
 });

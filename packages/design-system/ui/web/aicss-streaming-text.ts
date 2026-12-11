@@ -1,13 +1,5 @@
 import type { AiCssStreamingTextOptions } from '@repo/design-system/ui/aicss-streaming-text-options';
-import {
-  defaultIntervalMs,
-  isStreaming,
-  revealStep,
-  revealedText,
-  StreamingMessage,
-  StreamingModel,
-  streamingSubscriptions,
-} from '@repo/design-system/ui/aicss-streaming-text-state';
+import * as AicssStreamingTextState from '@repo/design-system/ui/aicss-streaming-text-state';
 import { aicssStreamingText } from '@repo/design-system/ui/styles/aicss-streaming-text';
 import { aicssStreamingTextWeb } from '@repo/design-system/ui/web/internal/aicss-streaming-text.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -21,22 +13,24 @@ const Control = Html.component({
     intervalMs: Schema.Number,
     className: Schema.optional(Schema.String),
   }),
-  model: StreamingModel,
-  message: StreamingMessage,
+  model: AicssStreamingTextState.StreamingModel,
+  message: AicssStreamingTextState.StreamingMessage,
 }).make({
   init: () => ({ shown: 0 }),
   update: {
     Revealed: ($, { from }) =>
-      from === $.model.shown ? $.evolve({ shown: from + revealStep }) : $.model,
+      from === $.model.shown
+        ? $.evolve({ shown: from + AicssStreamingTextState.revealStep })
+        : $.model,
   },
-  subscriptions: ({ model, props }) => streamingSubscriptions(model, props),
+  subscriptions: ({ model, props }) => AicssStreamingTextState.streamingSubscriptions(model, props),
   view: (h, model) => {
-    const streaming = isStreaming(h.props.text, model.shown);
+    const streaming = AicssStreamingTextState.isStreaming(h.props.text, model.shown);
     return h.p
       .class(stylex.props(aicssStreamingText.prose).className, h.props.className)
       .attr('aria-live', 'polite')
       .children(
-        revealedText(h.props.text, model.shown),
+        AicssStreamingTextState.revealedText(h.props.text, model.shown),
         h.span
           .attr('aria-hidden', 'true')
           .class(
@@ -56,7 +50,7 @@ export const aiCssStreamingText = <M>(h: Html.H<M>, options: AiCssStreamingTextO
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
       text: options.text,
-      intervalMs: options.intervalMs ?? defaultIntervalMs,
+      intervalMs: options.intervalMs ?? AicssStreamingTextState.defaultIntervalMs,
       ...(options.className === undefined ? {} : { className: options.className }),
     },
   });

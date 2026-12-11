@@ -1,14 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import {
-  pagination,
-  paginationContent,
-  paginationItem,
-  paginationLink,
-  paginationNext,
-  paginationPrevious,
-} from '@repo/design-system/ui/native/pagination';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Pagination from '@repo/design-system/ui/native/pagination';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -29,31 +22,31 @@ const Samples = Native.component({
   name: 'PaginationSamples',
   model: Schema.Struct({ page: Schema.Number }),
   message: Message,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ page: 1 }),
   update: { Go: ($, { page }) => $.evolve({ page }) },
   view: (h, { page }) =>
     h.view.children(
-      pagination(h).children(
-        paginationContent(h).children(
-          paginationItem(h).children(
-            paginationPrevious(h, {
+      Pagination.pagination(h).children(
+        Pagination.paginationContent(h).children(
+          Pagination.paginationItem(h).children(
+            Pagination.paginationPrevious(h, {
               disabled: page === 1,
               onPress: Message.Go({ page: page - 1 }),
             }),
           ),
           ...[1, 2, 3].map((value) =>
-            paginationItem(h).children(
-              paginationLink(h, {
+            Pagination.paginationItem(h).children(
+              Pagination.paginationLink(h, {
                 label: String(value),
                 isActive: page === value,
                 onPress: Message.Go({ page: value }),
               }).children(String(value)),
             ),
           ),
-          paginationItem(h).children(
-            paginationNext(h, {
+          Pagination.paginationItem(h).children(
+            Pagination.paginationNext(h, {
               disabled: page === 3,
               onPress: Message.Go({ page: page + 1 }),
             }),
@@ -70,13 +63,13 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Samples(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Samples(h, {}) }),
 });
 const GallerySamples = Native.component({
   name: 'PaginationGallerySamples',
   model: Schema.Null,
   message: Schema.Never,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => null,
   update: {},
@@ -89,7 +82,7 @@ const GalleryRoot = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => GallerySamples(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => GallerySamples(h, {}) }),
 });
 
 test('native pagination gallery exposes list, current page, and disabled state', async () => {

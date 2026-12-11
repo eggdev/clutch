@@ -1,20 +1,10 @@
 import type { BlockCohortRetentionOptions } from '@repo/design-system/ui/block-cohort-retention-options';
-import {
-  BlockCohortRetentionMessage as Message,
-  blockCohortRetentionEmit,
-  blockCohortRetentionProps,
-  blockCohortRetentionSpec,
-  blockCohortRetentionState,
-  blockCohortRetentionView,
-} from '@repo/design-system/ui/block-cohort-retention-state';
+import * as BlockCohortRetentionState from '@repo/design-system/ui/block-cohort-retention-state';
 import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
 import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
-import {
-  renderCohortCurves,
-  renderCohortHeatmap,
-} from '@repo/design-system/ui/web/internal/block-cohort-retention-parts';
+import * as BlockCohortRetentionParts from '@repo/design-system/ui/web/internal/block-cohort-retention-parts';
 import { blockCohortRetentionWeb as web } from '@repo/design-system/ui/web/internal/block-cohort-retention.stylex';
 import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
@@ -23,11 +13,11 @@ import { Html } from 'effect/ui/html';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockCohortRetentionSpec).make({
-  ...blockCohortRetentionState,
+const Control = Html.component(BlockCohortRetentionState.blockCohortRetentionSpec).make({
+  ...BlockCohortRetentionState.blockCohortRetentionState,
   view: (h, model) => {
     const p = h.props;
-    const v = blockCohortRetentionView(p, model);
+    const v = BlockCohortRetentionState.blockCohortRetentionView(p, model);
     const { labels } = v;
     const titleId = h.id('cohort-retention-title');
 
@@ -62,40 +52,48 @@ const Control = Html.component(blockCohortRetentionSpec).make({
                 label: labels.segment,
                 options: p.segments,
                 value: v.segment,
-                onChange: (id) => Message.PickedSegment({ id }),
+                onChange: (id) =>
+                  BlockCohortRetentionState.BlockCohortRetentionMessage.PickedSegment({ id }),
               }),
             blockRangePicker(h, {
               key: 'cohort-retention-view',
               label: labels.view,
               options: v.views,
               value: model.view,
-              onChange: (id) => Message.PickedView({ id }),
+              onChange: (id) =>
+                BlockCohortRetentionState.BlockCohortRetentionMessage.PickedView({ id }),
             }),
           ),
         ),
         statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
-          retry: p.canRetry ? Message.Retried() : undefined,
+          retry: p.canRetry
+            ? BlockCohortRetentionState.BlockCohortRetentionMessage.Retried()
+            : undefined,
           empty: p.empty,
           isEmpty: v.cohorts.length === 0,
           labels,
           rows: 5,
           ready: () =>
-            h.div
-              .key('ready')
-              .children(
-                h.div
-                  .class(css(web.statsGrid))
-                  .children(
-                    ...v.stats.map((s, i) =>
-                      stat(`after-${s.m}`, s.label, s.pctText, s.sub, i === v.stats.length - 1),
-                    ),
+            h.div.key('ready').children(
+              h.div
+                .class(css(web.statsGrid))
+                .children(
+                  ...v.stats.map((s, i) =>
+                    stat(`after-${s.m}`, s.label, s.pctText, s.sub, i === v.stats.length - 1),
                   ),
-                model.view === 'curves'
-                  ? renderCohortCurves(h, v, { cohort: model.cohort, month: model.month })
-                  : renderCohortHeatmap(h, v, { cohort: model.heatCohort, month: model.heatMonth }),
-              ),
+                ),
+              model.view === 'curves'
+                ? BlockCohortRetentionParts.renderCohortCurves(h, v, {
+                    cohort: model.cohort,
+                    month: model.month,
+                  })
+                : BlockCohortRetentionParts.renderCohortHeatmap(h, v, {
+                    cohort: model.heatCohort,
+                    month: model.heatMonth,
+                  }),
+            ),
         }),
       );
   },
@@ -108,7 +106,7 @@ const Control = Html.component(blockCohortRetentionSpec).make({
 export function blockCohortRetention<M>(h: Html.H<M>, options: BlockCohortRetentionOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockCohortRetentionProps(options),
-    onEmit: blockCohortRetentionEmit(options),
+    props: BlockCohortRetentionState.blockCohortRetentionProps(options),
+    onEmit: BlockCohortRetentionState.blockCohortRetentionEmit(options),
   });
 }

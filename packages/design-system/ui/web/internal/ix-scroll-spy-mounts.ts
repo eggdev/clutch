@@ -1,10 +1,4 @@
-import {
-  IX_SCROLL_SPY_RELEASE_MS,
-  ixScrollSpyActiveSection,
-  ixScrollSpyMessage,
-  ixScrollSpyReadingLine,
-  ixScrollSpyScrollTarget,
-} from '@repo/design-system/ui/ix-scroll-spy-state';
+import * as IxScrollSpyState from '@repo/design-system/ui/ix-scroll-spy-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
 
@@ -32,7 +26,7 @@ export const watchScrollSpy = Mount.makeStream(
   'IxScrollSpyWatch',
   { args: { ids: Schema.Array(Schema.String), offset: Schema.Number, rootId: Schema.String } },
   (node: unknown, args) =>
-    Stream.callback<typeof ixScrollSpyMessage.Type>((queue) =>
+    Stream.callback<typeof IxScrollSpyState.ixScrollSpyMessage.Type>((queue) =>
       Effect.acquireRelease(
         Effect.sync(() => {
           if (!(node instanceof HTMLElement) || typeof document === 'undefined') {
@@ -57,7 +51,7 @@ export const watchScrollSpy = Mount.makeStream(
               ? container.scrollHeight - container.clientHeight
               : document.documentElement.scrollHeight - window.innerHeight;
             const containerTop = container ? container.getBoundingClientRect().top : 0;
-            const line = ixScrollSpyReadingLine(
+            const line = IxScrollSpyState.ixScrollSpyReadingLine(
               containerTop,
               viewport,
               scrollTop,
@@ -74,7 +68,7 @@ export const watchScrollSpy = Mount.makeStream(
             const atEnd = container
               ? container.scrollTop + container.clientHeight >= container.scrollHeight - 2
               : window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-            return ixScrollSpyActiveSection(entries, line, atEnd);
+            return IxScrollSpyState.ixScrollSpyActiveSection(entries, line, atEnd);
           };
 
           const release = () => {
@@ -90,7 +84,7 @@ export const watchScrollSpy = Mount.makeStream(
               return;
             }
             reported = id;
-            Queue.offerUnsafe(queue, ixScrollSpyMessage.Active({ id }));
+            Queue.offerUnsafe(queue, IxScrollSpyState.ixScrollSpyMessage.Active({ id }));
           };
 
           const sync = () => {
@@ -130,7 +124,12 @@ export const watchScrollSpy = Mount.makeStream(
             const sectionOffsetTop = container
               ? rect.top - container.getBoundingClientRect().top + container.scrollTop
               : rect.top + window.scrollY;
-            const top = ixScrollSpyScrollTarget(sectionOffsetTop, viewport, maxScroll, offset);
+            const top = IxScrollSpyState.ixScrollSpyScrollTarget(
+              sectionOffsetTop,
+              viewport,
+              maxScroll,
+              offset,
+            );
             if (container) {
               container.scrollTo({ top, behavior });
             } else {
@@ -147,7 +146,7 @@ export const watchScrollSpy = Mount.makeStream(
               lock = null;
               lockTimer = null;
               sync();
-            }, IX_SCROLL_SPY_RELEASE_MS);
+            }, IxScrollSpyState.IX_SCROLL_SPY_RELEASE_MS);
           };
 
           const onClick = (event: MouseEvent) => {
@@ -189,7 +188,7 @@ export const watchScrollSpy = Mount.makeStream(
               }
             }
           }
-          Queue.offerUnsafe(queue, ixScrollSpyMessage.Started());
+          Queue.offerUnsafe(queue, IxScrollSpyState.ixScrollSpyMessage.Started());
           sync();
           return () => {
             node.removeEventListener('click', onClick);

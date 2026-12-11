@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
@@ -16,7 +16,7 @@ const Samples = Native.component({
   name: 'DataTablesSamples',
   model: Schema.Null,
   message: Schema.Never,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => null,
   update: {},
@@ -27,7 +27,7 @@ const FilterSamples = Native.component({
   name: 'DataTablesFilterSamples',
   model: Schema.Null,
   message: Schema.Never,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => null,
   update: {},
@@ -42,7 +42,7 @@ const root = (view: typeof Samples | typeof FilterSamples) =>
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => view(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => view(h, {}) }),
   });
 
 test('native data table sorts, searches, selects and paginates', () =>

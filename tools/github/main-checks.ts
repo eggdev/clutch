@@ -1,9 +1,9 @@
-import { gh } from '@tools/github/github';
+import * as Github from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 
 /** The required status checks of `branch`. */
 export async function requiredChecks(run: Run, repo: string, branch: string) {
-  const out = await gh(
+  const out = await Github.gh(
     run,
     'api',
     `repos/${repo}/rules/branches/${branch}`,

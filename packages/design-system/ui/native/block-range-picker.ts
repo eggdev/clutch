@@ -1,5 +1,5 @@
 import type { BlockRangePickerOptions } from '@repo/design-system/ui/block-range-picker-options';
-import { toggleProps } from '@repo/design-system/ui/choice-state';
+import * as ChoiceState from '@repo/design-system/ui/choice-state';
 import { ChoiceControl } from '@repo/design-system/ui/native/internal/choice-control';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -9,7 +9,7 @@ export function blockRangePicker<M>(h: ThemedH<M>, options: BlockRangePickerOpti
   const styles = blockChrome(h.reads.theme);
   return ChoiceControl(h, {
     key: options.key,
-    props: toggleProps({ type: 'single', value: options.value }),
+    props: ChoiceState.toggleProps({ type: 'single', value: options.value }),
     onEmit: {
       Changed: ({ values }) => {
         const [value = ''] = values;

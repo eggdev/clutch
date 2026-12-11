@@ -1,23 +1,13 @@
 import type { CommandDeclaration, Replayable } from '@repo/sync/contract/command';
 import type { Contract } from '@repo/sync/contract/define';
-import { matches, stamped } from '@repo/sync/contract/fields';
+import * as ContractFields from '@repo/sync/contract/fields';
 import type { CallOf, Fields } from '@repo/sync/contract/fields';
 import type { Model, RecordDeclaration, RecordRow } from '@repo/sync/contract/record';
-import { createPool } from '@repo/sync/runtime/pool';
+import * as RuntimePool from '@repo/sync/runtime/pool';
 import type { Pool } from '@repo/sync/runtime/pool';
-import {
-  NoValidInputError,
-  breaches,
-  claimsRuns,
-  claimsSeed,
-  defaultRuns,
-  usedLine,
-  validInput,
-  validRecord,
-  words,
-} from '@repo/sync/testing/claim-inputs';
-import { poolState, testStamps } from '@repo/sync/testing/pool-state';
-import { seededFor } from '@repo/sync/testing/seeded';
+import * as ClaimInputs from '@repo/sync/testing/claim-inputs';
+import * as PoolState from '@repo/sync/testing/pool-state';
+import * as Seeded from '@repo/sync/testing/seeded';
 import type { Random } from '@repo/sync/testing/seeded';
 
 /**
@@ -106,19 +96,19 @@ const described = (effect: Effect) =>
 
 /** A pool that holds, for each record of the contract, a record for some of the `words` IDs. */
 function poolWithRecords(random: Random, proven: Proven): Pool {
-  const pool = createPool(proven.localChanges, proven.contract, {
-    stamps: testStamps(runTime),
+  const pool = RuntimePool.createPool(proven.localChanges, proven.contract, {
+    stamps: PoolState.testStamps(runTime),
     report: (line) => {
       throw new Error(`The object pool reported: ${line}`);
     },
   });
   const tables: globalThis.Record<string, RecordRow[]> = {};
   for (const declared of proven.contract.records) {
-    tables[declared.name] = words
+    tables[declared.name] = ClaimInputs.words
       .filter(() => random() < 0.7)
-      .map((id) => validRecord(random, declared, id));
+      .map((id) => ClaimInputs.validRecord(random, declared, id));
   }
-  pool.load(poolState({ lastSyncId: 1, tables, groups: ['claims'] }));
+  pool.load(PoolState.poolState({ lastSyncId: 1, tables, groups: ['claims'] }));
   return pool;
 }
 
@@ -169,15 +159,21 @@ type Checker = {
 function proveLimits(random: Random, proven: Proven, command: CommandDeclaration, check: Checker) {
   let count = 0;
   for (const [field, kind] of Object.entries(command.input)) {
-    for (const breach of breaches(random, kind)) {
+    for (const breach of ClaimInputs.breaches(random, kind)) {
       // A value of `undefined` breaks the limit by leaving the field out.
       const input = Object.fromEntries(
-        Object.entries({ ...validInput(random, command.input), [field]: breach.value }).filter(
-          ([, value]) => value !== undefined,
-        ),
+        Object.entries({
+          ...ClaimInputs.validInput(random, command.input),
+          [field]: breach.value,
+        }).filter(([, value]) => value !== undefined),
       );
       const claim = `limits: ${field} ${breach.breaks}`;
-      if (matches(command.input, stamped(command.input, input, testStamps(runTime)))) {
+      if (
+        ContractFields.matches(
+          command.input,
+          ContractFields.stamped(command.input, input, PoolState.testStamps(runTime)),
+        )
+      ) {
         check.fail(
           claim,
           count,
@@ -287,7 +283,7 @@ function proveRuns(
   const { tool } = command;
   let acted = false;
   for (let run = 1; run <= runs; run += 1) {
-    const input = validInput(random, command.input);
+    const input = ClaimInputs.validInput(random, command.input);
     const progress: Progress = { claim: 'valid input', input, acted: false };
     try {
       if (proveRun(random, proven, command, run, progress, check) === 'refused') {
@@ -335,8 +331,8 @@ export function proveClaims(
   proven: Proven,
   options: { readonly seed?: number; readonly runs?: number } = {},
 ): ClaimsReport {
-  const seed = claimsSeed(options.seed);
-  const runCount = claimsRuns(options.runs);
+  const seed = ClaimInputs.claimsSeed(options.seed);
+  const runCount = ClaimInputs.claimsRuns(options.runs);
   const failures: string[] = [];
   // The first failing run of each claim of one command, and how many runs broke it.
   let broken = new Map<string, { text: string; runs: number }>();
@@ -355,7 +351,7 @@ export function proveClaims(
       }
     },
     threw(claim, run, input, error) {
-      if (error instanceof NoValidInputError) {
+      if (error instanceof ClaimInputs.NoValidInputError) {
         throw error;
       }
       check.fail(claim, run, input, `the run threw an error: ${messageOf(error)}`);
@@ -364,12 +360,12 @@ export function proveClaims(
   for (const command of proven.contract.commands) {
     broken = new Map();
     // A generator per command, so the inputs of one command do not move when another is added.
-    const random = seededFor(seed, command.name);
+    const random = Seeded.seededFor(seed, command.name);
     try {
       proveRuns(random, proven, command, runCount, check);
       proveLimits(random, proven, command, check);
     } catch (error) {
-      if (!(error instanceof NoValidInputError)) {
+      if (!(error instanceof ClaimInputs.NoValidInputError)) {
         throw error;
       }
       // A kind that no value fits stops the proof of the command. It fails, and is never skipped.
@@ -394,12 +390,12 @@ export function proveClaims(
       [
         `The contract ${proven.contract.name} breaks its claims (seed ${seed}).`,
         ...failures,
-        `Run the same inputs again with CLAIMS_SEED=${seed}${runCount === defaultRuns ? '' : ` CLAIMS_RUNS=${runCount}`}. See https://github.com/eggdev/clutch/blob/main/docs/contributing/architecture/contract.md#claims.`,
+        `Run the same inputs again with CLAIMS_SEED=${seed}${runCount === ClaimInputs.defaultRuns ? '' : ` CLAIMS_RUNS=${runCount}`}. See https://github.com/eggdev/clutch/blob/main/docs/contributing/architecture/contract.md#claims.`,
       ].join('\n'),
     );
   }
   if (process.env['CLAIMS_RUNS']) {
-    console.log(usedLine(proven.contract.name, seed, runCount));
+    console.log(ClaimInputs.usedLine(proven.contract.name, seed, runCount));
   }
   return { seed, checked: check.checked, unchecked: check.unchecked };
 }

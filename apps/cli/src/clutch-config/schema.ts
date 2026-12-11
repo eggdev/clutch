@@ -1,8 +1,8 @@
-import { coreJourneys } from '@repo/journeys/types/catalog';
+import * as Catalog from '@repo/journeys/types/catalog';
 import { Effect, Result, Schema, SchemaGetter } from 'effect';
 
-import { BudgetsSchema, CoreDecisionSchema } from '@/clutch-config/core-journeys';
-import { IntakeSchema } from '@/clutch-config/intake';
+import * as CoreJourneys from '@/clutch-config/core-journeys';
+import * as Intake from '@/clutch-config/intake';
 import { schemaErrors } from '@/schema-errors';
 
 const { optional } = Schema;
@@ -141,8 +141,10 @@ const Input = Schema.Struct({
       exclude: strings.pipe(Schema.withDecodingDefaultKey(Effect.sync(() => []))),
     }),
   ),
-  coreJourneys: optional(Schema.Record(Schema.Literals(coreJourneys), CoreDecisionSchema)),
-  budgets: optional(BudgetsSchema),
+  coreJourneys: optional(
+    Schema.Record(Schema.Literals(Catalog.coreJourneys), CoreJourneys.CoreDecisionSchema),
+  ),
+  budgets: optional(CoreJourneys.BudgetsSchema),
   journeys: optional(
     Schema.Struct({
       webApp: optional(string.check(Schema.isPattern(/^apps\/[\w.-]+$/u))),
@@ -167,7 +169,7 @@ const Input = Schema.Struct({
           ),
         ),
       ),
-      intake: optional(IntakeSchema),
+      intake: optional(Intake.IntakeSchema),
     }),
   ),
   agentReview: optional(Schema.Unknown),

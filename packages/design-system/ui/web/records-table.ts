@@ -1,12 +1,12 @@
 import { fillLabel } from '@repo/design-system/ui/labels';
-import { recordsTableWords } from '@repo/design-system/ui/records-table-options';
+import * as UiRecordsTableOptions from '@repo/design-system/ui/records-table-options';
 import type {
   RecordsTableOptions,
   RecordStrength,
 } from '@repo/design-system/ui/records-table-options';
-import { filterRecords, recordStrengths } from '@repo/design-system/ui/records-table-state';
+import * as RecordsTableState from '@repo/design-system/ui/records-table-state';
 import { recordsTable as s } from '@repo/design-system/ui/styles/records-table';
-import { dataError } from '@repo/design-system/ui/web/internal/data-state';
+import * as DataState from '@repo/design-system/ui/web/internal/data-state';
 import { recordsTableWeb } from '@repo/design-system/ui/web/internal/records-table.stylex';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import { searchInput } from '@repo/design-system/ui/web/search-input';
@@ -18,7 +18,7 @@ const cls = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
   stylex.props(...styles).className ?? '';
 
 const isFilter = (value: string): value is RecordStrength | 'all' =>
-  value === 'all' || recordStrengths.some((strength) => strength === value);
+  value === 'all' || RecordsTableState.recordStrengths.some((strength) => strength === value);
 
 /**
  * A CRM-style grid of companies: a search box, a strength filter, a bulk
@@ -26,7 +26,7 @@ const isFilter = (value: string): value is RecordStrength | 'all' =>
  * records, the search, the filter and the selection.
  */
 export const recordsTable = <M>(h: Html.H<M>, options: RecordsTableOptions<M>) => {
-  const labels = recordsTableWords(options);
+  const labels = UiRecordsTableOptions.recordsTableWords(options);
   const selected = options.selected ?? [];
   const filter = options.filter ?? 'all';
   const columns = [
@@ -38,7 +38,7 @@ export const recordsTable = <M>(h: Html.H<M>, options: RecordsTableOptions<M>) =
   ];
   if (options.status === 'error') {
     return h.div.class(cls(s.root), options.className).children(
-      dataError(h, {
+      DataState.dataError(h, {
         message: options.errorMessage ?? labels.error,
         retryLabel: labels.retry,
         onRetry: options.onRetry?.(),
@@ -46,7 +46,9 @@ export const recordsTable = <M>(h: Html.H<M>, options: RecordsTableOptions<M>) =
     );
   }
   const loading = options.status === 'loading';
-  const rows = loading ? [] : filterRecords(options.records, options.search ?? '', filter, labels);
+  const rows = loading
+    ? []
+    : RecordsTableState.filterRecords(options.records, options.search ?? '', filter, labels);
   const cell = () => h.td.class(cls(s.cell));
   return h.div.class(cls(s.root), options.className).children(
     h.div.class(cls(s.toolbar)).children(
@@ -64,7 +66,7 @@ export const recordsTable = <M>(h: Html.H<M>, options: RecordsTableOptions<M>) =
         .class(cls(s.control, recordsTableWeb.focus, recordsTableWeb.target))
         .on('change', ({ value }) => (isFilter(value) ? options.onFilter?.(value) : undefined))
         .children(
-          (['all', ...recordStrengths] as const).map((value) =>
+          (['all', ...RecordsTableState.recordStrengths] as const).map((value) =>
             h.option
               .key(value)
               .attr('value', value)

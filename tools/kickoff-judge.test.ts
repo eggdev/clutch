@@ -3,10 +3,10 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { judge } from '@tools/github/auto-merge';
-import { facts, fake, merges } from '@tools/github/auto-merge-fake';
+import * as AutoMerge from '@tools/github/auto-merge';
+import * as AutoMergeFake from '@tools/github/auto-merge-fake';
 import type { Run } from '@tools/github/stack';
-import { strip } from '@tools/kickoff-strip';
+import * as KickoffStrip from '@tools/kickoff-strip';
 import { parseDocument } from 'yaml';
 
 /**
@@ -107,12 +107,12 @@ async function judged(sha: string) {
     .split('\n')
     .map((filename) => JSON.stringify({ filename }))
     .join('\n');
-  const github = fake([
+  const github = AutoMergeFake.fake([
     [
       'gh pr view',
       {
         out: JSON.stringify(
-          facts({}, { headRefOid: sha, headRefName: 'clutch/cl-1000-catalog' }).pr,
+          AutoMergeFake.facts({}, { headRefOid: sha, headRefName: 'clutch/cl-1000-catalog' }).pr,
         ),
       },
     ],
@@ -137,10 +137,13 @@ async function judged(sha: string) {
     return { ok: code === 0, out, err };
   };
   const lines: string[] = [];
-  const merged = await judge(run, { pr: '7', head: sha }, { mode: 'on', step: 'medium' }, (l) =>
-    lines.push(l),
+  const merged = await AutoMerge.judge(
+    run,
+    { pr: '7', head: sha },
+    { mode: 'on', step: 'medium' },
+    (l) => lines.push(l),
   );
-  expect(merged).toBe(merges(github.calls).length > 0);
+  expect(merged).toBe(AutoMergeFake.merges(github.calls).length > 0);
   return { merged, verdict: lines.join('\n') };
 }
 
@@ -148,7 +151,7 @@ const heldAt = (verdict: string) => expect(verdict).toContain('The risk tier is 
 
 test('the strip on the starter merges: its own removals hold nothing', async () => {
   await project(await starterFiles());
-  const result = await strip(work, 'shop');
+  const result = await KickoffStrip.strip(work, 'shop');
   expect(result.removed).toContain('.gitleaksignore');
   expect(result.emptied).toContain('clutch.yaml automerge.owner');
   const sha = commit('chore: strip Clutch records');
@@ -157,7 +160,7 @@ test('the strip on the starter merges: its own removals hold nothing', async () 
 
 test('a .gitleaksignore that the strip deletes and the PR writes back is held', async () => {
   await project(await starterFiles());
-  await strip(work, 'shop');
+  await KickoffStrip.strip(work, 'shop');
   await write(work, { '.gitleaksignore': 'def456:src/app.ts:generic-api-key:1\n' });
   const { merged, verdict } = await judged(commit('chore: strip, and keep an ignore'));
   expect(merged).toBe(false);
@@ -167,7 +170,7 @@ test('a .gitleaksignore that the strip deletes and the PR writes back is held', 
 test('a .gitleaksignore that a starter without one gets is held', async () => {
   const { '.gitleaksignore': _ignore, ...files } = await starterFiles();
   await project(files);
-  await strip(work, 'shop');
+  await KickoffStrip.strip(work, 'shop');
   await write(work, { '.gitleaksignore': 'def456:src/app.ts:generic-api-key:1\n' });
   const { merged, verdict } = await judged(commit('chore: strip, and add an ignore'));
   expect(merged).toBe(false);
@@ -176,7 +179,7 @@ test('a .gitleaksignore that a starter without one gets is held', async () => {
 
 test('a credential path that the strip does not remove is held, even on the starter', async () => {
   await project(await starterFiles());
-  await strip(work, 'shop');
+  await KickoffStrip.strip(work, 'shop');
   await rm(path.join(work, '.gitleaks.toml'));
   const { merged, verdict } = await judged(commit('chore: strip, and drop the scanner'));
   expect(merged).toBe(false);
@@ -185,7 +188,7 @@ test('a credential path that the strip does not remove is held, even on the star
 
 test('a new owner login in clutch.yaml is held, though the strip drops the old one', async () => {
   await project(await starterFiles());
-  await strip(work, 'shop');
+  await KickoffStrip.strip(work, 'shop');
   const file = path.join(work, 'clutch.yaml');
   const yaml = await readFile(file, 'utf-8');
   await writeFile(file, yaml.replace(/^(\s+step: medium\n)/mu, '$1  owner: someone\n'));
@@ -196,7 +199,7 @@ test('a new owner login in clutch.yaml is held, though the strip drops the old o
 
 test('the same strip on a base past the starter is held', async () => {
   await project(await starterFiles(), true);
-  await strip(work, 'shop');
+  await KickoffStrip.strip(work, 'shop');
   const { merged, verdict } = await judged(commit('chore: strip Clutch records'));
   expect(merged).toBe(false);
   heldAt(verdict);

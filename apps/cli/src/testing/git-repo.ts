@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { Array } from 'effect';
 
-import { gitOrThrow } from '@/git';
+import * as Git from '@/git';
 
 async function writeFiles(root: string, files: globalThis.Record<string, string>) {
   for (const [name, content] of Object.entries(files)) {
@@ -37,13 +37,13 @@ export async function gitRepo(
   await mkdir(root);
   await writeFiles(root, files);
   if (options.git !== false) {
-    await gitOrThrow(root, 'init', '--quiet', '--initial-branch=main');
+    await Git.gitOrThrow(root, 'init', '--quiet', '--initial-branch=main');
     await appendFile(path.join(root, '.git/config'), repoConfig);
     // A repo with no file has nothing to add, so the commit alone makes it.
     if (Array.isReadonlyArrayNonEmpty(Object.keys(files))) {
-      await gitOrThrow(root, 'add', '--all');
+      await Git.gitOrThrow(root, 'add', '--all');
     }
-    await gitOrThrow(root, 'commit', '--quiet', '--allow-empty', '--message', 'Initial commit');
+    await Git.gitOrThrow(root, 'commit', '--quiet', '--allow-empty', '--message', 'Initial commit');
   }
   return {
     root,
@@ -55,6 +55,6 @@ export async function gitRepo(
 
 /** Stages every fixture change and commits it without changing commit options under test. */
 export async function commitAll(root: string, message = 'Sync') {
-  await gitOrThrow(root, 'add', '--all');
-  await gitOrThrow(root, 'commit', '--quiet', '--message', message);
+  await Git.gitOrThrow(root, 'add', '--all');
+  await Git.gitOrThrow(root, 'commit', '--quiet', '--message', message);
 }

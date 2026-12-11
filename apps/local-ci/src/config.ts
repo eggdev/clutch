@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { parse } from 'yaml';
 
-import { parseEnv } from '@/plan';
+import * as Plan from '@/plan';
 
 /** `timeout_minutes` is the default for a job with no timeout, and the most that a job can ask for. */
 export type Limits = { cpus: number; memory: string; timeout_minutes: number };
@@ -88,5 +88,5 @@ export function readPrivate(file: string) {
 /** The secrets of one repository. A repository with no file has no secrets. */
 export function readSecrets(repo: string) {
   const file = path.join(paths.config, 'secrets', `${repo.replace('/', '__')}.env`);
-  return statSync(file, { throwIfNoEntry: false }) ? parseEnv(readPrivate(file)) : {};
+  return statSync(file, { throwIfNoEntry: false }) ? Plan.parseEnv(readPrivate(file)) : {};
 }

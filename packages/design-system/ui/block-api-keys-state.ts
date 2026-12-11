@@ -1,13 +1,4 @@
-import {
-  INITIAL_KEYS,
-  KeyEnv,
-  NOW,
-  ApiKey,
-  SCOPES,
-  UNUSED_DAYS,
-  daysSince,
-  sampleToken,
-} from '@repo/design-system/ui/block-api-keys-data';
+import * as BlockApiKeysData from '@repo/design-system/ui/block-api-keys-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -29,10 +20,10 @@ export const blockApiKeysSpec = {
   name: 'DesignSystemBlockApiKeys',
   props: Schema.Struct({ className: Schema.optional(Schema.String) }),
   model: Schema.Struct({
-    keys: Schema.Array(ApiKey),
+    keys: Schema.Array(BlockApiKeysData.ApiKey),
     creating: Schema.Boolean,
     name: Schema.String,
-    env: KeyEnv,
+    env: BlockApiKeysData.KeyEnv,
     scopes: Schema.Array(Schema.String),
     nameError: Schema.Boolean,
     scopeError: Schema.Boolean,
@@ -61,7 +52,7 @@ const DEFAULT_FORM = {
 
 const state = {
   init: definition.init(() => ({
-    keys: INITIAL_KEYS,
+    keys: BlockApiKeysData.INITIAL_KEYS,
     ...DEFAULT_FORM,
     expanded: '',
     revoking: '',
@@ -90,15 +81,15 @@ const state = {
       if (nameError || scopeError) {
         return $.evolve({ nameError, scopeError });
       }
-      const token = sampleToken(m.nextId, 32);
+      const token = BlockApiKeysData.sampleToken(m.nextId, 32);
       const key = {
         id: `k${m.nextId}`,
         name: m.name.trim(),
         env: m.env,
         suffix: token.slice(-4),
-        scopes: SCOPES.map((s) => s.id).filter((id) => m.scopes.includes(id)),
+        scopes: BlockApiKeysData.SCOPES.map((s) => s.id).filter((id) => m.scopes.includes(id)),
         used: null,
-        created: NOW,
+        created: BlockApiKeysData.NOW,
         creator: 'Priya Natarajan',
         calls: 0,
       };
@@ -146,9 +137,9 @@ const blockApiKeysStateRaw = {
 };
 
 /** How a key stands: days since it was used and whether it is a candidate to revoke. */
-export function keyView(key: ApiKey) {
-  const idle = key.used === null ? null : daysSince(key.used);
-  return { idle, stale: idle !== null && idle >= UNUSED_DAYS };
+export function keyView(key: BlockApiKeysData.ApiKey) {
+  const idle = key.used === null ? null : BlockApiKeysData.daysSince(key.used);
+  return { idle, stale: idle !== null && idle >= BlockApiKeysData.UNUSED_DAYS };
 }
 
 type BlockApiKeysStateUpdate = Component.Update<

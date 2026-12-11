@@ -1,11 +1,5 @@
 import type { ScrollFadeListOptions } from '@repo/design-system/ui/scroll-fade-list-options';
-import {
-  SCROLL_FADE_HEIGHT,
-  deriveScrollFadeList,
-  scrollFadeListInit,
-  scrollFadeListMessage,
-  scrollFadeListSpec,
-} from '@repo/design-system/ui/scroll-fade-list-state';
+import * as ScrollFadeListState from '@repo/design-system/ui/scroll-fade-list-state';
 import { scrollFadeList as scrollFadeListStyles } from '@repo/design-system/ui/styles/micro-craft';
 import { microCraftWeb } from '@repo/design-system/ui/web/internal/micro-craft.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -18,7 +12,7 @@ const watchSize = Mount.makeStream(
   'ScrollFadeListSize',
   { args: { count: Schema.Number } },
   (node: unknown, _first, changes) =>
-    Stream.callback<typeof scrollFadeListMessage.Type>((queue) =>
+    Stream.callback<typeof ScrollFadeListState.scrollFadeListMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -28,7 +22,10 @@ const watchSize = Mount.makeStream(
           frame = 0;
           Queue.offerUnsafe(
             queue,
-            scrollFadeListMessage.Resized({ content: node.scrollHeight, view: node.clientHeight }),
+            ScrollFadeListState.scrollFadeListMessage.Resized({
+              content: node.scrollHeight,
+              view: node.clientHeight,
+            }),
           );
         };
         const schedule = () => {
@@ -53,21 +50,23 @@ const watchSize = Mount.makeStream(
     ),
 );
 
-const ScrollFadeListControl = Html.component(scrollFadeListSpec).make({
-  init: () => scrollFadeListInit(),
+const ScrollFadeListControl = Html.component(ScrollFadeListState.scrollFadeListSpec).make({
+  init: () => ScrollFadeListState.scrollFadeListInit(),
   update: {
     Scrolled: ($, { top, content, view }) => $.evolve({ top, content, view }),
     Resized: ($, { content, view }) =>
       content === $.model.content && view === $.model.view ? $.model : $.evolve({ content, view }),
   },
   parts: (p, model) => ({
-    ...deriveScrollFadeList(p.props, model),
+    ...ScrollFadeListState.deriveScrollFadeList(p.props, model),
     viewport: p.part('div', (div, count: number) =>
-      div
-        .onMount(watchSize({ count }))
-        .on('scroll', ({ top }) =>
-          scrollFadeListMessage.Scrolled({ top, content: model.content, view: model.view }),
-        ),
+      div.onMount(watchSize({ count })).on('scroll', ({ top }) =>
+        ScrollFadeListState.scrollFadeListMessage.Scrolled({
+          top,
+          content: model.content,
+          view: model.view,
+        }),
+      ),
     ),
   }),
 });
@@ -75,7 +74,7 @@ const ScrollFadeListControl = Html.component(scrollFadeListSpec).make({
 export function scrollFadeList<M>(h: Html.H<M>, options: ScrollFadeListOptions) {
   return ScrollFadeListControl(h, {
     key: options.key,
-    props: { fadeHeight: options.fadeHeight ?? SCROLL_FADE_HEIGHT },
+    props: { fadeHeight: options.fadeHeight ?? ScrollFadeListState.SCROLL_FADE_HEIGHT },
     view: (parts) =>
       h.div
         .attr('data-slot', 'scroll-fade-list')

@@ -2,10 +2,7 @@ import { color, radius, space, text } from '@repo/design-system/ui/tokens.stylex
 import { ixIconMorph } from '@repo/design-system/ui/web/ix-icon-morph';
 import { ixStreamingText } from '@repo/design-system/ui/web/ix-streaming-text';
 import { ixTextReveal } from '@repo/design-system/ui/web/ix-text-reveal';
-import {
-  ixTypingIndicator,
-  ixTypingPresence,
-} from '@repo/design-system/ui/web/ix-typing-indicator';
+import * as IxTypingIndicator from '@repo/design-system/ui/web/ix-typing-indicator';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -144,7 +141,7 @@ function textRevealDemo<M>(h: Html.H<M>) {
 }
 
 function typingIndicatorDemo<M>(h: Html.H<M>) {
-  return ixTypingPresence(h, {
+  return IxTypingIndicator.ixTypingPresence(h, {
     key: 'presence',
     view: (api) =>
       h.div.class(stylex.props(layout.stack).className).children(
@@ -152,7 +149,7 @@ function typingIndicatorDemo<M>(h: Html.H<M>) {
           .key('slot')
           .class(stylex.props(layout.slot).className)
           .children(
-            ixTypingIndicator(h, {
+            IxTypingIndicator.ixTypingIndicator(h, {
               key: 'typing',
               typists: api.typists,
               sending: api.sending,

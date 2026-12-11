@@ -1,4 +1,4 @@
-import { ClipboardWriter, DeviceClipboard } from '@repo/design-system/ui/copy-state';
+import * as CopyState from '@repo/design-system/ui/copy-state';
 import type { CodeLine, CodeTone } from '@repo/design-system/ui/streaming-code-options';
 import { Effect, Schema, Stream } from 'effect';
 import { Command, Subscription, UiSchema } from 'effect/ui';
@@ -74,7 +74,7 @@ export const StreamingCodeProps = Schema.Struct({
   loop: Schema.Boolean,
   autoplay: Schema.Boolean,
   reducedMotion: Schema.Boolean,
-  writeText: Schema.optional(ClipboardWriter),
+  writeText: Schema.optional(CopyState.ClipboardWriter),
   className: Schema.optional(Schema.String),
 });
 export type StreamingCodeProp = typeof StreamingCodeProps.Type;
@@ -131,9 +131,9 @@ export const nextCount = (count: number, total: number) => (count >= total ? 0 :
 
 export const writeCode = Command.make(
   'StreamingCodeWrite',
-  { args: { value: Schema.String, writeText: Schema.optional(ClipboardWriter) } },
+  { args: { value: Schema.String, writeText: Schema.optional(CopyState.ClipboardWriter) } },
   ({ value, writeText }) =>
-    DeviceClipboard.pipe(
+    CopyState.DeviceClipboard.pipe(
       Effect.flatMap((platform) => Effect.tryPromise(() => (writeText ?? platform)(value))),
       Effect.match({
         onFailure: () => StreamingCodeMessage.CopyFailed(),

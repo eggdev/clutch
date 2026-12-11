@@ -1,18 +1,7 @@
-import {
-  fileDiffIcon,
-  fileDiffIconSize,
-  fileDiffIconStroke,
-} from '@repo/design-system/ui/file-diff-icon';
-import { diffSign, diffStats } from '@repo/design-system/ui/file-diff-options';
+import * as FileDiffIcon from '@repo/design-system/ui/file-diff-icon';
+import * as UiFileDiffOptions from '@repo/design-system/ui/file-diff-options';
 import type { FileDiffOptions, FileDiffRow } from '@repo/design-system/ui/file-diff-options';
-import {
-  FileMessage,
-  fileProps,
-  fileSpec,
-  fileState,
-  modes,
-  splitRows,
-} from '@repo/design-system/ui/file-diff-state';
+import * as FileDiffState from '@repo/design-system/ui/file-diff-state';
 import { fileDiff as fileDiffStyles } from '@repo/design-system/ui/styles/file-diff';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { fileDiffWeb } from '@repo/design-system/ui/web/internal/file-diff.stylex';
@@ -29,12 +18,12 @@ const activate =
     key === 'Enter' || key === ' ' ? message : undefined;
 
 /** A unified or split diff of one file: a header with mode controls and +/- counts, then selectable lines. */
-const Control = Html.component(fileSpec).make({
-  ...fileState,
+const Control = Html.component(FileDiffState.fileSpec).make({
+  ...FileDiffState.fileState,
   view: (h, model) => {
     const options = h.props;
     const { rows } = options;
-    const { added, removed } = diffStats(rows);
+    const { added, removed } = UiFileDiffOptions.diffStats(rows);
 
     const half = (row: FileDiffRow | undefined, side: 'old' | 'cur') => {
       const add = row?.type === 'add';
@@ -74,7 +63,7 @@ const Control = Html.component(fileSpec).make({
                   add && fileDiffStyles.addText,
                 ),
               )
-              .children(diffSign(row.type)),
+              .children(UiFileDiffOptions.diffSign(row.type)),
           row &&
             h.code
               .class(
@@ -92,15 +81,15 @@ const Control = Html.component(fileSpec).make({
       h.div.class(cls(fileDiffStyles.header)).children(
         h.span.class(cls(fileDiffStyles.fileWrap)).children(
           icon(h, {
-            icon: fileDiffIcon,
-            size: fileDiffIconSize,
-            strokeWidth: fileDiffIconStroke,
+            icon: FileDiffIcon.fileDiffIcon,
+            size: FileDiffIcon.fileDiffIconSize,
+            strokeWidth: FileDiffIcon.fileDiffIconStroke,
             className: cls(fileDiffStyles.icon),
           }),
           h.span.class(cls(fileDiffStyles.file)).children(options.file),
         ),
         h.div.class(cls(fileDiffStyles.controls)).children(
-          modes.map((mode) =>
+          FileDiffState.modes.map((mode) =>
             h.button
               .key(mode)
               .attrs({ type: 'button', 'aria-pressed': model.mode === mode ? 'true' : 'false' })
@@ -111,7 +100,7 @@ const Control = Html.component(fileSpec).make({
                   model.mode === mode && fileDiffStyles.active,
                 ),
               )
-              .on('click', FileMessage.Select({ mode }))
+              .on('click', FileDiffState.FileMessage.Select({ mode }))
               .children(h.props.labels[mode]),
           ),
         ),
@@ -142,7 +131,7 @@ const Control = Html.component(fileSpec).make({
                     )
                     .children(h.props.labels.after),
                 ),
-              ...splitRows(rows).map(({ before, after }, index) => {
+              ...FileDiffState.splitRows(rows).map(({ before, after }, index) => {
                 const selected = model.selectedIndex === index;
                 return h.div
                   .key(`s-${index}`)
@@ -159,8 +148,8 @@ const Control = Html.component(fileSpec).make({
                       selected && fileDiffStyles.selectedRow,
                     ),
                   )
-                  .on('click', FileMessage.SelectRow({ index }))
-                  .on('keydown', activate(FileMessage.SelectRow({ index })), {
+                  .on('click', FileDiffState.FileMessage.SelectRow({ index }))
+                  .on('keydown', activate(FileDiffState.FileMessage.SelectRow({ index })), {
                     preventDefault: true,
                   })
                   .children(half(before, 'old'), half(after, 'cur'));
@@ -195,8 +184,8 @@ const Control = Html.component(fileSpec).make({
                       selected && fileDiffStyles.selectedRow,
                     ),
                   )
-                  .on('click', FileMessage.SelectRow({ index }))
-                  .on('keydown', activate(FileMessage.SelectRow({ index })), {
+                  .on('click', FileDiffState.FileMessage.SelectRow({ index }))
+                  .on('keydown', activate(FileDiffState.FileMessage.SelectRow({ index })), {
                     preventDefault: true,
                   })
                   .children(
@@ -227,7 +216,7 @@ const Control = Html.component(fileSpec).make({
                           del && fileDiffStyles.delText,
                         ),
                       )
-                      .children(diffSign(row.type)),
+                      .children(UiFileDiffOptions.diffSign(row.type)),
                     h.code
                       .class(
                         cls(
@@ -247,7 +236,7 @@ const Control = Html.component(fileSpec).make({
 export function fileDiff<M>(h: Html.H<M>, options: FileDiffOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: fileProps(options),
+    props: FileDiffState.fileProps(options),
     onEmit: { LineSelected: ({ index }) => options.onLineSelect?.(index) },
   });
 }

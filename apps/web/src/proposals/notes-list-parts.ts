@@ -3,15 +3,7 @@
  * Development only: see docs/design/proposals/notes-list.md.
  */
 import { button } from '@repo/design-system/ui/web/button';
-import {
-  sidebar,
-  sidebarContent,
-  sidebarGroup,
-  sidebarGroupLabel,
-  sidebarHeader,
-  sidebarItem,
-  sidebarTitle,
-} from '@repo/design-system/ui/web/sidebar';
+import * as WebSidebar from '@repo/design-system/ui/web/sidebar';
 import { UiSchema } from 'effect/ui';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
@@ -122,35 +114,36 @@ export function shell(h: ProposalH, width: Width, section: string, screen: Conte
   if (width === 'phone') {
     return h.div.class('flex min-h-180 flex-col bg-bg text-fg').children(body);
   }
-  return h.div
-    .class('flex min-h-160 bg-bg text-fg')
-    .children(
-      h.div
-        .class('w-60 shrink-0')
-        .children(
-          sidebar(h).children(
-            sidebarHeader(h).children(
+  return h.div.class('flex min-h-160 bg-bg text-fg').children(
+    h.div.class('w-60 shrink-0').children(
+      WebSidebar.sidebar(h).children(
+        WebSidebar.sidebarHeader(h).children(
+          h.span
+            .class('flex items-center gap-2.5 text-fg')
+            .children(
               h.span
-                .class('flex items-center gap-2.5 text-fg')
-                .children(
-                  h.span
-                    .attr('aria-hidden', 'true')
-                    .class('inline-block size-2.5 rounded-pill bg-accent'),
-                  sidebarTitle(h).children('Clutch'),
-                ),
+                .attr('aria-hidden', 'true')
+                .class('inline-block size-2.5 rounded-pill bg-accent'),
+              WebSidebar.sidebarTitle(h).children('Clutch'),
             ),
-            sidebarContent(h).children(
-              sidebarGroup(h).children(
-                sidebarGroupLabel(h).children('Workspace'),
-                sidebarItem(h, { icon: HomeIcon, label: 'Overview', active: true, onPress: press }),
-              ),
-              sidebarGroup(h, { spaced: true }).children(
-                sidebarGroupLabel(h).children('System'),
-                sidebarItem(h, { icon: LayoutGrid, label: 'Gallery', onPress: press }),
-              ),
-            ),
+        ),
+        WebSidebar.sidebarContent(h).children(
+          WebSidebar.sidebarGroup(h).children(
+            WebSidebar.sidebarGroupLabel(h).children('Workspace'),
+            WebSidebar.sidebarItem(h, {
+              icon: HomeIcon,
+              label: 'Overview',
+              active: true,
+              onPress: press,
+            }),
+          ),
+          WebSidebar.sidebarGroup(h, { spaced: true }).children(
+            WebSidebar.sidebarGroupLabel(h).children('System'),
+            WebSidebar.sidebarItem(h, { icon: LayoutGrid, label: 'Gallery', onPress: press }),
           ),
         ),
-      body,
-    );
+      ),
+    ),
+    body,
+  );
 }

@@ -1,17 +1,17 @@
-import { toneColors, tokenize } from '@repo/design-system/ui/agent-kit';
-import { SUGGESTIONS } from '@repo/design-system/ui/block-agent-builder-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAgentBuilderData from '@repo/design-system/ui/block-agent-builder-data';
 import type { Live, Msg } from '@repo/design-system/ui/block-agent-builder-data';
-import { BuilderMessage as Message } from '@repo/design-system/ui/block-agent-builder-state';
+import * as BlockAgentBuilderState from '@repo/design-system/ui/block-agent-builder-state';
 import type { BuilderModel } from '@repo/design-system/ui/block-agent-builder-state';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon } from '@repo/design-system/ui/native/icon';
-import { iconButton, stopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
+import * as InternalAgentKit from '@repo/design-system/ui/native/internal/agent-kit';
 import { blockAgentBuilder } from '@repo/design-system/ui/native/styles/block-agent-builder';
 import { textField } from '@repo/design-system/ui/native/styles/text-field';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowUp, Check, LoaderCircle, Sparkles } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockAgentBuilderState.BuilderMessage.Type>;
 type Style = Parameters<H['input']['style']>[0];
 
 /** A text field on the design system's field style, with the block's size. */
@@ -40,7 +40,7 @@ const toolChip = (h: H, tool: string, done: boolean) => {
     .style(s.toolChip.view)
     .children(
       done
-        ? icon(h, { icon: Check, size: 12, color: toneColors.green.solid })
+        ? icon(h, { icon: Check, size: 12, color: AgentKit.toneColors.green.solid })
         : icon(h, { icon: LoaderCircle, size: 12, color: theme.fgMuted }),
       h.text.style(s.toolChip.text).children(done ? `Used ${tool}` : `Using ${tool}`),
     );
@@ -95,7 +95,7 @@ const liveBubble = (h: H, live: Live) => {
               .children(
                 h.text
                   .style(s.reply.text)
-                  .children(tokenize(live.text).slice(0, live.shown).join('')),
+                  .children(AgentKit.tokenize(live.text).slice(0, live.shown).join('')),
               ),
           ),
     );
@@ -111,15 +111,15 @@ const empty = (h: H, name: string) => {
       h.text
         .style(s.emptyText.text)
         .children(`Ask ${name} what a patient would ask. It answers with the tools that are on.`),
-      h.view
-        .style(s.suggestions.view)
-        .children(
-          SUGGESTIONS.map((q) =>
-            button(h, { variant: 'outline', onPress: Message.Ask({ value: q }), label: q }).key(
-              `suggest-${q}`,
-            ),
-          ),
+      h.view.style(s.suggestions.view).children(
+        BlockAgentBuilderData.SUGGESTIONS.map((q) =>
+          button(h, {
+            variant: 'outline',
+            onPress: BlockAgentBuilderState.BuilderMessage.Ask({ value: q }),
+            label: q,
+          }).key(`suggest-${q}`),
         ),
+      ),
     );
 };
 
@@ -150,26 +150,28 @@ export const chat = (h: H, model: BuilderModel) => {
           .prop('returnKeyType', 'send')
           .prop('submitBehavior', 'submit')
           .value(model.draft)
-          .on('input', ({ value }: { readonly value: string }) => Message.Draft({ value }))
-          .on('submit', () => Message.Ask({ value: model.draft })),
+          .on('input', ({ value }: { readonly value: string }) =>
+            BlockAgentBuilderState.BuilderMessage.Draft({ value }),
+          )
+          .on('submit', () => BlockAgentBuilderState.BuilderMessage.Ask({ value: model.draft })),
         live === null
-          ? iconButton(h, {
+          ? InternalAgentKit.iconButton(h, {
               variant: 'primary',
               px: 10,
               label: 'Send',
               disabled: model.draft.trim() === '',
-              onPress: Message.Ask({ value: model.draft }),
+              onPress: BlockAgentBuilderState.BuilderMessage.Ask({ value: model.draft }),
             })
               .key('send')
               .children(icon(h, { icon: ArrowUp, size: 16, color: theme.onAccent }))
-          : iconButton(h, {
+          : InternalAgentKit.iconButton(h, {
               variant: 'outline',
               px: 10,
               label: 'Stop the answer',
-              onPress: Message.Stop(),
+              onPress: BlockAgentBuilderState.BuilderMessage.Stop(),
             })
               .key('send')
-              .children(stopGlyph(h, theme.fg, 12)),
+              .children(InternalAgentKit.stopGlyph(h, theme.fg, 12)),
       ),
     );
 };

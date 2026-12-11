@@ -3,9 +3,9 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { findBase } from '@tools/check-base';
+import * as CheckBase from '@tools/check-base';
 import { checkMigrations } from '@tools/check-migrations';
-import { starterAt } from '@tools/kickoff-strip';
+import * as KickoffStrip from '@tools/kickoff-strip';
 
 function git(root: string, ...args: string[]) {
   const run = Bun.spawnSync(['git', '-C', root, ...args]);
@@ -42,13 +42,13 @@ test('a merged migration cannot change, move or go away, and a new one or the jo
     await write(root, 'packages/a/src/index.ts', 'export const a = 1;');
     git(root, 'add', '-A');
 
-    expect(checkMigrations(root, findBase(root))).toEqual([
+    expect(checkMigrations(root, CheckBase.findBase(root))).toEqual([
       'packages/a/migrations/0001.sql is changed. It reached main, so it never changes.',
       'packages/a/migrations/0002.sql is deleted. It reached main, so it never changes.',
       'packages/a/migrations/0003.sql is renamed to packages/a/migrations/0003-c.sql. It reached main, so it never changes.',
     ]);
-    expect(() => findBase(root, 'not-a-commit')).toThrow('CHECK_BASE is not-a-commit');
-    expect(findBase(root, '0000000000000000000000000000000000000000')).toBeNull();
+    expect(() => CheckBase.findBase(root, 'not-a-commit')).toThrow('CHECK_BASE is not-a-commit');
+    expect(CheckBase.findBase(root, '0000000000000000000000000000000000000000')).toBeNull();
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -58,7 +58,7 @@ test('a repository with no origin/main has no merged migrations', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'migrations-'));
   try {
     git(root, 'init', '-q', '-b', 'main');
-    expect(findBase(root)).toBeNull();
+    expect(CheckBase.findBase(root)).toBeNull();
     expect(checkMigrations(root, null)).toEqual([]);
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -80,9 +80,9 @@ test("against the template's starter, a migration may go away but not change", a
     git(root, 'rm', '-q', 'packages/notes/migrations/0001.sql');
     await write(root, 'packages/access/migrations/0001.sql', 'create table spaces2;');
     git(root, 'add', '-A');
-    const base = findBase(root);
+    const base = CheckBase.findBase(root);
 
-    expect(await starterAt(root, base ?? '')).toBe(true);
+    expect(await KickoffStrip.starterAt(root, base ?? '')).toBe(true);
     expect(checkMigrations(root, base, true)).toEqual([
       'packages/access/migrations/0001.sql is changed. It reached main, so it never changes.',
     ]);

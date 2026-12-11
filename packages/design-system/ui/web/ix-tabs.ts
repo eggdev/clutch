@@ -1,5 +1,5 @@
 import type { IxTabsOptions } from '@repo/design-system/ui/ix-tabs-options';
-import { ixTabsMessage, ixTabsSpec, ixTabsState } from '@repo/design-system/ui/ix-tabs-state';
+import * as IxTabsState from '@repo/design-system/ui/ix-tabs-state';
 import { ixTabs as styles } from '@repo/design-system/ui/styles/ix-tabs';
 import { ixNavOverlaysWeb as web } from '@repo/design-system/ui/web/internal/ix-nav-overlays.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -64,8 +64,8 @@ function tabStateStyle(disabled: boolean, selected: boolean) {
   return selected ? styles.tabSelected : styles.tabIdle;
 }
 
-const Control = Html.component(ixTabsSpec).make({
-  ...ixTabsState,
+const Control = Html.component(IxTabsState.ixTabsSpec).make({
+  ...IxTabsState.ixTabsState,
   parts: (p, model) => {
     const value = p.props.value ?? model.internal;
     return {
@@ -83,7 +83,7 @@ const Control = Html.component(ixTabsSpec).make({
       ),
       tab: p.part('button', (button, index: number) =>
         button
-          .on('click', ixTabsMessage.Selected({ index }))
+          .on('click', IxTabsState.ixTabsMessage.Selected({ index }))
           .on(
             'keydown',
             ({ key }) =>
@@ -93,7 +93,7 @@ const Control = Html.component(ixTabsSpec).make({
               key === 'End' ||
               key === 'Enter' ||
               key === ' '
-                ? ixTabsMessage.PressedKey({ index, key })
+                ? IxTabsState.ixTabsMessage.PressedKey({ index, key })
                 : undefined,
             { preventDefault: true },
           ),

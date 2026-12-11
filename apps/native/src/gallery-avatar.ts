@@ -1,4 +1,4 @@
-import { galleryAvatarImage, brokenAvatarImage } from '@repo/application/ui/gallery-avatars';
+import * as GalleryAvatars from '@repo/application/ui/gallery-avatars';
 import { avatar } from '@repo/design-system/ui/native/avatar';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -8,13 +8,13 @@ export function galleryAvatar<M>(h: ThemedH<M>) {
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 16 }).children(
         avatar(h, {
           key: 'loaded',
-          src: galleryAvatarImage,
+          src: GalleryAvatars.galleryAvatarImage,
           view: (a) =>
             a.root().children(a.image({ alt: 'Ada Lovelace' }), a.fallback()?.children('AL')),
         }),
         avatar(h, {
           key: 'broken',
-          src: brokenAvatarImage,
+          src: GalleryAvatars.brokenAvatarImage,
           view: (a) =>
             a.root().children(a.image({ alt: 'Grace Hopper' }), a.fallback()?.children('GH')),
         }),

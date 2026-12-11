@@ -1,16 +1,12 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  sampleKanbanColumns,
-  sampleKanbanEmptyColumns,
-  sampleKanbanLongColumns,
-} from '@repo/design-system/fixtures/kanban';
+import * as Kanban from '@repo/design-system/fixtures/kanban';
 import type { SampleTask } from '@repo/design-system/fixtures/kanban';
 import type { KanbanOptions } from '@repo/design-system/ui/kanban-options';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { kanban } from '@repo/design-system/ui/native/kanban';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { muted, small } from '@repo/design-system/ui/native/typography';
+import * as Typography from '@repo/design-system/ui/native/typography';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -33,21 +29,23 @@ const taskRow = <M>(h: ThemedH<M>, task: SampleTask) =>
     .style({
       flexDirection: 'row',
       justifyContent: 'space-between',
-      gap: nativeMetrics.spacing * 2,
+      gap: NativeTokens.nativeMetrics.spacing * 2,
     })
     .children(
-      h.view.style({ flexShrink: 1, flexGrow: 1 }).children(small(h).children(task.title)),
-      muted(h).children(task.tag),
+      h.view
+        .style({ flexShrink: 1, flexGrow: 1 })
+        .children(Typography.small(h).children(task.title)),
+      Typography.muted(h).children(task.tag),
     );
 
 /** The caller side of the board: it stores each move, and Retry clears the error. */
 const NativeKanbanDemo = Native.component({
   name: 'NativeGalleryKanbanDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ columns: Schema.Array(ColumnSchema), failed: Schema.Boolean }),
   message: KanbanDemoMessage,
 }).make({
-  init: () => ({ columns: sampleKanbanColumns, failed: true }),
+  init: () => ({ columns: Kanban.sampleKanbanColumns, failed: true }),
   update: {
     Moved: ($, { columns }) => $.evolve({ columns }),
     Retried: ($) => $.evolve({ failed: false }),
@@ -92,8 +90,11 @@ const NativeKanbanDemo = Native.component({
           : board('gallery-kanban-retried'),
       },
       { label: 'A move in flight', view: board('gallery-kanban-pending', { pending: ['t4'] }) },
-      { label: 'Empty', view: board('gallery-kanban-empty', {}, sampleKanbanEmptyColumns) },
-      { label: 'Long text', view: board('gallery-kanban-long', {}, sampleKanbanLongColumns) },
+      { label: 'Empty', view: board('gallery-kanban-empty', {}, Kanban.sampleKanbanEmptyColumns) },
+      {
+        label: 'Long text',
+        view: board('gallery-kanban-long', {}, Kanban.sampleKanbanLongColumns),
+      },
     ]);
   },
 });

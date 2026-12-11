@@ -1,6 +1,6 @@
-import { plural } from '@repo/design-system/ui/agent-kit';
-import { MARK, STYLES } from '@repo/design-system/ui/block-ai-inline-edit-data';
-import { InlineEditMessage as Message } from '@repo/design-system/ui/block-ai-inline-edit-state';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAiInlineEditData from '@repo/design-system/ui/block-ai-inline-edit-data';
+import * as BlockAiInlineEditState from '@repo/design-system/ui/block-ai-inline-edit-state';
 import type {
   InlineEditModel,
   InlineEditView,
@@ -8,13 +8,13 @@ import type {
 import { blockAiInlineEdit as styles } from '@repo/design-system/ui/styles/block-ai-inline-edit';
 import { textField } from '@repo/design-system/ui/styles/text-field';
 import { icon } from '@repo/design-system/ui/web/icon';
-import { stopGlyph, agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
+import * as InternalAgentKit from '@repo/design-system/ui/web/internal/agent-kit';
 import { blockAiInlineEditWeb as web } from '@repo/design-system/ui/web/internal/block-ai-inline-edit.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { Check, Sparkles, Undo2, X } from 'lucide';
 
-type H = Html.H<typeof Message.Type>;
+type H = Html.H<typeof BlockAiInlineEditState.InlineEditMessage.Type>;
 
 /** A text field on the design system's field style, drawn on the page color. */
 export const field = (h: H, ...extra: ReadonlyArray<stylex.StyleXStyles>) =>
@@ -22,12 +22,12 @@ export const field = (h: H, ...extra: ReadonlyArray<stylex.StyleXStyles>) =>
 
 /** The prompt that opens under the selection: a field, and a list of rewrite styles. */
 export const prompt = (h: H, model: InlineEditModel, v: InlineEditView) => {
-  const what = `Ask for a change to ${plural(v.hi - v.lo + 1, 'sentence')}`;
+  const what = `Ask for a change to ${AgentKit.plural(v.hi - v.lo + 1, 'sentence')}`;
   return h.div
     .key('panel-prompt')
-    .class(css(styles.panel))
+    .class(InternalAgentKit.css(styles.panel))
     .children(
-      h.div.class(css(styles.promptRow)).children(
+      h.div.class(InternalAgentKit.css(styles.promptRow)).children(
         icon(h, { icon: Sparkles, size: 16, color: 'var(--accent)' }),
         field(h, styles.promptField, web.fieldCard)
           .attr('aria-label', what)
@@ -35,30 +35,32 @@ export const prompt = (h: H, model: InlineEditModel, v: InlineEditView) => {
           .attr('autocomplete', 'off')
           .attr('data-focus', 'prompt')
           .value(model.instruction)
-          .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value }))
+          .on('input', ({ value }: { readonly value: string }) =>
+            BlockAiInlineEditState.InlineEditMessage.Typed({ value }),
+          )
           .on(
             'keydown',
             ({ key }: { readonly key: string }) =>
-              key === 'Enter' ? Message.Submitted() : undefined,
+              key === 'Enter' ? BlockAiInlineEditState.InlineEditMessage.Submitted() : undefined,
             {
               preventDefault: false,
             },
           ),
-        agentButton(h, { variant: 'ghost', height: 8, square: true })
+        InternalAgentKit.agentButton(h, { variant: 'ghost', height: 8, square: true })
           .attr('aria-label', 'Close the prompt')
-          .on('click', Message.Closed())
+          .on('click', BlockAiInlineEditState.InlineEditMessage.Closed())
           .children(icon(h, { icon: X, size: 16 })),
       ),
-      h.ul.class(css(styles.styles, web.plain)).children(
-        STYLES.map((s, i) =>
+      h.ul.class(InternalAgentKit.css(styles.styles, web.plain)).children(
+        BlockAiInlineEditData.STYLES.map((s, i) =>
           h.li.key(`style-${i}`).children(
             h.button
               .attr('type', 'button')
-              .class(css(styles.styleButton, web.styleButton))
-              .on('click', Message.Chose({ style: i }))
+              .class(InternalAgentKit.css(styles.styleButton, web.styleButton))
+              .on('click', BlockAiInlineEditState.InlineEditMessage.Chose({ style: i }))
               .children(
                 h.span.children(s.name),
-                h.span.class(css(styles.styleHint)).children(s.hint),
+                h.span.class(InternalAgentKit.css(styles.styleHint)).children(s.hint),
               ),
           ),
         ),
@@ -72,32 +74,37 @@ export const bar = (h: H, model: InlineEditModel, v: InlineEditView) => {
   if (review !== null) {
     return h.div
       .key('panel-review')
-      .class(css(styles.bar))
+      .class(InternalAgentKit.css(styles.bar))
       .children(
         h.p
-          .class(css(styles.barText))
+          .class(InternalAgentKit.css(styles.barText))
           .children(
             v.streaming
-              ? `Rewriting ${plural(review.indices.length, 'sentence')}`
+              ? `Rewriting ${AgentKit.plural(review.indices.length, 'sentence')}`
               : 'Accept or reject each change, or all at once',
           ),
-        h.div.class(css(styles.barButtons)).children(
+        h.div.class(InternalAgentKit.css(styles.barButtons)).children(
           v.streaming
-            ? agentButton(h, { variant: 'outline', height: 8, pad: 3, ink: true })
-                .on('click', Message.Stopped())
-                .children(stopGlyph(h), 'Stop')
+            ? InternalAgentKit.agentButton(h, { variant: 'outline', height: 8, pad: 3, ink: true })
+                .on('click', BlockAiInlineEditState.InlineEditMessage.Stopped())
+                .children(InternalAgentKit.stopGlyph(h), 'Stop')
             : [
-                agentButton(h, { variant: 'outline', height: 8, pad: 3, ink: true })
+                InternalAgentKit.agentButton(h, {
+                  variant: 'outline',
+                  height: 8,
+                  pad: 3,
+                  ink: true,
+                })
                   .key('discard')
-                  .on('click', Message.Discarded())
+                  .on('click', BlockAiInlineEditState.InlineEditMessage.Discarded())
                   .children(icon(h, { icon: X, size: 14 }), 'Discard'),
-                agentButton(h, { variant: 'primary', height: 8, pad: 3 })
+                InternalAgentKit.agentButton(h, { variant: 'primary', height: 8, pad: 3 })
                   .key('accept-all')
                   .attr(
                     'aria-label',
                     v.pending > 1 ? `Accept all ${v.pending} changes` : 'Accept the change',
                   )
-                  .on('click', Message.AcceptedAll())
+                  .on('click', BlockAiInlineEditState.InlineEditMessage.AcceptedAll())
                   .children(icon(h, { icon: Check, size: 14 }), 'Accept all'),
               ],
         ),
@@ -108,18 +115,21 @@ export const bar = (h: H, model: InlineEditModel, v: InlineEditView) => {
   }
   return h.div
     .key('panel-summary')
-    .class(css(styles.bar))
+    .class(InternalAgentKit.css(styles.bar))
     .children(
       h.p
-        .class(css(styles.barText, styles.barTextOn))
-        .children(icon(h, { icon: Check, size: 16, color: MARK.done }), model.summary),
-      h.div.class(css(styles.barButtons)).children(
-        agentButton(h, { variant: 'ghost', height: 8, pad: 3, ink: true })
-          .on('click', Message.Undone())
+        .class(InternalAgentKit.css(styles.barText, styles.barTextOn))
+        .children(
+          icon(h, { icon: Check, size: 16, color: BlockAiInlineEditData.MARK.done }),
+          model.summary,
+        ),
+      h.div.class(InternalAgentKit.css(styles.barButtons)).children(
+        InternalAgentKit.agentButton(h, { variant: 'ghost', height: 8, pad: 3, ink: true })
+          .on('click', BlockAiInlineEditState.InlineEditMessage.Undone())
           .children(icon(h, { icon: Undo2, size: 14 }), 'Undo'),
-        agentButton(h, { variant: 'ghost', height: 8, square: true })
+        InternalAgentKit.agentButton(h, { variant: 'ghost', height: 8, square: true })
           .attr('aria-label', 'Dismiss')
-          .on('click', Message.Dismissed())
+          .on('click', BlockAiInlineEditState.InlineEditMessage.Dismissed())
           .children(icon(h, { icon: X, size: 16 })),
       ),
     );

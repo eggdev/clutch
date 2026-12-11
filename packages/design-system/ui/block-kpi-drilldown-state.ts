@@ -1,10 +1,4 @@
-import {
-  blockStatusProps,
-  count,
-  percent,
-  statusProps,
-  withLabels,
-} from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import { kpiDrilldownLabels } from '@repo/design-system/ui/block-kpi-drilldown-options';
 import type {
   BlockKpiDrilldownOptions,
@@ -60,7 +54,7 @@ export const blockKpiDrilldownSpec = {
     breakdownTitle: Schema.String,
     breakdownLabel: Schema.String,
     breakdownTotalLabel: Schema.String,
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: Schema.Struct({
     range: Schema.String,
@@ -112,7 +106,7 @@ export const blockKpiDrilldownProps = <M>(options: BlockKpiDrilldownOptions<M>):
   breakdownTitle: options.breakdownTitle,
   breakdownLabel: options.breakdownLabel,
   breakdownTotalLabel: options.breakdownTotalLabel,
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -163,9 +157,9 @@ export type Delta = {
 
 /** The tiles, the open metric's chart and table, and the words they print. */
 export function blockKpiDrilldownView(props: Props, model: BlockKpiDrilldownModel) {
-  const labels = withLabels(kpiDrilldownLabels, props.labels);
-  const int = count(props.locale);
-  const pct = percent(props.locale);
+  const labels = BlockAnalytics.withLabels(kpiDrilldownLabels, props.labels);
+  const int = BlockAnalytics.count(props.locale);
+  const pct = BlockAnalytics.percent(props.locale);
   const longDay = new Intl.DateTimeFormat(props.locale, {
     weekday: 'long',
     month: 'short',

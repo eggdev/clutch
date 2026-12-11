@@ -1,6 +1,6 @@
 import type { LineChartOptions } from '@repo/design-system/ui/cartesian-chart-options';
-import { lineChartProps } from '@repo/design-system/ui/cartesian-traces';
-import { prefersReducedMotion } from '@repo/design-system/ui/web/internal/chart-observe';
+import * as CartesianTraces from '@repo/design-system/ui/cartesian-traces';
+import * as ChartObserve from '@repo/design-system/ui/web/internal/chart-observe';
 import { traceChart } from '@repo/design-system/ui/web/internal/trace-chart';
 import type { Html } from 'effect/ui/html';
 
@@ -10,5 +10,10 @@ import type { Html } from 'effect/ui/html';
  * period; the chart draws its loading, error and empty states.
  */
 export function lineChart<M>(h: Html.H<M>, options: LineChartOptions<M>) {
-  return traceChart(h, options, lineChartProps(options, prefersReducedMotion()), 'Line chart');
+  return traceChart(
+    h,
+    options,
+    CartesianTraces.lineChartProps(options, ChartObserve.prefersReducedMotion()),
+    'Line chart',
+  );
 }

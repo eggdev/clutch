@@ -1,10 +1,10 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { emitNativeStyles } from '@tools/native-styles';
+import * as NativeStyles from '@tools/native-styles';
 import type { Namespaces, NativeValues, StyleModule } from '@tools/native-styles';
 import { styleTokenProblems } from '@tools/style-tokens';
-import { themeRoles } from '@tools/theme-roles';
+import * as ThemeRoles from '@tools/theme-roles';
 import { Option, Predicate } from 'effect';
 
 /**
@@ -276,10 +276,14 @@ const generated = new Map<string, string>([
     JSON.stringify({
       generated:
         'By tools/design-tokens.ts from theme.css. Run `bun run tokens` after changing it.',
-      ...themeRoles(source, [...themeBlock('@theme inline'), ...themeBlock('@theme static')], {
-        palette: sharedPalette,
-        metrics: nativeMetrics,
-      }),
+      ...ThemeRoles.themeRoles(
+        source,
+        [...themeBlock('@theme inline'), ...themeBlock('@theme static')],
+        {
+          palette: sharedPalette,
+          metrics: nativeMetrics,
+        },
+      ),
     }),
   ],
 ]);
@@ -358,7 +362,10 @@ for (const file of only ? styleFiles.filter((name) => only.has(name)) : styleFil
       themeVariables,
     ),
   );
-  generated.set(path.join(nativeStylesDir, file), emitNativeStyles(relative, loaded, values));
+  generated.set(
+    path.join(nativeStylesDir, file),
+    NativeStyles.emitNativeStyles(relative, loaded, values),
+  );
 }
 if (tokenProblems.length > 0) {
   throw new Error(

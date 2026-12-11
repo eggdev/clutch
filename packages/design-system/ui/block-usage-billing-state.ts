@@ -1,15 +1,4 @@
-import {
-  BILLING_ALERT_COLORS,
-  BILLING_BUDGET,
-  BILLING_BUDGET_COLOR,
-  BILLING_PLANS,
-  BILLING_PROJECTED,
-  BILLING_RATE,
-  BILLING_SPENT,
-  MAX_ALERTS,
-  billingMeters,
-  fmtUsd0,
-} from '@repo/design-system/ui/block-usage-billing-data';
+import * as BlockUsageBillingData from '@repo/design-system/ui/block-usage-billing-data';
 import type { BillingThreshold } from '@repo/design-system/ui/block-usage-billing-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
@@ -91,14 +80,14 @@ const state = {
       }),
     RemovedAlert: ($, { id }) => $.evolve({ alerts: $.model.alerts.filter((a) => a.id !== id) }),
     AddedAlert: ($) =>
-      $.model.alerts.length >= MAX_ALERTS
+      $.model.alerts.length >= BlockUsageBillingData.MAX_ALERTS
         ? $.model
         : $.evolve({
             alerts: [
               ...$.model.alerts,
               {
                 id: $.model.nextId,
-                amount: String(Math.round(BILLING_BUDGET * 0.9)),
+                amount: String(Math.round(BlockUsageBillingData.BILLING_BUDGET * 0.9)),
                 channels: ['email'],
               },
             ],
@@ -127,28 +116,35 @@ const blockUsageBillingStateRaw = {
 
 /** Derived view model for `BlockUsageBilling`, shared by web and native. */
 export function blockUsageBillingView(model: Model) {
-  const plan = BILLING_PLANS[model.plan];
+  const plan = BlockUsageBillingData.BILLING_PLANS[model.plan];
   const sorted = model.alerts.toSorted((a, b) => alertValue(a) - alertValue(b));
-  const firstAlert = sorted.find((a) => alertValue(a) > BILLING_SPENT);
-  const over = BILLING_PROJECTED - BILLING_BUDGET;
+  const firstAlert = sorted.find((a) => alertValue(a) > BlockUsageBillingData.BILLING_SPENT);
+  const over = BlockUsageBillingData.BILLING_PROJECTED - BlockUsageBillingData.BILLING_BUDGET;
   const thresholds: ReadonlyArray<BillingThreshold> = [
-    { key: 'budget', value: BILLING_BUDGET, color: BILLING_BUDGET_COLOR },
+    {
+      key: 'budget',
+      value: BlockUsageBillingData.BILLING_BUDGET,
+      color: BlockUsageBillingData.BILLING_BUDGET_COLOR,
+    },
     ...sorted
-      .filter((a) => alertValue(a) > 0 && alertValue(a) !== BILLING_BUDGET)
+      .filter((a) => alertValue(a) > 0 && alertValue(a) !== BlockUsageBillingData.BILLING_BUDGET)
       .map((a, i) => ({
         key: `alert-${a.id}`,
         value: alertValue(a),
-        color: BILLING_ALERT_COLORS[i % BILLING_ALERT_COLORS.length] ?? BILLING_ALERT_COLORS[0],
+        color:
+          BlockUsageBillingData.BILLING_ALERT_COLORS[
+            i % BlockUsageBillingData.BILLING_ALERT_COLORS.length
+          ] ?? BlockUsageBillingData.BILLING_ALERT_COLORS[0],
       })),
   ];
-  const top = Math.max(BILLING_PROJECTED, ...thresholds.map((t) => t.value));
+  const top = Math.max(BlockUsageBillingData.BILLING_PROJECTED, ...thresholds.map((t) => t.value));
   const yMax = Math.max(800, Math.ceil(top / 200) * 200);
   const yTicks = globalThis.Array.from({ length: yMax / 200 + 1 }, (_, i) => i * 200);
   const alertSummary =
     firstAlert === undefined
       ? 'No alert is left to reach this period.'
-      : `At this pace you reach the ${fmtUsd0(alertValue(firstAlert))} alert around Nov ${Math.ceil(alertValue(firstAlert) / BILLING_RATE)}.`;
-  const meters = billingMeters(plan);
+      : `At this pace you reach the ${BlockUsageBillingData.fmtUsd0(alertValue(firstAlert))} alert around Nov ${Math.ceil(alertValue(firstAlert) / BlockUsageBillingData.BILLING_RATE)}.`;
+  const meters = BlockUsageBillingData.billingMeters(plan);
 
   return { plan, over, thresholds, yMax, yTicks, alertSummary, meters };
 }

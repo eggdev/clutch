@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
 import path from 'node:path';
 
-import { loadRegistry } from '@/doctor/registry';
-import { cliRoot } from '@/format';
-import { gitRepo } from '@/testing/git-repo';
+import * as Registry from '@/doctor/registry';
+import * as Format from '@/format';
+import * as GitRepo from '@/testing/git-repo';
 
 const main = path.join(import.meta.dir, 'main.ts');
 
 /** The capabilities that doctor reports: the registry of this checkout, not a fixed count. */
 async function capabilities() {
-  const registry = await loadRegistry(cliRoot);
+  const registry = await Registry.loadRegistry(Format.cliRoot);
   return registry.capabilities ?? [];
 }
 
@@ -36,7 +36,7 @@ const config = [
 ].join('\n');
 
 test('--json reports every registry capability with its detected and declared state', async () => {
-  await using repo = await gitRepo({
+  await using repo = await GitRepo.gitRepo({
     'AGENTS.md': '# Agents\n',
     'clutch.yaml': config,
   });
@@ -88,7 +88,7 @@ test('--json reports every registry capability with its detected and declared st
 });
 
 test('a repository without Clutch files reports every capability as undeclared', async () => {
-  await using repo = await gitRepo({ 'package.json': '{}' });
+  await using repo = await GitRepo.gitRepo({ 'package.json': '{}' });
   const result = await doctor('--root', repo.root);
   expect(result.code).toBe(0);
   const lines = result.stdout.trim().split('\n');
@@ -101,7 +101,7 @@ test('a repository without Clutch files reports every capability as undeclared',
 });
 
 test('--phase narrows the report, and a bad clutch.yaml exits 1 with its path', async () => {
-  await using repo = await gitRepo({
+  await using repo = await GitRepo.gitRepo({
     'clutch.yaml': config.replace('repo: eggdev/clutch', 'repo: invalid'),
   });
   const bad = await doctor('--root', repo.root);
@@ -139,7 +139,7 @@ const coreConfig = [
 const signUpJourney = '/**\n * sign-up: A visitor makes an account.\n * Core: sign-up\n */\n';
 
 test('--check fails for an adopted core journey that no journey proves', async () => {
-  await using repo = await gitRepo({
+  await using repo = await GitRepo.gitRepo({
     'clutch.yaml': coreConfig,
     'features/account/journeys/sign-up.journey.ts': signUpJourney,
   });
@@ -152,7 +152,7 @@ test('--check fails for an adopted core journey that no journey proves', async (
 });
 
 test.each(['journey.ts'])('--check accepts adopted core goals in %s journeys', async (format) => {
-  await using repo = await gitRepo({
+  await using repo = await GitRepo.gitRepo({
     'clutch.yaml': coreConfig,
     [`features/account/journeys/sign-up.${format}`]: signUpJourney,
     'features/account/journeys/sign-in.journey.ts':
@@ -166,7 +166,7 @@ test.each(['journey.ts'])('--check accepts adopted core goals in %s journeys', a
 test.each(['screens', 'web', 'native'])(
   '--check requires core decisions for %s views after kickoff',
   async (platform) => {
-    await using repo = await gitRepo({ 'clutch.yaml': config });
+    await using repo = await GitRepo.gitRepo({ 'clutch.yaml': config });
     const empty = await doctor('--root', repo.root, '--check');
     expect(empty.stdout).not.toContain('core journeys unrecorded');
     await repo.write({ [`features/account/${platform}/home.ts`]: 'export {};\n' });
@@ -186,13 +186,13 @@ test('--check asks for no budget when no core journey is adopted', async () => {
     .replace('  sign-up: adopted', '  sign-up: { status: n/a, reason: Invite only. }')
     .replace('  sign-in: adopted', '  sign-in: { status: n/a, reason: Invite only. }')
     .replace(/budgets:[\s\S]*$/u, '');
-  await using repo = await gitRepo({ 'clutch.yaml': none });
+  await using repo = await GitRepo.gitRepo({ 'clutch.yaml': none });
   const result = await doctor('--root', repo.root, '--check');
   expect(result.stdout).not.toContain('budget missing');
 });
 
 test('--check fails for a budget that the adopted core journeys need', async () => {
-  await using repo = await gitRepo({
+  await using repo = await GitRepo.gitRepo({
     'clutch.yaml': coreConfig.replace(
       '  clicks: { sign-up: 3, sign-in: 3 }\n',
       '  clicks: { sign-up: 3 }\n',

@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
 
-import { alert } from '@repo/design-system/ui/web/alert';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
 import { badge } from '@repo/design-system/ui/web/badge';
 import { button } from '@repo/design-system/ui/web/button';
-import { card } from '@repo/design-system/ui/web/card';
-import { checkbox } from '@repo/design-system/ui/web/checkbox';
+import * as WebCard from '@repo/design-system/ui/web/card';
+import * as WebCheckbox from '@repo/design-system/ui/web/checkbox';
 import { combobox } from '@repo/design-system/ui/web/combobox';
-import { dialog } from '@repo/design-system/ui/web/dialog';
+import * as WebDialog from '@repo/design-system/ui/web/dialog';
 import { heading } from '@repo/design-system/ui/web/heading';
-import { list as uiList, listHeader, listItem, listNote } from '@repo/design-system/ui/web/list';
+import * as WebList from '@repo/design-system/ui/web/list';
 import { menu } from '@repo/design-system/ui/web/menu';
 import { screen } from '@repo/design-system/ui/web/screen';
 import { select } from '@repo/design-system/ui/web/select';
@@ -88,9 +88,9 @@ const Showcase = Html.component({
     screen(h).children(
       heading(h, 1).children('Design System'),
       heading(h, 2).children('Controls'),
-      card(h, { raised: true }).children(
+      WebCard.card(h, { raised: true }).children(
         badge(h, { label: 'Core', tone: 'accent' }),
-        alert(h, {
+        WebAlert.alert(h, {
           title: 'Token check',
           description: 'Semantic tokens only',
           tone: 'neutral',
@@ -106,7 +106,7 @@ const Showcase = Html.component({
           value: model.body,
           onUpdate: (value) => Message.SetBody({ value }),
         }),
-        checkbox(h, {
+        WebCheckbox.checkbox(h, {
           key: 'agree',
           label: 'Accept terms',
           checked: model.agreed,
@@ -163,7 +163,7 @@ const Showcase = Html.component({
           variant: 'primary',
           onPress: Message.SetDialogOpen({ open: true }),
         }),
-        dialog(h, {
+        WebDialog.dialog(h, {
           key: 'confirm',
           open: model.dialogOpen,
           title: 'Confirm action',
@@ -174,10 +174,10 @@ const Showcase = Html.component({
           content: text(h).children('Dialog body'),
         }),
       ),
-      listHeader(h).children(text(h).children(model.confirmed ? 'Confirmed' : 'Pending')),
-      listNote(h).children(`Agreed:${String(model.agreed)} Alerts:${String(model.alerts)}`),
-      uiList(h).children(
-        listItem(h).children(text(h).children(`Priority:${model.priority ?? ''}`)),
+      WebList.listHeader(h).children(text(h).children(model.confirmed ? 'Confirmed' : 'Pending')),
+      WebList.listNote(h).children(`Agreed:${String(model.agreed)} Alerts:${String(model.alerts)}`),
+      WebList.list(h).children(
+        WebList.listItem(h).children(text(h).children(`Priority:${model.priority ?? ''}`)),
       ),
     ),
 });

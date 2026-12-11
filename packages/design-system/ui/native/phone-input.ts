@@ -2,30 +2,27 @@ import { Modal, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { phoneInput as phoneInputStyles } from '@repo/design-system/ui/native/styles/phone-input';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { PhoneInputOptions } from '@repo/design-system/ui/phone-input-options';
-import {
-  PhoneMessage,
-  countries,
-  countryOf,
-  phoneInputSpec,
-  phoneInputState,
-} from '@repo/design-system/ui/phone-input-state';
+import * as PhoneInputState from '@repo/design-system/ui/phone-input-state';
 import { ChevronDown } from 'lucide';
 
-const Control = Native.component({ ...phoneInputSpec, reads: nativeThemeReads }).make({
-  ...phoneInputState,
+const Control = Native.component({
+  ...PhoneInputState.phoneInputSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...PhoneInputState.phoneInputState,
   view: (h, model) => {
     const { value, placeholder, disabled, className } = h.props;
     const styles = phoneInputStyles(h.reads.theme);
-    const country = countryOf(model.country);
+    const country = PhoneInputState.countryOf(model.country);
     const dim = disabled ? styles.disabled.view : {};
     return h.view
       .prop('className', className)
       .style(styles.root.view)
       .children(
-        Pressable(h, { onPress: PhoneMessage.Toggled(), props: { disabled } })
+        Pressable(h, { onPress: PhoneInputState.PhoneMessage.Toggled(), props: { disabled } })
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
           .prop('accessibilityLabel', `Country code ${country.dial}`)
@@ -55,26 +52,30 @@ const Control = Native.component({ ...phoneInputSpec, reads: nativeThemeReads })
             ...dim,
             ...(disabled && styles.disabled.text),
           })
-          .on('input', ({ value: next }: { value: string }) => PhoneMessage.Typed({ value: next })),
+          .on('input', ({ value: next }: { value: string }) =>
+            PhoneInputState.PhoneMessage.Typed({ value: next }),
+          ),
         model.open &&
           h.view
             .forward((node) =>
               Modal(h, {
-                onRequestClose: PhoneMessage.PressedOutside(),
+                onRequestClose: PhoneInputState.PhoneMessage.PressedOutside(),
                 animationType: 'fade',
                 transparent: true,
               }).children(node),
             )
             .style(styles.modal.view)
             .children(
-              Pressable(h, { onPress: PhoneMessage.PressedOutside() })
+              Pressable(h, { onPress: PhoneInputState.PhoneMessage.PressedOutside() })
                 .prop('accessibilityRole', 'button')
                 .prop('accessibilityLabel', 'Close country list')
                 .style(styles.backdrop.view),
               h.view.style(styles.list.view).children(
                 h.scroll.style(styles.scroll.view).children(
-                  countries.map((c) =>
-                    Pressable(h, { onPress: PhoneMessage.Selected({ code: c.code }) })
+                  PhoneInputState.countries.map((c) =>
+                    Pressable(h, {
+                      onPress: PhoneInputState.PhoneMessage.Selected({ code: c.code }),
+                    })
                       .key(c.code)
                       .prop('accessible', true)
                       .prop('accessibilityRole', 'button')

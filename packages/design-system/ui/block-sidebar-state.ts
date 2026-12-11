@@ -1,12 +1,5 @@
-import { UNREAD0, inFolder } from '@repo/design-system/ui/block-sidebar-content-data';
-import {
-  BRAND,
-  CLINICS,
-  LAYOUTS,
-  NAV,
-  labelOf,
-  parentOf,
-} from '@repo/design-system/ui/block-sidebar-data';
+import * as BlockSidebarContentData from '@repo/design-system/ui/block-sidebar-content-data';
+import * as BlockSidebarData from '@repo/design-system/ui/block-sidebar-data';
 import type { SidebarLayout } from '@repo/design-system/ui/block-sidebar-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
@@ -66,7 +59,7 @@ const state = {
     current: { rail: 'harbour', workspace: 'overview', inbox: 'inbox', docs: 'set-up' },
     open: ['clinics', 'rooms', 'getting-started', 'bookings'],
     mail: 'm1',
-    unread: UNREAD0,
+    unread: BlockSidebarContentData.UNREAD0,
     heading: '',
     status: '',
   })),
@@ -81,7 +74,7 @@ const state = {
         heading: '',
       };
       if (layout === 'inbox') {
-        const first = inFolder(id)[0];
+        const first = BlockSidebarContentData.inFolder(id)[0];
         return $.evolve({
           ...base,
           mail: first?.id ?? '',
@@ -127,12 +120,13 @@ const blockSidebarStateRaw = {
 
 export function blockSidebarView(model: BlockSidebarModel) {
   const layout = toSidebarLayout(model.layout);
-  const meta = LAYOUTS.find((l) => l.id === layout) ?? LAYOUTS[0];
-  const sections = NAV[layout];
+  const meta = BlockSidebarData.LAYOUTS.find((l) => l.id === layout) ?? BlockSidebarData.LAYOUTS[0];
+  const sections = BlockSidebarData.NAV[layout];
   const current = model.current[layout];
-  const clinic = CLINICS.find((c) => c.id === model.clinic) ?? CLINICS[0];
-  const parent = parentOf(sections, current);
-  const currentLabel = labelOf(sections, current);
+  const clinic =
+    BlockSidebarData.CLINICS.find((c) => c.id === model.clinic) ?? BlockSidebarData.CLINICS[0];
+  const parent = BlockSidebarData.parentOf(sections, current);
+  const currentLabel = BlockSidebarData.labelOf(sections, current);
   let crumbs: ReadonlyArray<string>;
   if (layout === 'rail') {
     crumbs = ['Fernhill', ...(parent ? [parent.label] : []), currentLabel];
@@ -143,7 +137,8 @@ export function blockSidebarView(model: BlockSidebarModel) {
   } else {
     crumbs = ['Help centre', ...(parent ? [parent.label] : []), currentLabel];
   }
-  const brandTitle = layout === 'workspace' ? (clinic?.name ?? 'Harbour Street') : BRAND[layout];
+  const brandTitle =
+    layout === 'workspace' ? (clinic?.name ?? 'Harbour Street') : BlockSidebarData.BRAND[layout];
   return { layout, meta, sections, current, clinic, crumbs, brandTitle };
 }
 

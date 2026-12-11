@@ -4,13 +4,7 @@ import type {
   CarouselOptions,
   CarouselParts,
 } from '@repo/design-system/ui/carousel-options';
-import {
-  carouselBehavior,
-  carouselBindings,
-  carouselMessage,
-  carouselPresentation,
-  carouselSpec,
-} from '@repo/design-system/ui/carousel-state';
+import * as CarouselState from '@repo/design-system/ui/carousel-state';
 import { carousel as carouselStyles } from '@repo/design-system/ui/styles/carousel';
 import { button as uiButton } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
@@ -24,15 +18,15 @@ import { ChevronLeft, ChevronRight } from 'lucide';
 type Div<M> = ReturnType<Html.H<M>['div']['attr']>;
 type Parts<M> = CarouselParts<Div<M>>;
 
-const Control = Html.component(carouselSpec).make({
-  ...carouselBehavior,
+const Control = Html.component(CarouselState.carouselSpec).make({
+  ...CarouselState.carouselBehavior,
   parts: (p, model) => ({
-    scene: carouselPresentation(p.props, model),
+    scene: CarouselState.carouselPresentation(p.props, model),
     viewport: p.part('div', (b, args: Parameters<typeof carouselInteraction>[0]) =>
       b.onMount(carouselInteraction(args)),
     ),
-    previous: p.part('button', (b) => b.on('click', carouselMessage.Previous())),
-    next: p.part('button', (b) => b.on('click', carouselMessage.Next())),
+    previous: p.part('button', (b) => b.on('click', CarouselState.carouselMessage.Previous())),
+    next: p.part('button', (b) => b.on('click', CarouselState.carouselMessage.Next())),
   }),
 });
 
@@ -43,7 +37,7 @@ export function carousel<M, R = never>(
 ) {
   const labels = { ...carouselLabels, ...options.labels };
   return Control(h, {
-    ...carouselBindings(options),
+    ...CarouselState.carouselBindings(options),
     view: ({ scene, viewport, previous, next }) => {
       const { vertical } = scene;
       const button = (

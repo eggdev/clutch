@@ -1,5 +1,5 @@
 import { clipboardSamples as sample } from '@repo/application/ui/gallery-clipboard';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { copyButton } from '@repo/design-system/ui/native/copy-button';
 import { inputCopy } from '@repo/design-system/ui/native/input-copy';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -11,7 +11,7 @@ export function galleryClipboard<M>(h: ThemedH<M>) {
         copyButton(h, sample.install),
         h.text
           .style({
-            fontFamily: nativeMetrics.monoFamily,
+            fontFamily: NativeTokens.nativeMetrics.monoFamily,
             color: h.reads.theme.fg,
             fontSize: 14,
             lineHeight: 20,

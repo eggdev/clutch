@@ -1,23 +1,13 @@
-import {
-  FULL_HALL,
-  NAV_KEYS,
-  SEATS,
-  SEAT_BY_ID,
-  clamp,
-  hallViewBox,
-  seatName,
-  tierOf,
-  usd0,
-} from '@repo/design-system/ui/block-seat-map-data';
+import * as BlockSeatMapData from '@repo/design-system/ui/block-seat-map-data';
 import type { Seat } from '@repo/design-system/ui/block-seat-map-data';
-import { BlockSeatMapMessage as Message } from '@repo/design-system/ui/block-seat-map-state';
+import * as BlockSeatMapState from '@repo/design-system/ui/block-seat-map-state';
 import { blockSeatMapWeb as web } from '@repo/design-system/ui/web/internal/block-seat-map.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 
-type M = typeof Message.Type;
+type M = typeof BlockSeatMapState.BlockSeatMapMessage.Type;
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className ?? '';
@@ -29,7 +19,7 @@ const onMapKey = (event: KeyboardEvent) => {
   if (!(event.target instanceof HTMLElement) || !Object.hasOwn(event.target.dataset, 'seat')) {
     return;
   }
-  if (NAV_KEYS.includes(event.key) || event.key === ' ') {
+  if (BlockSeatMapData.NAV_KEYS.includes(event.key) || event.key === ' ') {
     event.preventDefault();
   }
 };
@@ -99,15 +89,15 @@ export const MapPointer = Mount.makeStream(
             node.setPointerCapture(event.pointerId);
           }
           const perPixel = origin.w / Math.max(1, svg.getBoundingClientRect().width);
-          const x = clamp(
+          const x = BlockSeatMapData.clamp(
             origin.x - dx * perPixel,
-            FULL_HALL.x,
-            FULL_HALL.x + FULL_HALL.w - origin.w,
+            BlockSeatMapData.FULL_HALL.x,
+            BlockSeatMapData.FULL_HALL.x + BlockSeatMapData.FULL_HALL.w - origin.w,
           );
-          const y = clamp(
+          const y = BlockSeatMapData.clamp(
             origin.y - dy * perPixel,
-            FULL_HALL.y,
-            FULL_HALL.y + FULL_HALL.h - origin.h,
+            BlockSeatMapData.FULL_HALL.y,
+            BlockSeatMapData.FULL_HALL.y + BlockSeatMapData.FULL_HALL.h - origin.h,
           );
           svg.setAttribute('viewBox', `${x} ${y} ${origin.w} ${origin.h}`);
         };
@@ -127,7 +117,10 @@ export const MapPointer = Mount.makeStream(
           const box = readBox();
           Queue.offerUnsafe(
             queue,
-            Message.PannedTo({ cx: box.x + box.w / 2, cy: box.y + box.h / 2 }),
+            BlockSeatMapState.BlockSeatMapMessage.PannedTo({
+              cx: box.x + box.w / 2,
+              cy: box.y + box.h / 2,
+            }),
           );
         };
         const onClick = (event: MouseEvent) => {
@@ -199,8 +192,8 @@ export function renderWebSeatMapSvg(
   const seatNode = (s: Seat) => {
     const chosen = picked.has(s.id);
     const kind = seatKindOf(s, picked, taken);
-    const tier = tierOf(s.tier);
-    const label = `${seatName(s)}, ${tier.name}, ${usd0(tier.price)}, ${KIND_STATUS[kind]}`;
+    const tier = BlockSeatMapData.tierOf(s.tier);
+    const label = `${BlockSeatMapData.seatName(s)}, ${tier.name}, ${BlockSeatMapData.usd0(tier.price)}, ${KIND_STATUS[kind]}`;
     const disabled = kind === 'sold' || kind === 'hold';
     const dim = model.tier !== '' && model.tier !== s.tier && kind === 'open';
     const cls = css(
@@ -230,20 +223,20 @@ export function renderWebSeatMapSvg(
     const filled = kind === 'open' ? node.style({ fill: tier.color }) : node;
     return filled
       .key(s.id)
-      .on('click', Message.ToggledSeat({ id: s.id }))
+      .on('click', BlockSeatMapState.BlockSeatMapMessage.ToggledSeat({ id: s.id }))
       .on('keydown', ({ key }: { readonly key: string }) => {
         let msg: M | undefined;
         if (key === 'Enter' || key === ' ') {
-          msg = Message.ToggledSeat({ id: s.id });
-        } else if (NAV_KEYS.includes(key)) {
-          msg = Message.SeatKey({ id: s.id, key });
+          msg = BlockSeatMapState.BlockSeatMapMessage.ToggledSeat({ id: s.id });
+        } else if (BlockSeatMapData.NAV_KEYS.includes(key)) {
+          msg = BlockSeatMapState.BlockSeatMapMessage.SeatKey({ id: s.id, key });
         } else if (key === 'Escape' && model.hover !== '') {
-          msg = Message.Unhovered();
+          msg = BlockSeatMapState.BlockSeatMapMessage.Unhovered();
         }
         return msg;
       })
-      .on('pointerenter', Message.Hovered({ id: s.id }))
-      .on('pointerleave', Message.Unhovered());
+      .on('pointerenter', BlockSeatMapState.BlockSeatMapMessage.Hovered({ id: s.id }))
+      .on('pointerleave', BlockSeatMapState.BlockSeatMapMessage.Unhovered());
   };
 
   const checkMark = (s: Seat) =>
@@ -259,18 +252,18 @@ export function renderWebSeatMapSvg(
     });
 
   const tooltip = () => {
-    const s = SEAT_BY_ID.get(model.hover);
+    const s = BlockSeatMapData.SEAT_BY_ID.get(model.hover);
     if (s === undefined) {
       return '';
     }
     const kind = seatKindOf(s, picked, taken);
     let kindText: string = kind;
     if (kind === 'open') {
-      kindText = usd0(tierOf(s.tier).price);
+      kindText = BlockSeatMapData.usd0(BlockSeatMapData.tierOf(s.tier).price);
     } else if (kind === 'hold') {
       kindText = 'on hold';
     }
-    const text = `${seatName(s)}, ${kindText}`;
+    const text = `${BlockSeatMapData.seatName(s)}, ${kindText}`;
     const w = text.length * 6.4 + 20;
     return h.g
       .key('tooltip')
@@ -304,7 +297,7 @@ export function renderWebSeatMapSvg(
       'aria-label':
         'Hall map. Use the arrow keys to move between seats, and Enter or Space to choose one.',
       class: css(web.mapSvg),
-      viewBox: hallViewBox(model.zoom, model.cx, model.cy),
+      viewBox: BlockSeatMapData.hallViewBox(model.zoom, model.cx, model.cy),
     })
     .children(
       h.g.children(
@@ -347,9 +340,9 @@ export function renderWebSeatMapSvg(
             class: css(web.svgLabel),
           })
           .children('Right'),
-        SEATS.map(seatNode),
+        BlockSeatMapData.SEATS.map(seatNode),
         model.picks.map((id) => {
-          const seat = SEAT_BY_ID.get(id);
+          const seat = BlockSeatMapData.SEAT_BY_ID.get(id);
           return seat === undefined ? '' : checkMark(seat);
         }),
         tooltip(),

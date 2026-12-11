@@ -5,16 +5,7 @@ import type {
   TaskRowStatus,
   TaskSubRowOptions,
 } from '@repo/design-system/ui/task-rows-options';
-import {
-  isRowOpen,
-  statusText,
-  taskRowsProps,
-  taskRowsPropValues,
-  TaskRowsMessage,
-  TaskRowsModel,
-  taskRowsSubscriptions,
-  visibleRows,
-} from '@repo/design-system/ui/task-rows-state';
+import * as TaskRowsState from '@repo/design-system/ui/task-rows-state';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { taskRowsWeb } from '@repo/design-system/ui/web/internal/task-rows.stylex';
@@ -29,7 +20,7 @@ function mark<M>(h: Html.H<M>, status: TaskRowStatus, index: number | undefined)
     const ok = status === 'completed';
     return h.span
       .attr('role', 'img')
-      .attr('aria-label', statusText[status])
+      .attr('aria-label', TaskRowsState.statusText[status])
       .class(
         stylex.props(
           taskRowsStyles.badge,
@@ -41,7 +32,7 @@ function mark<M>(h: Html.H<M>, status: TaskRowStatus, index: number | undefined)
   }
   return h.span
     .attr('role', 'img')
-    .attr('aria-label', statusText[status])
+    .attr('aria-label', TaskRowsState.statusText[status])
     .class(
       stylex.props(taskRowsStyles.ring, status === 'running' && taskRowsWeb.ringWrap).className,
     )
@@ -74,7 +65,7 @@ function pill<M>(h: Html.H<M>, status: TaskRowStatus, spin: boolean) {
             ok ? taskRowsStyles.pillTextOk : taskRowsStyles.pillTextFail,
           ).className,
         )
-        .children(statusText[status]),
+        .children(TaskRowsState.statusText[status]),
       !ok &&
         spin &&
         h.span
@@ -86,9 +77,9 @@ function pill<M>(h: Html.H<M>, status: TaskRowStatus, spin: boolean) {
 
 const Control = Html.component({
   name: 'TaskRows',
-  props: taskRowsProps,
-  model: TaskRowsModel,
-  message: TaskRowsMessage,
+  props: TaskRowsState.taskRowsProps,
+  model: TaskRowsState.TaskRowsModel,
+  message: TaskRowsState.TaskRowsMessage,
 }).make({
   init: () => ({ tick: 0, manualOpen: {}, hideCompleted: false }),
   update: {
@@ -97,24 +88,24 @@ const Control = Html.component({
     FilterToggled: ($) => $.evolve({ hideCompleted: !$.model.hideCompleted }),
     Toggled: ($, { key, open }) => $.evolve({ manualOpen: { ...$.model.manualOpen, [key]: open } }),
   },
-  subscriptions: ({ model, props }) => taskRowsSubscriptions(model, props),
+  subscriptions: ({ model, props }) => TaskRowsState.taskRowsSubscriptions(model, props),
   view: (h, model) => {
     const list = h.props.variant === 'List';
-    const rows = visibleRows(model);
+    const rows = TaskRowsState.visibleRows(model);
     return h.div.class(stylex.props(taskRowsStyles.root).className, h.props.className).children(
       h.div.class(stylex.props(taskRowsStyles.toolbar).className).children(
         button(h, {
           label: model.hideCompleted ? 'Show completed tasks' : 'Hide completed tasks',
           variant: 'secondary',
           size: 'sm',
-          onPress: TaskRowsMessage.FilterToggled(),
+          onPress: TaskRowsState.TaskRowsMessage.FilterToggled(),
         }).attr('aria-pressed', model.hideCompleted ? 'true' : 'false'),
       ),
       h.div
         .class(stylex.props(taskRowsStyles.rows, list && taskRowsStyles.card).className)
         .children(
           rows.map((row, i) => {
-            const open = isRowOpen(model, row.key);
+            const open = TaskRowsState.isRowOpen(model, row.key);
             return h.div
               .key(row.key)
               .attr('data-state', open ? 'open' : 'closed')
@@ -132,7 +123,7 @@ const Control = Html.component({
                   .attr('type', 'button')
                   .attr('aria-expanded', open ? 'true' : 'false')
                   .class(stylex.props(taskRowsStyles.header, taskRowsWeb.header).className)
-                  .on('click', TaskRowsMessage.Toggled({ key: row.key, open: !open }))
+                  .on('click', TaskRowsState.TaskRowsMessage.Toggled({ key: row.key, open: !open }))
                   .children(
                     h.span
                       .class(stylex.props(taskRowsStyles.slot).className)
@@ -166,7 +157,7 @@ const Control = Html.component({
                             label: 'Retry task',
                             variant: 'secondary',
                             size: 'sm',
-                            onPress: TaskRowsMessage.Retried(),
+                            onPress: TaskRowsState.TaskRowsMessage.Retried(),
                           }),
                         ),
                       row.details.map((detail, detailIndex) =>
@@ -198,7 +189,7 @@ const Control = Html.component({
 export const taskRows = <M>(h: Html.H<M>, options: TaskRowsOptions = {}) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: taskRowsPropValues(options),
+    props: TaskRowsState.taskRowsPropValues(options),
   });
 
 /** One standalone task row with an optional list of sub rows. */

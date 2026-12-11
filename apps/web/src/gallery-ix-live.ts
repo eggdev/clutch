@@ -1,9 +1,4 @@
-import {
-  activityHookInit,
-  ixActivityHookSchema,
-  ixLiveActivityActions,
-  makeIxActivityLingerCommand,
-} from '@repo/design-system/ui/ix-live-activity-state';
+import * as IxLiveActivityState from '@repo/design-system/ui/ix-live-activity-state';
 import { color, radius, shadow, space, text } from '@repo/design-system/ui/tokens.stylex';
 import { button } from '@repo/design-system/ui/web/button';
 import { ixLiveActivity } from '@repo/design-system/ui/web/ix-live-activity';
@@ -83,19 +78,20 @@ const LiveActivityMessage = UiSchema.TaggedEnum({
 });
 
 const LINGER_MS = 6000;
-const LingerCommand = makeIxActivityLingerCommand('GalleryIxLiveActivityLinger', (timer) =>
-  LiveActivityMessage.Lingered({ timer }),
+const LingerCommand = IxLiveActivityState.makeIxActivityLingerCommand(
+  'GalleryIxLiveActivityLinger',
+  (timer) => LiveActivityMessage.Lingered({ timer }),
 );
 
 const LiveActivityDemo = Html.component({
   name: 'GalleryIxLiveActivityDemo',
-  model: Schema.Struct({ hook: ixActivityHookSchema }),
+  model: Schema.Struct({ hook: IxLiveActivityState.ixActivityHookSchema }),
   message: LiveActivityMessage,
 }).make({
-  init: () => ({ hook: activityHookInit() }),
+  init: () => ({ hook: IxLiveActivityState.activityHookInit() }),
   update: {
     ClickedStart: ($) => {
-      const [hook] = ixLiveActivityActions.start($.model.hook, {
+      const [hook] = IxLiveActivityState.ixLiveActivityActions.start($.model.hook, {
         title: 'Uploading report',
         detail: 'quarterly-report.pdf · 4.2 MB',
         progress: 0.35,
@@ -105,26 +101,31 @@ const LiveActivityDemo = Html.component({
     ClickedProgress: ($) =>
       $.evolve({
         hook: (hook) =>
-          ixLiveActivityActions.update(hook, {
+          IxLiveActivityState.ixLiveActivityActions.update(hook, {
             progress: Math.min(1, (hook.activity?.progress ?? 0) + 0.3),
           }),
       }),
     ClickedSucceed: ($) => {
-      const [hook, linger] = ixLiveActivityActions.succeed($.model.hook, undefined, LINGER_MS);
+      const [hook, linger] = IxLiveActivityState.ixLiveActivityActions.succeed(
+        $.model.hook,
+        undefined,
+        LINGER_MS,
+      );
       return $.evolve({ hook }).run(LingerCommand.make(linger));
     },
     ClickedFail: ($) =>
       $.evolve({
         hook: (hook) =>
-          ixLiveActivityActions.fail(
+          IxLiveActivityState.ixLiveActivityActions.fail(
             hook,
             { title: 'Upload failed', detail: 'The connection dropped' },
             { label: 'Retry' },
           ),
       }),
-    Dismissed: ($) => $.evolve({ hook: (hook) => ixLiveActivityActions.dismiss(hook) }),
+    Dismissed: ($) =>
+      $.evolve({ hook: (hook) => IxLiveActivityState.ixLiveActivityActions.dismiss(hook) }),
     Lingered: ($, { timer }) =>
-      $.evolve({ hook: (hook) => ixLiveActivityActions.lingered(hook, timer) }),
+      $.evolve({ hook: (hook) => IxLiveActivityState.ixLiveActivityActions.lingered(hook, timer) }),
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.column).className).children(

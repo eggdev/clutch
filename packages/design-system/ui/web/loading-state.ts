@@ -1,5 +1,5 @@
 import type { LoadingStateOptions } from '@repo/design-system/ui/loading-state-options';
-import { formatElapsed, patterns } from '@repo/design-system/ui/loading-state-state';
+import * as LoadingStateState from '@repo/design-system/ui/loading-state-state';
 import { loadingState as styles } from '@repo/design-system/ui/styles/loading-state';
 import {
   loadingMotion,
@@ -16,7 +16,7 @@ import type { Html } from 'effect/ui/html';
 export function loadingState<M>(h: Html.H<M>, options: LoadingStateOptions) {
   const { label, elapsed, className } = options;
   const variant = options.variant ?? 'Drive';
-  const { delays, round } = patterns[variant];
+  const { delays, round } = LoadingStateState.patterns[variant];
   const motion = variant === 'Orbit' ? loadingMotion.orbit : loadingMotion.drive;
   return h.div
     .attrs({ role: 'status', 'aria-live': 'polite' })
@@ -40,6 +40,8 @@ export function loadingState<M>(h: Html.H<M>, options: LoadingStateOptions) {
         ),
       h.span.class(stylex.props(styles.label, loadingMotion.shimmer).className).children(label),
       elapsed !== undefined &&
-        h.span.class(stylex.props(styles.elapsed).className).children(formatElapsed(elapsed)),
+        h.span
+          .class(stylex.props(styles.elapsed).className)
+          .children(LoadingStateState.formatElapsed(elapsed)),
     );
 }

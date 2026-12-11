@@ -1,8 +1,4 @@
-import {
-  DEFAULT_ONBOARDING_MOTION,
-  clampOnboardingIndex,
-  resolveOnboardingLabelMode,
-} from '@repo/design-system/ui/ix-onboarding-options';
+import * as IxOnboardingOptions from '@repo/design-system/ui/ix-onboarding-options';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -135,8 +131,8 @@ function labelVisible(mode: (typeof labelModes)[number], current: boolean) {
 }
 
 export function onboardingTypeLines() {
-  const steps = [-3, 0, 2.9, 9].map((value) => clampOnboardingIndex(value, 5));
-  const empty = clampOnboardingIndex(1, 0);
+  const steps = [-3, 0, 2.9, 9].map((value) => IxOnboardingOptions.clampOnboardingIndex(value, 5));
+  const empty = IxOnboardingOptions.clampOnboardingIndex(1, 0);
   const states = [0, 1, 2].map((step) => stepState(step, 1));
   const tones = states.map(labelTone);
   const visibility = labelModes.map(
@@ -144,7 +140,7 @@ export function onboardingTypeLines() {
   );
   const modes = onboardingProgressStyles.map(
     (style) =>
-      `${style}: ${labelModes.map((mode) => resolveOnboardingLabelMode(style, mode)).join(',')}`,
+      `${style}: ${labelModes.map((mode) => IxOnboardingOptions.resolveOnboardingLabelMode(style, mode)).join(',')}`,
   );
   return [
     `clamp: ${steps.join(',')} ${empty}`,
@@ -152,8 +148,8 @@ export function onboardingTypeLines() {
     `tones: ${tones.join(' | ')}`,
     `visible: ${visibility.join(' ')}`,
     ...modes,
-    `motion: ${JSON.stringify(DEFAULT_ONBOARDING_MOTION)}`,
-    `transition: ${JSON.stringify({ type: 'spring', stiffness: DEFAULT_ONBOARDING_MOTION.stiffness, damping: DEFAULT_ONBOARDING_MOTION.damping, mass: DEFAULT_ONBOARDING_MOTION.mass })}`,
+    `motion: ${JSON.stringify(IxOnboardingOptions.DEFAULT_ONBOARDING_MOTION)}`,
+    `transition: ${JSON.stringify({ type: 'spring', stiffness: IxOnboardingOptions.DEFAULT_ONBOARDING_MOTION.stiffness, damping: IxOnboardingOptions.DEFAULT_ONBOARDING_MOTION.damping, mass: IxOnboardingOptions.DEFAULT_ONBOARDING_MOTION.mass })}`,
     `reduced: ${JSON.stringify({ duration: 0 })}`,
   ];
 }

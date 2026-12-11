@@ -1,8 +1,8 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import { wordDiff } from '@repo/design-system/ui/block-prompt-studio-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockPromptStudioData from '@repo/design-system/ui/block-prompt-studio-data';
 import type { DiffPart, Version } from '@repo/design-system/ui/block-prompt-studio-data';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -34,11 +34,15 @@ export function nativeDiffView<M>(
     })
     .children(
       h.text
-        .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color: theme.fgMuted })
+        .style({
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
+          fontSize: 12,
+          color: theme.fgMuted,
+        })
         .children(`Changes from v${prod.n} to v${version.n}`),
       h.text
-        .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.fg })
-        .children(wordDiff(prod[tab], text).map(formatDiffPart).join('')),
+        .style({ fontFamily: NativeTokens.nativeMetrics.fontFamily, fontSize: 13, color: theme.fg })
+        .children(BlockPromptStudioData.wordDiff(prod[tab], text).map(formatDiffPart).join('')),
     );
 }
 
@@ -51,8 +55,8 @@ export function nativeVersionRow<M>(
 ) {
   const { theme } = h.reads;
   const selected = v.n === sel;
-  const greenBg = nativeColor(withAlpha(hueColors.green.fill, 0.16));
-  const greenInk = nativeColor(hueColors.green.ink);
+  const greenBg = nativeColor(BlockColors.withAlpha(BlockColors.hueColors.green.fill, 0.16));
+  const greenInk = nativeColor(BlockColors.hueColors.green.ink);
   return Pressable(h, { onPress: onSelect })
     .key(`version-${v.n}`)
     .prop('accessible', true)
@@ -83,7 +87,7 @@ export function nativeVersionRow<M>(
         .children(
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 12,
               fontWeight: '600',
               color: selected ? theme.onAccent : theme.fgMuted,
@@ -94,7 +98,7 @@ export function nativeVersionRow<M>(
         h.text
           .prop('numberOfLines', 1)
           .style({
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: 14,
             fontWeight: '600',
             color: theme.fg,
@@ -102,7 +106,11 @@ export function nativeVersionRow<M>(
           .children(v.title),
         h.text
           .prop('numberOfLines', 1)
-          .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color: theme.fgMuted })
+          .style({
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
+            fontSize: 12,
+            color: theme.fgMuted,
+          })
           .children(v.saved),
       ),
       v.n === production &&
@@ -116,7 +124,7 @@ export function nativeVersionRow<M>(
           .children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 12,
                 fontWeight: '500',
                 color: greenInk,

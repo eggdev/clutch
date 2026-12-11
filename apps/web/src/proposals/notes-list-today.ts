@@ -4,11 +4,11 @@
  */
 import { badge } from '@repo/design-system/ui/web/badge';
 import { button } from '@repo/design-system/ui/web/button';
-import { card } from '@repo/design-system/ui/web/card';
+import * as WebCard from '@repo/design-system/ui/web/card';
 import { empty } from '@repo/design-system/ui/web/empty';
-import { list, listItem } from '@repo/design-system/ui/web/list';
+import * as WebList from '@repo/design-system/ui/web/list';
 import { screen as uiScreen } from '@repo/design-system/ui/web/screen';
-import { sidebarGroupLabel } from '@repo/design-system/ui/web/sidebar';
+import * as WebSidebar from '@repo/design-system/ui/web/sidebar';
 import { text } from '@repo/design-system/ui/web/text';
 import { textField } from '@repo/design-system/ui/web/text-field';
 
@@ -31,14 +31,14 @@ function spacesPanel(h: ProposalH) {
       h.div
         .class('flex items-center justify-between gap-2 px-1')
         .children(
-          sidebarGroupLabel(h).children('Spaces'),
+          WebSidebar.sidebarGroupLabel(h).children('Spaces'),
           button(h, { label: 'New space', variant: 'secondary', size: 'sm', onPress: press }),
         ),
-      list(h).children(
+      WebList.list(h).children(
         spaces.map((space) => {
           const here = space.id === current.id;
           // The current space's tint spans the row, past the item's side padding.
-          return listItem(h)
+          return WebList.listItem(h)
             .key(space.id)
             .children(
               h.div
@@ -87,11 +87,11 @@ function spacesPanel(h: ProposalH) {
 }
 
 function noteRows(h: ProposalH) {
-  return list(h)
+  return WebList.list(h)
     .attr('aria-label', 'Notes')
     .children(
       notes.map((note) =>
-        listItem(h)
+        WebList.listItem(h)
           .key(note.id)
           .children(
             h.div.class('flex min-w-0 flex-1 items-center gap-2').children(
@@ -158,7 +158,7 @@ export function today(h: ProposalH, width: Width, state: TodayState = 'list') {
               className: 'tabular-nums',
             }),
           ),
-          card(h, { layout: 'row', size: 'sm' }).children(
+          WebCard.card(h, { layout: 'row', size: 'sm' }).children(
             textField(h, { label: 'New note', value: '', onUpdate: typed }),
             button(h, { label: 'Add', variant: 'primary', size: 'sm', onPress: press }),
           ),

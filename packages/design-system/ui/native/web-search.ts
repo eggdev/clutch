@@ -2,25 +2,21 @@ import { Link, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { webSearch as webSearchStyles } from '@repo/design-system/ui/native/styles/web-search';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { WebSearchOptions } from '@repo/design-system/ui/web-search-options';
-import {
-  statusLabel,
-  WebSearchMessage,
-  webSearchProps,
-  webSearchSpec,
-  webSearchState,
-  webSearchView,
-} from '@repo/design-system/ui/web-search-state';
+import * as WebSearchState from '@repo/design-system/ui/web-search-state';
 import { ArrowUpRight, ChevronUp, CircleCheck, CircleDashed, Globe, Search } from 'lucide';
 
-const Control = Native.component({ ...webSearchSpec, reads: nativeThemeReads }).make({
-  ...webSearchState,
+const Control = Native.component({
+  ...WebSearchState.webSearchSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...WebSearchState.webSearchState,
   view: (h, model) => {
     const { theme } = h.reads;
     const s = webSearchStyles(theme);
-    const view = webSearchView(model, h.props);
+    const view = WebSearchState.webSearchView(model, h.props);
     const bullets = {
       pending: { icon: CircleDashed, color: theme.fgMuted },
       loading: { icon: Globe, color: theme.infoFg },
@@ -37,7 +33,7 @@ const Control = Native.component({ ...webSearchSpec, reads: nativeThemeReads }).
           .prop('accessibilityRole', 'text')
           .prop('accessibilityLiveRegion', 'polite')
           .children(`${view.label} `, h.text.style(s.quote.text).children(`“${h.props.query}”`)),
-        Pressable(h, { onPress: WebSearchMessage.Toggled() })
+        Pressable(h, { onPress: WebSearchState.WebSearchMessage.Toggled() })
           .style(s.toggle.view)
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
@@ -67,7 +63,7 @@ const Control = Native.component({ ...webSearchSpec, reads: nativeThemeReads }).
                     .prop('accessible', true)
                     .prop(
                       'accessibilityLabel',
-                      `${site.title}, ${site.url}, ${statusLabel(status)}`,
+                      `${site.title}, ${site.url}, ${WebSearchState.statusLabel(status)}`,
                     )
                     .children(
                       h.view
@@ -95,6 +91,6 @@ const Control = Native.component({ ...webSearchSpec, reads: nativeThemeReads }).
 export function webSearch<M>(h: ThemedH<M>, options: WebSearchOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: webSearchProps(options),
+    props: WebSearchState.webSearchProps(options),
   });
 }

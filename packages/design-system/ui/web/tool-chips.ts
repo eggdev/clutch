@@ -5,17 +5,7 @@ import type {
   ToolIcon,
   ToolRow,
 } from '@repo/design-system/ui/tool-chips-options';
-import {
-  chipLabel,
-  diffAdd,
-  diffDel,
-  kindIcon,
-  ToolChipsMessage,
-  toolChipsProps,
-  toolChipsSpec,
-  toolChipsState,
-  toolChipsView,
-} from '@repo/design-system/ui/tool-chips-state';
+import * as ToolChipsState from '@repo/design-system/ui/tool-chips-state';
 import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import { toolChipsWeb } from '@repo/design-system/ui/web/internal/tool-chips.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -28,10 +18,10 @@ const classes = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | u
 const ICONS = { think: Sparkles, write: Pencil, run: Terminal, read: FileText } as const;
 const iconOf = (icon: ToolIcon) => ICONS[icon];
 
-const Control = Html.component(toolChipsSpec).make({
-  ...toolChipsState,
+const Control = Html.component(ToolChipsState.toolChipsSpec).make({
+  ...ToolChipsState.toolChipsState,
   view: (h, model) => {
-    const view = toolChipsView(model, h.props);
+    const view = ToolChipsState.toolChipsView(model, h.props);
     const chevron = (open: boolean) =>
       uiIcon(h, {
         icon: ChevronDown,
@@ -49,7 +39,7 @@ const Control = Html.component(toolChipsSpec).make({
         .children(
           h.button
             .attrs({ type: 'button', 'aria-expanded': open ? 'true' : 'false' })
-            .on('click', ToolChipsMessage.RowToggled({ label: row.label }))
+            .on('click', ToolChipsState.ToolChipsMessage.RowToggled({ label: row.label }))
             .class(classes(toolChipsStyles.rowHead, toolChipsWeb.rowHead))
             .children(
               uiIcon(h, {
@@ -91,7 +81,7 @@ const Control = Html.component(toolChipsSpec).make({
     return h.div.class(classes(toolChipsStyles.root), h.props.className).children(
       h.button
         .attrs({ type: 'button', 'aria-expanded': view.open ? 'true' : 'false' })
-        .on('click', ToolChipsMessage.Toggled())
+        .on('click', ToolChipsState.ToolChipsMessage.Toggled())
         .class(classes(toolChipsStyles.trigger, toolChipsWeb.trigger))
         .children(
           chevron(view.open),
@@ -118,9 +108,13 @@ const Control = Html.component(toolChipsSpec).make({
                         h.span
                           .class(classes(toolChipsStyles.diffFile, toolChipsWeb.ellipsis))
                           .children(diff.file),
-                        h.span.class(classes(toolChipsStyles.added)).children(diffAdd(diff)),
-                        diffDel(diff) !== undefined &&
-                          h.span.class(classes(toolChipsStyles.removed)).children(diffDel(diff)),
+                        h.span
+                          .class(classes(toolChipsStyles.added))
+                          .children(ToolChipsState.diffAdd(diff)),
+                        ToolChipsState.diffDel(diff) !== undefined &&
+                          h.span
+                            .class(classes(toolChipsStyles.removed))
+                            .children(ToolChipsState.diffDel(diff)),
                       ),
                   ),
                 ),
@@ -136,7 +130,7 @@ const Control = Html.component(toolChipsSpec).make({
 export function toolChips<M>(h: Html.H<M>, options: ToolChipsOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: toolChipsProps(options),
+    props: ToolChipsState.toolChipsProps(options),
   });
 }
 
@@ -150,7 +144,10 @@ const STATUS = {
 export function toolChip<M>(h: Html.H<M>, options: ToolChipOptions) {
   const status = options.status === undefined ? undefined : STATUS[options.status];
   return h.span
-    .attrs({ role: 'group', 'aria-label': chipLabel(options.label, options.status, options.meta) })
+    .attrs({
+      role: 'group',
+      'aria-label': ToolChipsState.chipLabel(options.label, options.status, options.meta),
+    })
     .attr('data-status', options.status)
     .class(
       classes(
@@ -161,7 +158,7 @@ export function toolChip<M>(h: Html.H<M>, options: ToolChipOptions) {
     )
     .children(
       uiIcon(h, {
-        icon: iconOf(kindIcon(options.kind)),
+        icon: iconOf(ToolChipsState.kindIcon(options.kind)),
         size: 12,
         className: classes(toolChipsStyles.icon),
       }),

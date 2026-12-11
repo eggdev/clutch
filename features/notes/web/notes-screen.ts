@@ -1,32 +1,29 @@
-import { NoteDrafts } from '@features/notes/model/note-drafts';
-import {
-  notesDefinition,
-  notesContent,
-  notesLayers,
-  notesLogic,
-  NotesMessage,
-} from '@features/notes/model/notes';
+import * as ModelNoteDrafts from '@features/notes/model/note-drafts';
+import * as Notes from '@features/notes/model/notes';
 import { NoteRow } from '@features/notes/web/note-row';
 import { SpacesPanel } from '@features/notes/web/spaces-panel';
-import { alert } from '@repo/design-system/ui/web/alert';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
 import { badge } from '@repo/design-system/ui/web/badge';
 import { button } from '@repo/design-system/ui/web/button';
-import { card } from '@repo/design-system/ui/web/card';
+import * as WebCard from '@repo/design-system/ui/web/card';
 import { emptyState } from '@repo/design-system/ui/web/empty-state';
-import { list as uiList, listItem } from '@repo/design-system/ui/web/list';
+import * as WebList from '@repo/design-system/ui/web/list';
 import { screen } from '@repo/design-system/ui/web/screen';
 import { textField } from '@repo/design-system/ui/web/text-field';
-import { h1 } from '@repo/design-system/ui/web/typography';
-import { maxTitleLength } from '@repo/notes/contract/notes';
+import * as Typography from '@repo/design-system/ui/web/typography';
+import * as ContractNotes from '@repo/notes/contract/notes';
 import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { VirtualList } from 'effect/ui/kit';
 
-export const NotesScreen = Html.component(notesDefinition)
+export const NotesScreen = Html.component(Notes.notesDefinition)
   .make({
-    ...notesLogic,
+    ...Notes.notesLogic,
     view: (h, model) => {
-      const { member, space, count, ids, rejection } = notesContent(h.props.spaceId, h.queries);
+      const { member, space, count, ids, rejection } = Notes.notesContent(
+        h.props.spaceId,
+        h.queries,
+      );
       return screen(h)
         .class('@container')
         .children(
@@ -35,7 +32,7 @@ export const NotesScreen = Html.component(notesDefinition)
             .children(
               h.section.class('flex flex-col gap-4 @xl:min-w-0 @xl:flex-1').children(
                 h.div.class('flex items-baseline justify-between gap-3').children(
-                  h1(h).children(space?.name ?? 'General'),
+                  Typography.h1(h).children(space?.name ?? 'General'),
                   count !== undefined &&
                     badge(h, {
                       label: count === 1 ? '1 note' : `${count} notes`,
@@ -45,48 +42,48 @@ export const NotesScreen = Html.component(notesDefinition)
                     }),
                 ),
                 !member &&
-                  alert(h, {
+                  WebAlert.alert(h, {
                     size: 'sm',
                     description: 'You are not in this space. Join it in Spaces to see its notes.',
                   }),
-                card(h, { layout: 'row', size: 'sm' })
+                WebCard.card(h, { layout: 'row', size: 'sm' })
                   .attr('aria-label', 'Note creation')
                   .children(
                     textField(h, {
                       label: 'New note',
                       value: model.title,
-                      maxLength: maxTitleLength,
-                      onUpdate: (title) => NotesMessage.UpdatedTitle({ title }),
+                      maxLength: ContractNotes.maxTitleLength,
+                      onUpdate: (title) => Notes.NotesMessage.UpdatedTitle({ title }),
                     }).on('keydown', ({ key }) =>
-                      key === 'Enter' ? NotesMessage.SubmittedNote() : undefined,
+                      key === 'Enter' ? Notes.NotesMessage.SubmittedNote() : undefined,
                     ),
                     button(h, {
                       label: 'Add',
                       variant: 'primary',
                       size: 'sm',
-                      onPress: NotesMessage.SubmittedNote(),
+                      onPress: Notes.NotesMessage.SubmittedNote(),
                     }),
                   ),
                 rejection &&
-                  alert(h, {
+                  WebAlert.alert(h, {
                     variant: 'destructive',
                     size: 'sm',
                     description: rejection.reason,
                   }),
-                NoteDrafts(h, {
+                ModelNoteDrafts.NoteDrafts(h, {
                   view: () =>
                     ids.length > 0
                       ? VirtualList(h, {
                           props: { keys: ids, itemSize: 56, initialCount: 10 },
                           view: (list) =>
                             list.viewport(h.div.class('max-h-96 overflow-auto')).children(
-                              list.list(uiList(h).attr('aria-label', 'Notes')).children(
+                              list.list(WebList.list(h).attr('aria-label', 'Notes')).children(
                                 list.items.map((index) => {
                                   const id = ids[index];
                                   return id === undefined
                                     ? null
                                     : list
-                                        .item({ element: listItem(h).key(id), index })
+                                        .item({ element: WebList.listItem(h).key(id), index })
                                         .children(NoteRow(h, { key: id, props: { id } }));
                                 }),
                               ),
@@ -105,4 +102,4 @@ export const NotesScreen = Html.component(notesDefinition)
         );
     },
   })
-  .pipe(Component.provide(notesLayers));
+  .pipe(Component.provide(Notes.notesLayers));

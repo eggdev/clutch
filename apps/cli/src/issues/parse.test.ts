@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 
-import { checkGraph, parseIssue, readIssues } from '@/issues/parse';
+import * as Parse from '@/issues/parse';
 import type { Issue } from '@/issues/parse';
-import { gitRepo } from '@/testing/git-repo';
+import * as GitRepo from '@/testing/git-repo';
 
 const text = (fields: globalThis.Record<string, string>) =>
   `---\n${Object.entries(fields)
@@ -20,7 +20,7 @@ const valid = {
 };
 
 test('a valid issue file gives a typed issue', () => {
-  expect(parseIssue('.clutch/issues/CL-003.md', text(valid))).toEqual({
+  expect(Parse.parseIssue('.clutch/issues/CL-003.md', text(valid))).toEqual({
     issue: {
       id: 'CL-003',
       title: 'Add the issues command',
@@ -37,7 +37,7 @@ test('a valid issue file gives a typed issue', () => {
 
 test('each bad value names the file and the field', () => {
   const file = '.clutch/issues/CL-003.md';
-  const { issue, errors } = parseIssue(
+  const { issue, errors } = Parse.parseIssue(
     file,
     text({ ...valid, status: 'started', pr: 'not a url', extra: 'x' }),
   );
@@ -51,16 +51,16 @@ test('each bad value names the file and the field', () => {
 
 test('a missing field, a missing frontmatter and a wrong file name are errors', () => {
   const { depends_on: _, ...noDeps } = valid;
-  expect(parseIssue('.clutch/issues/CL-003.md', text(noDeps)).errors).toEqual([
+  expect(Parse.parseIssue('.clutch/issues/CL-003.md', text(noDeps)).errors).toEqual([
     { file: '.clutch/issues/CL-003.md', field: 'depends_on', message: 'Missing field.' },
   ]);
-  expect(parseIssue('.clutch/issues/CL-003.md', '# No frontmatter\n').errors).toEqual([
+  expect(Parse.parseIssue('.clutch/issues/CL-003.md', '# No frontmatter\n').errors).toEqual([
     {
       file: '.clutch/issues/CL-003.md',
       message: 'The file does not start with a --- frontmatter block.',
     },
   ]);
-  expect(parseIssue('.clutch/issues/CL-004.md', text(valid)).errors).toEqual([
+  expect(Parse.parseIssue('.clutch/issues/CL-004.md', text(valid)).errors).toEqual([
     { file: '.clutch/issues/CL-004.md', field: 'id', message: 'The file name must be CL-003.md.' },
   ]);
 });
@@ -77,7 +77,7 @@ const issue = (id: string, dependsOn: string[]): Issue => ({
 });
 
 test('an unknown dependency and a cycle are errors', () => {
-  const errors = checkGraph([
+  const errors = Parse.checkGraph([
     issue('CL-001', ['CL-003']),
     issue('CL-002', ['CL-001']),
     issue('CL-003', ['CL-002', 'CL-009']),
@@ -89,27 +89,27 @@ test('an unknown dependency and a cycle are errors', () => {
 });
 
 test('readIssues reads every file in id order and reports a reused id', async () => {
-  await using repo = await gitRepo({
+  await using repo = await GitRepo.gitRepo({
     '.clutch/issues/CL-002.md': text({ ...valid, id: 'CL-002', depends_on: '[CL-001]' }),
     '.clutch/issues/CL-001.md': text({ ...valid, id: 'CL-001', depends_on: '[]' }),
     '.clutch/issues/notes.txt': 'ignored',
   });
-  const { issues, errors } = await readIssues(repo.root);
+  const { issues, errors } = await Parse.readIssues(repo.root);
   expect(issues.map((item) => item.id)).toEqual(['CL-001', 'CL-002']);
   expect(errors).toEqual([]);
 });
 
 test('readIssues puts a 4-digit id after the 3-digit ones', async () => {
-  await using repo = await gitRepo({
+  await using repo = await GitRepo.gitRepo({
     '.clutch/issues/CL-1001.md': text({ ...valid, id: 'CL-1001', depends_on: '[CL-994]' }),
     '.clutch/issues/CL-994.md': text({ ...valid, id: 'CL-994', depends_on: '[]' }),
   });
-  const { issues, errors } = await readIssues(repo.root);
+  const { issues, errors } = await Parse.readIssues(repo.root);
   expect(issues.map((item) => item.id)).toEqual(['CL-994', 'CL-1001']);
   expect(errors).toEqual([]);
 });
 
 test('readIssues reads no issues and no errors in a project with no issue folder', async () => {
-  await using repo = await gitRepo({ 'README.md': '# Shop\n' });
-  expect(await readIssues(repo.root)).toEqual({ issues: [], errors: [] });
+  await using repo = await GitRepo.gitRepo({ 'README.md': '# Shop\n' });
+  expect(await Parse.readIssues(repo.root)).toEqual({ issues: [], errors: [] });
 });

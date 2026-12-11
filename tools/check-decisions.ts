@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-import { blankFences, readDoc } from '@tools/docs-files';
+import * as DocsFiles from '@tools/docs-files';
 import { Option } from 'effect';
 
 /**
@@ -52,7 +52,7 @@ export function parseStatus(content: string): Status {
 }
 
 const words = (content: string) =>
-  blankFences(content)
+  DocsFiles.blankFences(content)
     .replaceAll(/<!--[\s\S]*?-->/gu, '')
     .split(/\s+/u)
     .filter(Boolean).length;
@@ -89,7 +89,7 @@ export async function checkDecisions(root: string): Promise<string[]> {
       );
     }
     numbers.set(Option.getOrThrow(Option.fromUndefinedOr(match[1])), file);
-    const content = await readDoc(root, `${folder}/${file}`);
+    const content = await DocsFiles.readDoc(root, `${folder}/${file}`);
     const status = parseStatus(content);
     statuses.set(file, status);
     if (!status) {
@@ -104,7 +104,7 @@ export async function checkDecisions(root: string): Promise<string[]> {
         errors.push(`${folder}/${file}: the status links ${target}. It must name a later record.`);
       }
     }
-    if (!/^\*\*Revisit if:\*\*[ \t]*\S/mu.test(blankFences(content))) {
+    if (!/^\*\*Revisit if:\*\*[ \t]*\S/mu.test(DocsFiles.blankFences(content))) {
       errors.push(
         `${folder}/${file}: add a "**Revisit if:**" line with the condition that reopens the decision.`,
       );
@@ -116,7 +116,7 @@ export async function checkDecisions(root: string): Promise<string[]> {
       );
     }
   }
-  const index = blankFences(await readDoc(root, `${folder}/index.md`));
+  const index = DocsFiles.blankFences(await DocsFiles.readDoc(root, `${folder}/index.md`));
   const listed = linksIn(index);
   const steering = linksIn(section(index, 'Steering list'));
   const historical = linksIn(section(index, 'Historical'));

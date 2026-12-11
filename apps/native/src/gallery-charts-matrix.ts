@@ -1,24 +1,13 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  funnelDemoDatasets,
-  funnelDemoKeys,
-  funnelGradientStages,
-} from '@repo/design-system/ui/funnel-chart-options';
-import { heatmapDemoDatasets } from '@repo/design-system/ui/heatmap-chart-options';
+import * as FunnelChartOptions from '@repo/design-system/ui/funnel-chart-options';
+import * as HeatmapChartOptions from '@repo/design-system/ui/heatmap-chart-options';
 import { button } from '@repo/design-system/ui/native/button';
 import { funnelChart } from '@repo/design-system/ui/native/funnel-chart';
 import { heatmapChart } from '@repo/design-system/ui/native/heatmap-chart';
 import { scatterChart } from '@repo/design-system/ui/native/scatter-chart';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import {
-  scatterDemoDatasets,
-  scatterDemoKeys,
-  scatterDemoLegend,
-  scatterDemoSeries,
-  scatterJitterData,
-  scatterJitterSeries,
-} from '@repo/design-system/ui/scatter-chart-options';
+import * as Theme from '@repo/design-system/ui/native/theme';
+import * as ScatterChartOptions from '@repo/design-system/ui/scatter-chart-options';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -27,12 +16,16 @@ const controlsStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: 8 } as cons
 
 const ToggleMsg = UiSchema.TaggedEnum({ Toggled: {} });
 const KeyMsg = UiSchema.TaggedEnum({ Selected: { key: Schema.String } });
-const ScatterKeyMsg = UiSchema.TaggedEnum({ Selected: { key: Schema.Literals(scatterDemoKeys) } });
-const FunnelKeyMsg = UiSchema.TaggedEnum({ Selected: { key: Schema.Literals(funnelDemoKeys) } });
+const ScatterKeyMsg = UiSchema.TaggedEnum({
+  Selected: { key: Schema.Literals(ScatterChartOptions.scatterDemoKeys) },
+});
+const FunnelKeyMsg = UiSchema.TaggedEnum({
+  Selected: { key: Schema.Literals(FunnelChartOptions.funnelDemoKeys) },
+});
 
 const ChartsHeatmapDemo = Native.component({
   name: 'GalleryChartsHeatmap',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ seed: Schema.Number }),
   message: ToggleMsg,
 }).make({
@@ -50,7 +43,9 @@ const ChartsHeatmapDemo = Native.component({
       ),
       heatmapChart(h, {
         title: 'Activity heatmap',
-        data: heatmapDemoDatasets[model.seed] ?? heatmapDemoDatasets[0],
+        data:
+          HeatmapChartOptions.heatmapDemoDatasets[model.seed] ??
+          HeatmapChartOptions.heatmapDemoDatasets[0],
         showLegend: true,
       }),
     ),
@@ -58,7 +53,7 @@ const ChartsHeatmapDemo = Native.component({
 
 const ChartsHeatmapHoverDemo = Native.component({
   name: 'GalleryChartsHeatmapHover',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ quarters: Schema.Boolean }),
   message: ToggleMsg,
 }).make({
@@ -76,7 +71,7 @@ const ChartsHeatmapHoverDemo = Native.component({
       ),
       heatmapChart(h, {
         title: 'Activity heatmap hover',
-        data: heatmapDemoDatasets[0],
+        data: HeatmapChartOptions.heatmapDemoDatasets[0],
         showLegend: true,
         activeScale: 1.6,
         inactiveScale: 0.8,
@@ -90,7 +85,7 @@ const ChartsHeatmapHoverDemo = Native.component({
 
 const ChartsHeatmapLoadingDemo = Native.component({
   name: 'GalleryChartsHeatmapLoading',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ status: Schema.String }),
   message: KeyMsg,
 }).make({
@@ -115,7 +110,7 @@ const ChartsHeatmapLoadingDemo = Native.component({
       ),
       heatmapChart(h, {
         title: 'Activity heatmap loading',
-        data: heatmapDemoDatasets[0],
+        data: HeatmapChartOptions.heatmapDemoDatasets[0],
         loadingLabel: 'Loading',
         status: model.status === 'ready' ? 'ready' : 'loading',
       }),
@@ -124,8 +119,8 @@ const ChartsHeatmapLoadingDemo = Native.component({
 
 const ChartsScatterDemo = Native.component({
   name: 'GalleryChartsScatter',
-  reads: nativeThemeReads,
-  model: Schema.Struct({ key: Schema.Literals(scatterDemoKeys) }),
+  reads: Theme.nativeThemeReads,
+  model: Schema.Struct({ key: Schema.Literals(ScatterChartOptions.scatterDemoKeys) }),
   message: ScatterKeyMsg,
 }).make({
   init: () => ({ key: 'base' as const }),
@@ -151,9 +146,9 @@ const ChartsScatterDemo = Native.component({
       scatterChart(h, {
         title: 'Scatter plot',
         aspectRatio: 3,
-        data: scatterDemoDatasets[model.key],
-        series: scatterDemoSeries,
-        legend: scatterDemoLegend,
+        data: ScatterChartOptions.scatterDemoDatasets[model.key],
+        series: ScatterChartOptions.scatterDemoSeries,
+        legend: ScatterChartOptions.scatterDemoLegend,
         showGrid: true,
       }),
     ),
@@ -161,7 +156,7 @@ const ChartsScatterDemo = Native.component({
 
 const ChartsScatterJitterDemo = Native.component({
   name: 'GalleryChartsScatterJitter',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -172,8 +167,8 @@ const ChartsScatterJitterDemo = Native.component({
       scatterChart(h, {
         title: 'Jitter scatter plot',
         aspectRatio: 3,
-        data: scatterJitterData,
-        series: scatterJitterSeries,
+        data: ScatterChartOptions.scatterJitterData,
+        series: ScatterChartOptions.scatterJitterSeries,
         jitter: { x: 0.6, y: 4, seed: 3 },
         xLabelFormat: 'month',
         showGrid: true,
@@ -183,14 +178,14 @@ const ChartsScatterJitterDemo = Native.component({
 
 const ChartsFunnelDemo = Native.component({
   name: 'GalleryChartsFunnel',
-  reads: nativeThemeReads,
-  model: Schema.Struct({ key: Schema.Literals(funnelDemoKeys) }),
+  reads: Theme.nativeThemeReads,
+  model: Schema.Struct({ key: Schema.Literals(FunnelChartOptions.funnelDemoKeys) }),
   message: FunnelKeyMsg,
 }).make({
   init: () => ({ key: 'base' as const }),
   update: { Selected: ($, { key }) => $.evolve({ key }) },
   view: (h, model) => {
-    const data = funnelDemoDatasets[model.key];
+    const data = FunnelChartOptions.funnelDemoDatasets[model.key];
     return h.view.style(rootStyle).children(
       h.view.style(controlsStyle).children(
         (
@@ -214,7 +209,7 @@ const ChartsFunnelDemo = Native.component({
       }),
       funnelChart(h, {
         title: 'Pipeline funnel',
-        data: funnelGradientStages,
+        data: FunnelChartOptions.funnelGradientStages,
         edges: 'straight',
         grid: true,
         striped: true,

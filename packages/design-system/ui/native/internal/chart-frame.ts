@@ -1,19 +1,12 @@
 import { Pressable } from '@effect/ui-native/kit';
 import type { CartesianChartOptions } from '@repo/design-system/ui/cartesian-chart-options';
-import { dataRole } from '@repo/design-system/ui/cartesian-state';
+import * as CartesianState from '@repo/design-system/ui/cartesian-state';
 import type { CartesianProps } from '@repo/design-system/ui/cartesian-state';
 import type { ChartFrame } from '@repo/design-system/ui/chart-frame';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { alert } from '@repo/design-system/ui/native/alert';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import * as NativeAlert from '@repo/design-system/ui/native/alert';
 import { button } from '@repo/design-system/ui/native/button';
-import {
-  card,
-  cardContent,
-  cardDescription,
-  cardFooter,
-  cardHeader,
-  cardTitle,
-} from '@repo/design-system/ui/native/card';
+import * as NativeCard from '@repo/design-system/ui/native/card';
 import { emptyState } from '@repo/design-system/ui/native/empty-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { skeleton } from '@repo/design-system/ui/native/skeleton';
@@ -33,7 +26,12 @@ export function themeRole<M>(t: Theme<M>, role: string): string {
 
 export function chartLabel<M>(h: ThemedH<M>, text: string, color: string, size = 12) {
   return h.text
-    .style({ fontFamily: nativeMetrics.fontFamily, fontSize: size, lineHeight: size + 4, color })
+    .style({
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+      fontSize: size,
+      lineHeight: size + 4,
+      color,
+    })
     .children(text);
 }
 
@@ -73,7 +71,11 @@ function body<M, R>(
       plotBox(h, options.height)
         .style({ alignItems: 'center', justifyContent: 'center', gap: 12 })
         .children(
-          alert(h, { variant: 'destructive', icon: TriangleAlert, title: frame.errorText }),
+          NativeAlert.alert(h, {
+            variant: 'destructive',
+            icon: TriangleAlert,
+            title: frame.errorText,
+          }),
           options.onRetry !== undefined &&
             button(h, {
               label: frame.labels.retry,
@@ -120,7 +122,7 @@ function body<M, R>(
                       width: 8,
                       height: 8,
                       borderRadius: 2,
-                      backgroundColor: themeRole(t, dataRole(s.token)),
+                      backgroundColor: themeRole(t, CartesianState.dataRole(s.token)),
                     }),
                     chartLabel(h, s.label, t.fgMuted),
                   ),
@@ -172,7 +174,7 @@ function ranges<M>(h: ThemedH<M>, frame: ChartFrame<M>) {
           minHeight: 44,
           justifyContent: 'center',
           paddingHorizontal: 16,
-          borderRadius: nativeMetrics.radiusControl,
+          borderRadius: NativeTokens.nativeMetrics.radiusControl,
           borderWidth: 1,
           borderColor: range.active ? t.lineStrong : t.line,
           backgroundColor: range.active ? t.surfaceRaised : 'transparent',
@@ -203,7 +205,7 @@ function picker<M>(h: ThemedH<M>, frame: ChartFrame<M>) {
           gap: 4,
           paddingHorizontal: 16,
           paddingVertical: 8,
-          borderRadius: nativeMetrics.radiusControl,
+          borderRadius: NativeTokens.nativeMetrics.radiusControl,
           borderWidth: 1,
           borderColor: choice.active ? t.lineStrong : t.line,
           backgroundColor: choice.active ? t.surfaceRaised : 'transparent',
@@ -212,7 +214,7 @@ function picker<M>(h: ThemedH<M>, frame: ChartFrame<M>) {
           chartLabel(h, choice.label, t.fgMuted).prop('numberOfLines', 1),
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 20,
               lineHeight: 28,
               fontWeight: '600',
@@ -238,18 +240,19 @@ export function chartCard<M, R>(
     return h.view.style({ gap: 12 }).children(picker(h, frame), body(h, options, frame, plot));
   }
   const { footer } = options;
-  return card(h)
+  return NativeCard.card(h)
     .style({ width: '100%' })
     .children(
-      cardHeader(h).children(
-        cardTitle(h).children(options.title),
-        options.description !== undefined && cardDescription(h).children(options.description),
+      NativeCard.cardHeader(h).children(
+        NativeCard.cardTitle(h).children(options.title),
+        options.description !== undefined &&
+          NativeCard.cardDescription(h).children(options.description),
         picker(h, frame),
       ),
-      cardContent(h).children(body(h, options, frame, plot)),
+      NativeCard.cardContent(h).children(body(h, options, frame, plot)),
       footer !== undefined &&
         frame.state === 'ready' &&
-        cardFooter(h)
+        NativeCard.cardFooter(h)
           .style({ flexDirection: 'column', alignItems: 'flex-start', gap: 8 })
           .children(
             footer.trend !== undefined &&
@@ -299,7 +302,7 @@ export function chartTooltip<M>(
     children: [
       heading !== undefined && chartLabel(h, heading, t.fg).style({ fontWeight: '500' }),
       ...series.map((one, j) => {
-        const fill = themeRole(t, dataRole(row.token ?? one.token));
+        const fill = themeRole(t, CartesianState.dataRole(row.token ?? one.token));
         let mark = null;
         if (indicator === 'dot') {
           mark = h.view.style({ width: 8, height: 8, borderRadius: 2, backgroundColor: fill });

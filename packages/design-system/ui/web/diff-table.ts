@@ -1,12 +1,5 @@
 import type { DiffTableOptions } from '@repo/design-system/ui/diff-table-options';
-import {
-  changeWord,
-  diffTableMessage as Message,
-  diffTableProps,
-  diffTableRows,
-  diffTableSpec,
-  diffTableState,
-} from '@repo/design-system/ui/diff-table-state';
+import * as DiffTableState from '@repo/design-system/ui/diff-table-state';
 import { diffTable as s } from '@repo/design-system/ui/styles/diff-table';
 import { diffTableWeb as web } from '@repo/design-system/ui/web/internal/diff-table.stylex';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
@@ -24,11 +17,11 @@ const activate =
   ({ key }: { readonly key: string }) =>
     key === 'Enter' || key === ' ' ? message : undefined;
 
-const Control = Html.component(diffTableSpec).make({
-  ...diffTableState,
+const Control = Html.component(DiffTableState.diffTableSpec).make({
+  ...DiffTableState.diffTableState,
   view: (h, model) => {
     const { title, columns, labels, className } = h.props;
-    const rows = diffTableRows(h.props, model);
+    const rows = DiffTableState.diffTableRows(h.props, model);
     return h.div.class(css(s.root), className).children(
       h.div.class(css(s.card)).children(
         h.div.class(css(s.heading)).children(
@@ -36,7 +29,7 @@ const Control = Html.component(diffTableSpec).make({
           h.button
             .attrs({ type: 'button', 'aria-pressed': model.changedOnly ? 'true' : 'false' })
             .class(css(s.filter, web.filter, model.changedOnly && s.active))
-            .on('click', Message.ToggledFilter())
+            .on('click', DiffTableState.diffTableMessage.ToggledFilter())
             .children(labels.changedOnly),
         ),
         h.div.class(css(web.scroll)).children(
@@ -70,7 +63,7 @@ const Control = Html.component(diffTableSpec).make({
                       const selected = model.selected === row.id;
                       const removed = row.change === 'removed';
                       const added = row.change === 'added';
-                      const word = changeWord(labels, row.change);
+                      const word = DiffTableState.changeWord(labels, row.change);
                       return h.tr
                         .key(row.id)
                         .attrs({
@@ -88,10 +81,14 @@ const Control = Html.component(diffTableSpec).make({
                             selected && s.selectedRow,
                           ),
                         )
-                        .on('click', Message.Selected({ id: row.id }))
-                        .on('keydown', activate(Message.Selected({ id: row.id })), {
-                          preventDefault: true,
-                        })
+                        .on('click', DiffTableState.diffTableMessage.Selected({ id: row.id }))
+                        .on(
+                          'keydown',
+                          activate(DiffTableState.diffTableMessage.Selected({ id: row.id })),
+                          {
+                            preventDefault: true,
+                          },
+                        )
                         .children(
                           h.td
                             .attr('aria-hidden', 'true')
@@ -137,7 +134,7 @@ const Control = Html.component(diffTableSpec).make({
 export function diffTable<M>(h: Html.H<M>, options: DiffTableOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: diffTableProps(options),
+    props: DiffTableState.diffTableProps(options),
     onEmit: { SelectionChanged: ({ id }) => options.onRowSelect?.(id) },
   });
 }

@@ -2,15 +2,9 @@ import type {
   CitationRef,
   InlineCitationsOptions,
 } from '@repo/design-system/ui/inline-citations-options';
-import {
-  citationBadgeLabel,
-  citationParts,
-  defaultCitationRefs,
-  defaultCitationText,
-  words,
-} from '@repo/design-system/ui/inline-citations-state';
+import * as InlineCitationsState from '@repo/design-system/ui/inline-citations-state';
 import { button } from '@repo/design-system/ui/native/button';
-import { item, itemList } from '@repo/design-system/ui/native/item';
+import * as Item from '@repo/design-system/ui/native/item';
 import { popover } from '@repo/design-system/ui/native/popover';
 import { inlineCitations as inlineCitationsStyles } from '@repo/design-system/ui/native/styles/inline-citations';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -51,7 +45,7 @@ function cite<M>(
         p
           .trigger()
           .style(s.badge.view)
-          .prop('accessibilityLabel', citationBadgeLabel(ref))
+          .prop('accessibilityLabel', InlineCitationsState.citationBadgeLabel(ref))
           .prop('accessibilityHint', 'Shows the source')
           .children(badgeText(h, s, ref.n)),
         p.content()?.children(card(h, s, ref, options)),
@@ -65,8 +59,11 @@ function cite<M>(
  */
 export const inlineCitations = <M>(h: ThemedH<M>, options: InlineCitationsOptions<M> = {}) => {
   const s = inlineCitationsStyles(h.reads.theme);
-  const refs = options.refs ?? defaultCitationRefs;
-  const parts = citationParts(options.text ?? defaultCitationText, refs);
+  const refs = options.refs ?? InlineCitationsState.defaultCitationRefs;
+  const parts = InlineCitationsState.citationParts(
+    options.text ?? InlineCitationsState.defaultCitationText,
+    refs,
+  );
   const root = options.key === undefined ? h.view : h.view.key(options.key);
   return root.style(s.root.view).children(
     h.view.style(s.line.view).children(
@@ -78,7 +75,7 @@ export const inlineCitations = <M>(h: ThemedH<M>, options: InlineCitationsOption
           Exclude<View.Content<M, Component.Shared<'NativeThemeProvider'>>, View.Text>
         > => {
           if (part.kind === 'text') {
-            return words(part.text).map((word, at) =>
+            return InlineCitationsState.words(part.text).map((word, at) =>
               h.text.key(`part-${index}-${at}`).style(s.prose.text).children(word),
             );
           }
@@ -95,9 +92,9 @@ export const inlineCitations = <M>(h: ThemedH<M>, options: InlineCitationsOption
       ),
     ),
     h.view.style(s.footer.view).children(
-      itemList(h).children(
+      Item.itemList(h).children(
         refs.map((ref) =>
-          item(h, {
+          Item.item(h, {
             title: ref.label,
             subtitle: ref.host,
             leading: h.view.style(s.badge.view).children(badgeText(h, s, ref.n)),

@@ -1,16 +1,6 @@
 import type { HeatmapChartOptions } from '@repo/design-system/ui/heatmap-chart-options';
-import {
-  HeatmapMessage,
-  heatmapBehavior,
-  heatmapProps,
-  heatmapSpec,
-} from '@repo/design-system/ui/heatmap-chart-options';
-import {
-  heatmapCellVisual,
-  heatmapScene,
-  heatmapSummary,
-  roundRectPath,
-} from '@repo/design-system/ui/heatmap-chart-scene';
+import * as UiHeatmapChartOptions from '@repo/design-system/ui/heatmap-chart-options';
+import * as HeatmapChartScene from '@repo/design-system/ui/heatmap-chart-scene';
 import { chartsMatrix as styles } from '@repo/design-system/ui/styles/charts-matrix';
 import { chartsMatrixWeb as web } from '@repo/design-system/ui/web/internal/charts-matrix.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -18,7 +8,7 @@ import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
-type Msg = typeof HeatmapMessage.Type;
+type Msg = typeof UiHeatmapChartOptions.HeatmapMessage.Type;
 
 const trackPlot = Mount.makeStream(
   'DesignSystemHeatmapPlot',
@@ -32,7 +22,10 @@ const trackPlot = Mount.makeStream(
         const report = () =>
           Queue.offerUnsafe(
             queue,
-            HeatmapMessage.Resized({ width: node.clientWidth, height: node.clientHeight }),
+            UiHeatmapChartOptions.HeatmapMessage.Resized({
+              width: node.clientWidth,
+              height: node.clientHeight,
+            }),
           );
         const observer = new ResizeObserver(report);
         observer.observe(node);
@@ -71,15 +64,15 @@ function nextCell(current: number, key: string, count: number): number {
   return current;
 }
 
-const Chart = Html.component(heatmapSpec).make({
-  init: heatmapBehavior.init,
+const Chart = Html.component(UiHeatmapChartOptions.heatmapSpec).make({
+  init: UiHeatmapChartOptions.heatmapBehavior.init,
   update: {
     Resized: ($, { width, height }) => (width > 0 ? $.evolve({ width, height }) : $.model),
     HoveredCell: ($, { index }) => $.evolve({ hoveredCell: index }),
     HoveredLevel: ($, { level }) => $.evolve({ hoveredLevel: level }),
   },
   view: (h, model) => {
-    const scene = heatmapScene(h.props, model.width);
+    const scene = HeatmapChartScene.heatmapScene(h.props, model.width);
     const activeCell =
       scene.status === 'ready' && model.hoveredCell >= 0
         ? (scene.cells[model.hoveredCell] ?? null)
@@ -107,12 +100,12 @@ const Chart = Html.component(heatmapSpec).make({
             tabindex: '0',
             role: 'img',
             'aria-label': activeCell
-              ? `${h.props.title}. ${heatmapSummary(activeCell)}`
+              ? `${h.props.title}. ${HeatmapChartScene.heatmapSummary(activeCell)}`
               : h.props.title,
           })
           .onMount(trackPlot({ title: h.props.title }))
-          .on('pointerleave', HeatmapMessage.HoveredCell({ index: -1 }))
-          .on('blur', HeatmapMessage.HoveredCell({ index: -1 }))
+          .on('pointerleave', UiHeatmapChartOptions.HeatmapMessage.HoveredCell({ index: -1 }))
+          .on('blur', UiHeatmapChartOptions.HeatmapMessage.HoveredCell({ index: -1 }))
           .on('keydown', (e) => {
             if (scene.status === 'loading') {
               return;
@@ -120,7 +113,7 @@ const Chart = Html.component(heatmapSpec).make({
             const next = nextCell(model.hoveredCell, e.key, scene.cells.length);
             return next === model.hoveredCell
               ? undefined
-              : HeatmapMessage.HoveredCell({ index: next });
+              : UiHeatmapChartOptions.HeatmapMessage.HoveredCell({ index: next });
           })
           .children(
             h.svg
@@ -182,7 +175,12 @@ const Chart = Html.component(heatmapSpec).make({
                 ]),
                 // Heatmap cells
                 ...scene.cells.map((cell) => {
-                  const vis = heatmapCellVisual(scene, cell, model.hoveredCell, model.hoveredLevel);
+                  const vis = HeatmapChartScene.heatmapCellVisual(
+                    scene,
+                    cell,
+                    model.hoveredCell,
+                    model.hoveredLevel,
+                  );
                   return h.path
                     .key(`cell-${cell.index}`)
                     .class(
@@ -190,7 +188,13 @@ const Chart = Html.component(heatmapSpec).make({
                         .className,
                     )
                     .attrs({
-                      d: roundRectPath(cell.x, cell.y, cell.size, cell.size, cell.radius),
+                      d: HeatmapChartScene.roundRectPath(
+                        cell.x,
+                        cell.y,
+                        cell.size,
+                        cell.size,
+                        cell.radius,
+                      ),
                       fill: cell.color,
                       opacity: String(vis.opacity),
                       'data-cell': String(cell.index),
@@ -203,16 +207,16 @@ const Chart = Html.component(heatmapSpec).make({
                     .on(
                       'pointerenter',
                       scene.status === 'ready'
-                        ? HeatmapMessage.HoveredCell({ index: cell.index })
-                        : HeatmapMessage.HoveredCell({ index: -1 }),
+                        ? UiHeatmapChartOptions.HeatmapMessage.HoveredCell({ index: cell.index })
+                        : UiHeatmapChartOptions.HeatmapMessage.HoveredCell({ index: -1 }),
                     )
                     .on(
                       'click',
                       scene.status === 'ready'
-                        ? HeatmapMessage.HoveredCell({
+                        ? UiHeatmapChartOptions.HeatmapMessage.HoveredCell({
                             index: model.hoveredCell === cell.index ? -1 : cell.index,
                           })
-                        : HeatmapMessage.HoveredCell({ index: -1 }),
+                        : UiHeatmapChartOptions.HeatmapMessage.HoveredCell({ index: -1 }),
                     );
                 }),
               ),
@@ -270,10 +274,13 @@ const Chart = Html.component(heatmapSpec).make({
                     'aria-label': `Intensity level ${level}`,
                     'data-legend-level': String(level),
                   })
-                  .on('pointerenter', HeatmapMessage.HoveredLevel({ level }))
-                  .on('pointerleave', HeatmapMessage.HoveredLevel({ level: null }))
-                  .on('focus', HeatmapMessage.HoveredLevel({ level }))
-                  .on('blur', HeatmapMessage.HoveredLevel({ level: null })),
+                  .on('pointerenter', UiHeatmapChartOptions.HeatmapMessage.HoveredLevel({ level }))
+                  .on(
+                    'pointerleave',
+                    UiHeatmapChartOptions.HeatmapMessage.HoveredLevel({ level: null }),
+                  )
+                  .on('focus', UiHeatmapChartOptions.HeatmapMessage.HoveredLevel({ level }))
+                  .on('blur', UiHeatmapChartOptions.HeatmapMessage.HoveredLevel({ level: null })),
               ),
               h.span.class(stylex.props(styles.tickText).className).children('More'),
             ),
@@ -287,5 +294,5 @@ const Chart = Html.component(heatmapSpec).make({
  * @public
  */
 export function heatmapChart<M>(h: Html.H<M>, options: HeatmapChartOptions) {
-  return Chart(h, { key: options.title, props: heatmapProps(options) });
+  return Chart(h, { key: options.title, props: UiHeatmapChartOptions.heatmapProps(options) });
 }

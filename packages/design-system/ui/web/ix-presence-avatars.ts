@@ -1,17 +1,11 @@
 import type { IxPresenceAvatarsOptions } from '@repo/design-system/ui/ix-presence-avatars-options';
-import {
-  computePresenceLayout,
-  ixPresenceAvatarsEvents,
-  ixPresenceAvatarsMessage,
-  ixPresenceAvatarsSpec,
-  presenceInitials,
-} from '@repo/design-system/ui/ix-presence-avatars-state';
+import * as IxPresenceAvatarsState from '@repo/design-system/ui/ix-presence-avatars-state';
 import { ixPresenceAvatars as ixPresenceAvatarsStyles } from '@repo/design-system/ui/styles/ix-presence-avatars';
 import { ixLiveWeb } from '@repo/design-system/ui/web/internal/ix-live.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
-const IxPresenceAvatarsControl = Html.component(ixPresenceAvatarsSpec).make({
+const IxPresenceAvatarsControl = Html.component(IxPresenceAvatarsState.ixPresenceAvatarsSpec).make({
   init: () => ({ loaded: [], failed: [] }),
   update: {
     Loaded: ($, { id }) =>
@@ -19,14 +13,14 @@ const IxPresenceAvatarsControl = Html.component(ixPresenceAvatarsSpec).make({
     Failed: ($, { id }) =>
       $.model.failed.includes(id) ? $ : $.evolve({ failed: [...$.model.failed, id] }),
     PressedOverflow: ($) => {
-      const layout = computePresenceLayout({
+      const layout = IxPresenceAvatarsState.computePresenceLayout({
         people: $.props.people,
         max: $.props.max,
         size: $.props.size,
         overlap: $.props.overlap,
       });
       return $.emit(
-        ixPresenceAvatarsEvents.OverflowSelect({
+        IxPresenceAvatarsState.ixPresenceAvatarsEvents.OverflowSelect({
           ids: layout.hidden.map((person) => person.id),
         }),
       );
@@ -37,11 +31,11 @@ const IxPresenceAvatarsControl = Html.component(ixPresenceAvatarsSpec).make({
     failed: model.failed,
     image: p.part('img', (img, id: string) =>
       img
-        .on('load', ixPresenceAvatarsMessage.Loaded({ id }))
-        .on('error', ixPresenceAvatarsMessage.Failed({ id })),
+        .on('load', IxPresenceAvatarsState.ixPresenceAvatarsMessage.Loaded({ id }))
+        .on('error', IxPresenceAvatarsState.ixPresenceAvatarsMessage.Failed({ id })),
     ),
     overflowButton: p.part('button', (button) =>
-      button.on('click', ixPresenceAvatarsMessage.PressedOverflow()),
+      button.on('click', IxPresenceAvatarsState.ixPresenceAvatarsMessage.PressedOverflow()),
     ),
   }),
 });
@@ -52,7 +46,12 @@ export function ixPresenceAvatars<M>(h: Html.H<M>, options: IxPresenceAvatarsOpt
   const overlap = options.overlap ?? 9;
   const label = options.label ?? 'People here';
   const selectable = options.onOverflowSelect !== undefined;
-  const layout = computePresenceLayout({ people: options.people, max, size, overlap });
+  const layout = IxPresenceAvatarsState.computePresenceLayout({
+    people: options.people,
+    max,
+    size,
+    overlap,
+  });
 
   return IxPresenceAvatarsControl(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
@@ -147,7 +146,7 @@ export function ixPresenceAvatars<M>(h: Html.H<M>, options: IxPresenceAvatarsOpt
                     h.span.class(stylex.props(ixPresenceAvatarsStyles.well).className).children(
                       h.span
                         .class(stylex.props(ixPresenceAvatarsStyles.initials).className)
-                        .children(presenceInitials(person.name)),
+                        .children(IxPresenceAvatarsState.presenceInitials(person.name)),
                       person.src &&
                         !failed &&
                         parts.image(

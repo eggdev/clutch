@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { button as uiButton } from '@repo/design-system/ui/native/button';
 import { resizablePanelGroup } from '@repo/design-system/ui/native/resizable';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { ResizableCommand } from '@repo/design-system/ui/resizable-options';
 import { Schema } from 'effect';
@@ -30,7 +30,7 @@ const framed = (h: ThemedH<unknown>) =>
 
 const Demo = Native.component({
   name: 'ResizableGalleryNative',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
     show: Schema.Boolean,
     middle: Schema.Boolean,

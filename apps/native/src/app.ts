@@ -2,15 +2,15 @@ import { Stack, StackSwipe, StackTransition } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import * as NativeRouter from '@effect/ui-native/NativeRouter';
 import { AuthScreen } from '@features/auth/native/pages';
-import { Home, notesPage } from '@features/notes/native/pages';
+import * as Pages from '@features/notes/native/pages';
 import { AppRoute } from '@repo/application/ui/routes';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import { heading } from '@repo/design-system/ui/native/heading';
 import { screen } from '@repo/design-system/ui/native/screen';
 import { text } from '@repo/design-system/ui/native/text';
-import { header, NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { AuthClientNoop } from '@repo/identity/ui/auth';
+import * as Theme from '@repo/design-system/ui/native/theme';
+import * as Auth from '@repo/identity/ui/auth';
 import { Reports } from '@repo/sync/ui/reports';
 import { Effect, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
@@ -33,7 +33,7 @@ const Navigation = Native.component({
   }),
   model: Schema.Null,
   message: NavigationMessage,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 })
   .make({
     init: () => null,
@@ -42,19 +42,19 @@ const Navigation = Native.component({
       ClickedBack: ($) => $.run(GoBack.make()),
     },
     view: (h) =>
-      header(h).children(
+      Theme.header(h).children(
         h.props.alert !== undefined &&
-          text(h)
-            .prop('role', 'alert')
-            .style({ paddingHorizontal: nativeMetrics.spacing * 4 })
-            .children(h.props.alert),
+          h.view
+            .style({ paddingHorizontal: NativeTokens.nativeMetrics.spacing * 4 })
+            .children(text(h).prop('role', 'alert').children(h.props.alert)),
         h.view
           .style({
-            minHeight: nativeMetrics.controlHeight + nativeMetrics.spacing * 4,
+            minHeight:
+              NativeTokens.nativeMetrics.controlHeight + NativeTokens.nativeMetrics.spacing * 4,
             flexDirection: 'row',
             alignItems: 'center',
-            gap: nativeMetrics.spacing * 3,
-            paddingHorizontal: nativeMetrics.spacing * 4,
+            gap: NativeTokens.nativeMetrics.spacing * 3,
+            paddingHorizontal: NativeTokens.nativeMetrics.spacing * 4,
           })
           .children(
             !h.props.canGoBack &&
@@ -76,14 +76,14 @@ const Navigation = Native.component({
   })
   .pipe(Component.provide(GoBack.layer), Component.provide(OpenGallery.layer));
 
-const NativeAuthScreen = AuthScreen.pipe(Component.provide(AuthClientNoop));
+const NativeAuthScreen = AuthScreen.pipe(Component.provide(Auth.AuthClientNoop));
 
 const NotFoundMessage = UiSchema.TaggedEnum({ ClickedHome: {} });
 const NotFound = Native.component({
   name: 'NotFound',
   model: Schema.Null,
   message: NotFoundMessage,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => null,
   update: {
@@ -93,8 +93,8 @@ const NotFound = Native.component({
     screen(h).children(
       h.view
         .style({
-          padding: nativeMetrics.spacing * 8,
-          gap: nativeMetrics.spacing * 4,
+          padding: NativeTokens.nativeMetrics.spacing * 8,
+          gap: NativeTokens.nativeMetrics.spacing * 4,
           alignItems: 'flex-start',
         })
         .children(
@@ -129,7 +129,7 @@ export const App = Native.component({
       RouterStack.subscription(AppRoute, model, (navigation) => Message.Navigated({ navigation })),
     ],
     view: (h, stack) =>
-      NativeThemeProvider(h, {
+      Theme.NativeThemeProvider(h, {
         view: () =>
           h.view.style({ flex: 1 }).children(
             Navigation(h, {
@@ -149,8 +149,8 @@ export const App = Native.component({
                   AppRoute.match(route, {
                     Gallery: () => Gallery(s, {}),
                     GalleryDemo: ({ params }) => Gallery(s, { props: { name: params.name } }),
-                    Home: () => Home(s, {}),
-                    Notes: ({ search }) => notesPage(s, search.space),
+                    Home: () => Pages.Home(s, {}),
+                    Notes: ({ search }) => Pages.notesPage(s, search.space),
                     SignIn: () =>
                       NativeAuthScreen(s, { key: 'sign-in', props: { mode: 'sign-in' } }),
                     SignUp: () =>

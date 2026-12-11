@@ -1,7 +1,7 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { navigationMenuSpec } from '@repo/design-system/ui/navigation-menu-state';
+import * as NavigationMenuState from '@repo/design-system/ui/navigation-menu-state';
 import { Schema } from 'effect';
 import type { Component } from 'effect/ui';
 import { UiSchema } from 'effect/ui';
@@ -20,7 +20,7 @@ const events = UiSchema.TaggedEnum({
   LinkPressed: { link: Schema.String },
 });
 
-const spec = { ...navigationMenuSpec, message, events } as const;
+const spec = { ...NavigationMenuState.navigationMenuSpec, message, events } as const;
 type Update = Component.Update<
   typeof spec.model.Type,
   typeof message.Type,

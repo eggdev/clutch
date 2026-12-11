@@ -1,10 +1,13 @@
-import { BlockMediaPlayerMessage as Message } from '@repo/design-system/ui/block-media-player-state';
+import * as BlockMediaPlayerState from '@repo/design-system/ui/block-media-player-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
 const MEDIA_INPUT_RE = /^(?:input|textarea|select)$/iu;
 
-function handlePlayerKey(event: KeyboardEvent, emit: (msg: typeof Message.Type) => void): void {
+function handlePlayerKey(
+  event: KeyboardEvent,
+  emit: (msg: typeof BlockMediaPlayerState.BlockMediaPlayerMessage.Type) => void,
+): void {
   if (event.altKey || event.ctrlKey || event.metaKey) {
     return;
   }
@@ -19,19 +22,21 @@ function handlePlayerKey(event: KeyboardEvent, emit: (msg: typeof Message.Type) 
   const { key } = event;
   if (key === ' ') {
     if (target.closest('button') === null) {
-      emit(Message.Toggled());
+      emit(BlockMediaPlayerState.BlockMediaPlayerMessage.Toggled());
     }
     return;
   }
-  const keyMap: Readonly<globalThis.Record<string, typeof Message.Type>> = {
-    j: Message.Nudged({ by: -10 }),
-    J: Message.Nudged({ by: -10 }),
-    l: Message.Nudged({ by: 10 }),
-    L: Message.Nudged({ by: 10 }),
-    p: Message.Skipped({ by: -1 }),
-    P: Message.Skipped({ by: -1 }),
-    n: Message.Skipped({ by: 1 }),
-    N: Message.Skipped({ by: 1 }),
+  const keyMap: Readonly<
+    globalThis.Record<string, typeof BlockMediaPlayerState.BlockMediaPlayerMessage.Type>
+  > = {
+    j: BlockMediaPlayerState.BlockMediaPlayerMessage.Nudged({ by: -10 }),
+    J: BlockMediaPlayerState.BlockMediaPlayerMessage.Nudged({ by: -10 }),
+    l: BlockMediaPlayerState.BlockMediaPlayerMessage.Nudged({ by: 10 }),
+    L: BlockMediaPlayerState.BlockMediaPlayerMessage.Nudged({ by: 10 }),
+    p: BlockMediaPlayerState.BlockMediaPlayerMessage.Skipped({ by: -1 }),
+    P: BlockMediaPlayerState.BlockMediaPlayerMessage.Skipped({ by: -1 }),
+    n: BlockMediaPlayerState.BlockMediaPlayerMessage.Skipped({ by: 1 }),
+    N: BlockMediaPlayerState.BlockMediaPlayerMessage.Skipped({ by: 1 }),
   };
   const mapped = keyMap[key];
   if (mapped !== undefined) {
@@ -39,9 +44,9 @@ function handlePlayerKey(event: KeyboardEvent, emit: (msg: typeof Message.Type) 
     return;
   }
   if (!inVolume && !event.shiftKey && key === 'ArrowLeft') {
-    emit(Message.Nudged({ by: -10 }));
+    emit(BlockMediaPlayerState.BlockMediaPlayerMessage.Nudged({ by: -10 }));
   } else if (!inVolume && !event.shiftKey && key === 'ArrowRight') {
-    emit(Message.Nudged({ by: 10 }));
+    emit(BlockMediaPlayerState.BlockMediaPlayerMessage.Nudged({ by: 10 }));
   }
 }
 
@@ -50,7 +55,7 @@ export const mediaPlayerKeys = Mount.makeStream(
   'BlockMediaPlayerKeys',
   { args: { track: Schema.Number } },
   (node: unknown, _first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) =>
+    Stream.callback<typeof BlockMediaPlayerState.BlockMediaPlayerMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;

@@ -1,19 +1,18 @@
 import { Modal, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxDropdownOptions } from '@repo/design-system/ui/ix-dropdown-options';
-import {
-  ixDropdownMessage,
-  ixDropdownSpec,
-  ixDropdownState,
-} from '@repo/design-system/ui/ix-dropdown-state';
+import * as IxDropdownState from '@repo/design-system/ui/ix-dropdown-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { ixDropdown as ixDropdownStyles } from '@repo/design-system/ui/native/styles/ix-dropdown';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Check, ChevronDown } from 'lucide';
 
-const Control = Native.component({ ...ixDropdownSpec, reads: nativeThemeReads }).make({
-  ...ixDropdownState,
+const Control = Native.component({
+  ...IxDropdownState.ixDropdownSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...IxDropdownState.ixDropdownState,
   parts: (p, model) => {
     const selected = p.props.value === undefined ? model.internal : p.props.value;
     const selectedIndex = p.props.items.findIndex((item) => item.value === selected);
@@ -23,23 +22,32 @@ const Control = Native.component({ ...ixDropdownSpec, reads: nativeThemeReads })
       selectedIndex,
       selectedItem: selectedIndex === -1 ? undefined : p.props.items[selectedIndex],
       trigger: p.part('view', (view, disabled: boolean) =>
-        (disabled ? view : Pressable({ view }, { onPress: ixDropdownMessage.TriggerClicked() }))
+        (disabled
+          ? view
+          : Pressable({ view }, { onPress: IxDropdownState.ixDropdownMessage.TriggerClicked() })
+        )
           .prop('accessible', true)
           .prop('accessibilityRole', 'button'),
       ),
       option: p.part('view', (view, index: number, disabled: boolean) =>
-        (disabled ? view : Pressable({ view }, { onPress: ixDropdownMessage.Selected({ index }) }))
+        (disabled
+          ? view
+          : Pressable({ view }, { onPress: IxDropdownState.ixDropdownMessage.Selected({ index }) })
+        )
           .prop('accessible', true)
           .prop('accessibilityRole', 'menuitem'),
       ),
       backdrop: p.part('view', (view) =>
-        Pressable({ view }, { onPress: ixDropdownMessage.CloseRequested({ restore: false }) }).prop(
-          'accessible',
-          false,
-        ),
+        Pressable(
+          { view },
+          { onPress: IxDropdownState.ixDropdownMessage.CloseRequested({ restore: false }) },
+        ).prop('accessible', false),
       ),
       portal: p.part((builder) =>
-        builder.on('requestClose', ixDropdownMessage.CloseRequested({ restore: true })),
+        builder.on(
+          'requestClose',
+          IxDropdownState.ixDropdownMessage.CloseRequested({ restore: true }),
+        ),
       ),
     };
   },

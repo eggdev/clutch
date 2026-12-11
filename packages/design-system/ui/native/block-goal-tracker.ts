@@ -1,47 +1,36 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import {
-  GOAL_QUARTERS,
-  GOAL_STATUS,
-  GOAL_TONE_HUE,
-  fmtGoalValue,
-  goalBarHue,
-  goalKrPct,
-} from '@repo/design-system/ui/block-goal-tracker-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockGoalTrackerData from '@repo/design-system/ui/block-goal-tracker-data';
 import type { GoalKeyResult, GoalObjective } from '@repo/design-system/ui/block-goal-tracker-data';
 import type { BlockGoalTrackerOptions } from '@repo/design-system/ui/block-goal-tracker-options';
-import {
-  BlockGoalTrackerMessage as Message,
-  blockGoalTrackerSpec,
-  blockGoalTrackerState,
-  blockGoalTrackerView,
-} from '@repo/design-system/ui/block-goal-tracker-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockGoalTrackerState from '@repo/design-system/ui/block-goal-tracker-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import {
-  nativeGoalBar,
-  nativeGoalCheckInForm,
-} from '@repo/design-system/ui/native/internal/block-goal-tracker-parts';
+import * as BlockGoalTrackerParts from '@repo/design-system/ui/native/internal/block-goal-tracker-parts';
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide';
 
-const Control = Native.component({ ...blockGoalTrackerSpec, reads: nativeThemeReads }).make({
-  ...blockGoalTrackerState,
+const Control = Native.component({
+  ...BlockGoalTrackerState.blockGoalTrackerSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockGoalTrackerState.blockGoalTrackerState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const sp = nativeMetrics.spacing;
-    const { quarter, current, valueOf, objPct, statusOf, overall } = blockGoalTrackerView(model);
+    const sp = NativeTokens.nativeMetrics.spacing;
+    const { quarter, current, valueOf, objPct, statusOf, overall } =
+      BlockGoalTrackerState.blockGoalTrackerView(model);
 
     const mutedSmall = {
-      fontFamily: nativeMetrics.fontFamily,
-      fontSize: nativeMetrics.textCaption,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+      fontSize: NativeTokens.nativeMetrics.textCaption,
       lineHeight: sp * 4,
       color: theme.fgMuted,
     };
@@ -60,36 +49,38 @@ const Control = Native.component({ ...blockGoalTrackerSpec, reads: nativeThemeRe
               h.text
                 .style({
                   flex: 1,
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textLabel,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.textLabel,
                   color: theme.fg,
                 })
                 .children(kr.label),
               h.text
                 .style({ ...mutedSmall, fontVariant: ['tabular-nums'] })
                 .children(
-                  `${fmtGoalValue(value)}${kr.unit} of ${fmtGoalValue(kr.target)}${kr.unit}`,
+                  `${BlockGoalTrackerData.fmtGoalValue(value)}${kr.unit} of ${BlockGoalTrackerData.fmtGoalValue(kr.target)}${kr.unit}`,
                 ),
               current &&
                 !editing &&
                 button(h, {
                   variant: 'outline',
                   size: 'sm',
-                  onPress: Message.OpenedCheckIn({ id: kr.id }),
+                  onPress: BlockGoalTrackerState.BlockGoalTrackerMessage.OpenedCheckIn({
+                    id: kr.id,
+                  }),
                 })
                   .prop('accessibilityLabel', `Check in on ${kr.label}`)
                   .children('Check in'),
             ),
           editing && model.draft !== null
-            ? nativeGoalCheckInForm(h, theme, kr, model.draft, value)
+            ? BlockGoalTrackerParts.nativeGoalCheckInForm(h, theme, kr, model.draft, value)
             : h.view
                 .style({ flexDirection: 'row' })
                 .children(
-                  nativeGoalBar(
+                  BlockGoalTrackerParts.nativeGoalBar(
                     h,
-                    goalKrPct(kr, value),
+                    BlockGoalTrackerData.goalKrPct(kr, value),
                     `${kr.label} progress`,
-                    goalBarHue(kr.id, obj.hue),
+                    BlockGoalTrackerData.goalBarHue(kr.id, obj.hue),
                   ),
                 ),
           note !== undefined &&
@@ -101,8 +92,9 @@ const Control = Native.component({ ...blockGoalTrackerSpec, reads: nativeThemeRe
     const objective = (o: GoalObjective, index: number, total: number) => {
       const open = model.open.includes(o.id);
       const status = statusOf(o);
-      const toneHue = GOAL_TONE_HUE[GOAL_STATUS[status].tone];
-      const ownerColor = hueColors[o.hue];
+      const toneHue =
+        BlockGoalTrackerData.GOAL_TONE_HUE[BlockGoalTrackerData.GOAL_STATUS[status].tone];
+      const ownerColor = BlockColors.hueColors[o.hue];
       return h.view
         .key(o.id)
         .style({
@@ -113,12 +105,15 @@ const Control = Native.component({ ...blockGoalTrackerSpec, reads: nativeThemeRe
         })
         .children(
           Pressable(h, {
-            onPress: Message.ToggledObjective({ id: o.id }),
+            onPress: BlockGoalTrackerState.BlockGoalTrackerMessage.ToggledObjective({ id: o.id }),
             props: { pressedStyle: { backgroundColor: theme.panelTint } },
           })
             .prop('accessible', true)
             .prop('accessibilityRole', 'button')
-            .prop('accessibilityLabel', `${o.title}, ${GOAL_STATUS[status].label}`)
+            .prop(
+              'accessibilityLabel',
+              `${o.title}, ${BlockGoalTrackerData.GOAL_STATUS[status].label}`,
+            )
             .prop('accessibilityState', { expanded: open })
             .style({
               flexDirection: 'column',
@@ -136,8 +131,8 @@ const Control = Native.component({ ...blockGoalTrackerSpec, reads: nativeThemeRe
                 h.text
                   .style({
                     flex: 1,
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: nativeMetrics.textLabel,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                    fontSize: NativeTokens.nativeMetrics.textLabel,
                     fontWeight: '500',
                     color: theme.fg,
                   })
@@ -146,19 +141,19 @@ const Control = Native.component({ ...blockGoalTrackerSpec, reads: nativeThemeRe
                   .style({
                     width: sp * 7,
                     height: sp * 7,
-                    borderRadius: nativeMetrics.radiusPill,
+                    borderRadius: NativeTokens.nativeMetrics.radiusPill,
                     borderWidth: 2,
                     borderStyle: 'solid',
                     borderColor: nativeColor(ownerColor.fill),
-                    backgroundColor: nativeColor(withAlpha(ownerColor.fill, 0.2)),
+                    backgroundColor: nativeColor(BlockColors.withAlpha(ownerColor.fill, 0.2)),
                     alignItems: 'center',
                     justifyContent: 'center',
                   })
                   .children(
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
-                        fontSize: nativeMetrics.textCaption,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                        fontSize: NativeTokens.nativeMetrics.textCaption,
                         fontWeight: '600',
                         color: theme.fg,
                       })
@@ -166,20 +161,22 @@ const Control = Native.component({ ...blockGoalTrackerSpec, reads: nativeThemeRe
                   ),
                 h.view
                   .style({
-                    borderRadius: nativeMetrics.radiusPill,
+                    borderRadius: NativeTokens.nativeMetrics.radiusPill,
                     paddingHorizontal: sp * 2,
                     paddingVertical: 2,
-                    backgroundColor: nativeColor(withAlpha(hueColors[toneHue].fill, 0.15)),
+                    backgroundColor: nativeColor(
+                      BlockColors.withAlpha(BlockColors.hueColors[toneHue].fill, 0.15),
+                    ),
                   })
                   .children(
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
-                        fontSize: nativeMetrics.textCaption,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                        fontSize: NativeTokens.nativeMetrics.textCaption,
                         fontWeight: '500',
-                        color: nativeColor(hueColors[toneHue].ink),
+                        color: nativeColor(BlockColors.hueColors[toneHue].ink),
                       })
-                      .children(GOAL_STATUS[status].label),
+                      .children(BlockGoalTrackerData.GOAL_STATUS[status].label),
                   ),
               ),
               h.view
@@ -190,7 +187,12 @@ const Control = Native.component({ ...blockGoalTrackerSpec, reads: nativeThemeRe
                   paddingLeft: sp * 7,
                 })
                 .children(
-                  nativeGoalBar(h, objPct(o), `${o.title} progress`, goalBarHue(o.id, o.hue)),
+                  BlockGoalTrackerParts.nativeGoalBar(
+                    h,
+                    objPct(o),
+                    `${o.title} progress`,
+                    BlockGoalTrackerData.goalBarHue(o.id, o.hue),
+                  ),
                   h.view.style({ width: sp * 10, alignItems: 'flex-end' }).children(
                     rollingNumber(h, {
                       key: `pct-${o.id}`,
@@ -241,7 +243,7 @@ const Control = Native.component({ ...blockGoalTrackerSpec, reads: nativeThemeRe
                 variant: 'ghost',
                 size: 'icon-sm',
                 disabled: model.quarter === 0,
-                onPress: Message.Stepped({ delta: -1 }),
+                onPress: BlockGoalTrackerState.BlockGoalTrackerMessage.Stepped({ delta: -1 }),
               })
                 .prop('accessibilityLabel', 'Previous quarter')
                 .children(icon(h, { icon: ChevronLeft, size: 16 })),
@@ -249,8 +251,8 @@ const Control = Native.component({ ...blockGoalTrackerSpec, reads: nativeThemeRe
                 .style({
                   minWidth: 80,
                   textAlign: 'center',
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textLabel,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.textLabel,
                   fontWeight: '500',
                   color: theme.fg,
                   fontVariant: ['tabular-nums'],
@@ -259,8 +261,8 @@ const Control = Native.component({ ...blockGoalTrackerSpec, reads: nativeThemeRe
               button(h, {
                 variant: 'ghost',
                 size: 'icon-sm',
-                disabled: model.quarter === GOAL_QUARTERS.length - 1,
-                onPress: Message.Stepped({ delta: 1 }),
+                disabled: model.quarter === BlockGoalTrackerData.GOAL_QUARTERS.length - 1,
+                onPress: BlockGoalTrackerState.BlockGoalTrackerMessage.Stepped({ delta: 1 }),
               })
                 .prop('accessibilityLabel', 'Next quarter')
                 .children(icon(h, { icon: ChevronRight, size: 16 })),
@@ -299,7 +301,10 @@ const Control = Native.component({ ...blockGoalTrackerSpec, reads: nativeThemeRe
                   ? 'Next check-in Monday, Nov 16'
                   : `${quarter.objectives.length} objectives`,
               ),
-            current && button(h, { onPress: Message.OpenedNextCheckIn() }).children('Check in'),
+            current &&
+              button(h, {
+                onPress: BlockGoalTrackerState.BlockGoalTrackerMessage.OpenedNextCheckIn(),
+              }).children('Check in'),
           ),
       );
   },

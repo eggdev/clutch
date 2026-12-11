@@ -1,12 +1,12 @@
 import { Pressable } from '@effect/ui-native/kit';
 import { fillLabel } from '@repo/design-system/ui/labels';
-import { dataError } from '@repo/design-system/ui/native/internal/data-state';
+import * as DataState from '@repo/design-system/ui/native/internal/data-state';
 import { searchInput } from '@repo/design-system/ui/native/search-input';
 import { recordsTable as recordsTableStyles } from '@repo/design-system/ui/native/styles/records-table';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { recordsTableWords } from '@repo/design-system/ui/records-table-options';
+import * as UiRecordsTableOptions from '@repo/design-system/ui/records-table-options';
 import type { RecordsTableOptions } from '@repo/design-system/ui/records-table-options';
-import { filterRecords, recordStrengths } from '@repo/design-system/ui/records-table-state';
+import * as RecordsTableState from '@repo/design-system/ui/records-table-state';
 
 const text = (style: { readonly view: object; readonly text: object }) => ({
   ...style.view,
@@ -20,7 +20,7 @@ const text = (style: { readonly view: object; readonly text: object }) => ({
  */
 export const recordsTable = <M>(h: ThemedH<M>, options: RecordsTableOptions<M>) => {
   const s = recordsTableStyles(h.reads.theme);
-  const labels = recordsTableWords(options);
+  const labels = UiRecordsTableOptions.recordsTableWords(options);
   const selected = options.selected ?? [];
   const filter = options.filter ?? 'all';
   const columns = [
@@ -32,7 +32,7 @@ export const recordsTable = <M>(h: ThemedH<M>, options: RecordsTableOptions<M>) 
   ];
   if (options.status === 'error') {
     return h.view.style(s.root.view).children(
-      dataError(h, {
+      DataState.dataError(h, {
         message: options.errorMessage ?? labels.error,
         retryLabel: labels.retry,
         onRetry: options.onRetry?.(),
@@ -40,8 +40,10 @@ export const recordsTable = <M>(h: ThemedH<M>, options: RecordsTableOptions<M>) 
     );
   }
   const loading = options.status === 'loading';
-  const rows = loading ? [] : filterRecords(options.records, options.search ?? '', filter, labels);
-  const chip = (value: (typeof recordStrengths)[number] | 'all') => {
+  const rows = loading
+    ? []
+    : RecordsTableState.filterRecords(options.records, options.search ?? '', filter, labels);
+  const chip = (value: (typeof RecordsTableState.recordStrengths)[number] | 'all') => {
     const on = value === filter;
     const name = value === 'all' ? labels.allStrengths : labels[value];
     const onPress = options.onFilter?.(value);
@@ -66,7 +68,7 @@ export const recordsTable = <M>(h: ThemedH<M>, options: RecordsTableOptions<M>) 
       h.view
         .prop('accessibilityLabel', labels.filterBy)
         .style(s.tags.view)
-        .children((['all', ...recordStrengths] as const).map(chip)),
+        .children((['all', ...RecordsTableState.recordStrengths] as const).map(chip)),
       options.onBulkAction !== undefined &&
         (selected.length === 0 ? h.view : Pressable(h, { onPress: options.onBulkAction() }))
           .prop('accessible', true)

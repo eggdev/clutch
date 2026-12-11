@@ -1,15 +1,7 @@
 import type { BlockRolesPermissionsOptions } from '@repo/design-system/ui/block-roles-permissions-options';
-import {
-  BlockRolesPermissionsMessage as Message,
-  OWNER_ROLE_ID,
-  PERMISSION_GROUPS,
-  ROLE_AVATARS,
-  blockRolesPermissionsSpec,
-  blockRolesPermissionsState,
-  peopleLabel,
-} from '@repo/design-system/ui/block-roles-permissions-state';
+import * as BlockRolesPermissionsState from '@repo/design-system/ui/block-roles-permissions-state';
 import type { PermissionRole } from '@repo/design-system/ui/block-roles-permissions-state';
-import { menuItem } from '@repo/design-system/ui/menu-nodes';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
 import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
@@ -127,8 +119,8 @@ const checkedAttr = (state: 'on' | 'mixed' | 'off') => {
   return state === 'mixed' ? 'mixed' : 'false';
 };
 
-const Control = Html.component(blockRolesPermissionsSpec).make({
-  ...blockRolesPermissionsState,
+const Control = Html.component(BlockRolesPermissionsState.blockRolesPermissionsSpec).make({
+  ...BlockRolesPermissionsState.blockRolesPermissionsState,
   view: (h, model) => {
     const changedRoles = model.roles.filter(
       (r) =>
@@ -137,7 +129,9 @@ const Control = Html.component(blockRolesPermissionsSpec).make({
     const unsaved = changedRoles > 0;
 
     const box = (state: 'on' | 'mixed' | 'off', locked: boolean) => {
-      let icon: View.Content<typeof Message.Type> | '' = '';
+      let icon:
+        | View.Content<typeof BlockRolesPermissionsState.BlockRolesPermissionsMessage.Type>
+        | '' = '';
       if (state === 'on') {
         icon = uiIcon(h, { icon: Check, size: 12 });
       } else if (state === 'mixed') {
@@ -154,7 +148,7 @@ const Control = Html.component(blockRolesPermissionsSpec).make({
       label: string,
       state: 'on' | 'mixed' | 'off',
       options: { readonly locked: boolean; readonly changed: boolean; readonly first: boolean },
-      onClick: typeof Message.Type,
+      onClick: typeof BlockRolesPermissionsState.BlockRolesPermissionsMessage.Type,
     ) => {
       const btn = h.button
         .attr('type', 'button')
@@ -185,7 +179,7 @@ const Control = Html.component(blockRolesPermissionsSpec).make({
         .class(css(web.roleTh))
         .children(
           h.div.class(css(web.roleHeadCol)).children(
-            r.id === OWNER_ROLE_ID
+            r.id === BlockRolesPermissionsState.OWNER_ROLE_ID
               ? h.span
                   .class(css(web.ownerBadge))
                   .children(uiIcon(h, { icon: Lock, size: 12 }), r.name)
@@ -201,17 +195,31 @@ const Control = Html.component(blockRolesPermissionsSpec).make({
                       uiIcon(h, { icon: ChevronDown, size: 14 }),
                     ),
                   nodes: [
-                    menuItem(
-                      { value: 'duplicate', onSelect: () => Message.Duplicated({ role: r.id }) },
+                    MenuNodes.menuItem(
+                      {
+                        value: 'duplicate',
+                        onSelect: () =>
+                          BlockRolesPermissionsState.BlockRolesPermissionsMessage.Duplicated({
+                            role: r.id,
+                          }),
+                      },
                       'Duplicate role',
                     ),
-                    menuItem(
-                      { value: 'clear', onSelect: () => Message.Cleared({ role: r.id }) },
+                    MenuNodes.menuItem(
+                      {
+                        value: 'clear',
+                        onSelect: () =>
+                          BlockRolesPermissionsState.BlockRolesPermissionsMessage.Cleared({
+                            role: r.id,
+                          }),
+                      },
                       'Clear all permissions',
                     ),
                   ],
                 }),
-            h.span.class(css(web.peopleCount)).children(peopleLabel(r.people)),
+            h.span
+              .class(css(web.peopleCount))
+              .children(BlockRolesPermissionsState.peopleLabel(r.people)),
           ),
         );
 
@@ -222,7 +230,7 @@ const Control = Html.component(blockRolesPermissionsSpec).make({
       return was;
     };
 
-    const groupRows = PERMISSION_GROUPS.flatMap((g) => {
+    const groupRows = BlockRolesPermissionsState.PERMISSION_GROUPS.flatMap((g) => {
       const open = !model.folded.includes(g.id);
       const groupRow = h.tr
         .key(`group-${g.id}`)
@@ -237,7 +245,10 @@ const Control = Html.component(blockRolesPermissionsSpec).make({
                 .attr('aria-expanded', open ? 'true' : 'false')
                 .attr('aria-label', `${g.name}, ${g.perms.length} permissions`)
                 .class(css(web.groupBtn))
-                .on('click', Message.Folded({ group: g.id }))
+                .on(
+                  'click',
+                  BlockRolesPermissionsState.BlockRolesPermissionsMessage.Folded({ group: g.id }),
+                )
                 .children(
                   uiIcon(h, {
                     icon: ChevronDown,
@@ -255,8 +266,15 @@ const Control = Html.component(blockRolesPermissionsSpec).make({
               `${g.id}|${r.id}`,
               `${g.name}, all ${g.perms.length} permissions, ${r.name}`,
               state,
-              { locked: r.id === OWNER_ROLE_ID, changed: false, first: nextFirst() },
-              Message.ToggledGroup({ role: r.id, group: g.id }),
+              {
+                locked: r.id === BlockRolesPermissionsState.OWNER_ROLE_ID,
+                changed: false,
+                first: nextFirst(),
+              },
+              BlockRolesPermissionsState.BlockRolesPermissionsMessage.ToggledGroup({
+                role: r.id,
+                group: g.id,
+              }),
             );
           }),
         );
@@ -275,8 +293,15 @@ const Control = Html.component(blockRolesPermissionsSpec).make({
                     `${p.id}|${r.id}`,
                     `${p.label}, ${r.name}`,
                     on ? 'on' : 'off',
-                    { locked: r.id === OWNER_ROLE_ID, changed: on !== was, first: false },
-                    Message.Toggled({ role: r.id, perm: p.id }),
+                    {
+                      locked: r.id === BlockRolesPermissionsState.OWNER_ROLE_ID,
+                      changed: on !== was,
+                      first: false,
+                    },
+                    BlockRolesPermissionsState.BlockRolesPermissionsMessage.Toggled({
+                      role: r.id,
+                      perm: p.id,
+                    }),
                   );
                 }),
               ),
@@ -307,7 +332,7 @@ const Control = Html.component(blockRolesPermissionsSpec).make({
       .attr('aria-hidden', 'true')
       .class(css(web.avatars))
       .children(
-        ...ROLE_AVATARS.map((a, i) =>
+        ...BlockRolesPermissionsState.ROLE_AVATARS.map((a, i) =>
           h.span
             .key(a.id)
             .class(css(web.avatarItem, i > 0 && web.avatarOverlap))
@@ -368,11 +393,12 @@ const Control = Html.component(blockRolesPermissionsSpec).make({
                   button(h, {
                     variant: 'outline',
                     className: css(web.bold),
-                    onPress: Message.Discarded(),
+                    onPress: BlockRolesPermissionsState.BlockRolesPermissionsMessage.Discarded(),
                   }).children('Discard'),
-                  button(h, { className: css(web.bold), onPress: Message.Saved() }).children(
-                    'Save changes',
-                  ),
+                  button(h, {
+                    className: css(web.bold),
+                    onPress: BlockRolesPermissionsState.BlockRolesPermissionsMessage.Saved(),
+                  }).children('Save changes'),
                 ),
               )
           : '',

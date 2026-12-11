@@ -3,9 +3,9 @@ import { button } from '@repo/design-system/ui/native/button';
 import { scrambleText } from '@repo/design-system/ui/native/scramble-text';
 import { shimmeringText } from '@repo/design-system/ui/native/shimmering-text';
 import { textFlip } from '@repo/design-system/ui/native/text-flip';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { randomCode } from '@repo/design-system/ui/scramble-text-state';
+import * as ScrambleTextState from '@repo/design-system/ui/scramble-text-state';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -31,10 +31,10 @@ const ScrambleDemo = Native.component({
   name: 'ScrambleTextDemo',
   model: Schema.Struct({ code: Schema.String }),
   message: Message,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ code: initialCode }),
-  update: { Regenerated: ($) => $.evolve({ code: randomCode() }) },
+  update: { Regenerated: ($) => $.evolve({ code: ScrambleTextState.randomCode() }) },
   view: (h, model) =>
     h.view.style(cardStyle(h.reads.theme)).children(
       h.view

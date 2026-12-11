@@ -7,20 +7,7 @@ import type {
   OrbVariant,
   RingVariant,
 } from '@repo/design-system/ui/orbs-options';
-import {
-  globeDots,
-  isHelixVariant,
-  isLatticeVariant,
-  isMorphVariant,
-  isRingVariant,
-  latticeCells,
-  lensShapes,
-  morphDots,
-  ORB_DEFAULT_SIZE,
-  ORB_STAGE,
-  orbLabel,
-  ringDots,
-} from '@repo/design-system/ui/orbs-state';
+import * as OrbsState from '@repo/design-system/ui/orbs-state';
 import { orbs as orbsStyles } from '@repo/design-system/ui/styles/orbs';
 import { orbsWeb } from '@repo/design-system/ui/web/internal/orbs.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -47,7 +34,7 @@ function latticeView<M>(h: Html.H<M>, variant: LatticeVariant) {
     .class(stylex.props(orbsWeb.latticeStage).className)
     .attr('data-variant', variant)
     .children(
-      latticeCells(variant).map((cell) =>
+      OrbsState.latticeCells(variant).map((cell) =>
         h.span
           .key(cell.key)
           .class(
@@ -82,7 +69,7 @@ function lensView<M>(h: Html.H<M>, variant: LensVariant) {
     .class(stylex.props(orbsWeb.stage).className)
     .attr('data-variant', variant)
     .children(
-      lensShapes(variant).map((shape) =>
+      OrbsState.lensShapes(variant).map((shape) =>
         h.span
           .key(shape.key)
           .class(
@@ -120,7 +107,7 @@ function ringView<M>(h: Html.H<M>, variant: RingVariant) {
     .class(stylex.props(orbsWeb.stage).className)
     .attr('data-variant', variant)
     .children(
-      ringDots(variant).map((dot) =>
+      OrbsState.ringDots(variant).map((dot) =>
         h.span
           .key(String(dot.key))
           .class(stylex.props(orbsWeb.ringDot, anim).className)
@@ -141,7 +128,7 @@ function helixView<M>(h: Html.H<M>, variant: HelixVariant) {
     .class(stylex.props(orbsWeb.stage).className)
     .attr('data-variant', variant)
     .children(
-      globeDots(variant).map((dot) =>
+      OrbsState.globeDots(variant).map((dot) =>
         h.span
           .key(String(dot.key))
           .class(stylex.props(orbsWeb.helixDot).className)
@@ -157,7 +144,7 @@ function morphView<M>(h: Html.H<M>, variant: MorphVariant) {
     .class(stylex.props(orbsWeb.stage, twist && orbsWeb.morphTwist).className)
     .attr('data-variant', variant)
     .children(
-      morphDots(variant).map((dot) =>
+      OrbsState.morphDots(variant).map((dot) =>
         h.span
           .key(String(dot.key))
           .class(stylex.props(orbsWeb.morphDot, scatter && orbsWeb.morphScatter).className)
@@ -177,16 +164,16 @@ function morphView<M>(h: Html.H<M>, variant: MorphVariant) {
 }
 
 function familyView<M>(h: Html.H<M>, variant: OrbVariant) {
-  if (isLatticeVariant(variant)) {
+  if (OrbsState.isLatticeVariant(variant)) {
     return latticeView(h, variant);
   }
-  if (isRingVariant(variant)) {
+  if (OrbsState.isRingVariant(variant)) {
     return ringView(h, variant);
   }
-  if (isHelixVariant(variant)) {
+  if (OrbsState.isHelixVariant(variant)) {
     return helixView(h, variant);
   }
-  if (isMorphVariant(variant)) {
+  if (OrbsState.isMorphVariant(variant)) {
     return morphView(h, variant);
   }
   return lensView(h, variant);
@@ -195,9 +182,9 @@ function familyView<M>(h: Html.H<M>, variant: OrbVariant) {
 /** Dot-grid and shape loading indicators across five families (Lattice, Lens, Ring, Helix, Morph). */
 function orb<M>(h: Html.H<M>, options: OrbOptions = {}) {
   const variant = options.variant ?? 'S1';
-  const size = options.size ?? ORB_DEFAULT_SIZE;
+  const size = options.size ?? OrbsState.ORB_DEFAULT_SIZE;
   const pill = options.pill === true;
-  const text = orbLabel(variant, options.label);
+  const text = OrbsState.orbLabel(variant, options.label);
   const root = h.span
     .class(
       stylex.props(orbsStyles.root, orbsWeb.inline, pill && orbsStyles.pill).className,
@@ -217,7 +204,7 @@ function orb<M>(h: Html.H<M>, options: OrbOptions = {}) {
         style: inlineVars({
           width: `${size}px`,
           height: `${size}px`,
-          '--orb-k': String(size / ORB_STAGE),
+          '--orb-k': String(size / OrbsState.ORB_STAGE),
         }),
       })
       .children(familyView(h, variant)),

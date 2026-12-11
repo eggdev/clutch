@@ -1,22 +1,13 @@
-import { KANBAN_COLUMNS, KANBAN_LANES } from '@repo/design-system/ui/block-kanban-board-data';
+import * as BlockKanbanBoardData from '@repo/design-system/ui/block-kanban-board-data';
 import type { KanbanCard } from '@repo/design-system/ui/block-kanban-board-data';
 import type { BlockKanbanBoardOptions } from '@repo/design-system/ui/block-kanban-board-options';
-import {
-  BlockKanbanBoardMessage as Message,
-  blockKanbanBoardSpec,
-  blockKanbanBoardState,
-  blockKanbanBoardView,
-} from '@repo/design-system/ui/block-kanban-board-state';
+import * as BlockKanbanBoardState from '@repo/design-system/ui/block-kanban-board-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
-import { dialog } from '@repo/design-system/ui/web/dialog';
+import * as WebDialog from '@repo/design-system/ui/web/dialog';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { input } from '@repo/design-system/ui/web/input';
-import {
-  kanbanCardView,
-  kanbanDialogContent,
-  kanbanModeSwitch,
-} from '@repo/design-system/ui/web/internal/block-kanban-board-views';
+import * as BlockKanbanBoardViews from '@repo/design-system/ui/web/internal/block-kanban-board-views';
 import { blockKanbanBoardWeb as web } from '@repo/design-system/ui/web/internal/block-kanban-board.stylex';
 import { kanban } from '@repo/design-system/ui/web/kanban';
 import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
@@ -27,13 +18,13 @@ import { Plus } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockKanbanBoardSpec).make({
-  ...blockKanbanBoardState,
+const Control = Html.component(BlockKanbanBoardState.blockKanbanBoardSpec).make({
+  ...BlockKanbanBoardState.blockKanbanBoardState,
   view: (h, model) => {
-    const { opened, statusCount } = blockKanbanBoardView(model);
+    const { opened, statusCount } = BlockKanbanBoardState.blockKanbanBoardView(model);
 
     const buildColumns = (urgentFilter: boolean | null) =>
-      KANBAN_COLUMNS.map((col) => {
+      BlockKanbanBoardData.KANBAN_COLUMNS.map((col) => {
         const count = statusCount(col.id);
         const title =
           col.limit === undefined
@@ -52,9 +43,12 @@ const Control = Html.component(blockKanbanBoardSpec).make({
         columns: buildColumns(urgentFilter),
         getItemId: (c: KanbanCard) => c.id,
         getItemLabel: (c: KanbanCard) => `${c.id}, ${c.title}`,
-        renderItem: (c: KanbanCard) => kanbanCardView(h, c, (id) => Message.Opened({ id })),
+        renderItem: (c: KanbanCard) =>
+          BlockKanbanBoardViews.kanbanCardView(h, c, (id) =>
+            BlockKanbanBoardState.BlockKanbanBoardMessage.Opened({ id }),
+          ),
         onMove: (_move, next) =>
-          Message.ColumnsChanged({
+          BlockKanbanBoardState.BlockKanbanBoardMessage.ColumnsChanged({
             layout: next.map((col) => ({
               id: col.id,
               ids: col.items.map((c) => c.id),
@@ -66,11 +60,13 @@ const Control = Html.component(blockKanbanBoardSpec).make({
     const addBar =
       model.addIn === null
         ? h.div.class(css(web.addBar)).children(
-            KANBAN_COLUMNS.map((col) =>
+            BlockKanbanBoardData.KANBAN_COLUMNS.map((col) =>
               button(h, {
                 variant: 'ghost',
                 size: 'sm',
-                onPress: Message.OpenedAdd({ status: col.id }),
+                onPress: BlockKanbanBoardState.BlockKanbanBoardMessage.OpenedAdd({
+                  status: col.id,
+                }),
               })
                 .key(`add-btn-${col.id}`)
                 .children(icon(h, { icon: Plus, size: 14 }), `Add to ${col.title}`),
@@ -78,24 +74,26 @@ const Control = Html.component(blockKanbanBoardSpec).make({
           )
         : h.form
             .class(css(web.addForm))
-            .on('submit', Message.Added(), { preventDefault: true })
+            .on('submit', BlockKanbanBoardState.BlockKanbanBoardMessage.Added(), {
+              preventDefault: true,
+            })
             .children(
               input(h, {})
                 .attr('aria-label', 'New card title')
                 .attr('placeholder', 'Card title')
                 .value(model.draft)
                 .on('input', ({ value }: { readonly value: string }) =>
-                  Message.EditedDraft({ value }),
+                  BlockKanbanBoardState.BlockKanbanBoardMessage.EditedDraft({ value }),
                 ),
               button(h, {
                 variant: 'ghost',
                 size: 'sm',
-                onPress: Message.ClosedAdd(),
+                onPress: BlockKanbanBoardState.BlockKanbanBoardMessage.ClosedAdd(),
               }).children('Close'),
               button(h, {
                 size: 'sm',
                 disabled: model.draft.trim() === '',
-                onPress: Message.Added(),
+                onPress: BlockKanbanBoardState.BlockKanbanBoardMessage.Added(),
               }).children('Add card'),
             );
 
@@ -123,26 +121,30 @@ const Control = Html.component(blockKanbanBoardSpec).make({
                     .class(css(web.noticeText))
                     .children(model.notice),
             ),
-          kanbanModeSwitch(h, model.mode, (mode) => Message.SwitchedMode({ mode })),
+          BlockKanbanBoardViews.kanbanModeSwitch(h, model.mode, (mode) =>
+            BlockKanbanBoardState.BlockKanbanBoardMessage.SwitchedMode({ mode }),
+          ),
         ),
         h.div
           .class(css(web.boardWrap))
           .children(
             model.mode === 'status'
               ? renderBoard('status', null)
-              : KANBAN_LANES.flatMap((lane) => [
+              : BlockKanbanBoardData.KANBAN_LANES.flatMap((lane) => [
                   h.div.key(`lane-${lane.id}`).class(css(web.laneHeading)).children(lane.title),
                   renderBoard(lane.id, lane.id === 'urgent'),
                 ]),
             addBar,
           ),
-        dialog(h, {
+        WebDialog.dialog(h, {
           key: 'kanban-card-dialog',
           open: opened !== undefined,
-          onClose: Message.Closed(),
+          onClose: BlockKanbanBoardState.BlockKanbanBoardMessage.Closed(),
           title: opened?.title ?? '',
           description: opened?.about ?? '',
-          ...(opened === undefined ? {} : { content: kanbanDialogContent(h, opened) }),
+          ...(opened === undefined
+            ? {}
+            : { content: BlockKanbanBoardViews.kanbanDialogContent(h, opened) }),
         }),
       );
   },

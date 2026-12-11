@@ -1,11 +1,11 @@
-import { phases } from '@/issues/parse';
+import * as Parse from '@/issues/parse';
 import type { Issue } from '@/issues/parse';
 
 /** The most open PRs that may stack on each other, counting the new one. */
 const maxStackDepth = 3;
 
 function order(issue: Issue) {
-  return phases.indexOf(issue.phase);
+  return Parse.phases.indexOf(issue.phase);
 }
 
 /**

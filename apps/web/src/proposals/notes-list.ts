@@ -6,7 +6,7 @@ import { badge } from '@repo/design-system/ui/web/badge';
  * /gallery/proposal-notes-list. The record is docs/design/proposals/notes-list.md.
  */
 import { text as uiText } from '@repo/design-system/ui/web/text';
-import { h1, h2, muted } from '@repo/design-system/ui/web/typography';
+import * as Typography from '@repo/design-system/ui/web/typography';
 import { Schema } from 'effect';
 import { Html } from 'effect/ui/html';
 
@@ -219,7 +219,7 @@ function section(h: ProposalH, direction: Direction) {
           h.div
             .class('flex items-center gap-3')
             .children(
-              h2(h).id(`proposal-${direction.id}`).children(direction.heading),
+              Typography.h2(h).id(`proposal-${direction.id}`).children(direction.heading),
               isPick && badge(h, { label: 'Recommended', variant: 'secondary', size: 'sm' }),
             ),
           h.dl
@@ -258,8 +258,8 @@ export const NotesListProposal = Html.component({
       h.header
         .class('flex max-w-xl flex-col gap-2')
         .children(
-          h1(h).children('Notes screen: choose a direction'),
-          muted(h).children(
+          Typography.h1(h).children('Notes screen: choose a direction'),
+          Typography.muted(h).children(
             'The job: capture a note in a space in one step, and find it again. Today first, then three directions.',
           ),
         ),
@@ -268,8 +268,8 @@ export const NotesListProposal = Html.component({
         .attr('aria-labelledby', 'proposal-question')
         .class('flex max-w-xl flex-col gap-2 border-t border-line pt-6')
         .children(
-          h2(h).id('proposal-question').children('Which direction: A, B or C?'),
-          muted(h).children('“B, but …” works too.'),
+          Typography.h2(h).id('proposal-question').children('Which direction: A, B or C?'),
+          Typography.muted(h).children('“B, but …” works too.'),
         ),
     ),
 });

@@ -1,7 +1,4 @@
-import {
-  notificationDemoSpec,
-  notificationDemoMessage,
-} from '@repo/application/ui/gallery-notification';
+import * as GalleryNotification from '@repo/application/ui/gallery-notification';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { notification } from '@repo/design-system/ui/web/notification';
@@ -53,11 +50,15 @@ function renderNotification<M>(
   );
 }
 
-const Demo = Html.component(notificationDemoSpec).make({
+const Demo = Html.component(GalleryNotification.notificationDemoSpec).make({
   init: () => ({ dismissed: [] }),
   update: { Dismiss: ($, { id }) => $.evolve({ dismissed: [...$.model.dismissed, id] }) },
   view: (h, m) =>
-    renderNotification(h, (id) => notificationDemoMessage.Dismiss({ id }), m.dismissed),
+    renderNotification(
+      h,
+      (id) => GalleryNotification.notificationDemoMessage.Dismiss({ id }),
+      m.dismissed,
+    ),
 });
 export function galleryNotification<M>(h: Html.H<M>) {
   return { notification: () => Demo(h, {}) };

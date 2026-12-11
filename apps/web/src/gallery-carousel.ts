@@ -1,5 +1,5 @@
 import { button } from '@repo/design-system/ui/web/button';
-import { card, cardContent } from '@repo/design-system/ui/web/card';
+import * as WebCard from '@repo/design-system/ui/web/card';
 import { carousel } from '@repo/design-system/ui/web/carousel';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
@@ -20,8 +20,8 @@ const slideCard = <M>(h: Html.H<M>, text: string, shape: typeof demo.short | typ
   h.div
     .class(css(demo.slide))
     .children(
-      card(h).children(
-        cardContent(h, { className: css(demo.cardBody, shape) }).children(
+      WebCard.card(h).children(
+        WebCard.cardContent(h, { className: css(demo.cardBody, shape) }).children(
           h.span.class(css(demo.letter)).children(text),
         ),
       ),

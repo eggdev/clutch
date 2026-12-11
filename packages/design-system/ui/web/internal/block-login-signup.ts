@@ -1,17 +1,9 @@
 import type { BlockLoginLabels } from '@repo/design-system/ui/block-login-options';
-import { BlockLoginMessage as Message } from '@repo/design-system/ui/block-login-state';
+import * as BlockLoginState from '@repo/design-system/ui/block-login-state';
 import type { BlockLoginModel } from '@repo/design-system/ui/block-login-state';
 import { button } from '@repo/design-system/ui/web/button';
-import { checkbox } from '@repo/design-system/ui/web/checkbox';
-import {
-  loginCss,
-  loginField,
-  loginLede,
-  loginPasswordInput,
-  loginServerNote,
-  loginTextInput,
-  loginTitle,
-} from '@repo/design-system/ui/web/internal/block-login-views';
+import * as WebCheckbox from '@repo/design-system/ui/web/checkbox';
+import * as BlockLoginViews from '@repo/design-system/ui/web/internal/block-login-views';
 import type { LoginH } from '@repo/design-system/ui/web/internal/block-login-views';
 import { blockLoginWeb as web } from '@repo/design-system/ui/web/internal/block-login.stylex';
 
@@ -26,33 +18,40 @@ export function loginSignupFlow(
   const err = (key: string) => model.errors[key];
   return h.form
     .key('signup-form')
-    .class(loginCss(web.colForm))
+    .class(BlockLoginViews.loginCss(web.colForm))
     .attr('novalidate', '')
-    .on('submit', Message.SubmittedSignup(), { preventDefault: true })
+    .on('submit', BlockLoginState.BlockLoginMessage.SubmittedSignup(), { preventDefault: true })
     .children(
-      loginTitle(h, l.signupTitle),
-      loginLede(h, l.signupLede),
-      h.div.class(loginCss(web.nameGrid)).children(
-        loginField(
+      BlockLoginViews.loginTitle(h, l.signupTitle),
+      BlockLoginViews.loginLede(h, l.signupLede),
+      h.div.class(BlockLoginViews.loginCss(web.nameGrid)).children(
+        BlockLoginViews.loginField(
           h,
           { id: h.id('login-su-name'), label: l.name, error: err('suName') },
-          loginTextInput(h, model, h.id('login-su-name'), 'suName', model.suName, {
+          BlockLoginViews.loginTextInput(h, model, h.id('login-su-name'), 'suName', model.suName, {
             type: 'text',
             name: 'name',
             autocomplete: 'name',
           }),
         ),
-        loginField(
+        BlockLoginViews.loginField(
           h,
           { id: h.id('login-su-clinic'), label: l.organization, note: l.optional },
-          loginTextInput(h, model, h.id('login-su-clinic'), 'suClinic', model.suClinic, {
-            type: 'text',
-            name: 'organization',
-            autocomplete: 'organization',
-          }),
+          BlockLoginViews.loginTextInput(
+            h,
+            model,
+            h.id('login-su-clinic'),
+            'suClinic',
+            model.suClinic,
+            {
+              type: 'text',
+              name: 'organization',
+              autocomplete: 'organization',
+            },
+          ),
         ),
       ),
-      loginField(
+      BlockLoginViews.loginField(
         h,
         {
           id: h.id('login-su-email'),
@@ -60,7 +59,7 @@ export function loginSignupFlow(
           error: err('suEmail'),
           extra: web.fieldMt35,
         },
-        loginTextInput(h, model, h.id('login-su-email'), 'suEmail', model.suEmail, {
+        BlockLoginViews.loginTextInput(h, model, h.id('login-su-email'), 'suEmail', model.suEmail, {
           type: 'email',
           name: 'email',
           autocomplete: 'email',
@@ -68,7 +67,7 @@ export function loginSignupFlow(
           placeholder: l.emailPlaceholder,
         }),
       ),
-      loginField(
+      BlockLoginViews.loginField(
         h,
         {
           id: h.id('login-su-pw'),
@@ -77,7 +76,7 @@ export function loginSignupFlow(
           hint: l.passwordHint,
           extra: web.fieldMt35,
         },
-        loginPasswordInput(
+        BlockLoginViews.loginPasswordInput(
           h,
           model,
           h.id('login-su-pw'),
@@ -89,8 +88,8 @@ export function loginSignupFlow(
           l,
         ),
       ),
-      h.div.class(loginCss(web.acceptRow)).children(
-        checkbox(h, {
+      h.div.class(BlockLoginViews.loginCss(web.acceptRow)).children(
+        WebCheckbox.checkbox(h, {
           key: 'login-su-accept',
           id: h.id('login-su-accept'),
           checked: model.suAccept,
@@ -98,24 +97,27 @@ export function loginSignupFlow(
             ...(err('suAccept') === undefined ? {} : { 'aria-invalid': 'true' }),
             'aria-describedby': h.id('login-su-accept-message'),
           },
-          onCheckedChange: (on) => Message.Flagged({ field: 'suAccept', on }),
+          onCheckedChange: (on) =>
+            BlockLoginState.BlockLoginMessage.Flagged({ field: 'suAccept', on }),
         }),
         h.label
           .attr('for', h.id('login-su-accept'))
-          .class(loginCss(web.acceptLabel))
+          .class(BlockLoginViews.loginCss(web.acceptLabel))
           .children(l.accept),
       ),
       h.p
-        .class(loginCss(web.fieldMsg, err('suAccept') !== undefined && web.fieldError))
+        .class(
+          BlockLoginViews.loginCss(web.fieldMsg, err('suAccept') !== undefined && web.fieldError),
+        )
         .attr('id', h.id('login-su-accept-message'))
         .attr('role', err('suAccept') === undefined ? undefined : 'alert')
         .children(err('suAccept') ?? ''),
-      loginServerNote(h, 'signup', server.error, server.notice),
+      BlockLoginViews.loginServerNote(h, 'signup', server.error, server.notice),
       button(h, {
         variant: 'primary',
         loading: pending,
-        onPress: Message.SubmittedSignup(),
-        className: loginCss(web.submitBtnMt2),
+        onPress: BlockLoginState.BlockLoginMessage.SubmittedSignup(),
+        className: BlockLoginViews.loginCss(web.submitBtnMt2),
       }).children(l.createAccount),
     );
 }

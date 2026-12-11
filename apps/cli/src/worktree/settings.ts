@@ -1,7 +1,7 @@
 import path from 'node:path';
 
 import { loadClutchConfig } from '@/clutch-config/load';
-import { branchNamespaceOf, branchPrefixOf } from '@/worktree/branch-prefix';
+import * as BranchPrefix from '@/worktree/branch-prefix';
 
 /**
  * The setup that a new checkout runs when `clutch.yaml` has no `worktree`
@@ -39,8 +39,8 @@ export async function worktreeSettings(repoRoot: string): Promise<WorktreeSettin
     );
   }
   const config = loaded.kind === 'loaded' ? loaded.config : undefined;
-  const branchNamespace = branchNamespaceOf(config);
-  const branchPrefix = branchPrefixOf(config);
+  const branchNamespace = BranchPrefix.branchNamespaceOf(config);
+  const branchPrefix = BranchPrefix.branchPrefixOf(config);
   const block = config?.worktree;
   if (!block) {
     return {

@@ -1,8 +1,5 @@
 import type { LegendIcon, MiniScene, Paint } from '@repo/design-system/ui/chart-chrome-options';
-import {
-  legendIconPaths,
-  legendIconSize,
-} from '@repo/design-system/ui/shadcn-chart-showcase-scene';
+import * as ShadcnChartShowcaseScene from '@repo/design-system/ui/shadcn-chart-showcase-scene';
 import { chartsChrome as styles } from '@repo/design-system/ui/styles/charts-chrome';
 import { chromeMotion as motion } from '@repo/design-system/ui/web/internal/charts-chrome.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -162,8 +159,8 @@ export function legendGlyph<M>(h: Html.H<M>, icon: LegendIcon, color: string) {
   return h.svg
     .class(cx(styles.legendIcon))
     .attrs({
-      viewBox: `0 0 ${legendIconSize} ${legendIconSize}`,
+      viewBox: `0 0 ${ShadcnChartShowcaseScene.legendIconSize} ${ShadcnChartShowcaseScene.legendIconSize}`,
       'aria-hidden': 'true',
     })
-    .children(h.path.attrs({ d: legendIconPaths[icon], fill: color }));
+    .children(h.path.attrs({ d: ShadcnChartShowcaseScene.legendIconPaths[icon], fill: color }));
 }

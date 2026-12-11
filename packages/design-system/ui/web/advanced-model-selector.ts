@@ -1,13 +1,6 @@
-import { sampleModels } from '@repo/design-system/ui/advanced-model-selector-options';
+import * as UiAdvancedModelSelectorOptions from '@repo/design-system/ui/advanced-model-selector-options';
 import type { AdvancedModelSelectorOptions } from '@repo/design-system/ui/advanced-model-selector-options';
-import {
-  categoriesOf,
-  filterModels,
-  modelSelectorMessage,
-  modelSelectorSpec,
-  modelSelectorState,
-  settingKey,
-} from '@repo/design-system/ui/advanced-model-selector-state';
+import * as AdvancedModelSelectorState from '@repo/design-system/ui/advanced-model-selector-state';
 import { advancedPickers as styles } from '@repo/design-system/ui/styles/advanced-pickers';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { advancedPickersWeb as web } from '@repo/design-system/ui/web/internal/advanced-pickers.stylex';
@@ -22,8 +15,8 @@ type StyleArg = stylex.StyleXStyles | false | null | undefined;
 const css = (...list: ReadonlyArray<StyleArg>) => stylex.props(...list).className ?? '';
 
 const sender =
-  (queue: Queue.Queue<typeof modelSelectorMessage.Type, Cause.Done>) =>
-  (message: typeof modelSelectorMessage.Type) =>
+  (queue: Queue.Queue<typeof AdvancedModelSelectorState.modelSelectorMessage.Type, Cause.Done>) =>
+  (message: typeof AdvancedModelSelectorState.modelSelectorMessage.Type) =>
     Queue.offerUnsafe(queue, message);
 
 const effectArgs = { open: Schema.Boolean, searchSeq: Schema.Number, triggerSeq: Schema.Number };
@@ -33,14 +26,15 @@ const AdvancedModelSelectorEffects = Mount.makeStream(
   'AdvancedModelSelectorEffects',
   { args: effectArgs },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof modelSelectorMessage.Type>((queue) =>
+    Stream.callback<typeof AdvancedModelSelectorState.modelSelectorMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
         }
         const send = sender(queue);
         const focus = (selector: string) => node.querySelector<HTMLElement>(selector)?.focus();
-        const close = () => send(modelSelectorMessage.Closed({ refocus: false }));
+        const close = () =>
+          send(AdvancedModelSelectorState.modelSelectorMessage.Closed({ refocus: false }));
         const onPointerDown = (event: PointerEvent) => {
           if (!(event.target instanceof Node && node.contains(event.target))) {
             close();
@@ -78,8 +72,8 @@ const AdvancedModelSelectorEffects = Mount.makeStream(
     ),
 );
 
-const Control = Html.component(modelSelectorSpec).make({
-  ...modelSelectorState,
+const Control = Html.component(AdvancedModelSelectorState.modelSelectorSpec).make({
+  ...AdvancedModelSelectorState.modelSelectorState,
   view: (h, model) => {
     const { uid, models, placeholder, statusIdle, statusSent, sendLabel, className } = h.props;
     const current = models.find((m) => m.id === model.selected) ?? models[0];
@@ -87,7 +81,7 @@ const Control = Html.component(modelSelectorSpec).make({
       return h.div;
     }
     const shown = models.find((m) => m.id === model.active) ?? current;
-    const matches = filterModels(models, model.query, model.category);
+    const matches = AdvancedModelSelectorState.filterModels(models, model.query, model.category);
     const letter = (provider: string) =>
       h.span
         .attr('aria-hidden', 'true')
@@ -110,8 +104,11 @@ const Control = Html.component(modelSelectorSpec).make({
             m.id === model.selected && styles.amsOptionSelected,
           ),
         )
-        .on('click', modelSelectorMessage.Picked({ id: m.id }))
-        .on('pointermove', modelSelectorMessage.Highlighted({ id: m.id }))
+        .on('click', AdvancedModelSelectorState.modelSelectorMessage.Picked({ id: m.id }))
+        .on(
+          'pointermove',
+          AdvancedModelSelectorState.modelSelectorMessage.Highlighted({ id: m.id }),
+        )
         .children(
           letter(m.provider),
           h.span
@@ -177,7 +174,8 @@ const Control = Html.component(modelSelectorSpec).make({
       shown.settings.length !== 0 &&
         h.div.class(css(styles.wrap)).children(
           ...shown.settings.map((s) => {
-            const value = model.settings[settingKey(shown.id, s.id)] ?? s.default;
+            const value =
+              model.settings[AdvancedModelSelectorState.settingKey(shown.id, s.id)] ?? s.default;
             return h.fieldset
               .key(`${shown.id}-${s.id}`)
               .class(css(styles.stack, web.bare))
@@ -206,7 +204,7 @@ const Control = Html.component(modelSelectorSpec).make({
                           .checked(v === value)
                           .on(
                             'change',
-                            modelSelectorMessage.Set({
+                            AdvancedModelSelectorState.modelSelectorMessage.Set({
                               model: shown.id,
                               setting: s.id,
                               value: v,
@@ -230,7 +228,10 @@ const Control = Html.component(modelSelectorSpec).make({
       .class(css(styles.amsPanel, web.panel))
       .on(
         'keydown',
-        ({ key }) => (key === 'Escape' ? modelSelectorMessage.KeyPressed({ key }) : undefined),
+        ({ key }) =>
+          key === 'Escape'
+            ? AdvancedModelSelectorState.modelSelectorMessage.KeyPressed({ key })
+            : undefined,
         { preventDefault: true },
       )
       .children(
@@ -252,13 +253,13 @@ const Control = Html.component(modelSelectorSpec).make({
             .value(model.query)
             .class(css(styles.amsSearchInput, web.searchInput))
             .on('input', ({ value }: { readonly value: string }) =>
-              modelSelectorMessage.Searched({ value }),
+              AdvancedModelSelectorState.modelSelectorMessage.Searched({ value }),
             )
             .on(
               'keydown',
               ({ key }) =>
                 key === 'ArrowDown' || key === 'ArrowUp' || key === 'Enter'
-                  ? modelSelectorMessage.KeyPressed({ key })
+                  ? AdvancedModelSelectorState.modelSelectorMessage.KeyPressed({ key })
                   : undefined,
               { preventDefault: true },
             ),
@@ -267,7 +268,7 @@ const Control = Html.component(modelSelectorSpec).make({
           .attrs({ role: 'group', 'aria-label': 'Categories' })
           .class(css(styles.amsCategories))
           .children(
-            ...categoriesOf(models).map((category) => {
+            ...AdvancedModelSelectorState.categoriesOf(models).map((category) => {
               const on = category === model.category;
               return h.button
                 .key(category)
@@ -279,7 +280,10 @@ const Control = Html.component(modelSelectorSpec).make({
                     on ? styles.amsCategoryOn : web.controlHover,
                   ),
                 )
-                .on('click', modelSelectorMessage.CategoryPicked({ category }))
+                .on(
+                  'click',
+                  AdvancedModelSelectorState.modelSelectorMessage.CategoryPicked({ category }),
+                )
                 .children(
                   h.span.class(css(styles.label, on && styles.onAccent)).children(category),
                 );
@@ -309,7 +313,7 @@ const Control = Html.component(modelSelectorSpec).make({
         'aria-expanded': model.open ? 'true' : 'false',
       })
       .class(css(styles.amsChip, web.control, model.open ? styles.amsChipOpen : web.controlHover))
-      .on('click', modelSelectorMessage.Toggled())
+      .on('click', AdvancedModelSelectorState.modelSelectorMessage.Toggled())
       .children(
         letter(current.provider),
         h.span.class(css(web.srOnly)).children('Select model, current model '),
@@ -334,7 +338,7 @@ const Control = Html.component(modelSelectorSpec).make({
             .value(model.prompt)
             .class(css(styles.amsField, web.field))
             .on('input', ({ value }: { readonly value: string }) =>
-              modelSelectorMessage.Typed({ value }),
+              AdvancedModelSelectorState.modelSelectorMessage.Typed({ value }),
             ),
           h.div.class(css(styles.amsRow)).children(
             chip,
@@ -350,7 +354,7 @@ const Control = Html.component(modelSelectorSpec).make({
                   sendOff && web.sendDisabled,
                 ),
               )
-              .on('click', modelSelectorMessage.Submitted())
+              .on('click', AdvancedModelSelectorState.modelSelectorMessage.Submitted())
               .children(h.span.class(css(styles.strong, styles.onAccent)).children(sendLabel)),
           ),
           model.open && panel,
@@ -376,7 +380,7 @@ export function advancedModelSelector<M>(
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
       uid: h.id('advanced-model-selector', options.key),
-      models: (options.models ?? sampleModels).map((m) => ({
+      models: (options.models ?? UiAdvancedModelSelectorOptions.sampleModels).map((m) => ({
         ...m,
         ratings: m.ratings.map((r) => ({ ...r })),
         settings: m.settings.map((s) => ({ ...s, values: [...s.values] })),

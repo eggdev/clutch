@@ -1,6 +1,6 @@
 import type { MenubarOptions } from '@repo/design-system/ui/menu-options';
 import { menubar as menubarStyles } from '@repo/design-system/ui/styles/menubar';
-import { menubarFamily } from '@repo/design-system/ui/web/internal/menu-family';
+import * as MenuFamily from '@repo/design-system/ui/web/internal/menu-family';
 import { renderMenu } from '@repo/design-system/ui/web/internal/menu-view';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -43,7 +43,7 @@ export function menubar<M>(h: Html.H<M>, options: MenubarOptions<M>) {
                   .children(trigger),
               }),
             triggerKind: 'button',
-            family: menubarFamily,
+            family: MenuFamily.menubarFamily,
           }),
         ),
       ),

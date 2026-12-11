@@ -1,36 +1,33 @@
 import type { IxFloatingLabelOptions } from '@repo/design-system/ui/ix-floating-label-options';
-import {
-  deriveIxFloatingLabelState,
-  ixFloatingLabelEvents,
-  ixFloatingLabelMessage,
-  ixFloatingLabelSpec,
-} from '@repo/design-system/ui/ix-floating-label-state';
+import * as IxFloatingLabelState from '@repo/design-system/ui/ix-floating-label-state';
 import { ixFloatingLabel as ixFloatingLabelStyles } from '@repo/design-system/ui/styles/ix-floating-label';
 import { ixInputsAWeb } from '@repo/design-system/ui/web/internal/ix-inputs-a.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
-const IxFloatingLabelControl = Html.component(ixFloatingLabelSpec).make({
+const IxFloatingLabelControl = Html.component(IxFloatingLabelState.ixFloatingLabelSpec).make({
   init: ($) => ({ text: $.props.defaultValue ?? '', focused: false }),
   update: {
     Typed: ($, { value }) => {
       const next = $.props.value === undefined ? $.evolve({ text: value }) : $;
-      return next.emit(ixFloatingLabelEvents.Changed({ value }));
+      return next.emit(IxFloatingLabelState.ixFloatingLabelEvents.Changed({ value }));
     },
-    Focused: ($) => $.evolve({ focused: true }).emit(ixFloatingLabelEvents.Focused()),
-    Blurred: ($) => $.evolve({ focused: false }).emit(ixFloatingLabelEvents.Blurred()),
+    Focused: ($) =>
+      $.evolve({ focused: true }).emit(IxFloatingLabelState.ixFloatingLabelEvents.Focused()),
+    Blurred: ($) =>
+      $.evolve({ focused: false }).emit(IxFloatingLabelState.ixFloatingLabelEvents.Blurred()),
   },
   parts: (p, model) => {
-    const state = deriveIxFloatingLabelState(p.props, model);
+    const state = IxFloatingLabelState.deriveIxFloatingLabelState(p.props, model);
     return {
       ...state,
       fieldId: p.id('field'),
       hintId: p.id('hint'),
       input: p.part('input', (input) =>
         input
-          .on('input', ({ value }) => ixFloatingLabelMessage.Typed({ value }))
-          .on('focus', () => ixFloatingLabelMessage.Focused())
-          .on('blur', () => ixFloatingLabelMessage.Blurred()),
+          .on('input', ({ value }) => IxFloatingLabelState.ixFloatingLabelMessage.Typed({ value }))
+          .on('focus', () => IxFloatingLabelState.ixFloatingLabelMessage.Focused())
+          .on('blur', () => IxFloatingLabelState.ixFloatingLabelMessage.Blurred()),
       ),
     };
   },

@@ -1,25 +1,30 @@
 import { expect, test } from 'bun:test';
 
-import { fakeClock } from '@tools/github/fake-run';
+import * as FakeRun from '@tools/github/fake-run';
 import { sprigOf } from '@tools/sprig/config';
-import { runSprig, usage, watch } from '@tools/sprig/sprig';
+import * as Sprig from '@tools/sprig/sprig';
 
 test('watch runs a tick at each interval and outlives a failed tick', async () => {
-  const clock = fakeClock();
+  const clock = FakeRun.fakeClock();
   const lines: string[] = [];
   let ticks = 0;
   const step = () => {
     ticks += 1;
     return ticks === 2 ? Promise.reject(new Error('GitHub is down')) : Promise.resolve();
   };
-  await watch(step, { interval: 30_000, clock, log: (line) => lines.push(line), span: 90_000 });
+  await Sprig.watch(step, {
+    interval: 30_000,
+    clock,
+    log: (line) => lines.push(line),
+    span: 90_000,
+  });
   expect(ticks).toBe(3);
   expect(clock.slept).toBe(90_000);
   expect(lines).toEqual(['The tick failed: GitHub is down']);
 });
 
 test('a stop signal ends watch after the running tick', async () => {
-  const clock = fakeClock();
+  const clock = FakeRun.fakeClock();
   const stop = new AbortController();
   let ticks = 0;
   const step = () => {
@@ -27,13 +32,13 @@ test('a stop signal ends watch after the running tick', async () => {
     stop.abort();
     return Promise.resolve();
   };
-  await watch(step, { interval: 30_000, clock, log: () => {}, stop: stop.signal });
+  await Sprig.watch(step, { interval: 30_000, clock, log: () => {}, stop: stop.signal });
   expect(ticks).toBe(1);
   expect(clock.slept).toBe(0);
 });
 
 test('watch backs off when idle and resets to base interval on active tick', async () => {
-  const clock = fakeClock();
+  const clock = FakeRun.fakeClock();
   const stop = new AbortController();
   const sleeps: number[] = [];
   const wrappedClock = {
@@ -45,7 +50,7 @@ test('watch backs off when idle and resets to base interval on active tick', asy
   };
   const results = [false, false, false, false, true, false];
   let index = 0;
-  await watch(
+  await Sprig.watch(
     () => {
       const next = results[index] ?? false;
       index += 1;
@@ -66,8 +71,8 @@ test('watch backs off when idle and resets to base interval on active tick', asy
 });
 
 test('an unknown command prints the usage before it reads GitHub', async () => {
-  await expect(runSprig(['promote'])).rejects.toThrow(usage);
-  await expect(runSprig(['tick', 'extra'])).rejects.toThrow(usage);
+  await expect(Sprig.runSprig(['promote'])).rejects.toThrow(Sprig.usage);
+  await expect(Sprig.runSprig(['tick', 'extra'])).rejects.toThrow(Sprig.usage);
 });
 
 test('Sprig is on only with land low or medium, and the verified branch defaults to verified', () => {

@@ -1,22 +1,12 @@
-import { explodedClamp } from '@repo/design-system/ui/block-exploded-view-data';
+import * as BlockExplodedViewData from '@repo/design-system/ui/block-exploded-view-data';
 import type { BlockExplodedViewOptions } from '@repo/design-system/ui/block-exploded-view-options';
-import {
-  BlockExplodedViewMessage as Message,
-  blockExplodedViewEmit,
-  blockExplodedViewProps,
-  blockExplodedViewSpec,
-  blockExplodedViewState,
-  blockExplodedViewView,
-} from '@repo/design-system/ui/block-exploded-view-state';
+import * as BlockExplodedViewState from '@repo/design-system/ui/block-exploded-view-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  explodedFocusWhen,
-  explodedSceneMount,
-} from '@repo/design-system/ui/web/internal/block-exploded-view-mount';
+import * as BlockExplodedViewMount from '@repo/design-system/ui/web/internal/block-exploded-view-mount';
 import { blockExplodedViewWeb as web } from '@repo/design-system/ui/web/internal/block-exploded-view.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -33,17 +23,20 @@ const LAYER_SPOTS: ReadonlyArray<stylex.StyleXStyles> = [
   stylex.create({ s: { bottom: '0.5rem' } }).s,
 ];
 
-const Control = Html.component(blockExplodedViewSpec).make({
-  ...blockExplodedViewState,
+const Control = Html.component(BlockExplodedViewState.blockExplodedViewSpec).make({
+  ...BlockExplodedViewState.blockExplodedViewState,
   view: (h, model) => {
     const p = h.props;
     const { screen } = p;
-    const v = blockExplodedViewView(p, model);
+    const v = BlockExplodedViewState.blockExplodedViewView(p, model);
     const { labels: words, current } = v;
     const SECTION = h.id('exploded-view-title');
     const LIVE = h.id('exploded-view-live');
     const goToStep = (to: number) =>
-      Message.StepChosen({ step: explodedClamp(to, 0, v.lastStep), focus: true });
+      BlockExplodedViewState.BlockExplodedViewMessage.StepChosen({
+        step: BlockExplodedViewData.explodedClamp(to, 0, v.lastStep),
+        focus: true,
+      });
 
     const faces = [
       h.div
@@ -138,7 +131,9 @@ const Control = Html.component(blockExplodedViewSpec).make({
           statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
-            retry: p.canRetry ? Message.Retried() : undefined,
+            retry: p.canRetry
+              ? BlockExplodedViewState.BlockExplodedViewMessage.Retried()
+              : undefined,
             empty: p.empty,
             isEmpty: v.isEmpty,
             labels: words,
@@ -151,7 +146,12 @@ const Control = Html.component(blockExplodedViewSpec).make({
     return h.section
       .attr('aria-labelledby', SECTION)
       .class(css(blockChrome.card), p.className)
-      .onMount(explodedFocusWhen({ token: model.focusToken, selector: model.focusSelector }))
+      .onMount(
+        BlockExplodedViewMount.explodedFocusWhen({
+          token: model.focusToken,
+          selector: model.focusSelector,
+        }),
+      )
       .children(
         header,
         h.div
@@ -162,7 +162,12 @@ const Control = Html.component(blockExplodedViewSpec).make({
             'aria-describedby': LIVE,
           })
           .class(css(web.frame))
-          .onMount(explodedSceneMount({ requestN: model.requestN, requestP: model.requestP }))
+          .onMount(
+            BlockExplodedViewMount.explodedSceneMount({
+              requestN: model.requestN,
+              requestP: model.requestP,
+            }),
+          )
           .children(
             h.div.class(css(web.spacer)).children(
               h.div.class(css(web.sticky)).children(
@@ -194,14 +199,19 @@ const Control = Html.component(blockExplodedViewSpec).make({
                 button(h, {
                   variant: i === model.step ? 'secondary' : 'ghost',
                   size: 'sm',
-                  onPress: Message.StepChosen({ step: i, focus: false }),
+                  onPress: BlockExplodedViewState.BlockExplodedViewMessage.StepChosen({
+                    step: i,
+                    focus: false,
+                  }),
                 })
                   .attrs({
                     'data-step': String(i),
                     'aria-current': i === model.step ? 'step' : undefined,
                   })
                   .on('keydown', ({ key }: { readonly key: string }) => {
-                    let msg: typeof Message.Type | undefined;
+                    let msg:
+                      | typeof BlockExplodedViewState.BlockExplodedViewMessage.Type
+                      | undefined;
                     if (key === 'ArrowRight' || key === 'ArrowDown') {
                       msg = goToStep(Math.min(v.lastStep, i + 1));
                     } else if (key === 'ArrowLeft' || key === 'ArrowUp') {
@@ -232,7 +242,7 @@ const Control = Html.component(blockExplodedViewSpec).make({
 export function blockExplodedView<M>(h: Html.H<M>, options: BlockExplodedViewOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockExplodedViewProps(options),
-    onEmit: blockExplodedViewEmit(options),
+    props: BlockExplodedViewState.blockExplodedViewProps(options),
+    onEmit: BlockExplodedViewState.blockExplodedViewEmit(options),
   });
 }

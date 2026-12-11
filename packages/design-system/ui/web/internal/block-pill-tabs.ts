@@ -1,27 +1,21 @@
 import { blockActivityFeed } from '@repo/design-system/ui/styles/block-activity-feed';
-import {
-  tabBindings,
-  tabMessage,
-  tabSpec,
-  tabState,
-  tabValue,
-} from '@repo/design-system/ui/tabs-state';
+import * as TabsState from '@repo/design-system/ui/tabs-state';
 import { blockActivityFeedWeb } from '@repo/design-system/ui/web/internal/block-activity-feed.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Tabs as Kit } from 'effect/ui/kit';
 
-const Control = Html.component(tabSpec).make({
-  ...tabState,
+const Control = Html.component(TabsState.tabSpec).make({
+  ...TabsState.tabState,
   parts: (p, m) =>
     p.child(Kit, {
       props: {
-        value: tabValue(p.props.value, m.value),
+        value: TabsState.tabValue(p.props.value, m.value),
         tabs: p.props.tabs,
         orientation: p.props.orientation,
         activateOnFocus: p.props.automatic,
       },
-      onEmit: { Selected: ({ value }) => tabMessage.Pick({ value }) },
+      onEmit: { Selected: ({ value }) => TabsState.tabMessage.Pick({ value }) },
       parts: (kit) => kit,
     }),
 });
@@ -47,7 +41,7 @@ export function blockPillTabs<M>(
   },
 ) {
   return Control(h, {
-    ...tabBindings(
+    ...TabsState.tabBindings(
       { key: options.key, value: options.value, tabs: options.tabs.map((t) => t.value) },
       options.onChange,
     ),

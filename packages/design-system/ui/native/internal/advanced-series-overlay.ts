@@ -2,11 +2,11 @@ import type {
   AdvancedSeriesHover,
   AdvancedSeriesScene,
 } from '@repo/design-system/ui/advanced-cartesian/scene';
-import { advancedSeriesMargin } from '@repo/design-system/ui/advanced-cartesian/scene';
+import * as Scene from '@repo/design-system/ui/advanced-cartesian/scene';
 import { advancedSeries } from '@repo/design-system/ui/native/styles/advanced-series';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const margin = advancedSeriesMargin;
+const margin = Scene.advancedSeriesMargin;
 /** A date label is centred in a box this wide, so a long label never wraps. */
 const labelBox = 100;
 const pillBox = 160;

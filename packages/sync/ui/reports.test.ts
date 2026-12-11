@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
 
-import { watchSnapshot } from '@repo/sync/ui/client';
-import { createReportLog } from '@repo/sync/ui/report-log';
+import * as Client from '@repo/sync/ui/client';
+import * as ReportLog from '@repo/sync/ui/report-log';
 import { Effect, Fiber, Stream } from 'effect';
 
 test('recovery reports remain observable after startup and stop with their scope', async () => {
-  const log = createReportLog();
+  const log = ReportLog.createReportLog();
   const seen: ReadonlyArray<string>[] = [];
   await Effect.runPromise(
     Effect.scoped(
       Effect.gen(function* () {
-        const fiber = yield* watchSnapshot(log.read, log.subscribe).pipe(
+        const fiber = yield* Client.watchSnapshot(log.read, log.subscribe).pipe(
           Stream.take(3),
           Stream.runForEach((lines) =>
             Effect.sync(() => {

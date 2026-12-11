@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
 
-import { notesContract } from '@repo/notes/contract/notes';
-import { listNotes } from '@repo/notes/repo/notes';
+import * as Notes from '@repo/notes/contract/notes';
+import * as RepoNotes from '@repo/notes/repo/notes';
 import { importNoteRoute } from '@repo/notes/runtime/routes.server';
-import { sign } from '@repo/notes/service/webhook-signature';
-import { NotesTest } from '@repo/notes/testing/notes';
-import { WebhookSignatureTest, webhookTestSecret } from '@repo/notes/testing/webhook';
+import * as WebhookSignature from '@repo/notes/service/webhook-signature';
+import * as TestingNotes from '@repo/notes/testing/notes';
+import * as Webhook from '@repo/notes/testing/webhook';
 import { Database } from '@repo/sync/service/database';
-import { eventLog } from '@repo/sync/service/event-log';
+import * as EventLog from '@repo/sync/service/event-log';
 import { Effect, Layer } from 'effect';
 import { HttpServerRequest } from 'effect/http';
 
@@ -32,20 +32,20 @@ test('the import webhook checks the signature and the body, and a repeat commits
   });
   const result = await Effect.runPromise(
     Effect.gen(function* () {
-      const signature = yield* sign(webhookTestSecret, body);
+      const signature = yield* WebhookSignature.sign(Webhook.webhookTestSecret, body);
       const forged = yield* post(body, 'not-a-signature');
-      const bad = yield* post('{}', yield* sign(webhookTestSecret, '{}'));
+      const bad = yield* post('{}', yield* WebhookSignature.sign(Webhook.webhookTestSecret, '{}'));
       const first = yield* post(body, signature);
       const repeat = yield* post(body, signature);
-      const notes = yield* listNotes(yield* Database, 'org-test');
+      const notes = yield* RepoNotes.listNotes(yield* Database, 'org-test');
       return {
         statuses: [forged.status, bad.status, first.status, repeat.status],
         notes: notes.map((note) => note.title),
       };
     }).pipe(
       Effect.provide(
-        Layer.mergeAll(eventLog([notesContract]), WebhookSignatureTest).pipe(
-          Layer.provideMerge(NotesTest()),
+        Layer.mergeAll(EventLog.eventLog([Notes.notesContract]), Webhook.WebhookSignatureTest).pipe(
+          Layer.provideMerge(TestingNotes.NotesTest()),
         ),
       ),
     ),

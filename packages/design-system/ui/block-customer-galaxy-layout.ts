@@ -1,4 +1,4 @@
-import { galaxyRng } from '@repo/design-system/ui/block-customer-galaxy-world';
+import * as BlockCustomerGalaxyWorld from '@repo/design-system/ui/block-customer-galaxy-world';
 import type { GalaxyWorld } from '@repo/design-system/ui/block-customer-galaxy-world';
 
 type GalaxyCluster = {
@@ -116,7 +116,7 @@ const buildLayout = (world: GalaxyWorld, group: string): GalaxyLayout => {
   }
 
   const pos = new Float32Array(accounts.length * 3);
-  const rand = galaxyRng(77 + keys.length);
+  const rand = BlockCustomerGalaxyWorld.galaxyRng(77 + keys.length);
   const clusters: GalaxyCluster[] = keys.map((key, k) => {
     const m = members[k] ?? [];
     const R = radii[k] ?? 0;

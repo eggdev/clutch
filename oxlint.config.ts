@@ -151,6 +151,7 @@ export default defineConfig({
     'repo-imports/testing-imports': 'error',
     'repo-imports/no-internal-mocks': 'error',
     'repo-imports/no-reexports': 'error',
+    'repo-imports/namespace-imports': 'error',
 
     // Effects belong to the sync hooks. The client overrides below add the
     // Effect import ban to this list.

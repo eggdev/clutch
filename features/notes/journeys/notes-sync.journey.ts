@@ -23,30 +23,9 @@
  * Evidence: the Playwright list output, the screenshots in `test-results/visual/`, and a trace and the axe report in `test-results/journeys/` on failure
  * Limits: one actor and one space. The agent is the same actor on the same `/mcp` tool path. The native run compiles the same steps to a Maestro flow, and it runs the first device only. Its flow skips the second device, the axe checks and the pool check. On a device, an offline step cuts the link to the dev servers, not the network of the device, and it does not relaunch the app. On a device, a `see` after a `fill` matches the typed text, so it does not prove the write alone. The `serverHolds` step proves that the note and its renames reached the server, and the agent step proves that a note from the server reaches the device. It does not prove sign-out, access rules or a server restore.
  */
-import { journey } from '@repo/journeys/testing/journey';
-import {
-  accessible,
-  button,
-  field,
-  fieldWith,
-  fill,
-  gone,
-  heading,
-  holds,
-  link,
-  offline,
-  onSecond,
-  open,
-  see,
-  serverHolds,
-  settled,
-  shot,
-  submit,
-  tap,
-  tool,
-  webOnly,
-} from '@repo/journeys/testing/steps';
-import { createNote, noteRecord, notesOf } from '@repo/notes/contract/notes';
+import * as Journey from '@repo/journeys/testing/journey';
+import * as Steps from '@repo/journeys/testing/steps';
+import * as Notes from '@repo/notes/contract/notes';
 
 /**
  * Hides each note row except the first row of the list named "Notes" (the
@@ -73,51 +52,54 @@ const renamed = 'Journey note renamed';
 const offlineTitle = 'Journey note offline';
 const agent = 'Agent note';
 
-export const notesSync = journey('a note syncs to another device, also after an offline rename', [
-  open('/'),
-  see(link('Open notes')),
-  shot('home'),
-  // Opens the notes on the first device.
-  open('/'),
-  see(link('Open notes')),
-  webOnly(accessible('home'), axe),
-  tap(link('Open notes')),
-  see(heading('General', 1)),
-  webOnly(accessible('notes open'), axe),
-  shot('notes-open', { style: earlierNotes }),
-  // Opens the notes on the second device.
-  webOnly(onSecond(open('/')), oneDevice),
-  webOnly(onSecond(see(link('Open notes'))), oneDevice),
-  webOnly(onSecond(accessible('home')), oneDevice),
-  webOnly(onSecond(tap(link('Open notes'))), oneDevice),
-  webOnly(onSecond(see(heading('General', 1))), oneDevice),
-  webOnly(onSecond(accessible('notes open')), oneDevice),
-  // Adds a note, then renames it.
-  fill(field('New note'), title),
-  tap(button('Add')),
-  see(fieldWith(noteTitle, title)),
-  webOnly(onSecond(see(fieldWith(noteTitle, title))), oneDevice),
-  webOnly(onSecond(accessible('a synced note')), oneDevice),
-  fill(fieldWith(noteTitle, title), renamed),
-  submit(fieldWith(noteTitle, renamed)),
-  see(fieldWith(noteTitle, renamed)),
-  webOnly(onSecond(see(fieldWith(noteTitle, renamed))), oneDevice),
-  // Renames it again while the first device is offline.
-  offline(true),
-  fill(fieldWith(noteTitle, renamed), offlineTitle),
-  submit(fieldWith(noteTitle, offlineTitle)),
-  see(fieldWith(noteTitle, offlineTitle)),
-  webOnly(onSecond(see(fieldWith(noteTitle, renamed))), oneDevice),
-  // Brings the first device back online.
-  offline(false),
-  webOnly(onSecond(see(fieldWith(noteTitle, offlineTitle))), oneDevice),
-  webOnly(onSecond(gone(fieldWith(noteTitle, renamed))), oneDevice),
-  // An agent adds a note through its tool, as the same person.
-  tool(createNote, { spaceId: 'general', title: agent }),
-  see(fieldWith(noteTitle, agent)),
-  // The server holds what the first device wrote: its note, with the last title.
-  serverHolds(notesOf, 'general', 'title', [agent, offlineTitle]),
-  webOnly(onSecond(see(fieldWith(noteTitle, agent))), oneDevice),
-  webOnly(settled(), poolOfThePage),
-  webOnly(holds(noteRecord, 'title', [agent, offlineTitle]), poolOfThePage),
-]);
+export const notesSync = Journey.journey(
+  'a note syncs to another device, also after an offline rename',
+  [
+    Steps.open('/'),
+    Steps.see(Steps.link('Open notes')),
+    Steps.shot('home'),
+    // Opens the notes on the first device.
+    Steps.open('/'),
+    Steps.see(Steps.link('Open notes')),
+    Steps.webOnly(Steps.accessible('home'), axe),
+    Steps.tap(Steps.link('Open notes')),
+    Steps.see(Steps.heading('General', 1)),
+    Steps.webOnly(Steps.accessible('notes open'), axe),
+    Steps.shot('notes-open', { style: earlierNotes }),
+    // Opens the notes on the second device.
+    Steps.webOnly(Steps.onSecond(Steps.open('/')), oneDevice),
+    Steps.webOnly(Steps.onSecond(Steps.see(Steps.link('Open notes'))), oneDevice),
+    Steps.webOnly(Steps.onSecond(Steps.accessible('home')), oneDevice),
+    Steps.webOnly(Steps.onSecond(Steps.tap(Steps.link('Open notes'))), oneDevice),
+    Steps.webOnly(Steps.onSecond(Steps.see(Steps.heading('General', 1))), oneDevice),
+    Steps.webOnly(Steps.onSecond(Steps.accessible('notes open')), oneDevice),
+    // Adds a note, then renames it.
+    Steps.fill(Steps.field('New note'), title),
+    Steps.tap(Steps.button('Add')),
+    Steps.see(Steps.fieldWith(noteTitle, title)),
+    Steps.webOnly(Steps.onSecond(Steps.see(Steps.fieldWith(noteTitle, title))), oneDevice),
+    Steps.webOnly(Steps.onSecond(Steps.accessible('a synced note')), oneDevice),
+    Steps.fill(Steps.fieldWith(noteTitle, title), renamed),
+    Steps.submit(Steps.fieldWith(noteTitle, renamed)),
+    Steps.see(Steps.fieldWith(noteTitle, renamed)),
+    Steps.webOnly(Steps.onSecond(Steps.see(Steps.fieldWith(noteTitle, renamed))), oneDevice),
+    // Renames it again while the first device is offline.
+    Steps.offline(true),
+    Steps.fill(Steps.fieldWith(noteTitle, renamed), offlineTitle),
+    Steps.submit(Steps.fieldWith(noteTitle, offlineTitle)),
+    Steps.see(Steps.fieldWith(noteTitle, offlineTitle)),
+    Steps.webOnly(Steps.onSecond(Steps.see(Steps.fieldWith(noteTitle, renamed))), oneDevice),
+    // Brings the first device back online.
+    Steps.offline(false),
+    Steps.webOnly(Steps.onSecond(Steps.see(Steps.fieldWith(noteTitle, offlineTitle))), oneDevice),
+    Steps.webOnly(Steps.onSecond(Steps.gone(Steps.fieldWith(noteTitle, renamed))), oneDevice),
+    // An agent adds a note through its tool, as the same person.
+    Steps.tool(Notes.createNote, { spaceId: 'general', title: agent }),
+    Steps.see(Steps.fieldWith(noteTitle, agent)),
+    // The server holds what the first device wrote: its note, with the last title.
+    Steps.serverHolds(Notes.notesOf, 'general', 'title', [agent, offlineTitle]),
+    Steps.webOnly(Steps.onSecond(Steps.see(Steps.fieldWith(noteTitle, agent))), oneDevice),
+    Steps.webOnly(Steps.settled(), poolOfThePage),
+    Steps.webOnly(Steps.holds(Notes.noteRecord, 'title', [agent, offlineTitle]), poolOfThePage),
+  ],
+);

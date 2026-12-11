@@ -1,10 +1,10 @@
 import type { Gh } from '@/doctor/remote';
 import type { CheckRun, DryRunVerdict, MainCommit, MergedPull } from '@/metrics/compute';
-import { verdictReasons } from '@/metrics/compute';
+import * as Compute from '@/metrics/compute';
 import type { FactoryPull } from '@/metrics/factory';
-import { factoryReader, toPullCommit } from '@/metrics/factory-reader';
+import * as FactoryReader from '@/metrics/factory-reader';
 import type { ApiPullCommit } from '@/metrics/factory-reader';
-import { enabledMarker } from '@/metrics/pulls';
+import * as Pulls from '@/metrics/pulls';
 import type { PullShape } from '@/metrics/pulls';
 import { statusReader } from '@/metrics/status-reader';
 
@@ -103,7 +103,7 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
 
   const { checkRuns, ciRuns } = statusReader(repo, list, limit);
 
-  const factory = factoryReader(repo, get, list);
+  const factory = FactoryReader.factoryReader(repo, get, list);
 
   async function mergedPull(
     number: number,
@@ -127,7 +127,7 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
       ),
     ]);
     await login();
-    const commits = apiCommits.map(toPullCommit);
+    const commits = apiCommits.map(FactoryReader.toPullCommit);
     const [runs, started] = await Promise.all([
       checkRuns(pull.head.sha, 'latest'),
       factory.inProgressAt(pull.title, pull.head.ref, commits[0]?.authoredAt),
@@ -155,7 +155,7 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
         (event) =>
           event.event === 'commented' && (!isPerson(event.user) || event.user?.login === ciLogin),
       )
-      .map((event) => enabledMarker.exec(event.body ?? '')?.[1])
+      .map((event) => Pulls.enabledMarker.exec(event.body ?? '')?.[1])
       .findLast(Boolean);
     return {
       number,
@@ -345,7 +345,7 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
               pull: Number(comment.issue_url.split('/').at(-1)),
               createdAt: comment.created_at,
               wouldMerge: !body.includes('would not auto-merge'),
-              reasons: verdictReasons(body),
+              reasons: Compute.verdictReasons(body),
               thumbsUp,
               thumbsDown,
             };

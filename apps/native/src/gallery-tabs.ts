@@ -1,4 +1,4 @@
-import { accountTabs, rangeTabs } from '@repo/application/ui/gallery-tabs';
+import * as GalleryTabs from '@repo/application/ui/gallery-tabs';
 import { tabs as uiTabs } from '@repo/design-system/ui/native/tabs';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -6,8 +6,8 @@ export function galleryTabs<M>(h: ThemedH<M>) {
   return {
     tabs: () =>
       h.view.style({ gap: 32 }).children(
-        ([accountTabs, rangeTabs] as const).map((tabs) => {
-          const account = tabs === accountTabs;
+        ([GalleryTabs.accountTabs, GalleryTabs.rangeTabs] as const).map((tabs) => {
+          const account = tabs === GalleryTabs.accountTabs;
           return uiTabs(h, {
             key: account ? 'account' : 'range',
             defaultValue: account ? 'account' : 'week',

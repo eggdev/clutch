@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
 
-import { createPool } from '@repo/sync/runtime/pool';
+import * as RuntimePool from '@repo/sync/runtime/pool';
 import type { Pool } from '@repo/sync/runtime/pool';
-import { engine } from '@repo/sync/runtime/transport';
-import { testModel, testStamps } from '@repo/sync/testing/pool-state';
-import { SyncRpcs } from '@repo/sync/types/protocol';
+import * as Transport from '@repo/sync/runtime/transport';
+import * as PoolState from '@repo/sync/testing/pool-state';
+import * as Protocol from '@repo/sync/types/protocol';
 import type { SyncActor, SyncMessage } from '@repo/sync/types/protocol';
 import { ServerBehind } from '@repo/sync/types/server-behind';
-import { SessionEnded, sessionEndedCode } from '@repo/sync/types/session-ended';
+import * as TypesSessionEnded from '@repo/sync/types/session-ended';
 import { Effect, Match, Schedule, Stream } from 'effect';
 import { RpcClient, RpcServer } from 'effect/rpc';
 import type { RpcGroup } from 'effect/rpc';
@@ -20,7 +20,7 @@ import { Socket } from 'effect/socket';
  * that did not finish leaves no record. Each pull here ends in another way.
  */
 
-const card = testModel('Card', { id: 'string', title: 'string' });
+const card = PoolState.testModel('Card', { id: 'string', title: 'string' });
 const declared = { records: [card], commands: [] };
 
 const ada: SyncActor = { userId: 'ada', organizationId: 'acme' };
@@ -33,7 +33,7 @@ const named = (actor: SyncActor): SyncMessage => ({
   actor,
 });
 
-type Rpcs = RpcGroup.Rpcs<typeof SyncRpcs>;
+type Rpcs = RpcGroup.Rpcs<typeof Protocol.SyncRpcs>;
 
 /**
  * A client of the sync calls over handlers in memory, as `RpcTest` makes
@@ -45,10 +45,10 @@ type Rpcs = RpcGroup.Rpcs<typeof SyncRpcs>;
 const droppableClient = (socket: { dropping: boolean }) =>
   Effect.gen(function* () {
     const holder: { write?: (message: FromServer<Rpcs>) => Effect.Effect<void> } = {};
-    const server = yield* RpcServer.makeNoSerialization(SyncRpcs, {
+    const server = yield* RpcServer.makeNoSerialization(Protocol.SyncRpcs, {
       onFromServer: (response) => holder.write?.(response) ?? Effect.void,
     });
-    const made = yield* RpcClient.makeNoSerialization<Rpcs, RpcClientError>(SyncRpcs, {
+    const made = yield* RpcClient.makeNoSerialization<Rpcs, RpcClientError>(Protocol.SyncRpcs, {
       supportsAck: true,
       onFromClient: ({ message }) => {
         if (!socket.dropping) {
@@ -71,8 +71,8 @@ function sessionStays() {
 
 test('the engine tells the pool at the end of each pull, however the pull ended', async () => {
   const lines: string[] = [];
-  const pool = createPool([], declared, {
-    stamps: testStamps(),
+  const pool = RuntimePool.createPool([], declared, {
+    stamps: PoolState.testStamps(),
     report: (line) => lines.push(line),
   });
   const events: string[] = [];
@@ -85,7 +85,7 @@ test('the engine tells the pool at the end of each pull, however the pull ended'
   };
   const socket = { dropping: false };
   let pulls = 0;
-  const handlers = SyncRpcs.toLayer({
+  const handlers = Protocol.SyncRpcs.toLayer({
     Push: () => Effect.succeed([]),
     Load: () => Effect.void,
     Pull: () => {
@@ -107,14 +107,18 @@ test('the engine tells the pool at the end of each pull, however the pull ended'
           // Another actor: the pool drops its copy, and the engine pulls again from 0.
           Stream.make(named(bea)),
         ),
-        Match.orElse(() => Stream.fail(new SessionEnded({ code: sessionEndedCode }))),
+        Match.orElse(() =>
+          Stream.fail(
+            new TypesSessionEnded.SessionEnded({ code: TypesSessionEnded.sessionEndedCode }),
+          ),
+        ),
       );
     },
   });
   await Effect.runPromise(
     Effect.gen(function* () {
       const client = yield* droppableClient(socket);
-      yield* Effect.forkScoped(engine(watched, client, 'digest', sessionStays));
+      yield* Effect.forkScoped(Transport.engine(watched, client, 'digest', sessionStays));
       yield* Effect.suspend(() => (pulls >= 5 ? Effect.void : Effect.fail('not yet'))).pipe(
         Effect.retry(Schedule.spaced('10 millis')),
         Effect.timeout('5 seconds'),

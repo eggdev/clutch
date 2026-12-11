@@ -5,9 +5,9 @@ import type {
   CommandShortcutOptions,
 } from '@repo/design-system/ui/command-options';
 import type { CommandConfig } from '@repo/design-system/ui/command-state';
-import { commandChildren } from '@repo/design-system/ui/command-state';
-import { dialog as uiDialog } from '@repo/design-system/ui/native/dialog';
-import { Control, commandPart } from '@repo/design-system/ui/native/internal/command-parts';
+import * as CommandState from '@repo/design-system/ui/command-state';
+import * as NativeDialog from '@repo/design-system/ui/native/dialog';
+import * as CommandParts from '@repo/design-system/ui/native/internal/command-parts';
 import type {
   NativeCommandParts,
   NativeInline,
@@ -33,7 +33,7 @@ function renderCommand<M>(
     selects,
   };
   const s = commandStyles(h.reads.theme);
-  return Control(h, {
+  return CommandParts.Control(h, {
     key: options.key,
     props: { value: options.value, defaultValue: options.defaultValue },
     onEmit: {
@@ -41,7 +41,10 @@ function renderCommand<M>(
       Selected: ({ value }) => selects.get(value)?.(value),
     },
     view: (parts) => {
-      const { children } = commandChildren(commandPart<M>(h, parts, config, dialog), options.view);
+      const { children } = CommandState.commandChildren(
+        CommandParts.commandPart<M>(h, parts, config, dialog),
+        options.view,
+      );
       return h.view
         .prop('accessibilityLabel', options.label)
         .style({ ...s.root.view, ...(dialog && { flexGrow: 1 }) })
@@ -87,7 +90,7 @@ export function commandDialog<M>(
 ) {
   const { key, open, defaultOpen, onOpenChange, ...rest } = options;
   const s = commandStyles(h.reads.theme);
-  return uiDialog(h, {
+  return NativeDialog.dialog(h, {
     ...(key === undefined ? {} : { key }),
     ...(open === undefined ? {} : { open }),
     ...(defaultOpen === undefined ? {} : { defaultOpen }),

@@ -1,13 +1,6 @@
 import { sampleGooeyOptions } from '@repo/design-system/ui/gooey-dropdown-options';
 import type { GooeyDropdownOptions } from '@repo/design-system/ui/gooey-dropdown-options';
-import {
-  gooeyGeometry,
-  gooeyMenuHeight,
-  gooeyMessage,
-  gooeySelectedIndex,
-  gooeySpec,
-  gooeyState,
-} from '@repo/design-system/ui/gooey-dropdown-state';
+import * as GooeyDropdownState from '@repo/design-system/ui/gooey-dropdown-state';
 import { advancedPickers as styles } from '@repo/design-system/ui/styles/advanced-pickers';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { advancedPickersWeb as web } from '@repo/design-system/ui/web/internal/advanced-pickers.stylex';
@@ -22,8 +15,8 @@ const css = (...styleList: ReadonlyArray<stylex.StyleXStyles | false | null | un
   stylex.props(...styleList).className ?? '';
 
 const sender =
-  (queue: Queue.Queue<typeof gooeyMessage.Type, Cause.Done>) =>
-  (message: typeof gooeyMessage.Type) =>
+  (queue: Queue.Queue<typeof GooeyDropdownState.gooeyMessage.Type, Cause.Done>) =>
+  (message: typeof GooeyDropdownState.gooeyMessage.Type) =>
     Queue.offerUnsafe(queue, message);
 
 const effectArgs = { open: Schema.Boolean, triggerSeq: Schema.Number };
@@ -37,8 +30,8 @@ const GooeyDropdownEffects = Mount.makeStream(
   'GooeyDropdownEffects',
   { args: effectArgs },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof gooeyMessage.Type>(
-      (queue: Queue.Queue<typeof gooeyMessage.Type, Cause.Done>) =>
+    Stream.callback<typeof GooeyDropdownState.gooeyMessage.Type>(
+      (queue: Queue.Queue<typeof GooeyDropdownState.gooeyMessage.Type, Cause.Done>) =>
         Effect.gen(function* () {
           if (!(node instanceof HTMLElement)) {
             return;
@@ -51,7 +44,8 @@ const GooeyDropdownEffects = Mount.makeStream(
               undoDismiss = undefined;
               if (next.open) {
                 node.querySelector<HTMLElement>('[role="menu"]')?.focus();
-                const close = () => send(gooeyMessage.Closed({ restore: false }));
+                const close = () =>
+                  send(GooeyDropdownState.gooeyMessage.Closed({ restore: false }));
                 const onPointerDown = (event: PointerEvent) => {
                   if (!(event.target instanceof Node && node.contains(event.target))) {
                     close();
@@ -91,16 +85,16 @@ const GooeyDropdownEffects = Mount.makeStream(
     ),
 );
 
-const Control = Html.component(gooeySpec).make({
-  ...gooeyState,
+const Control = Html.component(GooeyDropdownState.gooeySpec).make({
+  ...GooeyDropdownState.gooeyState,
   view: (h, model) => {
     const { uid, options, label, className } = h.props;
-    const selectedIndex = gooeySelectedIndex(h.props, model.internal);
+    const selectedIndex = GooeyDropdownState.gooeySelectedIndex(h.props, model.internal);
     const selected = options[selectedIndex];
     const filterId = `${uid}-filter`;
     const menuId = `${uid}-menu`;
-    const height = gooeyMenuHeight(options.length);
-    const { trigger, gap } = gooeyGeometry;
+    const height = GooeyDropdownState.gooeyMenuHeight(options.length);
+    const { trigger, gap } = GooeyDropdownState.gooeyGeometry;
     const drip = model.open
       ? { top: `${trigger + gap}px`, height: `${height}px`, borderRadius: 'var(--radius-surface)' }
       : { top: `${trigger / 2 - 2}px`, height: '12px', borderRadius: 'var(--radius-control)' };
@@ -146,12 +140,12 @@ const Control = Html.component(gooeySpec).make({
             'data-state': model.open ? 'open' : 'closed',
           })
           .class(css(styles.gooTrigger, web.gooTrigger, model.open && styles.gooTriggerOpen))
-          .on('click', gooeyMessage.TriggerClicked())
+          .on('click', GooeyDropdownState.gooeyMessage.TriggerClicked())
           .on(
             'keydown',
             ({ key }) =>
               key === 'ArrowDown' || key === 'ArrowUp'
-                ? gooeyMessage.TriggerKey({ key })
+                ? GooeyDropdownState.gooeyMessage.TriggerKey({ key })
                 : undefined,
             { preventDefault: true },
           )
@@ -187,7 +181,7 @@ const Control = Html.component(gooeySpec).make({
                 key === 'Escape' ||
                 key === 'Tab' ||
                 (key.length === 1 && !ctrl && !alt && !meta)
-                  ? gooeyMessage.MenuKey({ key })
+                  ? GooeyDropdownState.gooeyMessage.MenuKey({ key })
                   : undefined,
               { preventDefault: true },
             )
@@ -208,8 +202,8 @@ const Control = Html.component(gooeySpec).make({
                       index === model.active && styles.gooOptionActive,
                     ),
                   )
-                  .on('click', gooeyMessage.Picked({ index }))
-                  .on('pointermove', gooeyMessage.Hovered({ index }))
+                  .on('click', GooeyDropdownState.gooeyMessage.Picked({ index }))
+                  .on('pointermove', GooeyDropdownState.gooeyMessage.Hovered({ index }))
                   .children(
                     h.span
                       .class(css(styles.label, checked && styles.gooOptionTextChecked))

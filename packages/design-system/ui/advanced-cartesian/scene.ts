@@ -1,20 +1,6 @@
-import {
-  axisValue,
-  groupedInteger,
-  shortDate,
-  weekdayDate,
-} from '@repo/design-system/ui/advanced-cartesian/format';
-import {
-  seriesAreaPath,
-  seriesLinePath,
-  seriesSegments,
-  seriesSpanPath,
-} from '@repo/design-system/ui/advanced-cartesian/geometry';
-import {
-  linearTicks,
-  niceDomain,
-  timeSeriesYDomain,
-} from '@repo/design-system/ui/advanced-cartesian/scales';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Geometry from '@repo/design-system/ui/advanced-cartesian/geometry';
+import * as Scales from '@repo/design-system/ui/advanced-cartesian/scales';
 import { selectEvenlySpacedIndices } from '@repo/design-system/ui/advanced-cartesian/x-ticks';
 import type { AdvancedSeriesProps } from '@repo/design-system/ui/advanced-series-state';
 
@@ -62,11 +48,13 @@ export function advancedSeriesScene(props: AdvancedSeriesProps, width: number, h
   const xs = props.times.map((time) =>
     span > 0 ? ((time - first) / span) * innerWidth : innerWidth / 2,
   );
-  const domain = niceDomain(timeSeriesYDomain(props.series.flatMap((series) => series.values)));
+  const domain = Scales.niceDomain(
+    Scales.timeSeriesYDomain(props.series.flatMap((series) => series.values)),
+  );
   const range = domain[1] - domain[0];
   const y = (value: number) =>
     range > 0 ? innerHeight * (1 - (value - domain[0]) / range) : innerHeight / 2;
-  const labels = props.times.map((time) => shortDate(new Date(time)));
+  const labels = props.times.map((time) => Format.shortDate(new Date(time)));
   const parts = labels.map((label) => label.split(' '));
   return {
     ...size,
@@ -76,10 +64,10 @@ export function advancedSeriesScene(props: AdvancedSeriesProps, width: number, h
     xs,
     times: props.times,
     labels,
-    yTicks: linearTicks(domain, 5).map((value) => ({
+    yTicks: Scales.linearTicks(domain, 5).map((value) => ({
       value,
       y: y(value),
-      label: axisValue(value),
+      label: Format.axisValue(value),
     })),
     xTicks: selectEvenlySpacedIndices(xs.length, 5).map((index) => ({
       index,
@@ -96,9 +84,9 @@ export function advancedSeriesScene(props: AdvancedSeriesProps, width: number, h
         index,
         values: series.values,
         points,
-        line: seriesLinePath(props.kind, points),
-        area: props.kind === 'area' ? seriesAreaPath(points, innerHeight) : '',
-        segments: seriesSegments(props.kind, points),
+        line: Geometry.seriesLinePath(props.kind, points),
+        area: props.kind === 'area' ? Geometry.seriesAreaPath(points, innerHeight) : '',
+        segments: Geometry.seriesSegments(props.kind, points),
       };
     }),
     /** One hit column per row, split halfway to its neighbours, as the source's nearest-date lookup. */
@@ -166,7 +154,7 @@ export function advancedSeriesHover(scene: AdvancedSeriesScene, index: number, b
     index,
     x,
     container,
-    title: weekdayDate(new Date(time)),
+    title: Format.weekdayDate(new Date(time)),
     dots: scene.series.map((series) => ({
       key: series.key,
       color: series.color,
@@ -175,10 +163,12 @@ export function advancedSeriesHover(scene: AdvancedSeriesScene, index: number, b
     rows: scene.series.map((series) => ({
       key: series.key,
       color: series.color,
-      value: groupedInteger(series.values[index] ?? 0),
+      value: Format.groupedInteger(series.values[index] ?? 0),
     })),
     band: { x: bandX, width: Math.max(0, (scene.xs[to] ?? x) - bandX) },
-    spans: scene.series.map((series) => seriesSpanPath(series.points, series.segments, from, to)),
+    spans: scene.series.map((series) =>
+      Geometry.seriesSpanPath(series.points, series.segments, from, to),
+    ),
     month: segmentAt(scene.months, index),
     day: segmentAt(scene.days, index),
     box: placeBox(scene, container, boxWidth),

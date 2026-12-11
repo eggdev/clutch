@@ -1,11 +1,11 @@
-import { sonner, sonnerOffset } from '@repo/design-system/ui/sonner-geometry';
+import * as SonnerGeometry from '@repo/design-system/ui/sonner-geometry';
 import type { SonnerHeight } from '@repo/design-system/ui/sonner-geometry';
 import type {
   SonnerId,
   SonnerToast,
   SonnerToasterOptions,
 } from '@repo/design-system/ui/sonner-options';
-import { sonnerBus } from '@repo/design-system/ui/sonner-store';
+import * as SonnerStore from '@repo/design-system/ui/sonner-store';
 import { Clock, Effect, Queue, Schema, Stream } from 'effect';
 import { Command, Component, Subscription, UiSchema } from 'effect/ui';
 
@@ -94,7 +94,10 @@ const callback = Command.make('SonnerCallback', { args: { run: callbackSchema } 
 );
 
 export const durationOf = (toast: SonnerToast, options: Options) =>
-  toast.duration || options.toastOptions?.duration || options.duration || sonner.lifetime;
+  toast.duration ||
+  options.toastOptions?.duration ||
+  options.duration ||
+  SonnerGeometry.sonner.lifetime;
 /** A loading toast waits for its promise, and an infinite one never closes. */
 const timed = (entry: SonnerEntry, options: Options) =>
   !entry.removed &&
@@ -135,10 +138,10 @@ const settled = ($: Update, entries: ReadonlyArray<SonnerEntry>, heights = $.mod
 
 /** The offset a toast has now: the heights of the toasts in front of it and the gaps. */
 export const toastOffset = (model: Model, toast: SonnerToast, options: Options) =>
-  sonnerOffset(
+  SonnerGeometry.sonnerOffset(
     toast.id,
     model.heights.filter((height) => height.position === toast.position),
-    options.gap ?? sonner.gap,
+    options.gap ?? SonnerGeometry.sonner.gap,
   );
 
 type Leaving = {
@@ -347,7 +350,7 @@ export const sonnerState = {
       Stream.callback<typeof SonnerMessage.Type>((queue) =>
         Effect.acquireRelease(
           Effect.sync(() =>
-            sonnerBus.subscribe((event) => {
+            SonnerStore.sonnerBus.subscribe((event) => {
               Queue.offerUnsafe(
                 queue,
                 event.kind === 'publish'
@@ -360,12 +363,13 @@ export const sonnerState = {
         ).pipe(Effect.asVoid),
       ),
     ),
-    clockRuns(model, props.options) && Subscription.make('sonner-clock', clock(sonner.tick)),
+    clockRuns(model, props.options) &&
+      Subscription.make('sonner-clock', clock(SonnerGeometry.sonner.tick)),
     ...model.entries
       .filter((entry) => entry.removed)
       .map((entry) =>
         Subscription.make('sonner-leave', entry.toast.id, (id) =>
-          Stream.fromEffect(Effect.sleep(sonner.unmountDelay)).pipe(
+          Stream.fromEffect(Effect.sleep(SonnerGeometry.sonner.unmountDelay)).pipe(
             Stream.as(SonnerMessage.Removed({ id })),
           ),
         ),

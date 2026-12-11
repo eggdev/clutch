@@ -1,11 +1,5 @@
 import type { IxStickyHeaderOptions } from '@repo/design-system/ui/ix-sticky-header-options';
-import {
-  condenseProgress,
-  ixStickyHeaderMessage,
-  ixStickyHeaderSpec,
-  stickyHeaderFrame,
-  stickyHeaderMetrics,
-} from '@repo/design-system/ui/ix-sticky-header-state';
+import * as IxStickyHeaderState from '@repo/design-system/ui/ix-sticky-header-state';
 import { ixStickyHeader as ixStickyHeaderStyles } from '@repo/design-system/ui/styles/ix-sticky-header';
 import { ixScrollWeb } from '@repo/design-system/ui/web/internal/ix-scroll.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -18,7 +12,7 @@ const trackStickyScroll = Mount.makeStream(
   'IxStickyHeaderTrack',
   { args: { range: Schema.Number } },
   (node: unknown) =>
-    Stream.callback<typeof ixStickyHeaderMessage.Type>((queue) =>
+    Stream.callback<typeof IxStickyHeaderState.ixStickyHeaderMessage.Type>((queue) =>
       Effect.acquireRelease(
         Effect.sync(() => {
           if (!(node instanceof HTMLElement)) {
@@ -27,7 +21,10 @@ const trackStickyScroll = Mount.makeStream(
           let frame = 0;
           const emit = () => {
             frame = 0;
-            Queue.offerUnsafe(queue, ixStickyHeaderMessage.Scrolled({ scrollTop: node.scrollTop }));
+            Queue.offerUnsafe(
+              queue,
+              IxStickyHeaderState.ixStickyHeaderMessage.Scrolled({ scrollTop: node.scrollTop }),
+            );
           };
           const onScroll = () => {
             if (frame !== 0) {
@@ -48,11 +45,11 @@ const trackStickyScroll = Mount.makeStream(
     ),
 );
 
-const IxStickyHeaderControl = Html.component(ixStickyHeaderSpec).make({
+const IxStickyHeaderControl = Html.component(IxStickyHeaderState.ixStickyHeaderSpec).make({
   init: () => ({ condensed: false, progress: 0 }),
   update: {
     Scrolled: ($, { scrollTop }) => {
-      const progress = condenseProgress(scrollTop, $.props.range);
+      const progress = IxStickyHeaderState.condenseProgress(scrollTop, $.props.range);
       const condensed = progress >= 1;
       if (progress === $.model.progress && condensed === $.model.condensed) {
         return $.model;
@@ -75,7 +72,7 @@ export function ixStickyHeader<M, R = never>(
   h: Html.H<M>,
   options: IxStickyHeaderOptions<View.Content<M, R>>,
 ) {
-  const { tall, short, travel, range } = stickyHeaderMetrics(
+  const { tall, short, travel, range } = IxStickyHeaderState.stickyHeaderMetrics(
     options.expandedHeight ?? 68,
     options.compactHeight ?? 48,
   );
@@ -85,7 +82,7 @@ export function ixStickyHeader<M, R = never>(
     key: options.key,
     props: { tall, travel, range },
     view: (parts) => {
-      const frame = stickyHeaderFrame(parts.progress, tall, travel);
+      const frame = IxStickyHeaderState.stickyHeaderFrame(parts.progress, tall, travel);
       const edgeTransform = `translateY(${frame.edgeY}px)`;
       const edgeOpacity = String(frame.edgeOpacity);
       const bigTransform = `translateY(${frame.bigY}px) scale(${frame.bigScale})`;

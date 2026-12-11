@@ -5,7 +5,7 @@ import { icon } from '@repo/design-system/ui/native/icon';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import { overlay } from '@repo/design-system/ui/native/styles/overlay';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { overlayEvent, overlayMessage, overlaySpec } from '@repo/design-system/ui/overlay-state';
+import * as OverlayState from '@repo/design-system/ui/overlay-state';
 import type { OverlayKind } from '@repo/design-system/ui/overlay-state';
 import { Effect } from 'effect';
 import { Command, Component } from 'effect/ui';
@@ -24,13 +24,13 @@ const focusCancel = Command.make('OverlayFocusCancel', {}, () =>
 const restore = Command.make('OverlayRestoreFocus', {}, () =>
   Effect.yieldNow.pipe(Effect.andThen(AccessibilityInfo.focus(trigger)), Effect.as(Component.noop)),
 );
-const Control = Native.component(overlaySpec).make({
+const Control = Native.component(OverlayState.overlaySpec).make({
   init: ($) => ({ open: $.props.defaultOpen ?? false }),
   update: {
     Shown: ($) => $.run($.props.kind === 'alert' ? focusCancel.make() : focusTitle.make()),
     SetOpen: ($, { open }) => {
       const step = ($.props.open === undefined ? $.evolve({ open }) : $).emit(
-        overlayEvent.Changed({ open }),
+        OverlayState.overlayEvent.Changed({ open }),
       );
       return open || $.props.open !== undefined ? step : step.run(restore.make());
     },
@@ -38,7 +38,10 @@ const Control = Native.component(overlaySpec).make({
   parts: (p, model) => ({
     open: p.props.open ?? model.open,
     press: p.part('view', (b, open: boolean, initial = false) => {
-      const control = Pressable({ view: b }, { onPress: overlayMessage.SetOpen({ open }) })
+      const control = Pressable(
+        { view: b },
+        { onPress: OverlayState.overlayMessage.SetOpen({ open }) },
+      )
         .prop('accessible', true)
         .prop('accessibilityRole', 'button');
       if (open) {
@@ -47,18 +50,20 @@ const Control = Native.component(overlaySpec).make({
       return initial ? control.ref(cancel) : control;
     }),
     backdrop: p.part('view', (b) =>
-      Pressable({ view: b }, { onPress: overlayMessage.SetOpen({ open: false }) }).prop(
-        'accessible',
-        false,
-      ),
+      Pressable(
+        { view: b },
+        { onPress: OverlayState.overlayMessage.SetOpen({ open: false }) },
+      ).prop('accessible', false),
     ),
     portal: p.part((b) =>
       b
         // Android's back request follows `dismissible`, as Escape does on web.
         .on('requestClose', () =>
-          p.props.dismissible === false ? undefined : overlayMessage.SetOpen({ open: false }),
+          p.props.dismissible === false
+            ? undefined
+            : OverlayState.overlayMessage.SetOpen({ open: false }),
         )
-        .on('show', overlayMessage.Shown()),
+        .on('show', OverlayState.overlayMessage.Shown()),
     ),
     title: p.part('text', (b) => b.ref(title)),
     id: p.id('modal'),

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import { FileMessage } from '@repo/design-system/ui/file-input-state';
-import { PhoneMessage } from '@repo/design-system/ui/phone-input-state';
+import * as FileInputState from '@repo/design-system/ui/file-input-state';
+import * as PhoneInputState from '@repo/design-system/ui/phone-input-state';
 import { FileZone } from '@repo/design-system/ui/web/internal/file-input-zone';
 import { OutsidePress } from '@repo/design-system/ui/web/internal/phone-input-outside';
 import { Effect, Layer, Schema } from 'effect';
@@ -89,7 +89,7 @@ test('web file input highlights the zone under a drag and keeps the disabled zon
       expect(zones()[2]?.attrs?.['aria-disabled']).toBe('true');
       expect(zones()[2]?.attrs?.['tabindex']).toBe('-1');
       expect(zones()[0]?.attrs?.['tabindex']).toBe('0');
-      expect(FileMessage.DragLeft()._tag).toBe('DragLeft');
+      expect(FileInputState.FileMessage.DragLeft()._tag).toBe('DragLeft');
     }),
   ));
 
@@ -110,7 +110,7 @@ test('web phone input picks a country, reports the typed number and closes on a 
       expect(play.root.text()).toContain('Number: 5551234');
       yield* play.click(selector(0));
       expect(listed().length).toBe(13);
-      yield* play.mounted(firstPhone, OutsidePress, PhoneMessage.PressedOutside());
+      yield* play.mounted(firstPhone, OutsidePress, PhoneInputState.PhoneMessage.PressedOutside());
       expect(listed().length).toBe(3);
       expect(play.root.get(selector(0)).attrs?.['aria-expanded']).toBe('false');
     }),

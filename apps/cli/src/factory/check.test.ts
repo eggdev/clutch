@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
 import path from 'node:path';
 
-import { checkFactoryTree } from '@/factory/check';
+import * as Check from '@/factory/check';
 import { loadRunner } from '@/factory/runner-file';
 import { defined } from '@/testing/defined';
-import { gitRepo } from '@/testing/git-repo';
+import * as GitRepo from '@/testing/git-repo';
 
 const fixtures = path.join(import.meta.dir, 'fixtures');
 async function problemsOf(root: string) {
-  const { problems } = await checkFactoryTree(root, root);
+  const { problems } = await Check.checkFactoryTree(root, root);
   return problems;
 }
 
@@ -32,12 +32,12 @@ const scorer = (labels: string, pass = 1) =>
 const label = (value: string, score: number) =>
   `  - value: ${value}\n    score: ${score}\n    description: A grade.\n`;
 
-const tree = (files: globalThis.Record<string, string>) => gitRepo(files, { git: false });
+const tree = (files: globalThis.Record<string, string>) => GitRepo.gitRepo(files, { git: false });
 const automation = (trigger: string) =>
   `---\nagent: implement\ntrigger:\n${trigger}---\n\nStart.\n`;
 
 test('the good tree passes and counts each kind', async () => {
-  expect(await checkFactoryTree(path.join(fixtures, 'good'), fixtures)).toEqual({
+  expect(await Check.checkFactoryTree(path.join(fixtures, 'good'), fixtures)).toEqual({
     counts: {
       agents: 3,
       automations: 1,
@@ -75,7 +75,7 @@ test('each bad fixture names its file and its key', async () => {
 
 test('an empty folder has no files and no problems', async () => {
   await using dir = await tree({ 'README.md': '# Tree\n' });
-  const result = await checkFactoryTree(dir.root, dir.root);
+  const result = await Check.checkFactoryTree(dir.root, dir.root);
   expect(result.problems).toEqual([]);
   expect(Object.values(result.counts).every((count) => count === 0)).toBe(true);
 });

@@ -1,4 +1,4 @@
-import { defaultBranchPrefix, idBranch } from '@/worktree/branch-prefix';
+import * as BranchPrefix from '@/worktree/branch-prefix';
 
 /** A slug names one task checkout: lower case letters, digits and dashes. */
 const slugPattern = /^[a-z0-9][a-z0-9-]*$/u;
@@ -18,7 +18,10 @@ export function checkSlug(slug: string | undefined): string {
 /** Where a task's branch goes: the namespace of a branch with no issue, and the prefix of one with an issue. */
 type BranchScheme = { readonly namespace: string; readonly prefix: string };
 
-const defaultScheme: BranchScheme = { namespace: 'clutch', prefix: defaultBranchPrefix };
+const defaultScheme: BranchScheme = {
+  namespace: 'clutch',
+  prefix: BranchPrefix.defaultBranchPrefix,
+};
 
 /**
  * The branch for a task: `idBranch` with an issue, such as
@@ -31,7 +34,7 @@ export function branchName(slug: string, issue?: string, scheme = defaultScheme)
   if (!issuePattern.test(issue)) {
     throw new Error(`--issue takes an id such as CL-201, not ${issue}.`);
   }
-  return idBranch(scheme.prefix, issue, slug);
+  return BranchPrefix.idBranch(scheme.prefix, issue, slug);
 }
 
 /**

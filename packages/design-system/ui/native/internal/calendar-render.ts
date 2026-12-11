@@ -1,6 +1,6 @@
 import type * as Native from '@effect/ui-native/Native';
 import type { CalendarSettings } from '@repo/design-system/ui/calendar-state';
-import { calendarMessage } from '@repo/design-system/ui/calendar-state';
+import * as CalendarState from '@repo/design-system/ui/calendar-state';
 import type {
   CalendarView,
   CaptionPart,
@@ -8,7 +8,7 @@ import type {
   MonthView,
 } from '@repo/design-system/ui/calendar-view-model';
 import { calendarView } from '@repo/design-system/ui/calendar-view-model';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import type {
   NativeCalendarChild,
   NativeCalendarComponents,
@@ -16,10 +16,7 @@ import type {
   NativeDayPickerContext,
   ResolvedNativeComponents,
 } from '@repo/design-system/ui/native/internal/calendar-parts';
-import {
-  nativeRdpComponents,
-  renderPressable,
-} from '@repo/design-system/ui/native/internal/calendar-parts';
+import * as CalendarParts from '@repo/design-system/ui/native/internal/calendar-parts';
 import { optionSheet } from '@repo/design-system/ui/native/option-sheet';
 import { calendar } from '@repo/design-system/ui/native/styles/calendar';
 
@@ -41,7 +38,8 @@ type Styles = ReturnType<typeof calendar>;
 function resolve(custom: NativeCalendarComponents | undefined): ResolvedNativeComponents {
   const pick = <K extends keyof NativeCalendarComponents>(
     name: K,
-  ): NonNullable<NativeCalendarComponents[K]> => custom?.[name] ?? nativeRdpComponents[name];
+  ): NonNullable<NativeCalendarComponents[K]> =>
+    custom?.[name] ?? CalendarParts.nativeRdpComponents[name];
   return {
     CaptionLabel: pick('CaptionLabel'),
     Chevron: pick('Chevron'),
@@ -117,7 +115,7 @@ function dayContent(
         accessibilityLabel: day.label,
         accessibilityState: { selected: modifiers['selected'] === true, disabled },
       },
-      onPress: calendarMessage.ClickedDay({
+      onPress: CalendarState.calendarMessage.ClickedDay({
         key: day.day.key,
         disabled,
         modifiers: { ...modifiers },
@@ -183,18 +181,18 @@ function dropdown(
   const name = `${part.name}-${time}`;
   const shown = part.options.find((option) => option.value === part.value)?.label ?? '';
   return h.view.key(part.name).children(
-    renderPressable(h, {
+    CalendarParts.renderPressable(h, {
       style: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: nativeMetrics.spacing,
+        paddingHorizontal: NativeTokens.nativeMetrics.spacing,
       },
       props: {
         accessible: true,
         accessibilityRole: 'button',
         accessibilityLabel: `${part.label}: ${shown}`,
       },
-      onPress: calendarMessage.OpenedSheet({ name }),
+      onPress: CalendarState.calendarMessage.OpenedSheet({ name }),
       disabled: view.config.disableNavigation,
       children: [
         h.text.style({ ...s.dropdownCaption.text, color: h.reads.theme.fg }).children(`${shown} ⌄`),
@@ -202,7 +200,7 @@ function dropdown(
     }),
     model.sheet === name &&
       optionSheet(h, {
-        onClose: calendarMessage.ClosedSheet(),
+        onClose: CalendarState.calendarMessage.ClosedSheet(),
         role: 'button',
         items: part.options.map((option) => ({
           value: String(option.value),
@@ -212,8 +210,8 @@ function dropdown(
         })),
         onSelect: (value) =>
           part.name === 'month'
-            ? calendarMessage.ChangedMonth({ time, value: Number(value) })
-            : calendarMessage.ChangedYear({ time, value: Number(value) }),
+            ? CalendarState.calendarMessage.ChangedMonth({ time, value: Number(value) })
+            : CalendarState.calendarMessage.ChangedYear({ time, value: Number(value) }),
       }),
   );
 }
@@ -231,7 +229,7 @@ export function renderNativeCalendar(
   const components = resolve(parts.components);
   const dp: NativeDayPickerContext = {
     components,
-    defaults: nativeRdpComponents,
+    defaults: CalendarParts.nativeRdpComponents,
     labels: view.labels,
     dateLib: view.lib,
   };
@@ -240,7 +238,7 @@ export function renderNativeCalendar(
   const navButton = (which: 'previous' | 'next') => {
     const target = which === 'previous' ? view.previousMonth : view.nextMonth;
     const orientation = (which === 'previous') === rtl ? 'right' : 'left';
-    return renderPressable(h, {
+    return CalendarParts.renderPressable(h, {
       key: which,
       style: { ...s.navButton.view, ...style('nav') },
       props: {
@@ -250,7 +248,9 @@ export function renderNativeCalendar(
         accessibilityState: { disabled: target === undefined },
       },
       onPress:
-        which === 'previous' ? calendarMessage.ClickedPrevious() : calendarMessage.ClickedNext(),
+        which === 'previous'
+          ? CalendarState.calendarMessage.ClickedPrevious()
+          : CalendarState.calendarMessage.ClickedNext(),
       disabled: target === undefined,
       children: [components.Chevron(h, { orientation, disabled: target === undefined }, dp)],
     }).prop('hitSlop', { top: 6, bottom: 6, left: 6, right: 6 });

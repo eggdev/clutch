@@ -1,4 +1,4 @@
-import { groupedInteger } from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
 import type {
   StatFlowChartOptions,
   StatFlowTone,
@@ -34,7 +34,7 @@ function formatStatValue(options: StatFlowChartOptions): string {
     const symbol = options.currencySymbol ?? '$';
     const decimals = options.decimals ?? 0;
     if (decimals === 0) {
-      const abs = groupedInteger(Math.abs(value));
+      const abs = Format.groupedInteger(Math.abs(value));
       core = value < 0 ? `-${symbol}${abs}` : `${symbol}${abs}`;
     } else {
       const fixed = Math.abs(value).toFixed(decimals);
@@ -56,7 +56,7 @@ function formatStatValue(options: StatFlowChartOptions): string {
   } else if (format === 'decimal') {
     core = value.toFixed(options.decimals ?? 1);
   } else {
-    core = groupedInteger(value);
+    core = Format.groupedInteger(value);
   }
   return `${options.prefix ?? ''}${core}`;
 }

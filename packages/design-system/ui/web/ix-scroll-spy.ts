@@ -1,21 +1,12 @@
 import type { IxScrollSpyOptions } from '@repo/design-system/ui/ix-scroll-spy-options';
-import {
-  currentIxScrollSpyActiveId,
-  findIxScrollSpyLabel,
-  ixScrollSpyEvents,
-  ixScrollSpyMessage,
-  ixScrollSpySpec,
-} from '@repo/design-system/ui/ix-scroll-spy-state';
+import * as IxScrollSpyState from '@repo/design-system/ui/ix-scroll-spy-state';
 import { ixScrollSpy as ixScrollSpyStyles } from '@repo/design-system/ui/styles/ix-scroll-spy';
-import {
-  keepChipInView,
-  watchScrollSpy,
-} from '@repo/design-system/ui/web/internal/ix-scroll-spy-mounts';
+import * as IxScrollSpyMounts from '@repo/design-system/ui/web/internal/ix-scroll-spy-mounts';
 import { ixScrollWeb } from '@repo/design-system/ui/web/internal/ix-scroll.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
-const IxScrollSpyControl = Html.component(ixScrollSpySpec).make({
+const IxScrollSpyControl = Html.component(IxScrollSpyState.ixScrollSpySpec).make({
   init: ($) => ({
     activeId: $.props.activeId ?? $.props.sections[0]?.id ?? '',
     announce: '',
@@ -23,59 +14,67 @@ const IxScrollSpyControl = Html.component(ixScrollSpySpec).make({
   }),
   update: {
     Started: ($) => {
-      const activeId = currentIxScrollSpyActiveId($.props, $.model);
-      return activeId === '' ? $.model : $.emit(ixScrollSpyEvents.Changed({ id: activeId }));
+      const activeId = IxScrollSpyState.currentIxScrollSpyActiveId($.props, $.model);
+      return activeId === ''
+        ? $.model
+        : $.emit(IxScrollSpyState.ixScrollSpyEvents.Changed({ id: activeId }));
     },
     Selected: ($, { id }) => {
-      const current = currentIxScrollSpyActiveId($.props, $.model);
+      const current = IxScrollSpyState.currentIxScrollSpyActiveId($.props, $.model);
       if (id === current) {
         return $.model;
       }
-      const label = findIxScrollSpyLabel($.props.sections, id);
+      const label = IxScrollSpyState.findIxScrollSpyLabel($.props.sections, id);
       const next =
         $.props.activeId === undefined
           ? $.evolve({ activeId: id, announce: label, seq: (n: number) => n + 1 })
           : $.evolve({ announce: label, seq: (n: number) => n + 1 });
-      return next.emit(ixScrollSpyEvents.Changed({ id }));
+      return next.emit(IxScrollSpyState.ixScrollSpyEvents.Changed({ id }));
     },
     Active: ($, { id }) => {
-      const current = currentIxScrollSpyActiveId($.props, $.model);
+      const current = IxScrollSpyState.currentIxScrollSpyActiveId($.props, $.model);
       if (id === current) {
         return $.model;
       }
-      const label = findIxScrollSpyLabel($.props.sections, id);
+      const label = IxScrollSpyState.findIxScrollSpyLabel($.props.sections, id);
       const next =
         $.props.activeId === undefined
           ? $.evolve({ activeId: id, announce: label, seq: (n: number) => n + 1 })
           : $.evolve({ announce: label, seq: (n: number) => n + 1 });
-      return next.emit(ixScrollSpyEvents.Changed({ id }));
+      return next.emit(IxScrollSpyState.ixScrollSpyEvents.Changed({ id }));
     },
     Announced: ($, { token }) => {
       if (token !== String($.model.seq)) {
         return $.model;
       }
-      const activeId = currentIxScrollSpyActiveId($.props, $.model);
-      return $.evolve({ announce: findIxScrollSpyLabel($.props.sections, activeId) });
+      const activeId = IxScrollSpyState.currentIxScrollSpyActiveId($.props, $.model);
+      return $.evolve({
+        announce: IxScrollSpyState.findIxScrollSpyLabel($.props.sections, activeId),
+      });
     },
   },
   parts: (p, model) => {
-    const activeId = currentIxScrollSpyActiveId(p.props, model);
+    const activeId = IxScrollSpyState.currentIxScrollSpyActiveId(p.props, model);
     return {
       activeId,
       announce: model.announce,
       activeIndex: p.props.sections.findIndex((section) => section.id === activeId),
       nav: p.part('nav', (nav) =>
         nav.onMount(
-          watchScrollSpy({
+          IxScrollSpyMounts.watchScrollSpy({
             ids: p.props.sections.map((section) => section.id),
             offset: p.props.offset,
             rootId: p.props.rootId,
           }),
         ),
       ),
-      list: p.part('ol', (list, index: number) => list.onMount(keepChipInView({ index }))),
+      list: p.part('ol', (list, index: number) =>
+        list.onMount(IxScrollSpyMounts.keepChipInView({ index })),
+      ),
       link: p.part('a', (anchor, id: string) =>
-        anchor.on('click', ixScrollSpyMessage.Selected({ id }), { preventDefault: true }),
+        anchor.on('click', IxScrollSpyState.ixScrollSpyMessage.Selected({ id }), {
+          preventDefault: true,
+        }),
       ),
     };
   },

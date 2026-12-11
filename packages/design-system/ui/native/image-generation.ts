@@ -1,15 +1,9 @@
 import { Animation, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { ImageGenerationOptions } from '@repo/design-system/ui/image-generation-options';
-import {
-  ImageGenerationMessage,
-  imageGenerationProps,
-  imageGenerationSpec,
-  imageGenerationState,
-  stageLabel,
-} from '@repo/design-system/ui/image-generation-state';
+import * as ImageGenerationState from '@repo/design-system/ui/image-generation-state';
 import { imageGeneration as styles } from '@repo/design-system/ui/native/styles/image-generation';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const breatheFrames = [
@@ -19,13 +13,19 @@ const breatheFrames = [
 ] as const;
 
 const stageAction = {
-  shimmer: { label: 'Render', message: ImageGenerationMessage.Progressed() },
-  progress: { label: 'Reveal', message: ImageGenerationMessage.Revealed() },
-  revealed: { label: 'Regenerate', message: ImageGenerationMessage.Regenerated() },
+  shimmer: { label: 'Render', message: ImageGenerationState.ImageGenerationMessage.Progressed() },
+  progress: { label: 'Reveal', message: ImageGenerationState.ImageGenerationMessage.Revealed() },
+  revealed: {
+    label: 'Regenerate',
+    message: ImageGenerationState.ImageGenerationMessage.Regenerated(),
+  },
 } as const;
 
-const Control = Native.component({ ...imageGenerationSpec, reads: nativeThemeReads }).make({
-  ...imageGenerationState,
+const Control = Native.component({
+  ...ImageGenerationState.imageGenerationSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...ImageGenerationState.imageGenerationState,
   view: (h, model) => {
     const { theme } = h.reads;
     const s = styles(theme);
@@ -33,7 +33,7 @@ const Control = Native.component({ ...imageGenerationSpec, reads: nativeThemeRea
     const { stage, progress } = model;
     const revealed = stage === 'revealed';
     const still = theme.reducedMotion === true;
-    const status = stageLabel(stage, progress);
+    const status = ImageGenerationState.stageLabel(stage, progress);
     const { label: actionLabel, message: actionMessage } = stageAction[stage];
     const glowBase = h.view
       .key('glow')
@@ -112,6 +112,6 @@ const Control = Native.component({ ...imageGenerationSpec, reads: nativeThemeRea
 export function imageGeneration<M>(h: ThemedH<M>, options: ImageGenerationOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: imageGenerationProps(options),
+    props: ImageGenerationState.imageGenerationProps(options),
   });
 }

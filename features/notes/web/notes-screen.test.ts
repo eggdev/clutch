@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
 
-import { notesHref } from '@features/notes/gate';
+import * as Gate from '@features/notes/gate';
 import { NotesScreen } from '@features/notes/web/notes-screen';
 import { accessClient } from '@repo/access/runtime/client';
-import { createNote, noteRecord, renameNote } from '@repo/notes/contract/notes';
+import * as Notes from '@repo/notes/contract/notes';
 import { notesClient } from '@repo/notes/runtime/client';
-import { clientOf } from '@repo/sync/contract/define';
-import { createPool } from '@repo/sync/runtime/pool';
-import { poolState, testStamps } from '@repo/sync/testing/pool-state';
+import * as Define from '@repo/sync/contract/define';
+import * as Pool from '@repo/sync/runtime/pool';
+import * as PoolState from '@repo/sync/testing/pool-state';
 import { withoutNetwork } from '@repo/sync/testing/without-network';
-import { ClientSync } from '@repo/sync/ui/client';
+import * as Client from '@repo/sync/ui/client';
 import { Effect, Layer } from 'effect';
 import { Route, Router } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -40,14 +40,14 @@ const htmlHost = Layer.succeed(Html.Host, {
 const routes = Route.union({ Notes: Route.make('/notes') });
 
 test('the Effect UI notes view adds and renames through the durable pool', async () => {
-  const client = clientOf([accessClient, notesClient]);
-  const pool = createPool(
+  const client = Define.clientOf([accessClient, notesClient]);
+  const pool = Pool.createPool(
     client.commands,
     {
       records: client.contracts.flatMap((contract) => contract.records),
       commands: client.contracts.flatMap((contract) => contract.commands),
     },
-    { stamps: testStamps() },
+    { stamps: PoolState.testStamps() },
   );
   await Effect.runPromise(
     Effect.scoped(
@@ -67,19 +67,19 @@ test('the Effect UI notes view adds and renames through the durable pool', async
         yield* play.type(title, 'Renamed');
         yield* play.fire(title, 'blur', {});
         yield* play.expect(title).toHaveValue('Renamed');
-        expect(pool.ids(noteRecord)).toHaveLength(1);
-        const id = pool.ids(noteRecord)[0];
+        expect(pool.ids(Notes.noteRecord)).toHaveLength(1);
+        const id = pool.ids(Notes.noteRecord)[0];
         if (id === undefined) {
           throw new Error('The note was not created.');
         }
-        expect(pool.get(noteRecord, id)?.title).toBe('Renamed');
+        expect(pool.get(Notes.noteRecord, id)?.title).toBe('Renamed');
       }),
     ).pipe(
       Effect.provide(
         Layer.mergeAll(
           TestHost.layer(),
           htmlHost,
-          ClientSync.layer(pool),
+          Client.ClientSync.layer(pool),
           Router.memory({ routes, url: '/notes' }),
         ),
       ),
@@ -88,19 +88,19 @@ test('the Effect UI notes view adds and renames through the durable pool', async
 });
 
 test('a warm notes view preserves space filtering, empty states, row identity and edit cancellation without network', async () => {
-  const client = clientOf([accessClient, notesClient]);
-  const pool = createPool(
+  const client = Define.clientOf([accessClient, notesClient]);
+  const pool = Pool.createPool(
     client.commands,
     {
       records: client.contracts.flatMap((contract) => contract.records),
       commands: client.contracts.flatMap((contract) => contract.commands),
     },
-    { stamps: testStamps() },
+    { stamps: PoolState.testStamps() },
   );
   const at = '2026-10-28T12:00:00.000Z';
   const note = { id: 'n1', spaceId: 'general', title: 'Warm note', createdAt: at, updatedAt: at };
   pool.load(
-    poolState({
+    PoolState.poolState({
       lastSyncId: 1,
       tables: {
         Note: [
@@ -123,20 +123,20 @@ test('a warm notes view preserves space filtering, empty states, row identity an
             'Second',
           ]);
           const second = play.root.all(title)[1];
-          pool.run(renameNote, { id: 'n1', title: 'Renamed' });
+          pool.run(Notes.renameNote, { id: 'n1', title: 'Renamed' });
           yield* TestHost.settle;
           expect(play.root.all(title)[1]).toBe(second);
           const editing = fieldWithValue('Renamed');
           const editor = play.root.get(editing);
           yield* play.type(editing, 'Unsaved draft');
-          pool.run(renameNote, { id: 'n1', title: 'Incoming rename' });
+          pool.run(Notes.renameNote, { id: 'n1', title: 'Incoming rename' });
           yield* TestHost.settle;
           const dirty = fieldWithValue('Unsaved draft');
           expect(play.root.get(dirty)).toBe(editor);
           yield* play.fire(dirty, 'keydown', { key: 'Escape' });
           yield* play.expect(fieldWithValue('Incoming rename')).toExist();
 
-          pool.run(createNote, {
+          pool.run(Notes.createNote, {
             id: 'new',
             spaceId: 'general',
             title: 'Newest',
@@ -159,7 +159,7 @@ test('a warm notes view preserves space filtering, empty states, row identity an
           yield* play.click(HtmlLocator.role('button', { name: 'New space' }));
           yield* play.expect(HtmlLocator.role('textbox', { name: 'Space name' })).toExist();
           pool.load(
-            poolState({
+            PoolState.poolState({
               lastSyncId: 2,
               tables: {
                 Note: globalThis.Array.from({ length: 2000 }, (_, index) => ({
@@ -180,7 +180,7 @@ test('a warm notes view preserves space filtering, empty states, row identity an
           Layer.mergeAll(
             TestHost.layer(),
             htmlHost,
-            ClientSync.layer(pool),
+            Client.ClientSync.layer(pool),
             Router.memory({ routes, url: '/notes' }),
           ),
         ),
@@ -190,18 +190,18 @@ test('a warm notes view preserves space filtering, empty states, row identity an
 });
 
 test('each space row opens its space and names it in its Join or Leave button', async () => {
-  const client = clientOf([accessClient, notesClient]);
-  const pool = createPool(
+  const client = Define.clientOf([accessClient, notesClient]);
+  const pool = Pool.createPool(
     client.commands,
     {
       records: client.contracts.flatMap((contract) => contract.records),
       commands: client.contracts.flatMap((contract) => contract.commands),
     },
-    { stamps: testStamps() },
+    { stamps: PoolState.testStamps() },
   );
   const at = '2026-10-28T12:00:00.000Z';
   pool.load(
-    poolState({
+    PoolState.poolState({
       lastSyncId: 1,
       tables: {
         Space: [
@@ -223,10 +223,10 @@ test('each space row opens its space and names it in its Join or Leave button', 
           // Each space is a link to its notes, so a modified click opens it in a new tab.
           const design = HtmlLocator.role('link', { name: 'Design' });
           expect(play.root.get(design).attrs?.['aria-current']).toBe('page');
-          expect(play.root.get(design).attrs?.['href']).toBe(notesHref('design'));
+          expect(play.root.get(design).attrs?.['href']).toBe(Gate.notesHref('design'));
           const general = HtmlLocator.role('link', { name: 'General' });
           expect(play.root.get(general).attrs?.['aria-current']).toBeUndefined();
-          expect(play.root.get(general).attrs?.['href']).toBe(notesHref('general'));
+          expect(play.root.get(general).attrs?.['href']).toBe(Gate.notesHref('general'));
           yield* play.expect(HtmlLocator.role('button', { name: 'Leave Design' })).toExist();
           yield* play.expect(HtmlLocator.role('button', { name: 'Join Ops' })).toExist();
           expect(play.root.all(HtmlLocator.role('button', { name: 'Open' }))).toHaveLength(0);
@@ -236,7 +236,7 @@ test('each space row opens its space and names it in its Join or Leave button', 
           Layer.mergeAll(
             TestHost.layer(),
             htmlHost,
-            ClientSync.layer(pool),
+            Client.ClientSync.layer(pool),
             Router.memory({ routes, url: '/notes' }),
           ),
         ),

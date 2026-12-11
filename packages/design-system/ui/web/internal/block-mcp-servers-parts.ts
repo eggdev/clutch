@@ -1,12 +1,6 @@
-import {
-  MCP_TONE_HEX,
-  MCP_TONE_TINT,
-  fmtMcpInt,
-  mcpActionLabel,
-  mcpAppIcon,
-} from '@repo/design-system/ui/block-mcp-servers-data';
+import * as BlockMcpServersData from '@repo/design-system/ui/block-mcp-servers-data';
 import type { McpServer } from '@repo/design-system/ui/block-mcp-servers-data';
-import { BlockMcpServersMessage as Message } from '@repo/design-system/ui/block-mcp-servers-state';
+import * as BlockMcpServersState from '@repo/design-system/ui/block-mcp-servers-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
@@ -30,7 +24,7 @@ import {
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-type H = Html.H<typeof Message.Type>;
+type H = Html.H<typeof BlockMcpServersState.BlockMcpServersMessage.Type>;
 
 function statusLine(h: H, s: McpServer) {
   const host = h.span.class(css(web.mutedInk)).children(s.host);
@@ -86,15 +80,17 @@ export function renderMcpServerRow(
   s: McpServer,
   open: boolean,
   left: number,
-  onEscape: (e: { readonly key: string }) => typeof Message.Type | undefined,
+  onEscape: (e: {
+    readonly key: string;
+  }) => typeof BlockMcpServersState.BlockMcpServersMessage.Type | undefined,
 ) {
   const isOn = s.status === 'connected';
-  const toneHex = MCP_TONE_HEX[s.tone];
-  const toneTint = MCP_TONE_TINT[s.tone];
+  const toneHex = BlockMcpServersData.MCP_TONE_HEX[s.tone];
+  const toneTint = BlockMcpServersData.MCP_TONE_TINT[s.tone];
   const toolsOn = s.tools.filter((t) => t.on);
   const tokens = toolsOn.reduce((n, t) => n + t.tokens, 0);
   const detailId = `mcp-detail-${s.id}`;
-  const label = mcpActionLabel(s.status);
+  const label = BlockMcpServersData.mcpActionLabel(s.status);
 
   return h.li.key(`server-${s.id}`).children(
     h.div.class(css(web.rowWrap, s.status === 'connecting' && web.rowBusy)).children(
@@ -106,29 +102,28 @@ export function renderMcpServerRow(
         .attr('aria-expanded', open ? 'true' : 'false')
         .attr('aria-controls', detailId)
         .class(css(blockChromeWeb.buttonReset, blockChromeWeb.interactive, web.rowTrigger))
-        .on('click', Message.Open({ id: s.id }))
+        .on('click', BlockMcpServersState.BlockMcpServersMessage.Open({ id: s.id }))
         .on('keydown', onEscape, { preventDefault: false })
         .children(
           h.span
             .class(css(web.appTile))
             .style({ background: toneTint, color: toneHex })
             .attr('aria-hidden', 'true')
-            .children(icon(h, { icon: mcpAppIcon(s.appId), size: 15 })),
+            .children(icon(h, { icon: BlockMcpServersData.mcpAppIcon(s.appId), size: 15 })),
           h.span
             .class(css(web.rowLead))
             .children(h.span.class(css(web.rowName)).children(s.name), statusLine(h, s)),
           isOn
-            ? h.span
-                .class(css(web.rowStats))
-                .children(
-                  h.span.children(`${toolsOn.length} of ${s.tools.length} tools`),
-                  h.span
-                    .class(css(web.rowTokens))
-                    .children(
-                      rollingNumber(h, { key: `tok-${s.id}`, text: fmtMcpInt(tokens) }),
-                      ' tokens',
-                    ),
-                )
+            ? h.span.class(css(web.rowStats)).children(
+                h.span.children(`${toolsOn.length} of ${s.tools.length} tools`),
+                h.span.class(css(web.rowTokens)).children(
+                  rollingNumber(h, {
+                    key: `tok-${s.id}`,
+                    text: BlockMcpServersData.fmtMcpInt(tokens),
+                  }),
+                  ' tokens',
+                ),
+              )
             : '',
           icon(h, {
             icon: open ? ChevronUp : ChevronDown,
@@ -141,7 +136,9 @@ export function renderMcpServerRow(
           return button(h, {
             variant: 'outline',
             onPress:
-              s.status === 'connecting' ? Message.Cancel({ id: s.id }) : Message.Act({ id: s.id }),
+              s.status === 'connecting'
+                ? BlockMcpServersState.BlockMcpServersMessage.Cancel({ id: s.id })
+                : BlockMcpServersState.BlockMcpServersMessage.Act({ id: s.id }),
             className: css(web.actionBtn),
           })
             .key(`action-${s.id}`)
@@ -160,7 +157,7 @@ export function renderMcpServerRow(
         }
         return button(h, {
           variant: 'ghost',
-          onPress: Message.Disconnect({ id: s.id }),
+          onPress: BlockMcpServersState.BlockMcpServersMessage.Disconnect({ id: s.id }),
           className: css(web.compactBtn, blockChrome.h8),
         })
           .key(`disconnect-${s.id}`)
@@ -198,7 +195,12 @@ export function renderMcpServerRow(
                               key: `tool-switch-${s.id}-${i}`,
                               checked: t.on,
                               disabled: blocked,
-                              onCheckedChange: (on) => Message.Toggle({ id: s.id, index: i, on }),
+                              onCheckedChange: (on) =>
+                                BlockMcpServersState.BlockMcpServersMessage.Toggle({
+                                  id: s.id,
+                                  index: i,
+                                  on,
+                                }),
                               attrs: {
                                 'aria-label': `${t.name}, ${t.tokens} tokens${blocked ? ', not enough context left' : ''}`,
                                 title: blocked
@@ -224,13 +226,15 @@ export function renderMcpAddForm(
   h: H,
   draft: string,
   draftHost: string,
-  onEscape: (e: { readonly key: string }) => typeof Message.Type | undefined,
+  onEscape: (e: {
+    readonly key: string;
+  }) => typeof BlockMcpServersState.BlockMcpServersMessage.Type | undefined,
 ) {
   return h.form
     .key('add-form')
     .class(css(web.addForm))
     .attr('aria-label', 'Add a server')
-    .on('submit', Message.AddSubmit(), { preventDefault: true })
+    .on('submit', BlockMcpServersState.BlockMcpServersMessage.AddSubmit(), { preventDefault: true })
     .on('keydown', onEscape, { preventDefault: false })
     .children(
       h.div.class(css(web.fieldCol)).children(
@@ -240,13 +244,13 @@ export function renderMcpAddForm(
           .attr('autocomplete', 'off')
           .attr('placeholder', 'Lab results')
           .value(draft)
-          .on('input', ({ value }) => Message.Draft({ value }))
+          .on('input', ({ value }) => BlockMcpServersState.BlockMcpServersMessage.Draft({ value }))
           .on(
             'keydown',
             ({ key }) => {
-              let msg: typeof Message.Type | undefined;
+              let msg: typeof BlockMcpServersState.BlockMcpServersMessage.Type | undefined;
               if (key === 'Escape') {
-                msg = Message.AddClose();
+                msg = BlockMcpServersState.BlockMcpServersMessage.AddClose();
               }
               return msg;
             },
@@ -275,7 +279,7 @@ export function renderMcpAddForm(
                     active && web.hostPillOn,
                   ),
                 )
-                .on('click', Message.DraftHost({ value: v }))
+                .on('click', BlockMcpServersState.BlockMcpServersMessage.DraftHost({ value: v }))
                 .children(v);
             }),
           ),
@@ -283,11 +287,11 @@ export function renderMcpAddForm(
       h.div.class(css(web.formActions)).children(
         button(h, {
           variant: 'ghost',
-          onPress: Message.AddClose(),
+          onPress: BlockMcpServersState.BlockMcpServersMessage.AddClose(),
           className: css(blockChrome.h9),
         }).children('Cancel'),
         button(h, {
-          onPress: Message.AddSubmit(),
+          onPress: BlockMcpServersState.BlockMcpServersMessage.AddSubmit(),
           className: css(blockChrome.h9),
         })
           .attr('type', 'submit')

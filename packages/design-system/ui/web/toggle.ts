@@ -1,12 +1,12 @@
 import type { ToggleOptions } from '@repo/design-system/ui/options';
 import { toggle as toggleStyles } from '@repo/design-system/ui/styles/toggle';
-import { toggleSpec, ToggleMessage, ToggleEvent } from '@repo/design-system/ui/toggle-state';
+import * as ToggleState from '@repo/design-system/ui/toggle-state';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { Toggle as KitToggle } from 'effect/ui/kit';
 
-const ToggleControl = Html.component(toggleSpec).make({
+const ToggleControl = Html.component(ToggleState.toggleSpec).make({
   init: ($) => ({ pressed: $.props.defaultPressed ?? false }),
   update: {
     Pressed: ($) => {
@@ -15,7 +15,7 @@ const ToggleControl = Html.component(toggleSpec).make({
       }
       const pressed = !($.props.pressed ?? $.model.pressed);
       return ($.props.pressed === undefined ? $.evolve({ pressed }) : $).emit(
-        ToggleEvent.Changed({ pressed }),
+        ToggleState.ToggleEvent.Changed({ pressed }),
       );
     },
   },
@@ -24,7 +24,10 @@ const ToggleControl = Html.component(toggleSpec).make({
     const disabled = h.props.disabled ?? false;
     const outline = h.props.variant === 'outline';
     const size = h.props.size === 'default' ? 'regular' : (h.props.size ?? 'regular');
-    return KitToggle(h, { props: { pressed, disabled }, onToggle: () => ToggleMessage.Pressed() })
+    return KitToggle(h, {
+      props: { pressed, disabled },
+      onToggle: () => ToggleState.ToggleMessage.Pressed(),
+    })
       .attrs(h.props.attrs ?? {})
       .attr('data-state', pressed ? 'on' : 'off')
       .class(

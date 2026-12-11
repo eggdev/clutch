@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import { existsSync, readFileSync, symlinkSync } from 'node:fs';
 import path from 'node:path';
 
-import { portlessDefaults } from '@tools/dev';
-import { finishRun, runRecordPath, stopRun, writeRunRecord } from '@tools/dev-run';
+import * as Dev from '@tools/dev';
+import * as DevRun from '@tools/dev-run';
 import { inRepo } from '@tools/testing/in-repo';
 
 test('stop finds a real detached app after its supervisor crashes and finishRun exits', async () => {
@@ -33,7 +33,7 @@ server.listen(Number(process.env.PORT), '127.0.0.1', () => console.log(JSON.stri
           cwd: root,
           env: {
             ...process.env,
-            ...portlessDefaults,
+            ...Dev.portlessDefaults,
             PORTLESS_PORT: String(proxy.port),
             PORTLESS_HTTPS: '0',
             PORTLESS_TAILSCALE: '0',
@@ -58,16 +58,16 @@ server.listen(Number(process.env.PORT), '127.0.0.1', () => console.log(JSON.stri
           output += new TextDecoder().decode(value);
         }
         const app: { pid: number; port: number } = JSON.parse(output.slice(output.indexOf('{')));
-        writeRunRecord(root, [supervisor], { portlessStateDir });
-        const saved = JSON.parse(readFileSync(runRecordPath(root), 'utf-8'));
+        DevRun.writeRunRecord(root, [supervisor], { portlessStateDir });
+        const saved = JSON.parse(readFileSync(DevRun.runRecordPath(root), 'utf-8'));
         expect(saved.descendants[String(app.pid)].command).toContain('app.ts');
         supervisor.kill('SIGKILL');
         await supervisor.exited;
-        await finishRun(root, [supervisor]);
-        expect(existsSync(runRecordPath(root))).toBe(true);
+        await DevRun.finishRun(root, [supervisor]);
+        expect(existsSync(DevRun.runRecordPath(root))).toBe(true);
         const response = await fetch(`http://127.0.0.1:${app.port}`);
         expect(await response.text()).toBe('app');
-        expect(await stopRun(root, { timeoutMs: 10_000 })).toBe(true);
+        expect(await DevRun.stopRun(root, { timeoutMs: 10_000 })).toBe(true);
         // The detached app inherited this pipe; EOF means it closed its process output.
         let closed = false;
         while (!closed) {
@@ -75,7 +75,7 @@ server.listen(Number(process.env.PORT), '127.0.0.1', () => console.log(JSON.stri
           closed = next.done;
         }
         await expect(fetch(`http://127.0.0.1:${app.port}`)).rejects.toThrow();
-        expect(existsSync(runRecordPath(root))).toBe(false);
+        expect(existsSync(DevRun.runRecordPath(root))).toBe(false);
         expect(process.kill(foreign.pid, 0)).toBe(true);
       } finally {
         await reader.cancel().catch(() => {});
@@ -83,7 +83,7 @@ server.listen(Number(process.env.PORT), '127.0.0.1', () => console.log(JSON.stri
         supervisor.kill();
         foreign.kill();
         await Promise.all([supervisor.exited, foreign.exited]);
-        await stopRun(root, { timeoutMs: 10_000 });
+        await DevRun.stopRun(root, { timeoutMs: 10_000 });
         await proxy.stop(true);
       }
     },

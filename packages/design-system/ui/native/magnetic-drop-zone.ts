@@ -1,29 +1,26 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { MagneticDropZoneOptions } from '@repo/design-system/ui/magnetic-drop-zone-options';
-import {
-  DropMessage,
-  fileKind,
-  formatBytes,
-  magneticDropZoneProps,
-  magneticDropZoneSpec,
-  magneticDropZoneState,
-  pickDeviceFiles,
-} from '@repo/design-system/ui/magnetic-drop-zone-state';
+import * as MagneticDropZoneState from '@repo/design-system/ui/magnetic-drop-zone-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { studioKit } from '@repo/design-system/ui/native/styles/studio-kit';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, Upload, X } from 'lucide';
 
 const tabular = { fontVariant: ['tabular-nums'] } as const;
 
-const Control = Native.component({ ...magneticDropZoneSpec, reads: nativeThemeReads }).make({
-  init: magneticDropZoneState.init,
+const Control = Native.component({
+  ...MagneticDropZoneState.magneticDropZoneSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  init: MagneticDropZoneState.magneticDropZoneState.init,
   update: {
-    ...magneticDropZoneState.update,
+    ...MagneticDropZoneState.magneticDropZoneState.update,
     Pressed: ($) =>
-      $.props.disabled ? $.model : $.run(pickDeviceFiles.make({ pick: $.props.pickFiles })),
+      $.props.disabled
+        ? $.model
+        : $.run(MagneticDropZoneState.pickDeviceFiles.make({ pick: $.props.pickFiles })),
   },
   view: (h, model) => {
     const { disabled, title, hint, className } = h.props;
@@ -37,7 +34,7 @@ const Control = Native.component({ ...magneticDropZoneSpec, reads: nativeThemeRe
       .style(s.dropRoot.view)
       .children(
         Pressable(h, {
-          onPress: DropMessage.Pressed(),
+          onPress: MagneticDropZoneState.DropMessage.Pressed(),
           props: { disabled, pressedStyle: { opacity: 0.8 } },
         })
           .prop('accessible', true)
@@ -70,13 +67,17 @@ const Control = Native.component({ ...magneticDropZoneSpec, reads: nativeThemeRe
                 .key(`${index}-${file.name}`)
                 .style(s.fileRow.view)
                 .children(
-                  h.text.style({ ...s.fileKind.view, ...s.fileKind.text }).children(fileKind(file)),
+                  h.text
+                    .style({ ...s.fileKind.view, ...s.fileKind.text })
+                    .children(MagneticDropZoneState.fileKind(file)),
                   h.text
                     .prop('numberOfLines', 1)
                     .style({ ...s.fileName.view, ...s.fileName.text })
                     .children(file.name),
-                  h.text.style({ ...s.fileSize.text, ...tabular }).children(formatBytes(file.size)),
-                  Pressable(h, { onPress: DropMessage.Removed({ index }) })
+                  h.text
+                    .style({ ...s.fileSize.text, ...tabular })
+                    .children(MagneticDropZoneState.formatBytes(file.size)),
+                  Pressable(h, { onPress: MagneticDropZoneState.DropMessage.Removed({ index }) })
                     .prop('accessible', true)
                     .prop('accessibilityRole', 'button')
                     .prop('accessibilityLabel', `Remove ${file.name}`)
@@ -101,7 +102,7 @@ export function magneticDropZone<M = never>(
 ) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: magneticDropZoneProps(options),
+    props: MagneticDropZoneState.magneticDropZoneProps(options),
     onEmit: { Changed: ({ files }) => options.onFilesChange?.([...files]) },
   });
 }

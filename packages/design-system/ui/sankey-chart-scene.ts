@@ -1,15 +1,9 @@
-import { sankeyData } from '@repo/design-system/ui/sankey-chart-options';
+import * as UiSankeyChartOptions from '@repo/design-system/ui/sankey-chart-options';
 import type {
   SankeyChartOptions,
   SankeyHighlight,
 } from '@repo/design-system/ui/sankey-chart-options';
-import {
-  formatCount,
-  placeTip,
-  round,
-  specialtyPalette,
-  stepIndex,
-} from '@repo/design-system/ui/specialty-chart-shared';
+import * as SpecialtyChartShared from '@repo/design-system/ui/specialty-chart-shared';
 
 const sameMark = (a: SankeyHighlight | null | undefined, b: SankeyHighlight) =>
   a?.kind === b.kind && a.index === b.index;
@@ -37,7 +31,7 @@ function curveAt(x0: number, y0: number, x1: number, y1: number, t: number) {
 
 /** Renderer-neutral geometry of a Sankey diagram: columns of nodes, ribbons between them, the highlight and the inspection card. */
 export function sankeyChartScene(options: SankeyChartOptions = {}) {
-  const data = options.data ?? sankeyData;
+  const data = options.data ?? UiSankeyChartOptions.sankeyData;
   const width = Math.max(200, options.width ?? 640);
   const height = Math.max(160, options.height ?? 360);
   const nodeWidth = Math.max(4, options.nodeWidth ?? 12);
@@ -72,14 +66,19 @@ export function sankeyChartScene(options: SankeyChartOptions = {}) {
     const before = members
       .slice(0, members.indexOf(index))
       .reduce((acc, member) => acc + (values[member] ?? 0) * unit + padding, 0);
-    const x = round(inset + column * span);
-    const y = round(inset + (room - used) / 2 + before);
-    const nodeHeight = Math.max(2, round((values[index] ?? 0) * unit));
+    const x = SpecialtyChartShared.round(inset + column * span);
+    const y = SpecialtyChartShared.round(inset + (room - used) / 2 + before);
+    const nodeHeight = Math.max(2, SpecialtyChartShared.round((values[index] ?? 0) * unit));
     const last = column === columnCount - 1;
     return {
       index,
       name: datum.name,
-      color: datum.color ?? specialtyPalette[column % specialtyPalette.length] ?? '',
+      color:
+        datum.color ??
+        SpecialtyChartShared.specialtyPalette[
+          column % SpecialtyChartShared.specialtyPalette.length
+        ] ??
+        '',
       column,
       value: values[index] ?? 0,
       incoming: sum(index, 'target'),
@@ -91,7 +90,7 @@ export function sankeyChartScene(options: SankeyChartOptions = {}) {
       last,
       path: `M${x},${y} L${x + nodeWidth},${y} L${x + nodeWidth},${y + nodeHeight} L${x},${y + nodeHeight} Z`,
       labelX: last ? x - 6 : x + nodeWidth + 6,
-      labelY: round(y + nodeHeight / 2),
+      labelY: SpecialtyChartShared.round(y + nodeHeight / 2),
       anchor: last ? ('end' as const) : ('start' as const),
     };
   });
@@ -123,10 +122,10 @@ export function sankeyChartScene(options: SankeyChartOptions = {}) {
     const x0 = (from?.x ?? 0) + nodeWidth;
     const x1 = to?.x ?? 0;
     const mid = (x0 + x1) / 2;
-    const sy0 = round(slot.sy);
-    const sy1 = round(slot.sy + thickness);
-    const ty0 = round(slot.ty);
-    const ty1 = round(slot.ty + thickness);
+    const sy0 = SpecialtyChartShared.round(slot.sy);
+    const sy1 = SpecialtyChartShared.round(slot.sy + thickness);
+    const ty0 = SpecialtyChartShared.round(slot.ty);
+    const ty1 = SpecialtyChartShared.round(slot.ty + thickness);
     const share = Math.round((link.value / Math.max(1, from?.outgoing ?? 1)) * 100);
     return {
       index,
@@ -140,8 +139,8 @@ export function sankeyChartScene(options: SankeyChartOptions = {}) {
       sy: slot.sy,
       ty: slot.ty,
       color: from?.color ?? '',
-      path: `M${round(x0)},${sy0} C${round(mid)},${sy0} ${round(mid)},${ty0} ${round(x1)},${ty0} L${round(x1)},${ty1} C${round(mid)},${ty1} ${round(mid)},${sy1} ${round(x0)},${sy1} Z`,
-      summary: `${from?.name ?? ''} to ${to?.name ?? ''}: ${formatCount(link.value)}`,
+      path: `M${SpecialtyChartShared.round(x0)},${sy0} C${SpecialtyChartShared.round(mid)},${sy0} ${SpecialtyChartShared.round(mid)},${ty0} ${SpecialtyChartShared.round(x1)},${ty0} L${SpecialtyChartShared.round(x1)},${ty1} C${SpecialtyChartShared.round(mid)},${ty1} ${SpecialtyChartShared.round(mid)},${sy1} ${SpecialtyChartShared.round(x0)},${sy1} Z`,
+      summary: `${from?.name ?? ''} to ${to?.name ?? ''}: ${SpecialtyChartShared.formatCount(link.value)}`,
     };
   });
   const marks: ReadonlyArray<SankeyHighlight> = [
@@ -191,7 +190,7 @@ export function sankeyChartScene(options: SankeyChartOptions = {}) {
     },
     summary: (mark: SankeyHighlight) =>
       mark.kind === 'node'
-        ? `${nodes[mark.index]?.name ?? ''}: ${formatCount(nodes[mark.index]?.value ?? 0)}`
+        ? `${nodes[mark.index]?.name ?? ''}: ${SpecialtyChartShared.formatCount(nodes[mark.index]?.value ?? 0)}`
         : (ribbons[mark.index]?.summary ?? ''),
     tooltip(mark: SankeyHighlight | null | undefined) {
       if (!mark) {
@@ -202,15 +201,27 @@ export function sankeyChartScene(options: SankeyChartOptions = {}) {
         if (!node) {
           return null;
         }
-        return placeTip(
+        return SpecialtyChartShared.placeTip(
           {
             title: node.name,
             rows: [
               ...(node.incoming > 0
-                ? [{ label: 'Inflow', value: formatCount(node.incoming), color: node.color }]
+                ? [
+                    {
+                      label: 'Inflow',
+                      value: SpecialtyChartShared.formatCount(node.incoming),
+                      color: node.color,
+                    },
+                  ]
                 : []),
               ...(node.outgoing > 0
-                ? [{ label: 'Outflow', value: formatCount(node.outgoing), color: node.color }]
+                ? [
+                    {
+                      label: 'Outflow',
+                      value: SpecialtyChartShared.formatCount(node.outgoing),
+                      color: node.color,
+                    },
+                  ]
                 : []),
             ],
           },
@@ -223,11 +234,15 @@ export function sankeyChartScene(options: SankeyChartOptions = {}) {
       if (!ribbon || !from || !to) {
         return null;
       }
-      return placeTip(
+      return SpecialtyChartShared.placeTip(
         {
           title: `${from.name} → ${to.name}`,
           rows: [
-            { label: 'Flow', value: formatCount(ribbon.value), color: ribbon.color },
+            {
+              label: 'Flow',
+              value: SpecialtyChartShared.formatCount(ribbon.value),
+              color: ribbon.color,
+            },
             { label: `Of ${from.name}`, value: `${ribbon.share}%` },
           ],
         },
@@ -272,7 +287,7 @@ export function sankeyChartScene(options: SankeyChartOptions = {}) {
     step(key: string): SankeyHighlight | null | false {
       const current =
         highlight === null ? -1 : marks.findIndex((mark) => sameMark(highlight, mark));
-      const next = stepIndex(current < 0 ? null : current, key, marks.length);
+      const next = SpecialtyChartShared.stepIndex(current < 0 ? null : current, key, marks.length);
       return next === false || next === null ? next : (marks[next] ?? null);
     },
   };

@@ -3,7 +3,7 @@ import type { SurfacePartOptions } from '@repo/design-system/ui/options';
 import { dialog as dialogStyles } from '@repo/design-system/ui/styles/dialog';
 import { button } from '@repo/design-system/ui/web/button';
 import type { Parts } from '@repo/design-system/ui/web/internal/overlay';
-import { renderOverlay, header, footer } from '@repo/design-system/ui/web/internal/overlay';
+import * as Overlay from '@repo/design-system/ui/web/internal/overlay';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
@@ -54,7 +54,7 @@ export function dialog<M, R = never>(
   options: DialogOptions<M, View.Content<M, R>, Parts<M>>,
 ) {
   if ('view' in options) {
-    return renderOverlay(h, 'dialog', options);
+    return Overlay.renderOverlay(h, 'dialog', options);
   }
   const dismissible = options.dismissible !== false;
   // While its write is pending, nothing closes the dialog: the caller hears the answer first.
@@ -105,10 +105,10 @@ export function dialog<M, R = never>(
   });
 }
 export function dialogHeader<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
-  return header(h, options);
+  return Overlay.header(h, options);
 }
 export function dialogFooter<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
-  return footer(h, options);
+  return Overlay.footer(h, options);
 }
 export function dialogPanel<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
   return h.div.class(options.className).style({ minHeight: '0' });

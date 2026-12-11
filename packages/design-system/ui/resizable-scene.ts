@@ -1,4 +1,4 @@
-import { ariaValues, sameIds, sortPanels } from '@repo/design-system/ui/resizable-layout';
+import * as ResizableLayout from '@repo/design-system/ui/resizable-layout';
 import type {
   ResizableHandleOptions,
   ResizablePanelGroupOptions,
@@ -61,7 +61,7 @@ export function resizableBindings<M, Parts, Content>(
     key: options.key,
     props: {
       direction: options.direction,
-      panels: sortPanels(record.panels),
+      panels: ResizableLayout.sortPanels(record.panels),
       handles: record.handles,
       keyboardResizeBy: options.keyboardResizeBy ?? 10,
       autoSaveId: options.autoSaveId ?? null,
@@ -98,13 +98,17 @@ export function panelGrow(props: Props, model: Model, id: string) {
 export function handleAria(props: Props, model: Model, index: number) {
   const panel = model.panels[index];
   if (
-    !sameIds(props.panels, model.panels) ||
+    !ResizableLayout.sameIds(props.panels, model.panels) ||
     panel === undefined ||
     index >= model.panels.length - 1
   ) {
     return null;
   }
-  const { valueMax, valueMin, valueNow } = ariaValues(model.painted, model.panels, index);
+  const { valueMax, valueMin, valueNow } = ResizableLayout.ariaValues(
+    model.painted,
+    model.panels,
+    index,
+  );
   return {
     controls: panel.id,
     max: Math.round(valueMax),

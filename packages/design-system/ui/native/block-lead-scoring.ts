@@ -2,26 +2,19 @@ import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { DataSlot } from '@repo/design-system/ui/block-colors';
 import type { BlockLeadScoringOptions } from '@repo/design-system/ui/block-lead-scoring-options';
-import {
-  BlockLeadScoringMessage as Message,
-  blockLeadScoringEmit,
-  blockLeadScoringProps,
-  blockLeadScoringSpec,
-  blockLeadScoringState,
-  blockLeadScoringView,
-} from '@repo/design-system/ui/block-lead-scoring-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockLeadScoringState from '@repo/design-system/ui/block-lead-scoring-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, ChevronDown, ChevronUp, RotateCw, Share2, Square } from 'lucide';
 
-const sp = nativeMetrics.spacing;
+const sp = NativeTokens.nativeMetrics.spacing;
 const RING = 36;
 const RADIUS = 15;
 
@@ -34,33 +27,36 @@ function ringArc(score: number) {
   return `M 18 ${18 - RADIUS} A ${RADIUS} ${RADIUS} 0 ${share > 0.5 ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)}`;
 }
 
-const Control = Native.component({ ...blockLeadScoringSpec, reads: nativeThemeReads }).make({
-  ...blockLeadScoringState,
+const Control = Native.component({
+  ...BlockLeadScoringState.blockLeadScoringSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockLeadScoringState.blockLeadScoringState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const { props } = h;
-    const v = blockLeadScoringView(props, model);
+    const v = BlockLeadScoringState.blockLeadScoringView(props, model);
     const { l } = v;
     const fillOf = (slot: DataSlot) => theme[`data${slot}Fill`];
     const ringStroke = { good: theme.successFill, mid: theme.accent, low: theme.warningFill };
     const label = {
-      fontFamily: nativeMetrics.fontFamily,
-      fontSize: nativeMetrics.textLabel,
-      lineHeight: nativeMetrics.labelLineHeight,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+      fontSize: NativeTokens.nativeMetrics.textLabel,
+      lineHeight: NativeTokens.nativeMetrics.labelLineHeight,
       color: theme.fg,
     };
     const caption = {
-      fontFamily: nativeMetrics.fontFamily,
-      fontSize: nativeMetrics.textCaption,
-      lineHeight: nativeMetrics.captionLineHeight,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+      fontSize: NativeTokens.nativeMetrics.textCaption,
+      lineHeight: NativeTokens.nativeMetrics.captionLineHeight,
       color: theme.fgMuted,
     };
 
     const sortTab = (by: 'score' | 'newest', text: string) => {
       const on = model.sort === by;
       return Pressable(h, {
-        onPress: Message.Sort({ by }),
+        onPress: BlockLeadScoringState.BlockLeadScoringMessage.Sort({ by }),
         props: { pressedStyle: { opacity: 0.85 } },
       })
         .key(`sort-${by}`)
@@ -69,10 +65,10 @@ const Control = Native.component({ ...blockLeadScoringSpec, reads: nativeThemeRe
         .prop('accessibilityLabel', text)
         .prop('accessibilityState', { selected: on })
         .style({
-          minHeight: nativeMetrics.controlHeight,
+          minHeight: NativeTokens.nativeMetrics.controlHeight,
           justifyContent: 'center',
           paddingHorizontal: sp * 4,
-          borderRadius: nativeMetrics.radiusPill,
+          borderRadius: NativeTokens.nativeMetrics.radiusPill,
           backgroundColor: on ? theme.press : 'transparent',
         })
         .children(
@@ -97,14 +93,14 @@ const Control = Native.component({ ...blockLeadScoringSpec, reads: nativeThemeRe
           opacity: scoring ? 0.5 : 1,
         })
         .children(
-          chartSurface
+          ChartSvg.chartSurface
             .style({ position: 'absolute', width: RING, height: RING })
             .prop('vbWidth', RING)
             .prop('vbHeight', RING)
             .prop('bbWidth', RING)
             .prop('bbHeight', RING)
             .children(
-              chartPath
+              ChartSvg.chartPath
                 .prop('d', ringArc(score))
                 .prop('fill', 'none')
                 .prop('stroke', ringStroke[band])
@@ -132,8 +128,8 @@ const Control = Native.component({ ...blockLeadScoringSpec, reads: nativeThemeRe
                     color: theme.fg,
                     paddingHorizontal: sp * 3,
                     paddingVertical: sp,
-                    borderRadius: nativeMetrics.radiusPill,
-                    borderWidth: nativeMetrics.hairline,
+                    borderRadius: NativeTokens.nativeMetrics.radiusPill,
+                    borderWidth: NativeTokens.nativeMetrics.hairline,
                     borderColor: theme.line,
                   })
                   .children(t),
@@ -162,14 +158,14 @@ const Control = Native.component({ ...blockLeadScoringSpec, reads: nativeThemeRe
                   h.view
                     .style({
                       height: sp,
-                      borderRadius: nativeMetrics.radiusPill,
+                      borderRadius: NativeTokens.nativeMetrics.radiusPill,
                       backgroundColor: theme.press,
                     })
                     .children(
                       h.view.style({
                         height: sp,
                         width: `${val}%`,
-                        borderRadius: nativeMetrics.radiusPill,
+                        borderRadius: NativeTokens.nativeMetrics.radiusPill,
                         backgroundColor: fillOf(f.slot),
                       }),
                     ),
@@ -187,7 +183,7 @@ const Control = Native.component({ ...blockLeadScoringSpec, reads: nativeThemeRe
                 loading: r.sending,
                 loadingLabel: r.sendingText,
                 disabled: r.sent,
-                onPress: Message.Send({ id: lead.id }),
+                onPress: BlockLeadScoringState.BlockLeadScoringMessage.Send({ id: lead.id }),
               }).key(`send-${lead.id}`),
               r.sent &&
                 props.sentNote !== '' &&
@@ -204,12 +200,12 @@ const Control = Native.component({ ...blockLeadScoringSpec, reads: nativeThemeRe
       return h.view
         .key(`lead-${lead.id}`)
         .style({
-          borderBottomWidth: i < v.order.length - 1 ? nativeMetrics.hairline : 0,
+          borderBottomWidth: i < v.order.length - 1 ? NativeTokens.nativeMetrics.hairline : 0,
           borderColor: theme.line,
         })
         .children(
           Pressable(h, {
-            onPress: Message.Toggled({ id: lead.id }),
+            onPress: BlockLeadScoringState.BlockLeadScoringMessage.Toggled({ id: lead.id }),
             props: { pressedStyle: { backgroundColor: theme.press } },
           })
             .prop('accessible', true)
@@ -229,7 +225,7 @@ const Control = Native.component({ ...blockLeadScoringSpec, reads: nativeThemeRe
                   width: sp * 8,
                   height: sp * 8,
                   marginTop: sp,
-                  borderRadius: nativeMetrics.radiusPill,
+                  borderRadius: NativeTokens.nativeMetrics.radiusPill,
                   alignItems: 'center',
                   justifyContent: 'center',
                   backgroundColor: theme.press,
@@ -263,7 +259,7 @@ const Control = Native.component({ ...blockLeadScoringSpec, reads: nativeThemeRe
             gap: sp * 3,
             paddingHorizontal: sp * 4,
             paddingVertical: sp * 4,
-            borderBottomWidth: nativeMetrics.hairline,
+            borderBottomWidth: NativeTokens.nativeMetrics.hairline,
             borderColor: theme.line,
           })
           .children(
@@ -293,14 +289,18 @@ const Control = Native.component({ ...blockLeadScoringSpec, reads: nativeThemeRe
                   label: props.rescoring ? l.stop : l.rescore,
                   accessibleName: props.rescoring ? l.stop : l.rescoreName,
                   disabled: props.status !== 'ready' || props.leads.length === 0,
-                  onPress: props.rescoring ? Message.Stopped() : Message.Rescore(),
+                  onPress: props.rescoring
+                    ? BlockLeadScoringState.BlockLeadScoringMessage.Stopped()
+                    : BlockLeadScoringState.BlockLeadScoringMessage.Rescore(),
                 }).key('rescore'),
               ),
           ),
         statusBody(h, {
           status: props.status,
           errorMessage: props.errorMessage,
-          retry: props.canRetry ? Message.Retried() : undefined,
+          retry: props.canRetry
+            ? BlockLeadScoringState.BlockLeadScoringMessage.Retried()
+            : undefined,
           empty: props.empty,
           isEmpty: props.leads.length === 0,
           labels: l,
@@ -318,7 +318,7 @@ const Control = Native.component({ ...blockLeadScoringSpec, reads: nativeThemeRe
 export function blockLeadScoring<M>(h: ThemedH<M>, options: BlockLeadScoringOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockLeadScoringProps(options),
-    onEmit: blockLeadScoringEmit(options),
+    props: BlockLeadScoringState.blockLeadScoringProps(options),
+    onEmit: BlockLeadScoringState.blockLeadScoringEmit(options),
   });
 }

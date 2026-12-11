@@ -1,39 +1,27 @@
-import {
-  AuthCommandsLayer,
-  AuthMessage,
-  authScreenDefinition,
-  authScreenLogic,
-} from '@features/auth/model/auth';
-import {
-  authCanvas,
-  authDescription,
-  authLoading,
-  authSwitch,
-  authTitle,
-  brandMark,
-} from '@features/auth/web/auth-frame';
+import * as Auth from '@features/auth/model/auth';
+import * as AuthFrame from '@features/auth/web/auth-frame';
 import { appShortcuts } from '@repo/application/ui/shortcuts';
-import { alert } from '@repo/design-system/ui/web/alert';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
 import { button } from '@repo/design-system/ui/web/button';
-import { card, cardContent, cardDescription, cardHeader } from '@repo/design-system/ui/web/card';
+import * as WebCard from '@repo/design-system/ui/web/card';
 import { field } from '@repo/design-system/ui/web/field';
 import { input } from '@repo/design-system/ui/web/input';
 import { text } from '@repo/design-system/ui/web/text';
-import { h1, muted } from '@repo/design-system/ui/web/typography';
+import * as Typography from '@repo/design-system/ui/web/typography';
 import { Component } from 'effect/ui';
 import { Html, HtmlKeyboard } from 'effect/ui/html';
 
-export const AuthScreen = Html.component(authScreenDefinition)
+export const AuthScreen = Html.component(Auth.authScreenDefinition)
   .make({
-    ...authScreenLogic,
+    ...Auth.authScreenLogic,
     view: (h, model) => {
       const isSignUp = h.props.mode === 'sign-up';
-      const title = authTitle(h.props.mode);
+      const title = AuthFrame.authTitle(h.props.mode);
       if (model.loadingSession) {
-        return authLoading(h, h.props.mode);
+        return AuthFrame.authLoading(h, h.props.mode);
       }
       if (model.signedInEmail !== null) {
-        return authCanvas(h).children(
+        return AuthFrame.authCanvas(h).children(
           h.section
             .class('flex w-full max-w-md flex-col items-center gap-6')
             .on(
@@ -44,24 +32,24 @@ export const AuthScreen = Html.component(authScreenDefinition)
                   mod: appShortcuts['auth.signOut'].mod,
                   shift: appShortcuts['auth.signOut'].shift,
                   whileTyping: appShortcuts['auth.signOut'].whileTyping,
-                  message: AuthMessage.ClickedSignOut(),
+                  message: Auth.AuthMessage.ClickedSignOut(),
                 },
               ]),
               { preventDefault: true },
             )
             .children(
-              brandMark(h),
-              card(h, { className: 'w-full' }).children(
-                cardHeader(h).children(
-                  h1(h).children('Signed in'),
-                  cardDescription(h).children('Your session syncs changes across devices.'),
+              AuthFrame.brandMark(h),
+              WebCard.card(h, { className: 'w-full' }).children(
+                WebCard.cardHeader(h).children(
+                  Typography.h1(h).children('Signed in'),
+                  WebCard.cardDescription(h).children('Your session syncs changes across devices.'),
                 ),
-                cardContent(h).children(
+                WebCard.cardContent(h).children(
                   h.div.class('flex flex-col gap-4').children(
                     h.div
                       .class('rounded-control border border-line bg-press px-3 py-2.5')
                       .children(
-                        muted(h).children('Account'),
+                        Typography.muted(h).children('Account'),
                         h.div.class('break-all').children(text(h).children(model.signedInEmail)),
                       ),
                     button(h, {
@@ -70,7 +58,7 @@ export const AuthScreen = Html.component(authScreenDefinition)
                       className: 'w-full',
                       shortcut: appShortcuts['auth.signOut'].display,
                       disabled: model.busy,
-                      onPress: AuthMessage.ClickedSignOut(),
+                      onPress: Auth.AuthMessage.ClickedSignOut(),
                     }),
                   ),
                 ),
@@ -84,12 +72,12 @@ export const AuthScreen = Html.component(authScreenDefinition)
       }
       const busyLabel = isSignUp ? 'Creating account…' : 'Signing in…';
       const submitLabel = model.busy ? busyLabel : title;
-      return authCanvas(h).children(
+      return AuthFrame.authCanvas(h).children(
         h.div.class('flex w-full max-w-md flex-col items-center gap-6').children(
-          brandMark(h),
+          AuthFrame.brandMark(h),
           h.form
             .class('w-full')
-            .on('submit', AuthMessage.Submitted(), { preventDefault: true })
+            .on('submit', Auth.AuthMessage.Submitted(), { preventDefault: true })
             .on(
               'keydown',
               HtmlKeyboard.shortcuts([
@@ -97,21 +85,21 @@ export const AuthScreen = Html.component(authScreenDefinition)
                   key: appShortcuts['auth.submit'].key,
                   mod: appShortcuts['auth.submit'].mod,
                   whileTyping: appShortcuts['auth.submit'].whileTyping,
-                  message: AuthMessage.Submitted(),
+                  message: Auth.AuthMessage.Submitted(),
                 },
               ]),
               { preventDefault: true },
             )
             .children(
-              card(h).children(
-                cardHeader(h).children(
-                  h1(h).children(title),
-                  cardDescription(h).children(authDescription(h.props.mode)),
+              WebCard.card(h).children(
+                WebCard.cardHeader(h).children(
+                  Typography.h1(h).children(title),
+                  WebCard.cardDescription(h).children(AuthFrame.authDescription(h.props.mode)),
                 ),
-                cardContent(h).children(
+                WebCard.cardContent(h).children(
                   h.div.class('flex flex-col gap-4').children(
                     model.error !== null &&
-                      alert(h, {
+                      WebAlert.alert(h, {
                         variant: 'destructive',
                         size: 'sm',
                         description: model.error,
@@ -125,7 +113,7 @@ export const AuthScreen = Html.component(authScreenDefinition)
                           .attr('autocomplete', 'name')
                           .attr('placeholder', 'Ada Lovelace')
                           .value(model.name)
-                          .on('input', ({ value }) => AuthMessage.TypedName({ value })),
+                          .on('input', ({ value }) => Auth.AuthMessage.TypedName({ value })),
                       }),
                     field(h, {
                       label: 'Email',
@@ -135,7 +123,7 @@ export const AuthScreen = Html.component(authScreenDefinition)
                         .attr('autocomplete', 'email')
                         .attr('placeholder', 'name@company.com')
                         .value(model.email)
-                        .on('input', ({ value }) => AuthMessage.TypedEmail({ value })),
+                        .on('input', ({ value }) => Auth.AuthMessage.TypedEmail({ value })),
                     }),
                     field(h, {
                       label: 'Password',
@@ -146,7 +134,7 @@ export const AuthScreen = Html.component(authScreenDefinition)
                         .attr('autocomplete', isSignUp ? 'new-password' : 'current-password')
                         .attr('placeholder', isSignUp ? 'At least 8 characters' : 'Your password')
                         .value(model.password)
-                        .on('input', ({ value }) => AuthMessage.TypedPassword({ value })),
+                        .on('input', ({ value }) => Auth.AuthMessage.TypedPassword({ value })),
                     }),
                     button(h, {
                       label: submitLabel,
@@ -155,15 +143,15 @@ export const AuthScreen = Html.component(authScreenDefinition)
                       shortcut: appShortcuts['auth.submit'].display,
                       disabled: model.busy,
                       loading: model.busy,
-                      onPress: AuthMessage.Submitted(),
+                      onPress: Auth.AuthMessage.Submitted(),
                     }),
                   ),
                 ),
               ),
             ),
-          authSwitch(h, h.props.mode),
+          AuthFrame.authSwitch(h, h.props.mode),
         ),
       );
     },
   })
-  .pipe(Component.provide(AuthCommandsLayer));
+  .pipe(Component.provide(Auth.AuthCommandsLayer));

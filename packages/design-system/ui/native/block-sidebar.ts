@@ -1,43 +1,38 @@
 import { Modal, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { CLINICS, LAYOUTS, SIDEBAR_HUE_RING } from '@repo/design-system/ui/block-sidebar-data';
+import * as BlockSidebarData from '@repo/design-system/ui/block-sidebar-data';
 import type { SidebarGroupItem, SidebarLink } from '@repo/design-system/ui/block-sidebar-data';
 import type { BlockSidebarOptions } from '@repo/design-system/ui/block-sidebar-options';
-import {
-  BlockSidebarMessage as Message,
-  blockSidebarSpec,
-  blockSidebarState,
-  blockSidebarView,
-} from '@repo/design-system/ui/block-sidebar-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockSidebarState from '@repo/design-system/ui/block-sidebar-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import {
-  renderNativeSidebarDocsPage,
-  renderNativeSidebarMailPage,
-  renderNativeSidebarStatsPage,
-} from '@repo/design-system/ui/native/internal/block-sidebar-pages';
+import * as BlockSidebarPages from '@repo/design-system/ui/native/internal/block-sidebar-pages';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { tabs } from '@repo/design-system/ui/native/tabs';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronDown, Menu, PanelLeft, X } from 'lucide';
 
-const sp = nativeMetrics.spacing;
+const sp = NativeTokens.nativeMetrics.spacing;
 
-const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads }).make({
-  ...blockSidebarState,
+const Control = Native.component({
+  ...BlockSidebarState.blockSidebarSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockSidebarState.blockSidebarState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const { layout, meta, sections, current, clinic, crumbs, brandTitle } = blockSidebarView(model);
+    const { layout, meta, sections, current, clinic, crumbs, brandTitle } =
+      BlockSidebarState.blockSidebarView(model);
     const clinicName = clinic?.name ?? 'Harbour Street';
 
     const navLink = (item: SidebarLink, sub: boolean) => {
       const on = item.id === current;
       return Pressable(h, {
-        onPress: Message.Picked({ id: item.id }),
+        onPress: BlockSidebarState.BlockSidebarMessage.Picked({ id: item.id }),
         props: { pressedStyle: { opacity: 0.85 } },
       })
         .key(item.id)
@@ -60,7 +55,7 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
             .prop('numberOfLines', 1)
             .style({
               flex: 1,
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: sp * 3.5,
               fontWeight: sub ? '400' : '500',
               color: on ? theme.fg : theme.fgMuted,
@@ -69,14 +64,14 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
           Boolean(item.badge) &&
             h.view
               .style({
-                borderRadius: nativeMetrics.radiusPill,
+                borderRadius: NativeTokens.nativeMetrics.radiusPill,
                 backgroundColor: theme.press,
                 paddingHorizontal: sp * 1.5,
               })
               .children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: sp * 3,
                     color: theme.fgMuted,
                     fontVariant: ['tabular-nums'],
@@ -93,7 +88,7 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
         .style({ gap: sp * 0.5 })
         .children(
           Pressable(h, {
-            onPress: Message.ToggledGroup({ id: item.id }),
+            onPress: BlockSidebarState.BlockSidebarMessage.ToggledGroup({ id: item.id }),
             props: { pressedStyle: { opacity: 0.85 } },
           })
             .prop('accessible', true)
@@ -114,7 +109,7 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
                 .prop('numberOfLines', 1)
                 .style({
                   flex: 1,
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: sp * 3.5,
                   fontWeight: '500',
                   color: theme.fgMuted,
@@ -145,8 +140,9 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
               {
                 kind: 'radioGroup',
                 value: model.clinic,
-                onValueChange: (id: string) => Message.PickedClinic({ id }),
-                nodes: CLINICS.map((c) => ({
+                onValueChange: (id: string) =>
+                  BlockSidebarState.BlockSidebarMessage.PickedClinic({ id }),
+                nodes: BlockSidebarData.CLINICS.map((c) => ({
                   kind: 'radio',
                   value: c.id,
                   label: c.name,
@@ -164,14 +160,14 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
                 borderRadius: sp * 2,
                 borderWidth: 2,
                 borderStyle: 'solid',
-                borderColor: nativeColor(SIDEBAR_HUE_RING.green),
+                borderColor: nativeColor(BlockSidebarData.SIDEBAR_HUE_RING.green),
                 alignItems: 'center',
                 justifyContent: 'center',
               })
               .children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: sp * 3,
                     fontWeight: '600',
                     color: theme.fg,
@@ -180,7 +176,7 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
               ),
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: sp * 3.5,
                 fontWeight: '600',
                 color: theme.fg,
@@ -195,7 +191,7 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
             Boolean(s.label) &&
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: sp * 3,
                   fontWeight: '500',
                   color: theme.fgMuted,
@@ -221,7 +217,7 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
       })
       .children(
         Pressable(h, {
-          onPress: Message.ToggledSheet(),
+          onPress: BlockSidebarState.BlockSidebarMessage.ToggledSheet(),
           props: { pressedStyle: { opacity: 0.85 } },
         })
           .prop('accessible', true)
@@ -236,7 +232,7 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
           })
           .children(icon(h, { icon: Menu, size: 16, color: theme.fg })),
         Pressable(h, {
-          onPress: Message.ToggledFold(),
+          onPress: BlockSidebarState.BlockSidebarMessage.ToggledFold(),
           props: { pressedStyle: { opacity: 0.85 } },
         })
           .prop('accessible', true)
@@ -254,7 +250,7 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
           .prop('numberOfLines', 1)
           .style({
             flex: 1,
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: sp * 3.5,
             fontWeight: '500',
             color: theme.fg,
@@ -262,13 +258,19 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
           .children(crumbs.join(' / ')),
       );
 
-    let pageContent: ReturnType<typeof renderNativeSidebarMailPage>;
+    let pageContent: ReturnType<typeof BlockSidebarPages.renderNativeSidebarMailPage>;
     if (layout === 'inbox') {
-      pageContent = renderNativeSidebarMailPage(h, model, current);
+      pageContent = BlockSidebarPages.renderNativeSidebarMailPage(h, model, current);
     } else if (layout === 'docs') {
-      pageContent = renderNativeSidebarDocsPage(h, model, current);
+      pageContent = BlockSidebarPages.renderNativeSidebarDocsPage(h, model, current);
     } else {
-      pageContent = renderNativeSidebarStatsPage(h, layout, sections, current, clinicName);
+      pageContent = BlockSidebarPages.renderNativeSidebarStatsPage(
+        h,
+        layout,
+        sections,
+        current,
+        clinicName,
+      );
     }
 
     const frame = h.view
@@ -302,8 +304,8 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
         tabs(h, {
           key: 'sidebar-layouts',
           value: layout,
-          onSelect: (value) => Message.SetLayout({ layout: value }),
-          tabs: LAYOUTS.map((l) => ({
+          onSelect: (value) => BlockSidebarState.BlockSidebarMessage.SetLayout({ layout: value }),
+          tabs: BlockSidebarData.LAYOUTS.map((l) => ({
             value: l.id,
             label: l.label,
             content: h.view.style({ padding: sp * 3 }).children(frame),
@@ -312,7 +314,7 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
         model.sheet &&
           Modal(h, {
             transparent: true,
-            onRequestClose: () => Message.ClosedSheet(),
+            onRequestClose: () => BlockSidebarState.BlockSidebarMessage.ClosedSheet(),
           }).children(
             h.view
               .style({
@@ -346,14 +348,14 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
                       .children(
                         h.text
                           .style({
-                            fontFamily: nativeMetrics.fontFamily,
+                            fontFamily: NativeTokens.nativeMetrics.fontFamily,
                             fontSize: sp * 3.5,
                             fontWeight: '500',
                             color: theme.fg,
                           })
                           .children(brandTitle),
                         Pressable(h, {
-                          onPress: Message.ClosedSheet(),
+                          onPress: BlockSidebarState.BlockSidebarMessage.ClosedSheet(),
                           props: { pressedStyle: { opacity: 0.85 } },
                         })
                           .prop('accessible', true)

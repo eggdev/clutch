@@ -1,4 +1,4 @@
-import { groupedInteger } from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
 import type { FunnelProps } from '@repo/design-system/ui/funnel-chart-options';
 
 export type FunnelStageScene = {
@@ -131,7 +131,7 @@ function buildHorizontalStages(
       index: i,
       label: cur.label,
       value: cur.value,
-      displayValue: cur.displayValue ?? groupedInteger(cur.value),
+      displayValue: cur.displayValue ?? Format.groupedInteger(cur.value),
       color: cur.color,
       gradient: cur.gradient,
       path: horizontalStagePath(x0, x1, top0, bot0, top1, bot1, curved),
@@ -182,7 +182,7 @@ function buildVerticalStages(
       index: i,
       label: cur.label,
       value: cur.value,
-      displayValue: cur.displayValue ?? groupedInteger(cur.value),
+      displayValue: cur.displayValue ?? Format.groupedInteger(cur.value),
       color: cur.color,
       gradient: cur.gradient,
       path: verticalStagePath(y0, y1, left0, right0, left1, right1, curved),

@@ -1,4 +1,4 @@
-import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockStatusLabels, BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 
 /** One metered resource of the billing period: usage so far, its forecast and its budget. */
@@ -62,7 +62,7 @@ export type BlockUsageForecastLabels = BlockStatusLabels & {
 };
 
 export const usageForecastLabels: BlockUsageForecastLabels = {
-  ...blockStatusLabels,
+  ...BlockAnalytics.blockStatusLabels,
   meter: 'Usage',
   usedSoFar: 'Used so far',
   by: 'By',

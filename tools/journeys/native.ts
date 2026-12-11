@@ -1,27 +1,27 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { budgetsFrom, clickBudgetAt, clickBudgetMessage } from '@repo/journeys/types/budget';
+import * as Budget from '@repo/journeys/types/budget';
 import type { Budgets } from '@repo/journeys/types/budget';
 import type { JourneyData } from '@repo/journeys/types/steps';
-import { isServerApp, manifestOf, nativeApps } from '@tools/apps';
-import { devApps, urlOf } from '@tools/dev';
-import { isUp } from '@tools/dev-proxy';
-import { flowOf } from '@tools/journeys/flow-parts';
+import * as Apps from '@tools/apps';
+import * as Dev from '@tools/dev';
+import * as DevProxy from '@tools/dev-proxy';
+import * as FlowParts from '@tools/journeys/flow-parts';
 import type { Flow } from '@tools/journeys/flow-parts';
-import { fieldOf, headerOf, isDataJourney, journeys } from '@tools/journeys/journeys';
+import * as Journeys from '@tools/journeys/journeys';
 import type { Journey } from '@tools/journeys/journeys';
 import { toMaestro } from '@tools/journeys/maestro';
 import type { FlowOptions, MaestroFlow } from '@tools/journeys/maestro';
-import { budgetsOf, deviceRuns, failedRuns, writeMeasures } from '@tools/journeys/measures';
+import * as Measures from '@tools/journeys/measures';
 import { deviceBuildProblem } from '@tools/journeys/native-build';
-import { runFolder, runNetwork, runParts, runSettings } from '@tools/journeys/native-parts';
+import * as NativeParts from '@tools/journeys/native-parts';
 import type { Network } from '@tools/journeys/native-parts';
-import { appIdOfApp, expoFingerprint } from '@tools/native/build';
+import * as Build from '@tools/native/build';
 import type { FingerprintTool } from '@tools/native/build';
-import { devicePortOf, deviceUrl } from '@tools/native/build-machine';
+import * as BuildMachine from '@tools/native/build-machine';
 import type { DevServer, LinkOptions } from '@tools/native/dev-link';
-import { DeviceHostError, deviceHost, deviceName, installedOn } from '@tools/native/device-host';
+import * as NativeDeviceHost from '@tools/native/device-host';
 import type { DeviceHost, Platform } from '@tools/native/device-host';
 
 /** The outcome of a compiled journey, with the activations before it from the start of the flow. */
@@ -37,13 +37,13 @@ type Prepared = {
 
 /** The app ID of the one native app, from `expo.ios.bundleIdentifier` or `expo.android.package` in its app.json. */
 function appIdOf(root: string, platform: Platform): string {
-  const apps = nativeApps(root);
+  const apps = Apps.nativeApps(root);
   if (apps.length !== 1) {
     throw new Error(
       `The native journeys need one native app, and the repository has ${apps.length}. Keep one app under apps/ with a native dependency.`,
     );
   }
-  const id = appIdOfApp(root, apps[0] ?? '', platform);
+  const id = Build.appIdOfApp(root, apps[0] ?? '', platform);
   if (!id) {
     const key = platform === 'ios' ? 'ios.bundleIdentifier' : 'android.package';
     throw new Error(
@@ -55,7 +55,7 @@ function appIdOf(root: string, platform: Platform): string {
 
 /** The URL scheme of the one native app, from `expo.scheme` in its app.json, or none. */
 function schemeOf(root: string): string | undefined {
-  const [app] = nativeApps(root);
+  const [app] = Apps.nativeApps(root);
   const config = path.join(root, 'apps', app ?? '', 'app.json');
   if (!app || !existsSync(config)) {
     return undefined;
@@ -107,9 +107,9 @@ function clickFailure(
 ): Prepared['failure'] {
   const start = outcomes.find((item) => item.name === 'signed-up')?.steps ?? 0;
   for (const outcome of outcomes) {
-    const check = clickBudgetAt(core, budgets, outcome.name, outcome.steps, start);
+    const check = Budget.clickBudgetAt(core, budgets, outcome.name, outcome.steps, start);
     if (check?.over && core) {
-      return { kind: 'click-budget', message: clickBudgetMessage(core, check) };
+      return { kind: 'click-budget', message: Budget.clickBudgetMessage(core, check) };
     }
   }
   return undefined;
@@ -125,7 +125,7 @@ function withParts(
   log: (line: string) => void,
 ): Prepared | null {
   try {
-    return { ...prepared, flow: flowOf(readFileSync(prepared.file, 'utf-8')) };
+    return { ...prepared, flow: FlowParts.flowOf(readFileSync(prepared.file, 'utf-8')) };
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     log(`::error title=Flow cannot run in parts::${journey.file}: ${reason}`);
@@ -146,18 +146,21 @@ async function prepare(
   log: (line: string) => void,
   port: number | undefined,
 ): Promise<Prepared | null> {
-  if (!isDataJourney(journey)) {
+  if (!Journeys.isDataJourney(journey)) {
     return withParts({ file: path.join(root, journey.file), outcomes: [] }, journey, log);
   }
   try {
-    const budgets = budgetsOf(root);
+    const budgets = Measures.budgetsOf(root);
     if (typeof budgets === 'string') {
       throw new TypeError(budgets);
     }
     const scheme = schemeOf(root);
-    const core = fieldOf(headerOf(readFileSync(path.join(root, journey.file), 'utf-8')), 'Core');
+    const core = Journeys.fieldOf(
+      Journeys.headerOf(readFileSync(path.join(root, journey.file), 'utf-8')),
+      'Core',
+    );
     const flow = await compileJourney(root, journey, appIdOf(root, platform), {
-      ...runSettings(root, port, core !== undefined),
+      ...NativeParts.runSettings(root, port, core !== undefined),
       ...(scheme === undefined ? {} : { scheme }),
     });
     let steps = 0;
@@ -170,7 +173,7 @@ async function prepare(
     for (const line of flow.left) {
       log(`${journey.file}: ${line}`);
     }
-    const failure = clickFailure(core ?? null, budgetsFrom(budgets), outcomes);
+    const failure = clickFailure(core ?? null, Budget.budgetsFrom(budgets), outcomes);
     return withParts({ file, outcomes, ...(failure ? { failure } : {}) }, journey, log);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
@@ -204,9 +207,9 @@ async function readFlows(
 /** Each dev server of this machine, with whether it answers its health path. */
 function localServers(root: string): Promise<ReadonlyArray<DevServer & { up: boolean }>> {
   return Promise.all(
-    devApps(root).map(async (app) => {
-      const url = urlOf(root, app.name);
-      return { url, health: app.health, up: await isUp(url, app.health) };
+    Dev.devApps(root).map(async (app) => {
+      const url = Dev.urlOf(root, app.name);
+      return { url, health: app.health, up: await DevProxy.isUp(url, app.health) };
     }),
   );
 }
@@ -248,22 +251,29 @@ async function readyToRun(
   options: NativeOptions,
   port: number,
 ): Promise<string | DevServer[]> {
-  const problem = await deviceBuildProblem(root, platform, host, options.tool ?? expoFingerprint);
+  const problem = await deviceBuildProblem(
+    root,
+    platform,
+    host,
+    options.tool ?? Build.expoFingerprint,
+  );
   if (problem !== null) {
     return `::error title=No build of the sources on the device::${problem}`;
   }
   let servers = await (options.servers ?? (() => localServers(root)))();
-  const embedded = installedOn(root, host)?.build;
+  const embedded = NativeDeviceHost.installedOn(root, host)?.build;
   if (embedded?.configuration === 'Release') {
-    const api = devApps(root).find((app) =>
-      isServerApp(manifestOf(root, path.basename(app.folder))),
+    const api = Dev.devApps(root).find((app) =>
+      Apps.isServerApp(Apps.manifestOf(root, path.basename(app.folder))),
     );
     // The device reaches the API at the device port, so the embedded origin names that port.
-    const origin = api && deviceUrl(urlOf(root, api.name), port);
+    const origin = api && BuildMachine.deviceUrl(Dev.urlOf(root, api.name), port);
     if (origin !== embedded.apiOrigin) {
       return `The Release API origin does not match the journey API. Build with \`--api-origin ${origin ?? '<API URL>'}\`.`;
     }
-    servers = servers.filter((server) => deviceUrl(server.url, port) === embedded.apiOrigin);
+    servers = servers.filter(
+      (server) => BuildMachine.deviceUrl(server.url, port) === embedded.apiOrigin,
+    );
     if (servers.length !== 1) {
       return 'The embedded Release API has no unique journey server.';
     }
@@ -289,11 +299,11 @@ function runJourney(
   },
 ): boolean {
   const start = Date.now();
-  const passed = runParts(run.host, prepared.flow, run.evidence, run.log, run.network);
+  const passed = NativeParts.runParts(run.host, prepared.flow, run.evidence, run.log, run.network);
   run.log(`The evidence of ${journey.id} is in ${path.relative(root, run.evidence)}/.`);
   // The flow is linear, so a click budget that its outcomes go over fails a run that passes the flow.
   const failure = passed ? prepared.failure : undefined;
-  const runs = deviceRuns(platform, [
+  const runs = Measures.deviceRuns(platform, [
     {
       device: run.device,
       retry: 0,
@@ -303,7 +313,7 @@ function runJourney(
       failure: failure ?? null,
     },
   ]);
-  const lines = failedRuns(journey, runs, writeMeasures(root, journey, runs));
+  const lines = Measures.failedRuns(journey, runs, Measures.writeMeasures(root, journey, runs));
   for (const line of lines) {
     run.log(line);
   }
@@ -320,7 +330,7 @@ export async function nativeMain(
     log('Name the platform: `mise exec -- bun run journey --native <ios|android>`.');
     return 1;
   }
-  const flows = journeys(root).filter(
+  const flows = Journeys.journeys(root).filter(
     (journey) =>
       journey.platform === 'native' && (!options.journey || journey.id === options.journey),
   );
@@ -331,18 +341,18 @@ export async function nativeMain(
     );
     return 1;
   }
-  const host = options.host ?? deviceHost();
-  let linked: ReturnType<typeof runNetwork> | undefined;
+  const host = options.host ?? NativeDeviceHost.deviceHost();
+  let linked: ReturnType<typeof NativeParts.runNetwork> | undefined;
   try {
-    const port = options.devicePort ?? devicePortOf();
+    const port = options.devicePort ?? BuildMachine.devicePortOf();
     const ready = await readyToRun(root, platform, host, options, port);
     if (typeof ready === 'string') {
       log(ready);
       return 1;
     }
-    linked = runNetwork(ready, { log, port }, options.link, options.cut);
-    const folder = runFolder(root, platform, options.now ?? new Date());
-    const release = installedOn(root, host)?.build?.configuration === 'Release';
+    linked = NativeParts.runNetwork(ready, { log, port }, options.link, options.cut);
+    const folder = NativeParts.runFolder(root, platform, options.now ?? new Date());
+    const release = NativeDeviceHost.installedOn(root, host)?.build?.configuration === 'Release';
     const prepared = await readFlows(
       root,
       flows,
@@ -351,7 +361,7 @@ export async function nativeMain(
       log,
       release ? undefined : port,
     );
-    const device = deviceName(host);
+    const device = NativeDeviceHost.deviceName(host);
     let failed = flows.length - prepared.length;
     for (const { journey, prepared: one } of prepared) {
       const evidence = path.join(folder, journey.id);
@@ -367,7 +377,7 @@ export async function nativeMain(
     }
     return failed > 0 ? 1 : 0;
   } catch (error) {
-    if (!(error instanceof DeviceHostError)) {
+    if (!(error instanceof NativeDeviceHost.DeviceHostError)) {
       throw error;
     }
     log(error.message);

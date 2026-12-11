@@ -1,13 +1,6 @@
 import { webSearch as webSearchStyles } from '@repo/design-system/ui/styles/web-search';
 import type { WebSearchOptions, WebSearchStatus } from '@repo/design-system/ui/web-search-options';
-import {
-  statusLabel,
-  WebSearchMessage,
-  webSearchProps,
-  webSearchSpec,
-  webSearchState,
-  webSearchView,
-} from '@repo/design-system/ui/web-search-state';
+import * as WebSearchState from '@repo/design-system/ui/web-search-state';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { webSearchWeb } from '@repo/design-system/ui/web/internal/web-search.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -23,10 +16,10 @@ const BULLETS = {
   done: { icon: CircleCheck, style: webSearchStyles.statusDone },
 } as const;
 
-const Control = Html.component(webSearchSpec).make({
-  ...webSearchState,
+const Control = Html.component(WebSearchState.webSearchSpec).make({
+  ...WebSearchState.webSearchState,
   view: (h, model) => {
-    const view = webSearchView(model, h.props);
+    const view = WebSearchState.webSearchView(model, h.props);
     const bullet = (status: WebSearchStatus) =>
       icon(h, {
         icon: BULLETS[status].icon,
@@ -55,7 +48,7 @@ const Control = Html.component(webSearchSpec).make({
               'aria-label': 'Toggle results',
               'aria-expanded': view.open ? 'true' : 'false',
             })
-            .on('click', WebSearchMessage.Toggled())
+            .on('click', WebSearchState.WebSearchMessage.Toggled())
             .class(classes(webSearchStyles.toggle, webSearchWeb.toggle))
             .children(
               icon(h, {
@@ -79,7 +72,7 @@ const Control = Html.component(webSearchSpec).make({
                         href: `https://${site.url}`,
                         target: '_blank',
                         rel: 'noreferrer',
-                        'aria-label': `${site.title}, ${site.url}, ${statusLabel(status)}`,
+                        'aria-label': `${site.title}, ${site.url}, ${WebSearchState.statusLabel(status)}`,
                       })
                       .attr('data-state', status)
                       .class(classes(webSearchStyles.site, webSearchWeb.site))
@@ -120,6 +113,6 @@ const Control = Html.component(webSearchSpec).make({
 export function webSearch<M>(h: Html.H<M>, options: WebSearchOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: webSearchProps(options),
+    props: WebSearchState.webSearchProps(options),
   });
 }

@@ -1,17 +1,12 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import type { Hue } from '@repo/design-system/ui/block-colors';
-import { CHECKS, TEAM, WAVES } from '@repo/design-system/ui/block-release-readiness-data';
+import * as BlockReleaseReadinessData from '@repo/design-system/ui/block-release-readiness-data';
 import type { Check } from '@repo/design-system/ui/block-release-readiness-data';
 import type { BlockReleaseReadinessOptions } from '@repo/design-system/ui/block-release-readiness-options';
-import {
-  BlockReleaseReadinessMessage as Message,
-  blockReleaseReadinessSpec,
-  blockReleaseReadinessState,
-  blockReleaseReadinessView,
-} from '@repo/design-system/ui/block-release-readiness-state';
+import * as BlockReleaseReadinessState from '@repo/design-system/ui/block-release-readiness-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
-import { checkbox } from '@repo/design-system/ui/web/checkbox';
+import * as WebCheckbox from '@repo/design-system/ui/web/checkbox';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { blockReleaseReadinessWeb as web } from '@repo/design-system/ui/web/internal/block-release-readiness.stylex';
 import { progress } from '@repo/design-system/ui/web/progress';
@@ -32,20 +27,20 @@ function initialsBadge<M>(
     readonly stacked?: boolean;
   },
 ) {
-  const tone = hueColors[options.hue];
+  const tone = BlockColors.hueColors[options.hue];
   return h.span
     .attr('title', options.title)
     .attr('aria-label', options.title)
     .class(css(web.initials, options.stacked && web.initialsStacked))
-    .style({ backgroundColor: withAlpha(tone.fill, 0.16), color: tone.ink })
+    .style({ backgroundColor: BlockColors.withAlpha(tone.fill, 0.16), color: tone.ink })
     .children(options.initials);
 }
 
-const Control = Html.component(blockReleaseReadinessSpec).make({
-  ...blockReleaseReadinessState,
+const Control = Html.component(BlockReleaseReadinessState.blockReleaseReadinessSpec).make({
+  ...BlockReleaseReadinessState.blockReleaseReadinessState,
   view: (h, model) => {
     const { total, doneCount, complete, locked, summary, rolloutPct, rolloutLabel, hintText } =
-      blockReleaseReadinessView(model);
+      BlockReleaseReadinessState.blockReleaseReadinessView(model);
 
     const row = (c: Check) => {
       const checked = model.done.includes(c.id);
@@ -56,13 +51,14 @@ const Control = Html.component(blockReleaseReadinessSpec).make({
           .class(css(web.rowLabel, locked ? web.rowLocked : web.rowPointer))
           .children(
             h.span.class(css(web.checkboxWrap)).children(
-              checkbox(h, {
+              WebCheckbox.checkbox(h, {
                 key: id,
                 id,
                 checked,
                 disabled: locked,
                 attrs: { 'aria-describedby': `${id}-detail` },
-                onCheckedChange: (on) => Message.Toggled({ id: c.id, on }),
+                onCheckedChange: (on) =>
+                  BlockReleaseReadinessState.BlockReleaseReadinessMessage.Toggled({ id: c.id, on }),
               }),
             ),
             h.span
@@ -80,7 +76,7 @@ const Control = Html.component(blockReleaseReadinessSpec).make({
       if (model.phase === 'done') {
         return button(h, {
           variant: 'outline',
-          onPress: Message.Reset(),
+          onPress: BlockReleaseReadinessState.BlockReleaseReadinessMessage.Reset(),
         }).children('Plan the next release');
       }
       if (model.phase === 'rolling') {
@@ -88,7 +84,7 @@ const Control = Html.component(blockReleaseReadinessSpec).make({
       }
       return button(h, {
         disabled: !complete,
-        onPress: Message.Started(),
+        onPress: BlockReleaseReadinessState.BlockReleaseReadinessMessage.Started(),
       })
         .attr('type', 'button')
         .attr('aria-describedby', complete ? undefined : 'release-readiness-hint')
@@ -108,10 +104,10 @@ const Control = Html.component(blockReleaseReadinessSpec).make({
             ),
           h.span
             .attr('role', 'img')
-            .attr('aria-label', TEAM.map((t) => t.name).join(', '))
+            .attr('aria-label', BlockReleaseReadinessData.TEAM.map((t) => t.name).join(', '))
             .class(css(web.teamStack))
             .children(
-              TEAM.map((t, idx) =>
+              BlockReleaseReadinessData.TEAM.map((t, idx) =>
                 initialsBadge(h, {
                   initials: t.initials,
                   hue: t.hue,
@@ -134,7 +130,10 @@ const Control = Html.component(blockReleaseReadinessSpec).make({
             className: css(web.progressBar) ?? '',
           }),
         ),
-        h.ul.attr('aria-label', 'Release checks').class(css(web.list)).children(CHECKS.map(row)),
+        h.ul
+          .attr('aria-label', 'Release checks')
+          .class(css(web.list))
+          .children(BlockReleaseReadinessData.CHECKS.map(row)),
         h.div.class(css(web.footer)).children(
           h.label
             .attr('for', 'release-notify')
@@ -153,7 +152,8 @@ const Control = Html.component(blockReleaseReadinessSpec).make({
                 id: 'release-notify',
                 checked: model.notify,
                 disabled: model.phase === 'rolling',
-                onCheckedChange: (on) => Message.SetNotify({ on }),
+                onCheckedChange: (on) =>
+                  BlockReleaseReadinessState.BlockReleaseReadinessMessage.SetNotify({ on }),
               }),
             ),
           model.phase !== 'idle' &&
@@ -173,7 +173,7 @@ const Control = Html.component(blockReleaseReadinessSpec).make({
                   ),
                 h.span
                   .class(css(web.progressCount))
-                  .children(`${model.waves} of ${WAVES.length} waves`),
+                  .children(`${model.waves} of ${BlockReleaseReadinessData.WAVES.length} waves`),
               ),
               progress(h, {
                 value: rolloutPct,

@@ -1,25 +1,12 @@
-import {
-  MEDIA_TOTAL_SECONDS,
-  MEDIA_TRACKS,
-  fmtClock,
-  mediaTrackAt,
-  spokenClock,
-} from '@repo/design-system/ui/block-media-player-data';
+import * as BlockMediaPlayerData from '@repo/design-system/ui/block-media-player-data';
 import type { BlockMediaPlayerOptions } from '@repo/design-system/ui/block-media-player-options';
-import {
-  BlockMediaPlayerMessage as Message,
-  blockMediaPlayerSpec,
-  blockMediaPlayerState,
-} from '@repo/design-system/ui/block-media-player-state';
+import * as BlockMediaPlayerState from '@repo/design-system/ui/block-media-player-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { mediaPlayerKeys } from '@repo/design-system/ui/web/internal/block-media-player-mount';
-import {
-  mediaCoverSvg,
-  mediaKeyHint,
-} from '@repo/design-system/ui/web/internal/block-media-player-parts';
+import * as BlockMediaPlayerParts from '@repo/design-system/ui/web/internal/block-media-player-parts';
 import { blockMediaPlayerWeb as web } from '@repo/design-system/ui/web/internal/block-media-player.stylex';
 import { slider } from '@repo/design-system/ui/web/slider';
 import * as stylex from '@stylexjs/stylex';
@@ -29,10 +16,10 @@ import { Pause, Play, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockMediaPlayerSpec).make({
-  ...blockMediaPlayerState,
+const Control = Html.component(BlockMediaPlayerState.blockMediaPlayerSpec).make({
+  ...BlockMediaPlayerState.blockMediaPlayerState,
   view: (h, model) => {
-    const track = mediaTrackAt(model.track);
+    const track = BlockMediaPlayerData.mediaTrackAt(model.track);
     const second = Math.min(track.seconds, Math.floor(model.position));
     const shown = model.muted ? 0 : model.volume;
 
@@ -56,7 +43,7 @@ const Control = Html.component(blockMediaPlayerSpec).make({
           ),
         h.div.class(css(web.bodyGrid)).children(
           h.div.class(css(web.playerPane)).children(
-            h.div.class(css(web.coverBox)).children(mediaCoverSvg(h, track)),
+            h.div.class(css(web.coverBox)).children(BlockMediaPlayerParts.mediaCoverSvg(h, track)),
             h.div
               .class(css(web.trackTitleWrap))
               .children(
@@ -74,31 +61,32 @@ const Control = Html.component(blockMediaPlayerSpec).make({
                 min: 0,
                 max: track.seconds,
                 step: 1,
-                onValueChange: (v) => Message.Seeked({ to: v[0] ?? 0 }),
+                onValueChange: (v) =>
+                  BlockMediaPlayerState.BlockMediaPlayerMessage.Seeked({ to: v[0] ?? 0 }),
                 attrs: {
                   'aria-label': 'Seek',
-                  'aria-valuetext': `${spokenClock(second)} of ${spokenClock(track.seconds)}`,
+                  'aria-valuetext': `${BlockMediaPlayerData.spokenClock(second)} of ${BlockMediaPlayerData.spokenClock(track.seconds)}`,
                 },
               }),
               h.span
                 .attr('aria-hidden', 'true')
                 .class(css(web.clockRow))
                 .children(
-                  h.span.children(fmtClock(second)),
-                  h.span.children(fmtClock(track.seconds)),
+                  h.span.children(BlockMediaPlayerData.fmtClock(second)),
+                  h.span.children(BlockMediaPlayerData.fmtClock(track.seconds)),
                 ),
             ),
             h.div.class(css(web.transportRow)).children(
               button(h, {
                 variant: 'ghost',
                 size: 'icon',
-                onPress: Message.Skipped({ by: -1 }),
+                onPress: BlockMediaPlayerState.BlockMediaPlayerMessage.Skipped({ by: -1 }),
               })
                 .attr('aria-label', 'Previous track')
                 .children(icon(h, { icon: SkipBack, size: 18 })),
               button(h, {
                 size: 'icon',
-                onPress: Message.Toggled(),
+                onPress: BlockMediaPlayerState.BlockMediaPlayerMessage.Toggled(),
                 className: css(web.playBtn),
               })
                 .attr('aria-label', model.playing ? 'Pause' : 'Play')
@@ -106,7 +94,7 @@ const Control = Html.component(blockMediaPlayerSpec).make({
               button(h, {
                 variant: 'ghost',
                 size: 'icon',
-                onPress: Message.Skipped({ by: 1 }),
+                onPress: BlockMediaPlayerState.BlockMediaPlayerMessage.Skipped({ by: 1 }),
               })
                 .attr('aria-label', 'Next track')
                 .children(icon(h, { icon: SkipForward, size: 18 })),
@@ -115,9 +103,9 @@ const Control = Html.component(blockMediaPlayerSpec).make({
               .attr('aria-label', 'Keyboard shortcuts')
               .class(css(web.hintsList))
               .children(
-                mediaKeyHint(h, ['Space'], 'Play or pause'),
-                mediaKeyHint(h, ['J', 'L'], 'Back or ahead 10 s'),
-                mediaKeyHint(h, ['P', 'N'], 'Previous or next'),
+                BlockMediaPlayerParts.mediaKeyHint(h, ['Space'], 'Play or pause'),
+                BlockMediaPlayerParts.mediaKeyHint(h, ['J', 'L'], 'Back or ahead 10 s'),
+                BlockMediaPlayerParts.mediaKeyHint(h, ['P', 'N'], 'Previous or next'),
               ),
           ),
           h.div.class(css(web.playlistPane)).children(
@@ -126,7 +114,9 @@ const Control = Html.component(blockMediaPlayerSpec).make({
                 h.h3.class(css(web.playlistTitle)).children('Playlist'),
                 h.p
                   .class(css(web.playlistMeta))
-                  .children(`${MEDIA_TRACKS.length} tracks, ${fmtClock(MEDIA_TOTAL_SECONDS)}`),
+                  .children(
+                    `${BlockMediaPlayerData.MEDIA_TRACKS.length} tracks, ${BlockMediaPlayerData.fmtClock(BlockMediaPlayerData.MEDIA_TOTAL_SECONDS)}`,
+                  ),
               ),
               h.div
                 .attr('data-volume', '')
@@ -135,7 +125,7 @@ const Control = Html.component(blockMediaPlayerSpec).make({
                   button(h, {
                     variant: 'ghost',
                     size: 'icon-sm',
-                    onPress: Message.Muted(),
+                    onPress: BlockMediaPlayerState.BlockMediaPlayerMessage.Muted(),
                   })
                     .attr('aria-label', model.muted ? 'Unmute' : 'Mute')
                     .attr('aria-pressed', model.muted ? 'true' : 'false')
@@ -149,7 +139,8 @@ const Control = Html.component(blockMediaPlayerSpec).make({
                       min: 0,
                       max: 100,
                       step: 1,
-                      onValueChange: (v) => Message.Volumed({ value: v[0] ?? 0 }),
+                      onValueChange: (v) =>
+                        BlockMediaPlayerState.BlockMediaPlayerMessage.Volumed({ value: v[0] ?? 0 }),
                       attrs: {
                         'aria-label': 'Volume',
                         'aria-valuetext': `${Math.round(shown)}%`,
@@ -162,7 +153,7 @@ const Control = Html.component(blockMediaPlayerSpec).make({
               .attr('aria-label', 'Tracks')
               .class(css(web.trackList))
               .children(
-                MEDIA_TRACKS.map((t, i) => {
+                BlockMediaPlayerData.MEDIA_TRACKS.map((t, i) => {
                   const active = i === model.track;
                   const barHeights = model.playing ? ['80%', '50%', '95%'] : ['30%', '30%', '30%'];
                   let trackStatus = '';
@@ -181,13 +172,13 @@ const Control = Html.component(blockMediaPlayerSpec).make({
                         : '',
                       button(h, {
                         variant: 'ghost',
-                        onPress: Message.Picked({ index: i }),
+                        onPress: BlockMediaPlayerState.BlockMediaPlayerMessage.Picked({ index: i }),
                         className: css(web.trackBtn),
                       })
                         .attr('aria-current', active ? 'true' : undefined)
                         .attr(
                           'aria-label',
-                          `${t.title}, ${t.album}, ${spokenClock(t.seconds)}${trackStatus}`,
+                          `${t.title}, ${t.album}, ${BlockMediaPlayerData.spokenClock(t.seconds)}${trackStatus}`,
                         )
                         .children(
                           h.span.class(css(web.trackGrid)).children(
@@ -222,7 +213,9 @@ const Control = Html.component(blockMediaPlayerSpec).make({
                                   .class(css(web.trackRowAlbum, blockChromeWeb.truncate))
                                   .children(t.album),
                               ),
-                            h.span.class(css(web.trackDur)).children(fmtClock(t.seconds)),
+                            h.span
+                              .class(css(web.trackDur))
+                              .children(BlockMediaPlayerData.fmtClock(t.seconds)),
                           ),
                         ),
                     );

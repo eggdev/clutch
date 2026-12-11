@@ -1,5 +1,5 @@
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { toolChip, toolChips } from '@repo/design-system/ui/native/tool-chips';
+import * as ToolChips from '@repo/design-system/ui/native/tool-chips';
 import { webSearch } from '@repo/design-system/ui/native/web-search';
 import type { ToolRow } from '@repo/design-system/ui/tool-chips-options';
 
@@ -24,8 +24,8 @@ export function galleryToolSearch<M>(h: ThemedH<M>) {
   return {
     'tool-chips': () =>
       h.view.style({ width: 360, maxWidth: '100%', gap: 24 }).children(
-        toolChips(h, { key: 'default', autoplay: false }),
-        toolChips(h, {
+        ToolChips.toolChips(h, { key: 'default', autoplay: false }),
+        ToolChips.toolChips(h, {
           key: 'custom',
           summary: '2 tool calls',
           rows: customRows,
@@ -34,10 +34,10 @@ export function galleryToolSearch<M>(h: ThemedH<M>) {
         h.view
           .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 })
           .children(
-            toolChip(h, { label: 'search_docs', meta: '120ms', status: 'done' }),
-            toolChip(h, { label: 'edit_file', kind: 'edit', status: 'running' }),
-            toolChip(h, { label: 'read_file', kind: 'read', status: 'failed' }),
-            toolChip(h, { label: 'run_tests' }),
+            ToolChips.toolChip(h, { label: 'search_docs', meta: '120ms', status: 'done' }),
+            ToolChips.toolChip(h, { label: 'edit_file', kind: 'edit', status: 'running' }),
+            ToolChips.toolChip(h, { label: 'read_file', kind: 'read', status: 'failed' }),
+            ToolChips.toolChip(h, { label: 'run_tests' }),
           ),
       ),
     'web-search': () =>

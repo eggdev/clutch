@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 
 import * as membership from '@repo/access/repo/membership';
 import * as space from '@repo/access/repo/space';
-import { AccessTest } from '@repo/access/testing/access';
+import * as Access from '@repo/access/testing/access';
 import { Database } from '@repo/sync/service/database';
 import { skipWrites } from '@repo/sync/testing/skip-writes';
 import { Effect } from 'effect';
@@ -73,7 +73,7 @@ test('a new space and a new membership return the rows that the database holds',
         yield* membership.findMembership(db, 'org-a', 'design', 'u'),
       ];
       return { written, stored };
-    }).pipe(Effect.provide(AccessTest())),
+    }).pipe(Effect.provide(Access.AccessTest())),
   );
   const [storedSpace, storedMembership] = result.stored;
   if (!storedSpace || !storedMembership) {
@@ -93,7 +93,7 @@ test('a space or a membership that the database does not store fails, and never 
         yield* space.insertSpace(db, design).pipe(Effect.flip),
         yield* membership.insertMembership(db, joined).pipe(Effect.flip),
       ];
-    }).pipe(Effect.provide(AccessTest())),
+    }).pipe(Effect.provide(Access.AccessTest())),
   );
   expect(failures).toMatchObject([
     { _tag: 'RowNotStored', table: 'spaces' },

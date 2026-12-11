@@ -1,5 +1,5 @@
-import { membershipRecord } from '@repo/access/contract/access';
-import { clientQuery, recordIds } from '@repo/sync/ui/client';
+import * as Access from '@repo/access/contract/access';
+import * as Client from '@repo/sync/ui/client';
 import type { ClientSync } from '@repo/sync/ui/client';
 import { Schema } from 'effect';
 import type { Layer } from 'effect';
@@ -11,8 +11,8 @@ export class MembershipIds extends Query.StreamService<MembershipIds>()('access/
   idleTimeToLive: '0 seconds',
 }) {
   static readonly layer: Layer.Layer<MembershipIds, never, ClientSync> = this.toLayer(
-    clientQuery(({ spaceId }: { spaceId: string }) =>
-      recordIds(membershipRecord, undefined, { field: 'spaceId', equals: spaceId }),
+    Client.clientQuery(({ spaceId }: { spaceId: string }) =>
+      Client.recordIds(Access.membershipRecord, undefined, { field: 'spaceId', equals: spaceId }),
     ),
   );
 }

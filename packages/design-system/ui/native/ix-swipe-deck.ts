@@ -1,25 +1,18 @@
 import { LayoutAnimation, Pan, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxSwipeDeckOptions } from '@repo/design-system/ui/ix-swipe-deck-options';
-import {
-  initialIxSwipeDeckModel,
-  ixSwipeDeckEvents,
-  ixSwipeDeckMessage,
-  ixSwipeDeckScene,
-  ixSwipeDeckSpec,
-  resolveIxSwipeRelease,
-} from '@repo/design-system/ui/ix-swipe-deck-state';
+import * as IxSwipeDeckState from '@repo/design-system/ui/ix-swipe-deck-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { ixSwipeDeck as ixSwipeDeckStyles } from '@repo/design-system/ui/native/styles/ix-swipe-deck';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, RotateCcw, X } from 'lucide';
 
 const IxSwipeDeckControl = Native.component({
-  ...ixSwipeDeckSpec,
-  reads: nativeThemeReads,
+  ...IxSwipeDeckState.ixSwipeDeckSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
-  init: () => initialIxSwipeDeckModel(),
+  init: () => IxSwipeDeckState.initialIxSwipeDeckModel(),
   update: {
     Decide: ($, { choice }) => {
       const total = Math.max(0, Math.floor($.props.count));
@@ -31,7 +24,7 @@ const IxSwipeDeckControl = Native.component({
         decisions: [...$.model.decisions, choice],
         dragX: 0,
         dragging: false,
-      }).emit(ixSwipeDeckEvents.Decided({ index: at, choice }));
+      }).emit(IxSwipeDeckState.ixSwipeDeckEvents.Decided({ index: at, choice }));
       return $.reads.theme.reducedMotion ? next : next.viewTransition([LayoutAnimation.spring]);
     },
     Undo: ($) => {
@@ -43,7 +36,7 @@ const IxSwipeDeckControl = Native.component({
         decisions: $.model.decisions.slice(0, nextIndex),
         dragX: 0,
         dragging: false,
-      }).emit(ixSwipeDeckEvents.Undone({ index: nextIndex }));
+      }).emit(IxSwipeDeckState.ixSwipeDeckEvents.Undone({ index: nextIndex }));
       return $.reads.theme.reducedMotion ? next : next.viewTransition([LayoutAnimation.spring]);
     },
     Reset: ($) => {
@@ -54,12 +47,12 @@ const IxSwipeDeckControl = Native.component({
         decisions: [],
         dragX: 0,
         dragging: false,
-      }).emit(ixSwipeDeckEvents.Reset());
+      }).emit(IxSwipeDeckState.ixSwipeDeckEvents.Reset());
       return $.reads.theme.reducedMotion ? next : next.viewTransition([LayoutAnimation.spring]);
     },
     DragMoved: ($, { dx }) => $.evolve({ dragX: dx, dragging: true }),
     DragReleased: ($, { dx, vx }) => {
-      const choice = resolveIxSwipeRelease($.props, dx, vx);
+      const choice = IxSwipeDeckState.resolveIxSwipeRelease($.props, dx, vx);
       if (choice === undefined) {
         return $.evolve({ dragX: 0, dragging: false });
       }
@@ -72,14 +65,14 @@ const IxSwipeDeckControl = Native.component({
         decisions: [...$.model.decisions, choice],
         dragX: 0,
         dragging: false,
-      }).emit(ixSwipeDeckEvents.Decided({ index: at, choice }));
+      }).emit(IxSwipeDeckState.ixSwipeDeckEvents.Decided({ index: at, choice }));
       return $.reads.theme.reducedMotion ? next : next.viewTransition([LayoutAnimation.spring]);
     },
     Clear: ($) =>
       $.model.dragX === 0 && !$.model.dragging ? $.model : $.evolve({ dragX: 0, dragging: false }),
   },
   parts: (p, model) => {
-    const scene = ixSwipeDeckScene(p.props, model);
+    const scene = IxSwipeDeckState.ixSwipeDeckScene(p.props, model);
     return {
       scene,
       card: p.part('view', (view, active: boolean) =>
@@ -88,16 +81,22 @@ const IxSwipeDeckControl = Native.component({
               { view },
               {
                 props: { axis: 'x', threshold: 5, capture: false },
-                onMove: (g) => ixSwipeDeckMessage.DragMoved({ dx: g.dx }),
-                onEnd: (g) => ixSwipeDeckMessage.DragReleased({ dx: g.dx, vx: g.vx }),
-                onCancel: () => ixSwipeDeckMessage.Clear(),
+                onMove: (g) => IxSwipeDeckState.ixSwipeDeckMessage.DragMoved({ dx: g.dx }),
+                onEnd: (g) =>
+                  IxSwipeDeckState.ixSwipeDeckMessage.DragReleased({ dx: g.dx, vx: g.vx }),
+                onCancel: () => IxSwipeDeckState.ixSwipeDeckMessage.Clear(),
               },
             )
           : view,
       ),
       action: p.part(
         'view',
-        (view, message: typeof ixSwipeDeckMessage.Type, enabled: boolean, label: string) =>
+        (
+          view,
+          message: typeof IxSwipeDeckState.ixSwipeDeckMessage.Type,
+          enabled: boolean,
+          label: string,
+        ) =>
           Pressable(
             { view },
             {
@@ -213,7 +212,7 @@ export function ixSwipeDeck<M, T>(
           h.view.style(styles.footer.view).children(
             action(
               h.view.key('skip'),
-              ixSwipeDeckMessage.Decide({ choice: 'left' }),
+              IxSwipeDeckState.ixSwipeDeckMessage.Decide({ choice: 'left' }),
               !scene.done,
               leftLabel,
             )
@@ -229,7 +228,12 @@ export function ixSwipeDeck<M, T>(
               h.text
                 .style({ ...styles.counter.text, fontVariant: ['tabular-nums'] })
                 .children(`${scene.remaining} left`),
-              action(h.view.key('undo'), ixSwipeDeckMessage.Undo(), scene.canUndo, undoLabel)
+              action(
+                h.view.key('undo'),
+                IxSwipeDeckState.ixSwipeDeckMessage.Undo(),
+                scene.canUndo,
+                undoLabel,
+              )
                 .style({
                   ...styles.subtleButton.view,
                   ...(!scene.canUndo && styles.subtleButtonDisabled.view),
@@ -238,7 +242,12 @@ export function ixSwipeDeck<M, T>(
                   icon(h, { icon: RotateCcw, size: 12, color: h.reads.theme.fg }),
                   h.text.style(styles.subtleButton.text).children(undoLabel),
                 ),
-              action(h.view.key('reset'), ixSwipeDeckMessage.Reset(), scene.canReset, resetLabel)
+              action(
+                h.view.key('reset'),
+                IxSwipeDeckState.ixSwipeDeckMessage.Reset(),
+                scene.canReset,
+                resetLabel,
+              )
                 .style({
                   ...styles.subtleButton.view,
                   ...(!scene.canReset && styles.subtleButtonDisabled.view),
@@ -247,7 +256,7 @@ export function ixSwipeDeck<M, T>(
             ),
             action(
               h.view.key('keep'),
-              ixSwipeDeckMessage.Decide({ choice: 'right' }),
+              IxSwipeDeckState.ixSwipeDeckMessage.Decide({ choice: 'right' }),
               !scene.done,
               rightLabel,
             )

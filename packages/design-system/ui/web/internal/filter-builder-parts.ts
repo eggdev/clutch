@@ -1,4 +1,4 @@
-import { filterBuilderMessage as Message } from '@repo/design-system/ui/filter-builder-options';
+import * as FilterBuilderOptions from '@repo/design-system/ui/filter-builder-options';
 import type {
   FilterBuilderMessage,
   FilterTone,
@@ -61,7 +61,7 @@ const row = (h: Html.H<FilterBuilderMessage>, item: FilterPickItem) =>
  * take Tab, Enter and Space as buttons do.
  */
 const close = ({ key }: { readonly key: string }) =>
-  key === 'Escape' ? Message.Dismissed() : undefined;
+  key === 'Escape' ? FilterBuilderOptions.filterBuilderMessage.Dismissed() : undefined;
 
 export function renderPicker(h: Html.H<FilterBuilderMessage>, picker: FilterPicker, query: string) {
   const panel = h.div
@@ -75,10 +75,10 @@ export function renderPicker(h: Html.H<FilterBuilderMessage>, picker: FilterPick
         .attrs({ type: 'text', 'aria-label': picker.label, placeholder: picker.typeValue })
         .class(css(styles.textInput, web.field))
         .on('input', ({ value }: { readonly value: string }) =>
-          Message.TypedValue({ uid: picker.uid, text: value }),
+          FilterBuilderOptions.filterBuilderMessage.TypedValue({ uid: picker.uid, text: value }),
         )
         .on('keydown', ({ key }: { readonly key: string }) =>
-          key === 'Enter' ? Message.Dismissed() : undefined,
+          key === 'Enter' ? FilterBuilderOptions.filterBuilderMessage.Dismissed() : undefined,
         ),
     );
   }
@@ -97,7 +97,9 @@ export function renderPicker(h: Html.H<FilterBuilderMessage>, picker: FilterPick
             'data-filter-search': '',
           })
           .class(css(styles.searchInput, web.field))
-          .on('input', ({ value }: { readonly value: string }) => Message.Searched({ value }))
+          .on('input', ({ value }: { readonly value: string }) =>
+            FilterBuilderOptions.filterBuilderMessage.Searched({ value }),
+          )
           .on('keydown', ({ key }: { readonly key: string }) =>
             key === 'Enter' ? first?.message : undefined,
           ),

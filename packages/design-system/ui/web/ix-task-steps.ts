@@ -2,14 +2,7 @@ import type {
   IxTaskStepsOptions,
   IxTaskStepStatus,
 } from '@repo/design-system/ui/ix-task-steps-options';
-import {
-  deriveIxTaskSteps,
-  ixTaskStepsEvents,
-  ixTaskStepsMessage,
-  ixTaskStepsProps,
-  ixTaskStepsSpec,
-  ixTaskStepsSubscriptions,
-} from '@repo/design-system/ui/ix-task-steps-state';
+import * as IxTaskStepsState from '@repo/design-system/ui/ix-task-steps-state';
 import { ixTaskSteps as ixTaskStepsStyles } from '@repo/design-system/ui/styles/ix-task-steps';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixProgressWeb } from '@repo/design-system/ui/web/internal/ix-progress.stylex';
@@ -49,20 +42,25 @@ function statusCell<M>(h: Html.H<M>, status: IxTaskStepStatus) {
     .children(h.span.class(stylex.props(ixTaskStepsStyles.dot).className));
 }
 
-const IxTaskStepsControl = Html.component(ixTaskStepsSpec).make({
+const IxTaskStepsControl = Html.component(IxTaskStepsState.ixTaskStepsSpec).make({
   init: () => ({ spoken: '' }),
   update: {
     Spoke: ($, { sentence }) =>
       $.model.spoken === sentence ? $.model : $.evolve({ spoken: sentence }),
-    Toggled: ($, { id, index }) => $.emit(ixTaskStepsEvents.StepToggled({ id, index })),
+    Toggled: ($, { id, index }) =>
+      $.emit(IxTaskStepsState.ixTaskStepsEvents.StepToggled({ id, index })),
   },
   subscriptions: ({ model, props }) => {
-    const { sentence } = deriveIxTaskSteps(props);
-    return ixTaskStepsSubscriptions(model, sentence);
+    const { sentence } = IxTaskStepsState.deriveIxTaskSteps(props);
+    return IxTaskStepsState.ixTaskStepsSubscriptions(model, sentence);
   },
   view: (h, model) => {
     const { steps, current, failed, interactive, label, className } = h.props;
-    const { rows, complete, terminalText } = deriveIxTaskSteps({ steps, current, failed });
+    const { rows, complete, terminalText } = IxTaskStepsState.deriveIxTaskSteps({
+      steps,
+      current,
+      failed,
+    });
 
     return h.div.class(stylex.props(ixTaskStepsStyles.root).className, className).children(
       h.ol
@@ -114,7 +112,7 @@ const IxTaskStepsControl = Html.component(ixTaskStepsSpec).make({
                       'aria-pressed': row.status === 'done' ? 'true' : 'false',
                     })
                     .class(stylex.props(ixProgressWeb.stepButton).className)
-                    .on('click', ixTaskStepsMessage.Toggled({ id: row.id, index }))
+                    .on('click', IxTaskStepsState.ixTaskStepsMessage.Toggled({ id: row.id, index }))
                     .children(
                       statusCell(h, row.status),
                       labelNode,
@@ -150,7 +148,7 @@ const IxTaskStepsControl = Html.component(ixTaskStepsSpec).make({
 export function ixTaskSteps<M>(h: Html.H<M>, options: IxTaskStepsOptions<M>) {
   return IxTaskStepsControl(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: ixTaskStepsProps(options),
+    props: IxTaskStepsState.ixTaskStepsProps(options),
     onEmit: {
       StepToggled: ({ id, index }) => options.onToggleStep?.(id, index),
     },

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { blankFences } from '@tools/docs-files';
+import * as DocsFiles from '@tools/docs-files';
 import { Option } from 'effect';
 import { parse } from 'yaml';
 
@@ -40,7 +40,7 @@ export function ruleOf(list: FilesList, file: string): Rule | 'excluded' | 'none
 /** The repo paths that a managed file names, with the line of each: Markdown link targets, and `docs/` paths in text. */
 export function referencesOf(file: string, content: string): { line: number; target: string }[] {
   const references: { line: number; target: string }[] = [];
-  const lines = blankFences(content).split('\n');
+  const lines = DocsFiles.blankFences(content).split('\n');
   for (const [index, text] of lines.entries()) {
     if (file.endsWith('.md')) {
       for (const match of text.matchAll(/!?\[[^\]]*\]\(([^)\s]+)\)/gu)) {

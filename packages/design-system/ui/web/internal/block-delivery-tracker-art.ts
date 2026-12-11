@@ -1,4 +1,4 @@
-import { SUPPLY_PALETTES } from '@repo/design-system/ui/block-delivery-tracker-data';
+import * as BlockDeliveryTrackerData from '@repo/design-system/ui/block-delivery-tracker-data';
 import type { SupplyKind, SupplyPalette } from '@repo/design-system/ui/block-delivery-tracker-data';
 import { Effect, Schema } from 'effect';
 import { Component, Mount } from 'effect/ui';
@@ -78,7 +78,7 @@ function paintSupply(palette: SupplyPalette, fill: 'C' | 'L' | 'white'): string 
 }
 
 export function supplyArt<M>(h: Html.H<M>, kind: SupplyKind) {
-  const palette = SUPPLY_PALETTES[kind];
+  const palette = BlockDeliveryTrackerData.SUPPLY_PALETTES[kind];
   const parts = SUPPLY_PARTS[kind];
   return h.svg
     .attrs({

@@ -3,7 +3,7 @@ import { button } from '@repo/design-system/ui/native/button';
 import { ixHideOnScroll } from '@repo/design-system/ui/native/ix-hide-on-scroll';
 import { ixScrollSpy } from '@repo/design-system/ui/native/ix-scroll-spy';
 import { ixStickyHeader } from '@repo/design-system/ui/native/ix-sticky-header';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -35,7 +35,7 @@ const SpyDemoMessage = UiSchema.TaggedEnum({
 
 const NativeScrollSpyDemo = Native.component({
   name: 'NativeGalleryIxScrollSpyDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ active: Schema.String }),
   message: SpyDemoMessage,
 }).make({

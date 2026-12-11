@@ -1,6 +1,6 @@
 import { expect } from 'bun:test';
 
-import { judge } from '@tools/github/auto-merge';
+import * as AutoMerge from '@tools/github/auto-merge';
 import type { Config, Facts } from '@tools/github/auto-merge-rules';
 import type { Result, Run } from '@tools/github/stack';
 
@@ -99,7 +99,7 @@ export const comments = (calls: string[]) =>
 
 export async function decide(gh: ReturnType<typeof fake>, config: Config) {
   const lines: string[] = [];
-  const merged = await judge(gh.run, target, config, (line) => lines.push(line));
+  const merged = await AutoMerge.judge(gh.run, target, config, (line) => lines.push(line));
   expect(merged).toBe(merges(gh.calls).length > 0);
   return lines;
 }

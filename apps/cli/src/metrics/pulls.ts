@@ -1,5 +1,5 @@
-import { changedLines, sizeLabel } from '@/labels/compute';
-import { percentile } from '@/metrics/compute';
+import * as Compute from '@/labels/compute';
+import * as MetricsCompute from '@/metrics/compute';
 
 /** What the delivery metrics read about one merged pull request, next to `MergedPull`. */
 export type PullShape = {
@@ -71,19 +71,23 @@ export function byStep(pulls: PullShape[]) {
  * project's `pr_size.exclude`.
  */
 export function prSize(pulls: PullShape[], exclude: string[]) {
-  const lines = pulls.map((pull) => changedLines(pull.numstat, exclude));
-  const labels: globalThis.Record<ReturnType<typeof sizeLabel>['name'], number> = {
+  const lines = pulls.map((pull) => Compute.changedLines(pull.numstat, exclude));
+  const labels: globalThis.Record<ReturnType<typeof Compute.sizeLabel>['name'], number> = {
     'size/S': 0,
     'size/M': 0,
     'size/L': 0,
     'size/XL': 0,
   };
   for (const count of lines) {
-    const { name } = sizeLabel(count);
+    const { name } = Compute.sizeLabel(count);
     labels[name] += 1;
   }
   return {
-    lines: { p50: percentile(lines, 50), p90: percentile(lines, 90), count: lines.length },
+    lines: {
+      p50: MetricsCompute.percentile(lines, 50),
+      p90: MetricsCompute.percentile(lines, 90),
+      count: lines.length,
+    },
     labels,
   };
 }

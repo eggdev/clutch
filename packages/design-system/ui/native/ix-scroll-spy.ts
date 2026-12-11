@@ -1,20 +1,14 @@
 import { LayoutAnimation, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxScrollSpyOptions } from '@repo/design-system/ui/ix-scroll-spy-options';
-import {
-  currentIxScrollSpyActiveId,
-  findIxScrollSpyLabel,
-  ixScrollSpyEvents,
-  ixScrollSpyMessage,
-  ixScrollSpySpec,
-} from '@repo/design-system/ui/ix-scroll-spy-state';
+import * as IxScrollSpyState from '@repo/design-system/ui/ix-scroll-spy-state';
 import { ixScrollSpy as ixScrollSpyStyles } from '@repo/design-system/ui/native/styles/ix-scroll-spy';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const IxScrollSpyControl = Native.component({
-  ...ixScrollSpySpec,
-  reads: nativeThemeReads,
+  ...IxScrollSpyState.ixScrollSpySpec,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: ($) => ({
     activeId: $.props.activeId ?? $.props.sections[0]?.id ?? '',
@@ -23,50 +17,54 @@ const IxScrollSpyControl = Native.component({
   }),
   update: {
     Started: ($) => {
-      const activeId = currentIxScrollSpyActiveId($.props, $.model);
-      return activeId === '' ? $.model : $.emit(ixScrollSpyEvents.Changed({ id: activeId }));
+      const activeId = IxScrollSpyState.currentIxScrollSpyActiveId($.props, $.model);
+      return activeId === ''
+        ? $.model
+        : $.emit(IxScrollSpyState.ixScrollSpyEvents.Changed({ id: activeId }));
     },
     Selected: ($, { id }) => {
-      const current = currentIxScrollSpyActiveId($.props, $.model);
+      const current = IxScrollSpyState.currentIxScrollSpyActiveId($.props, $.model);
       if (id === current) {
         return $.model;
       }
-      const label = findIxScrollSpyLabel($.props.sections, id);
+      const label = IxScrollSpyState.findIxScrollSpyLabel($.props.sections, id);
       const next =
         $.props.activeId === undefined
           ? $.evolve({ activeId: id, announce: label, seq: (n: number) => n + 1 })
           : $.evolve({ announce: label, seq: (n: number) => n + 1 });
-      const step = next.emit(ixScrollSpyEvents.Changed({ id }));
+      const step = next.emit(IxScrollSpyState.ixScrollSpyEvents.Changed({ id }));
       return $.reads.theme.reducedMotion ? step : step.viewTransition([LayoutAnimation.spring]);
     },
     Active: ($, { id }) => {
-      const current = currentIxScrollSpyActiveId($.props, $.model);
+      const current = IxScrollSpyState.currentIxScrollSpyActiveId($.props, $.model);
       if (id === current) {
         return $.model;
       }
-      const label = findIxScrollSpyLabel($.props.sections, id);
+      const label = IxScrollSpyState.findIxScrollSpyLabel($.props.sections, id);
       const next =
         $.props.activeId === undefined
           ? $.evolve({ activeId: id, announce: label, seq: (n: number) => n + 1 })
           : $.evolve({ announce: label, seq: (n: number) => n + 1 });
-      const step = next.emit(ixScrollSpyEvents.Changed({ id }));
+      const step = next.emit(IxScrollSpyState.ixScrollSpyEvents.Changed({ id }));
       return $.reads.theme.reducedMotion ? step : step.viewTransition([LayoutAnimation.spring]);
     },
     Announced: ($, { token }) => {
       if (token !== String($.model.seq)) {
         return $.model;
       }
-      const activeId = currentIxScrollSpyActiveId($.props, $.model);
-      return $.evolve({ announce: findIxScrollSpyLabel($.props.sections, activeId) });
+      const activeId = IxScrollSpyState.currentIxScrollSpyActiveId($.props, $.model);
+      return $.evolve({
+        announce: IxScrollSpyState.findIxScrollSpyLabel($.props.sections, activeId),
+      });
     },
   },
   parts: (p, model) => {
-    const activeId = currentIxScrollSpyActiveId(p.props, model);
+    const activeId = IxScrollSpyState.currentIxScrollSpyActiveId(p.props, model);
     return {
       activeId,
       announce: model.announce,
       item: p.part('view', (view, id: string, label: string, selected: boolean) =>
-        Pressable({ view }, { onPress: ixScrollSpyMessage.Selected({ id }) })
+        Pressable({ view }, { onPress: IxScrollSpyState.ixScrollSpyMessage.Selected({ id }) })
           .prop('accessible', true)
           .prop('accessibilityRole', 'tab')
           .prop('accessibilityLabel', label)

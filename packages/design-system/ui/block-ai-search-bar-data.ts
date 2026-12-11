@@ -1,4 +1,4 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 
 export type Kind = 'Patients' | 'Bookings' | 'Help articles';
 
@@ -16,16 +16,16 @@ export const blue = { fill: 'oklch(62.3% 0.214 259.815)', ink: 'oklch(80.9% 0.10
 export const BADGE: Readonly<
   globalThis.Record<Kind, { readonly label: string; readonly wash: string; readonly ink: string }>
 > = {
-  Patients: { label: 'Patient', wash: withAlpha(blue.fill, 0.2), ink: blue.ink },
+  Patients: { label: 'Patient', wash: BlockColors.withAlpha(blue.fill, 0.2), ink: blue.ink },
   Bookings: {
     label: 'Booking',
-    wash: withAlpha(hueColors.green.fill, 0.2),
-    ink: hueColors.green.ink,
+    wash: BlockColors.withAlpha(BlockColors.hueColors.green.fill, 0.2),
+    ink: BlockColors.hueColors.green.ink,
   },
   'Help articles': {
     label: 'Guide',
-    wash: withAlpha(hueColors.amber.fill, 0.2),
-    ink: hueColors.amber.ink,
+    wash: BlockColors.withAlpha(BlockColors.hueColors.amber.fill, 0.2),
+    ink: BlockColors.hueColors.amber.ink,
   },
 };
 export const KINDS: ReadonlyArray<Kind> = ['Patients', 'Bookings', 'Help articles'];

@@ -1,6 +1,6 @@
-import { EVAL_CATEGORIES, EVAL_HISTORY } from '@repo/design-system/ui/block-eval-suite-data';
+import * as BlockEvalSuiteData from '@repo/design-system/ui/block-eval-suite-data';
 import type { EvalCase } from '@repo/design-system/ui/block-eval-suite-data';
-import { BlockEvalSuiteMessage as Message } from '@repo/design-system/ui/block-eval-suite-state';
+import * as BlockEvalSuiteState from '@repo/design-system/ui/block-eval-suite-state';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockEvalSuiteWeb as web } from '@repo/design-system/ui/web/internal/block-eval-suite.stylex';
@@ -14,7 +14,7 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 export function evalSparkSvg<M>(h: Html.H<M>, sparkValues: ReadonlyArray<number>) {
   const W = 357;
   const Hh = 46;
-  const baseline = EVAL_HISTORY.at(-1) ?? 90.6;
+  const baseline = BlockEvalSuiteData.EVAL_HISTORY.at(-1) ?? 90.6;
   const lo = Math.min(...sparkValues, baseline) - 0.3;
   const hi = Math.max(...sparkValues, baseline) + 0.1;
   const y = (v: number) => 3 + (1 - (v - lo) / (hi - lo)) * (Hh - 8);
@@ -60,7 +60,7 @@ export function evalSparkSvg<M>(h: Html.H<M>, sparkValues: ReadonlyArray<number>
 }
 
 export function evalChangeRowWeb(
-  h: Html.H<typeof Message.Type>,
+  h: Html.H<typeof BlockEvalSuiteState.BlockEvalSuiteMessage.Type>,
   x: { readonly c: EvalCase; readonly kind: 'worse' | 'fixed' },
   i: number,
   open: boolean,
@@ -68,7 +68,7 @@ export function evalChangeRowWeb(
   base: string,
 ) {
   const worseOne = x.kind === 'worse';
-  const catName = EVAL_CATEGORIES[x.c.cat]?.name ?? '';
+  const catName = BlockEvalSuiteData.EVAL_CATEGORIES[x.c.cat]?.name ?? '';
   return h.li
     .key(`change-${x.c.id}`)
     .class(css(web.changeItem, i === 0 && web.changeItemFirst))
@@ -76,7 +76,7 @@ export function evalChangeRowWeb(
       h.button
         .attrs({ type: 'button', 'aria-expanded': open ? 'true' : 'false' })
         .class(css(web.changeBtn))
-        .on('click', Message.Open({ id: x.c.id }))
+        .on('click', BlockEvalSuiteState.BlockEvalSuiteMessage.Open({ id: x.c.id }))
         .children(
           h.span
             .class(css(web.changeKind))

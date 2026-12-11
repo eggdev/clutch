@@ -1,4 +1,4 @@
-import { hueColors } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import { Bell, CreditCard, ShieldCheck, User } from 'lucide';
 
 export type SettingsValues = Readonly<globalThis.Record<string, string>>;
@@ -63,11 +63,11 @@ export const SECURITY_ROWS = [
 ] as const;
 
 export const PHOTO_HUES = [
-  hueColors.sky.fill,
-  hueColors.green.fill,
-  hueColors.orange.fill,
-  hueColors.violet.fill,
-  hueColors.pink.fill,
+  BlockColors.hueColors.sky.fill,
+  BlockColors.hueColors.green.fill,
+  BlockColors.hueColors.orange.fill,
+  BlockColors.hueColors.violet.fill,
+  BlockColors.hueColors.pink.fill,
 ] as const;
 
 export const initialsOf = (name: string): string =>

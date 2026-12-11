@@ -1,12 +1,5 @@
-import {
-  chartPath,
-  chartSurface,
-  chartText,
-} from '@repo/design-system/ui/native/internal/chart-svg';
-import {
-  specialtyTipView,
-  specialtyTouch,
-} from '@repo/design-system/ui/native/internal/specialty-tip';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import * as SpecialtyTip from '@repo/design-system/ui/native/internal/specialty-tip';
 import { chartsSpecialty } from '@repo/design-system/ui/native/styles/charts-specialty';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { SankeyChartOptions } from '@repo/design-system/ui/sankey-chart-options';
@@ -21,34 +14,43 @@ export function sankeyChart<M>(h: ThemedH<M>, props: SankeyChartOptions<M>) {
   const shapes = [
     ...scene.ribbons.map((ribbon) => {
       const value = { kind: 'link', index: ribbon.index } as const;
-      return chartPath
+      return ChartSvg.chartPath
         .key(`link-${ribbon.index}`)
         .prop('d', ribbon.path)
         .prop('fill', ribbon.color)
         .prop('fillOpacity', scene.ribbonOpacity(value));
     }),
     ...scene.nodes.map((node) =>
-      chartPath
+      ChartSvg.chartPath
         .key(`node-${node.index}`)
         .prop('d', node.path)
         .prop('fill', node.color)
         .prop('opacity', scene.lit({ kind: 'node', index: node.index }) ? 1 : 0.3),
     ),
     ...scene.nodes.map((node) =>
-      chartText(node.labelX, node.labelY, node.name, t.fg, node.anchor, 12, 'normal', 'central')
+      ChartSvg.chartText(
+        node.labelX,
+        node.labelY,
+        node.name,
+        t.fg,
+        node.anchor,
+        12,
+        'normal',
+        'central',
+      )
         .key(`label-${node.index}`)
         .prop('opacity', scene.lit({ kind: 'node', index: node.index }) ? 1 : 0.4),
     ),
   ];
   return h.view.style({ ...s.root.view, width: scene.width, height: scene.height }).children(
-    chartSurface
+    ChartSvg.chartSurface
       .style(s.fill.view)
       .prop('vbWidth', scene.width)
       .prop('vbHeight', scene.height)
       .prop('bbWidth', '100%')
       .prop('bbHeight', '100%')
       .children(shapes),
-    specialtyTouch(h, {
+    SpecialtyTip.specialtyTouch(h, {
       label: scene.ariaLabel,
       value: scene.highlight === null ? 'No flow selected' : scene.summary(scene.highlight),
       onPoint: (x, y) => props.onHighlightChange?.(scene.hit(x, y)),
@@ -58,6 +60,6 @@ export function sankeyChart<M>(h: ThemedH<M>, props: SankeyChartOptions<M>) {
         return next === false ? undefined : props.onHighlightChange?.(next);
       },
     }),
-    tip && specialtyTipView(h, tip, scene),
+    tip && SpecialtyTip.specialtyTipView(h, tip, scene),
   );
 }

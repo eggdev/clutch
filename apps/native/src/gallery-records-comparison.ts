@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { comparisonTable } from '@repo/design-system/ui/native/comparison-table';
 import { recordsTable } from '@repo/design-system/ui/native/records-table';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -51,7 +51,7 @@ const RecordsMessage = UiSchema.TaggedEnum({
 /** The caller side of the records grid: it owns the search, the filter and the selection. */
 const RecordsDemo = Native.component({
   name: 'NativeGalleryRecordsTable',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
     search: Schema.String,
     filter: Filter,

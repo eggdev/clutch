@@ -1,4 +1,4 @@
-import { allModelsCategory } from '@repo/design-system/ui/advanced-model-selector-options';
+import * as AdvancedModelSelectorOptions from '@repo/design-system/ui/advanced-model-selector-options';
 import type { ModelInfo } from '@repo/design-system/ui/advanced-model-selector-options';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -88,7 +88,7 @@ export const settingKey = (model: string, setting: string) => `${model}:${settin
 
 /** `All`, then each category once, in the order the models list them. */
 export const categoriesOf = (models: Models): ReadonlyArray<string> => [
-  allModelsCategory,
+  AdvancedModelSelectorOptions.allModelsCategory,
   ...new Set(models.map((model) => model.category)),
 ];
 
@@ -101,7 +101,8 @@ export function filterModels<T extends Models[number]>(
   const needle = query.trim().toLowerCase();
   return models.filter(
     (model) =>
-      (category === allModelsCategory || model.category === category) &&
+      (category === AdvancedModelSelectorOptions.allModelsCategory ||
+        model.category === category) &&
       (needle === '' || `${model.name} ${model.provider}`.toLowerCase().includes(needle)),
   );
 }
@@ -147,7 +148,7 @@ export const modelSelectorState = {
   init: ($: { readonly props: typeof modelSelectorSpec.props.Type }) => ({
     open: false,
     query: '',
-    category: allModelsCategory,
+    category: AdvancedModelSelectorOptions.allModelsCategory,
     selected: $.props.defaultModel || $.props.models[0]?.id || '',
     active: '',
     settings: Object.fromEntries<string>([]),
@@ -163,7 +164,7 @@ export const modelSelectorState = {
         : $.evolve({
             open: true,
             query: '',
-            category: allModelsCategory,
+            category: AdvancedModelSelectorOptions.allModelsCategory,
             active: '',
             searchSeq: (n) => n + 1,
           }),

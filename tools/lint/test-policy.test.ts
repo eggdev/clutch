@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 
-import { lint } from '@tools/testing/lint-imports';
+import * as LintImports from '@tools/testing/lint-imports';
 
 const header = "import { describe, expect, it, test } from 'bun:test';\n\n";
 
 test('a skipped, focused, todo or failing test fails, in every spelling', async () => {
   expect(
-    await lint(
+    await LintImports.lint(
       {
         'packages/notes/ui/notes.test.ts': `${header}${[
           "test.skip('a', () => { expect(1).toBe(1); });",
@@ -30,7 +30,7 @@ test('a skipped, focused, todo or failing test fails, in every spelling', async 
 
 test('a snapshot, a test with no assertion and an existence-only test fail', async () => {
   expect(
-    await lint(
+    await LintImports.lint(
       {
         'packages/notes/ui/notes.test.ts': `${header}${[
           "test('a', () => { expect({ id: 1 }).toMatchSnapshot(); });",
@@ -55,7 +55,7 @@ test('a snapshot, a test with no assertion and an existence-only test fail', asy
 
 test('a test that asserts a value, through expect or a named helper, passes', async () => {
   expect(
-    await lint(
+    await LintImports.lint(
       {
         'packages/notes/ui/notes.test.ts': `${header}${[
           "test('a', () => { expect(rename('x')).toEqual({ title: 'x' }); });",
@@ -74,7 +74,7 @@ test('a test that asserts a value, through expect or a named helper, passes', as
 
 test('a fixed Bun sleep or a retry option in a test fails, and a wait for an event passes', async () => {
   expect(
-    await lint(
+    await LintImports.lint(
       {
         'packages/notes/ui/notes.test.ts': `${header}${[
           "test('a', async () => { await Bun.sleep(100); expect(read()).toBe(1); });",

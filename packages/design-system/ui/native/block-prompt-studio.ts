@@ -1,29 +1,21 @@
 import * as Native from '@effect/ui-native/Native';
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import { CASES, tokensOf } from '@repo/design-system/ui/block-prompt-studio-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockPromptStudioData from '@repo/design-system/ui/block-prompt-studio-data';
 import type { BlockPromptStudioOptions } from '@repo/design-system/ui/block-prompt-studio-options';
-import {
-  BlockPromptStudioMessage as Message,
-  blockPromptStudioSpec,
-  blockPromptStudioState,
-  blockPromptStudioView,
-} from '@repo/design-system/ui/block-prompt-studio-state';
-import { MODELS } from '@repo/design-system/ui/block-reply-data';
-import { menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockPromptStudioState from '@repo/design-system/ui/block-prompt-studio-state';
+import * as BlockReplyData from '@repo/design-system/ui/block-reply-data';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import {
-  nativeDiffView,
-  nativeVersionRow,
-} from '@repo/design-system/ui/native/internal/block-prompt-studio-parts';
+import * as BlockPromptStudioParts from '@repo/design-system/ui/native/internal/block-prompt-studio-parts';
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { tabs } from '@repo/design-system/ui/native/tabs';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, Play, RotateCcw, Scale, Sparkles, Square, Undo2 } from 'lucide';
 
@@ -41,8 +33,11 @@ function runIcon(live: boolean, phase: 'idle' | 'live' | 'done' | 'stopped') {
   return phase === 'idle' ? Play : RotateCcw;
 }
 
-const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeReads }).make({
-  ...blockPromptStudioState,
+const Control = Native.component({
+  ...BlockPromptStudioState.blockPromptStudioSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockPromptStudioState.blockPromptStudioState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
@@ -60,12 +55,12 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
       count,
       statusText,
       chip,
-    } = blockPromptStudioView(model);
+    } = BlockPromptStudioState.blockPromptStudioView(model);
 
-    const greenBg = nativeColor(withAlpha(hueColors.green.fill, 0.16));
-    const greenInk = nativeColor(hueColors.green.ink);
-    const amberBg = nativeColor(withAlpha(hueColors.amber.fill, 0.16));
-    const amberInk = nativeColor(hueColors.amber.ink);
+    const greenBg = nativeColor(BlockColors.withAlpha(BlockColors.hueColors.green.fill, 0.16));
+    const greenInk = nativeColor(BlockColors.hueColors.green.ink);
+    const amberBg = nativeColor(BlockColors.withAlpha(BlockColors.hueColors.amber.fill, 0.16));
+    const amberInk = nativeColor(BlockColors.hueColors.amber.ink);
     let chipBg = theme.press;
     let chipInk = theme.fgMuted;
     if (isProd) {
@@ -76,7 +71,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
       chipInk = amberInk;
     }
 
-    const matchesCase = (c: (typeof CASES)[number]) =>
+    const matchesCase = (c: (typeof BlockPromptStudioData.CASES)[number]) =>
       fields.every((f) => (model.values[f] ?? '') === (c.values[f] ?? ''));
 
     return h.view
@@ -90,7 +85,11 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
             .children(
               h.text.style(chrome.title.text).children('Visit reminder'),
               h.text
-                .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color: theme.fgMuted })
+                .style({
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: 12,
+                  color: theme.fgMuted,
+                })
                 .children(`v${version.n}`),
               h.view
                 .style({
@@ -102,7 +101,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                 .children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 12,
                       fontWeight: '500',
                       color: chipInk,
@@ -114,18 +113,24 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
             key: 'prompt-studio-model',
             trigger: { label: mdl.name, variant: 'outline' },
             nodes: [
-              menuRadioGroup(
+              MenuNodes.menuRadioGroup(
                 {
                   value: model.modelId,
-                  onValueChange: (id: string) => Message.PickedModel({ id }),
+                  onValueChange: (id: string) =>
+                    BlockPromptStudioState.BlockPromptStudioMessage.PickedModel({ id }),
                 },
-                ...MODELS.map((m) => menuRadioItem({ value: m.id }, m.name)),
+                ...BlockReplyData.MODELS.map((m) =>
+                  MenuNodes.menuRadioItem({ value: m.id }, m.name),
+                ),
               ),
             ],
           }),
         ),
         h.view
-          .style({ padding: nativeMetrics.spacing * 5, gap: nativeMetrics.spacing * 4 })
+          .style({
+            padding: NativeTokens.nativeMetrics.spacing * 5,
+            gap: NativeTokens.nativeMetrics.spacing * 4,
+          })
           .children(
             h.view
               .style({
@@ -139,7 +144,8 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                   key: 'prompt-studio-tabs',
                   variant: 'underline',
                   value: tab,
-                  onValueChange: (value) => Message.Tab({ value }),
+                  onValueChange: (value) =>
+                    BlockPromptStudioState.BlockPromptStudioMessage.Tab({ value }),
                   tabs: [{ value: 'system' }, { value: 'user' }],
                   view: (t) =>
                     t
@@ -156,12 +162,15 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                 h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 12,
                       color: theme.fgMuted,
                     })
                     .children(
-                      rollingNumber(h, { key: 'tokens', text: String(tokensOf(version)) }),
+                      rollingNumber(h, {
+                        key: 'tokens',
+                        text: String(BlockPromptStudioData.tokensOf(version)),
+                      }),
                       ' tokens',
                     ),
                   button(h, {
@@ -169,7 +178,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                     size: 'sm',
                     label: 'Compare with production',
                     disabled: isProd,
-                    onPress: Message.Compared(),
+                    onPress: BlockPromptStudioState.BlockPromptStudioMessage.Compared(),
                   }).children(icon(h, { icon: Scale, size: 14, color: theme.fg })),
                 ),
               ),
@@ -178,25 +187,32 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
               .prop('multiline', true)
               .value(text)
               .on('input', ({ value }: { readonly value: string }) =>
-                Message.Edited({ value, caret: value.length }),
+                BlockPromptStudioState.BlockPromptStudioMessage.Edited({
+                  value,
+                  caret: value.length,
+                }),
               ),
-            model.compare && !isProd && nativeDiffView(h, prod, version, tab, text),
+            model.compare &&
+              !isProd &&
+              BlockPromptStudioParts.nativeDiffView(h, prod, version, tab, text),
             h.view.style({ gap: 8 }).children(
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 14,
                   fontWeight: '500',
                   color: theme.fg,
                 })
                 .children('Test cases'),
               h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }).children(
-                CASES.map((c, i) =>
+                BlockPromptStudioData.CASES.map((c, i) =>
                   button(h, {
                     variant: matchesCase(c) ? 'secondary' : 'ghost',
                     size: 'sm',
                     label: c.label,
-                    onPress: Message.CasePicked({ index: i }),
+                    onPress: BlockPromptStudioState.BlockPromptStudioMessage.CasePicked({
+                      index: i,
+                    }),
                   }).key(`case-${i}`),
                 ),
               ),
@@ -209,7 +225,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                   .children(
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: 12,
                         color: greenInk,
                       })
@@ -218,7 +234,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                       .prop('accessibilityLabel', name)
                       .value(model.values[name] ?? '')
                       .on('input', ({ value }: { readonly value: string }) =>
-                        Message.FieldTyped({ name, value }),
+                        BlockPromptStudioState.BlockPromptStudioMessage.FieldTyped({ name, value }),
                       ),
                   ),
               ),
@@ -228,7 +244,9 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                 variant: 'primary',
                 size: 'sm',
                 label: runLabel(live, model.phase),
-                onPress: live ? Message.Stopped() : Message.Ran(),
+                onPress: live
+                  ? BlockPromptStudioState.BlockPromptStudioMessage.Stopped()
+                  : BlockPromptStudioState.BlockPromptStudioMessage.Ran(),
               })
                 .key('studio-run')
                 .children(
@@ -259,7 +277,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                       icon(h, { icon: Sparkles, size: 14, color: theme.fgMuted }),
                       h.text
                         .style({
-                          fontFamily: nativeMetrics.fontFamily,
+                          fontFamily: NativeTokens.nativeMetrics.fontFamily,
                           fontSize: 12,
                           color: theme.fgMuted,
                         })
@@ -267,7 +285,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                     ),
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: 12,
                         color: theme.fgMuted,
                       })
@@ -276,7 +294,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                 model.phase !== 'idle' &&
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 15,
                       lineHeight: 22,
                       color: theme.fg,
@@ -288,14 +306,20 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
               .children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 14,
                     fontWeight: '500',
                     color: theme.fg,
                   })
                   .children('Versions'),
                 model.versions.map((v) =>
-                  nativeVersionRow(h, v, model.sel, model.production, Message.Selected({ n: v.n })),
+                  BlockPromptStudioParts.nativeVersionRow(
+                    h,
+                    v,
+                    model.sel,
+                    model.production,
+                    BlockPromptStudioState.BlockPromptStudioMessage.Selected({ n: v.n }),
+                  ),
                 ),
                 h.view
                   .style({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 4 })
@@ -305,7 +329,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                       size: 'sm',
                       disabled: isProd,
                       label: isProd ? 'In production' : `Promote v${version.n}`,
-                      onPress: Message.Promoted(),
+                      onPress: BlockPromptStudioState.BlockPromptStudioMessage.Promoted(),
                     })
                       .key('studio-promote')
                       .children(icon(h, { icon: Check, size: 14, color: theme.onAccent })),
@@ -314,7 +338,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                         variant: 'outline',
                         size: 'sm',
                         label: 'Undo',
-                        onPress: Message.Undone(),
+                        onPress: BlockPromptStudioState.BlockPromptStudioMessage.Undone(),
                       })
                         .key('studio-undo')
                         .children(icon(h, { icon: Undo2, size: 14, color: theme.fg })),
@@ -322,7 +346,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                 model.note !== '' &&
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 12,
                       color: theme.fgMuted,
                     })

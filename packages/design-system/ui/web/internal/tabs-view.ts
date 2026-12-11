@@ -2,13 +2,7 @@ import type { SurfacePartOptions } from '@repo/design-system/ui/options';
 import { tabs } from '@repo/design-system/ui/styles/tabs';
 import { tabsSubtle } from '@repo/design-system/ui/styles/tabs-subtle';
 import type { CompoundTabsOptions, TabParts } from '@repo/design-system/ui/tabs-options';
-import {
-  tabBindings,
-  tabMessage,
-  tabSpec,
-  tabState,
-  tabValue,
-} from '@repo/design-system/ui/tabs-state';
+import * as TabsState from '@repo/design-system/ui/tabs-state';
 import { tabsIndicator } from '@repo/design-system/ui/web/internal/tabs-indicator';
 import { tabsMotion } from '@repo/design-system/ui/web/internal/tabs-motion.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -16,17 +10,17 @@ import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { Tabs as Kit } from 'effect/ui/kit';
 
-const Control = Html.component(tabSpec).make({
-  ...tabState,
+const Control = Html.component(TabsState.tabSpec).make({
+  ...TabsState.tabState,
   parts: (p, m) =>
     p.child(Kit, {
       props: {
-        value: tabValue(p.props.value, m.value),
+        value: TabsState.tabValue(p.props.value, m.value),
         tabs: p.props.tabs,
         orientation: p.props.orientation,
         activateOnFocus: p.props.automatic,
       },
-      onEmit: { Selected: ({ value }) => tabMessage.Pick({ value }) },
+      onEmit: { Selected: ({ value }) => TabsState.tabMessage.Pick({ value }) },
       parts: (kit) => kit,
     }),
 });
@@ -85,7 +79,7 @@ export function tabsView<M, R, Parts>(
     options.tabs.flatMap((t) => (typeof t !== 'string' && t.disabled ? [t.value] : [])),
   );
   return Control(h, {
-    ...tabBindings(options, options.onValueChange),
+    ...TabsState.tabBindings(options, options.onValueChange),
     view: (p) => {
       const parts: TabsParts<M> = {
         value: p.value,

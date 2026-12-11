@@ -1,21 +1,7 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { BlockActivityFeedOptions } from '@repo/design-system/ui/block-activity-feed-options';
-import {
-  BlockActivityFeedMessage as Message,
-  blockActivityFeedSpec,
-  blockActivityFeedState,
-  blockActivityFeedView,
-  dayHeading,
-  FILTERS,
-  hhmm,
-  initialsOf,
-  KIND_ICONS,
-  kindBadge,
-  personTint,
-  plural,
-  UNREAD_DOT,
-} from '@repo/design-system/ui/block-activity-feed-state';
+import * as BlockActivityFeedState from '@repo/design-system/ui/block-activity-feed-state';
 import type { FeedEvent } from '@repo/design-system/ui/block-activity-feed-state';
 import type { Hue } from '@repo/design-system/ui/block-colors';
 import { icon } from '@repo/design-system/ui/native/icon';
@@ -25,19 +11,23 @@ import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockActivityFeed as blockActivityFeedStyles } from '@repo/design-system/ui/native/styles/block-activity-feed';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { ArrowUp, Check, ChevronDown, ChevronUp } from 'lucide';
 
-const Control = Native.component({ ...blockActivityFeedSpec, reads: nativeThemeReads }).make({
-  ...blockActivityFeedState,
+const Control = Native.component({
+  ...BlockActivityFeedState.blockActivityFeedSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockActivityFeedState.blockActivityFeedState,
   view: (h, model) => {
     const { theme } = h.reads;
     const s = blockActivityFeedStyles(theme);
     const chrome = blockChrome(theme);
-    const { pending, unread, count, shown, days } = blockActivityFeedView(model);
+    const { pending, unread, count, shown, days } =
+      BlockActivityFeedState.blockActivityFeedView(model);
 
     const avatar = (name: string, hue: Hue, small = false) => {
-      const tint = personTint(hue);
+      const tint = BlockActivityFeedState.personTint(hue);
       return h.view
         .prop('accessible', false)
         .style({
@@ -52,26 +42,26 @@ const Control = Native.component({ ...blockActivityFeedSpec, reads: nativeThemeR
               ...(small && s.pillAvatar.text),
               color: nativeColor(tint.ink),
             })
-            .children(initialsOf(name)),
+            .children(BlockActivityFeedState.initialsOf(name)),
         );
     };
 
     const row = (e: FeedEvent) => {
-      const badge = kindBadge(e.kind);
+      const badge = BlockActivityFeedState.kindBadge(e.kind);
       const open = model.open === e.id;
       return h.view
         .key(e.id)
         .style(s.item.view)
         .children(
           Pressable(h, {
-            onPress: Message.Toggled({ id: e.id }),
+            onPress: BlockActivityFeedState.BlockActivityFeedMessage.Toggled({ id: e.id }),
             props: { pressedStyle: { opacity: 0.85 } },
           })
             .prop('accessible', true)
             .prop('accessibilityRole', 'button')
             .prop(
               'accessibilityLabel',
-              `${e.who} ${e.verb} ${e.target}, ${hhmm(e.at)}${e.unread ? ', unread' : ''}`,
+              `${e.who} ${e.verb} ${e.target}, ${BlockActivityFeedState.hhmm(e.at)}${e.unread ? ', unread' : ''}`,
             )
             .prop('accessibilityState', { expanded: open })
             .style(s.row.view)
@@ -88,7 +78,11 @@ const Control = Native.component({ ...blockActivityFeedSpec, reads: nativeThemeR
                     backgroundColor: nativeColor(badge.background),
                   })
                   .children(
-                    icon(h, { icon: KIND_ICONS[e.kind], size: 10, color: nativeColor(badge.ink) }),
+                    icon(h, {
+                      icon: BlockActivityFeedState.KIND_ICONS[e.kind],
+                      size: 10,
+                      color: nativeColor(badge.ink),
+                    }),
                   ),
               ),
               h.view
@@ -106,10 +100,10 @@ const Control = Native.component({ ...blockActivityFeedSpec, reads: nativeThemeR
               h.view.style(s.meta.view).children(
                 h.text
                   .style({ ...s.time.text, fontVariant: ['tabular-nums'] })
-                  .children(hhmm(e.at)),
+                  .children(BlockActivityFeedState.hhmm(e.at)),
                 h.view.prop('accessible', false).style({
                   ...s.dot.view,
-                  backgroundColor: nativeColor(UNREAD_DOT),
+                  backgroundColor: nativeColor(BlockActivityFeedState.UNREAD_DOT),
                   opacity: e.unread ? 1 : 0,
                 }),
                 icon(h, { icon: open ? ChevronUp : ChevronDown, size: 14, color: theme.fgMuted }),
@@ -152,7 +146,7 @@ const Control = Native.component({ ...blockActivityFeedSpec, reads: nativeThemeR
             (markAllOff
               ? h.view
               : Pressable(h, {
-                  onPress: Message.MarkedAllRead(),
+                  onPress: BlockActivityFeedState.BlockActivityFeedMessage.MarkedAllRead(),
                   props: { pressedStyle: { opacity: 0.85 } },
                 })
             )
@@ -178,8 +172,9 @@ const Control = Native.component({ ...blockActivityFeedSpec, reads: nativeThemeR
             key: 'activity-feed-tabs',
             label: 'Filter by kind',
             value: model.filter,
-            onChange: (value) => Message.Filtered({ value }),
-            tabs: FILTERS.map((f) => ({
+            onChange: (value) =>
+              BlockActivityFeedState.BlockActivityFeedMessage.Filtered({ value }),
+            tabs: BlockActivityFeedState.FILTERS.map((f) => ({
               value: f.id,
               label: f.label,
               count: h.text
@@ -195,12 +190,15 @@ const Control = Native.component({ ...blockActivityFeedSpec, reads: nativeThemeR
               .style(s.pillRow.view)
               .children(
                 Pressable(h, {
-                  onPress: Message.ShowedNew(),
+                  onPress: BlockActivityFeedState.BlockActivityFeedMessage.ShowedNew(),
                   props: { pressedStyle: { opacity: 0.85 } },
                 })
                   .prop('accessible', true)
                   .prop('accessibilityRole', 'button')
-                  .prop('accessibilityLabel', `Show ${plural(pending.length, 'new update')}`)
+                  .prop(
+                    'accessibilityLabel',
+                    `Show ${BlockActivityFeedState.plural(pending.length, 'new update')}`,
+                  )
                   .style({
                     ...chrome.button.view,
                     ...chrome.outline.view,
@@ -226,7 +224,7 @@ const Control = Native.component({ ...blockActivityFeedSpec, reads: nativeThemeR
                         ...chrome.outline.text,
                         ...chrome.semibold.text,
                       })
-                      .children(plural(pending.length, 'new update')),
+                      .children(BlockActivityFeedState.plural(pending.length, 'new update')),
                     icon(h, { icon: ArrowUp, size: 16, color: theme.fg }),
                   ),
               ),
@@ -237,7 +235,7 @@ const Control = Native.component({ ...blockActivityFeedSpec, reads: nativeThemeR
                 .style(s.list.view)
                 .children(
                   days.map((day) => {
-                    const [name, date] = dayHeading(day);
+                    const [name, date] = BlockActivityFeedState.dayHeading(day);
                     return h.view
                       .key(`day-${day}`)
                       .style(s.day.view)

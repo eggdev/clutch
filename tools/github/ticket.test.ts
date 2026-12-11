@@ -3,24 +3,24 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { noWrite } from '@tools/github/fake-run';
-import { runPr } from '@tools/github/pr';
+import * as FakeRun from '@tools/github/fake-run';
+import * as Pr from '@tools/github/pr';
 import type { Result, Run } from '@tools/github/stack';
-import { ticketOf, withAcceptance } from '@tools/github/ticket';
+import * as Ticket from '@tools/github/ticket';
 
 test('a ticket branch has an id of 4 or more digits, and an issue branch names no ticket', () => {
-  expect(ticketOf('clutch/cl-1000-fix-the-total')).toBe('CL-1000');
-  expect(ticketOf('shop/shop-1000-fix-the-total')).toBe('SHOP-1000');
-  expect(ticketOf('clutch/sh-12345')).toBe('SH-12345');
-  expect(ticketOf('clutch/cl-319-first-phases')).toBeUndefined();
-  expect(ticketOf('shop/shop-319-first-phases')).toBeUndefined();
-  expect(ticketOf('clutch/cl-319a-ticket-phases')).toBeUndefined();
+  expect(Ticket.ticketOf('clutch/cl-1000-fix-the-total')).toBe('CL-1000');
+  expect(Ticket.ticketOf('shop/shop-1000-fix-the-total')).toBe('SHOP-1000');
+  expect(Ticket.ticketOf('clutch/sh-12345')).toBe('SH-12345');
+  expect(Ticket.ticketOf('clutch/cl-319-first-phases')).toBeUndefined();
+  expect(Ticket.ticketOf('shop/shop-319-first-phases')).toBeUndefined();
+  expect(Ticket.ticketOf('clutch/cl-319a-ticket-phases')).toBeUndefined();
   const ticket = { id: 'CL-1000', acceptance: ['The total is right.'] };
-  expect(withAcceptance('Fixes it.\n', ticket)).toBe(
+  expect(Ticket.withAcceptance('Fixes it.\n', ticket)).toBe(
     'Fixes it.\n\n## Acceptance criteria\n\nFrom ticket CL-1000:\n\n- The total is right.\n',
   );
   const written = '## Acceptance criteria\n\n- Mine.\n';
-  expect(withAcceptance(written, ticket)).toBe(written);
+  expect(Ticket.withAcceptance(written, ticket)).toBe(written);
 });
 
 test('pr open on a ticket branch links the PR to the ticket, stacks it, and commits no issue file', async () => {
@@ -55,7 +55,9 @@ test('pr open on a ticket branch links the PR to the ticket, stacks it, and comm
       return Promise.resolve({ ok: true, out: '', err: '', ...answer });
     };
     const args = ['open', '--title', 'fix: the total', '--body-file', body];
-    expect(await runPr([...args, '--base', 'clutch/cl-1000-fix-the-total'], run, noWrite)).toBe(0);
+    expect(
+      await Pr.runPr([...args, '--base', 'clutch/cl-1000-fix-the-total'], run, FakeRun.noWrite),
+    ).toBe(0);
     expect(calls).toContain(
       'bun tools/clutch.ts tickets link CL-1000 --kind pull_request https://github.com/o/r/pull/12',
     );

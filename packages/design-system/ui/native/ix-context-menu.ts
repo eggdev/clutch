@@ -1,18 +1,17 @@
 import { Modal, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxContextMenuOptions } from '@repo/design-system/ui/ix-context-menu-options';
-import {
-  ixContextMenuMessage,
-  ixContextMenuSpec,
-  ixContextMenuState,
-} from '@repo/design-system/ui/ix-context-menu-state';
+import * as IxContextMenuState from '@repo/design-system/ui/ix-context-menu-state';
 import { ixContextMenu as ixContextMenuStyles } from '@repo/design-system/ui/native/styles/ix-context-menu';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { constUndefined } from 'effect/Function';
 
-const Control = Native.component({ ...ixContextMenuSpec, reads: nativeThemeReads }).make({
-  ...ixContextMenuState,
+const Control = Native.component({
+  ...IxContextMenuState.ixContextMenuSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...IxContextMenuState.ixContextMenuState,
   parts: (p, model) => ({
     open: model.open,
     active: model.active,
@@ -22,7 +21,7 @@ const Control = Native.component({ ...ixContextMenuSpec, reads: nativeThemeReads
         : Pressable(
             { view },
             {
-              onLongPress: ixContextMenuMessage.OpenRequested({
+              onLongPress: IxContextMenuState.ixContextMenuMessage.OpenRequested({
                 x: 0,
                 y: 0,
                 viewportWidth: 390,
@@ -37,18 +36,27 @@ const Control = Native.component({ ...ixContextMenuSpec, reads: nativeThemeReads
         .prop('accessibilityHint', 'Long press for options'),
     ),
     item: p.part('view', (view, index: number, disabled: boolean) =>
-      (disabled ? view : Pressable({ view }, { onPress: ixContextMenuMessage.Selected({ index }) }))
+      (disabled
+        ? view
+        : Pressable(
+            { view },
+            { onPress: IxContextMenuState.ixContextMenuMessage.Selected({ index }) },
+          )
+      )
         .prop('accessible', true)
         .prop('accessibilityRole', 'menuitem'),
     ),
     backdrop: p.part('view', (view) =>
       Pressable(
         { view },
-        { onPress: ixContextMenuMessage.CloseRequested({ restore: false }) },
+        { onPress: IxContextMenuState.ixContextMenuMessage.CloseRequested({ restore: false }) },
       ).prop('accessible', false),
     ),
     portal: p.part((builder) =>
-      builder.on('requestClose', ixContextMenuMessage.CloseRequested({ restore: true })),
+      builder.on(
+        'requestClose',
+        IxContextMenuState.ixContextMenuMessage.CloseRequested({ restore: true }),
+      ),
     ),
   }),
 });

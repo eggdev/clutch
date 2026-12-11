@@ -2,17 +2,8 @@ import type {
   ResizableGroupParts,
   ResizablePanelGroupOptions,
 } from '@repo/design-system/ui/resizable-options';
-import {
-  handleAria,
-  panelGrow,
-  resizableBindings,
-  resizableRecorder,
-} from '@repo/design-system/ui/resizable-scene';
-import {
-  ResizableMessage,
-  resizableSpec,
-  resizableState,
-} from '@repo/design-system/ui/resizable-state';
+import * as ResizableScene from '@repo/design-system/ui/resizable-scene';
+import * as ResizableState from '@repo/design-system/ui/resizable-state';
 import { resizable as styles } from '@repo/design-system/ui/styles/resizable';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ResizablePointer } from '@repo/design-system/ui/web/internal/resizable-pointer';
@@ -44,8 +35,8 @@ const splitterKeys = new Set([
   'Enter',
 ]);
 
-const Control = Html.component(resizableSpec).make({
-  ...resizableState,
+const Control = Html.component(ResizableState.resizableSpec).make({
+  ...ResizableState.resizableState,
   parts: (p, model) => ({
     model,
     props: p.props,
@@ -61,7 +52,9 @@ const Control = Html.component(resizableSpec).make({
       b.on(
         'keydown',
         ({ key, shift }) =>
-          splitterKeys.has(key) ? ResizableMessage.Key({ handle: id, key, shift }) : undefined,
+          splitterKeys.has(key)
+            ? ResizableState.ResizableMessage.Key({ handle: id, key, shift })
+            : undefined,
         { preventDefault: true },
       ),
     ),
@@ -102,7 +95,7 @@ export function resizablePanelGroup<M>(
   options: ResizablePanelGroupOptions<M, Parts<M>, ReadonlyArray<View.Content<M>>>,
 ) {
   // One pass over the view records the panels and handles, which the group's state needs first.
-  const record = resizableRecorder<M>();
+  const record = ResizableScene.resizableRecorder<M>();
   options.view({
     panel: (panel) => {
       record.panel(panel);
@@ -121,7 +114,7 @@ export function resizablePanelGroup<M>(
     }),
   );
   return Control(h, {
-    ...resizableBindings(options, record),
+    ...ResizableScene.resizableBindings(options, record),
     view: ({ model, props, domId, groupId, group, handle: keys }) => {
       const id = options.id ?? groupId;
       const dragging = model.drag !== null;
@@ -130,7 +123,7 @@ export function resizablePanelGroup<M>(
       const parts: Parts<M> = {
         panel: (o = {}) => {
           const panel = o.id ?? `panel-${panels++}`;
-          const grow = panelGrow(props, model, panel);
+          const grow = ResizableScene.panelGrow(props, model, panel);
           return (
             element(h, o.tagName)
               .class(stylex.props(dragging && styles.dragging).className, o.className)
@@ -154,7 +147,7 @@ export function resizablePanelGroup<M>(
         handle: (o = {}) => {
           const index = handles++;
           const handle = o.id ?? `handle-${index}`;
-          const aria = handleAria(props, model, index);
+          const aria = ResizableScene.handleAria(props, model, index);
           const disabled = o.disabled ?? false;
           return keys(h.div, handle)
             .class(

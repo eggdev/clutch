@@ -1,22 +1,17 @@
 import * as Native from '@effect/ui-native/Native';
 import * as NativeApp from '@effect/ui-native/NativeApp';
 import type { ShowFailure } from '@repo/application/ui/client';
-import {
-  startFailureDefinition,
-  startFailureLogic,
-  startFailureText,
-  StartFailureMessage,
-} from '@repo/application/ui/start-failure';
+import * as UiStartFailure from '@repo/application/ui/start-failure';
 import { button } from '@repo/design-system/ui/native/button';
 import { text } from '@repo/design-system/ui/native/text';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 
 const StartFailureScreen = Native.component({
-  ...startFailureDefinition,
+  ...UiStartFailure.startFailureDefinition,
   name: 'StartFailureScreen',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
-  ...startFailureLogic,
+  ...UiStartFailure.startFailureLogic,
   // A padded view that fills the surface, not a safe area, so the message keeps its place on any inset.
   view: (h) =>
     h.view
@@ -28,24 +23,24 @@ const StartFailureScreen = Native.component({
         backgroundColor: h.reads.theme.bg,
       })
       .children(
-        text(h).prop('role', 'alert').children(startFailureText(h.props.reason)),
+        text(h).prop('role', 'alert').children(UiStartFailure.startFailureText(h.props.reason)),
         button(h, {
           label: 'Try again',
           variant: 'primary',
-          onPress: StartFailureMessage.ClickedRetry(),
+          onPress: UiStartFailure.StartFailureMessage.ClickedRetry(),
         }),
       ),
 });
 
 /** The mounted root: it owns the theme, so the screen reads the device's palette. */
-const StartFailure = Native.component(startFailureDefinition).make({
-  ...startFailureLogic,
+const StartFailure = Native.component(UiStartFailure.startFailureDefinition).make({
+  ...UiStartFailure.startFailureLogic,
   view: (h) =>
-    NativeThemeProvider(h, {
+    Theme.NativeThemeProvider(h, {
       view: () =>
         StartFailureScreen(h, {
           props: { reason: h.props.reason },
-          onEmit: { RequestedRetry: () => StartFailureMessage.ClickedRetry() },
+          onEmit: { RequestedRetry: () => UiStartFailure.StartFailureMessage.ClickedRetry() },
         }),
     }),
 });

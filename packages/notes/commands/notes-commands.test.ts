@@ -1,37 +1,37 @@
 import { expect, test } from 'bun:test';
 
 import { createSpaceServer } from '@repo/access/commands/create-space.server';
-import { testActor } from '@repo/identity/testing/actor';
+import * as Actor from '@repo/identity/testing/actor';
 import { createNoteServer } from '@repo/notes/commands/create-note.server';
 import { deleteNoteServer } from '@repo/notes/commands/delete-note.server';
 import { renameNoteServer } from '@repo/notes/commands/rename-note.server';
-import { createNote, deleteNote, noteRecord, renameNote } from '@repo/notes/contract/notes';
-import { findNote } from '@repo/notes/repo/notes';
+import * as Notes from '@repo/notes/contract/notes';
+import * as RepoNotes from '@repo/notes/repo/notes';
 import { notesClient } from '@repo/notes/runtime/client';
-import { NotesTest } from '@repo/notes/testing/notes';
-import { createPool } from '@repo/sync/runtime/pool';
+import * as TestingNotes from '@repo/notes/testing/notes';
+import * as Pool from '@repo/sync/runtime/pool';
 import { Database } from '@repo/sync/service/database';
 import type { Outbox } from '@repo/sync/service/jobs';
 import type { SyncGroups } from '@repo/sync/service/sync-groups';
-import { testStamps } from '@repo/sync/testing/pool-state';
+import * as PoolState from '@repo/sync/testing/pool-state';
 import { Effect } from 'effect';
 
 const at = '2026-10-28T12:00:00.000Z';
 
 test('the local changes create and rename a note in the pool at once', () => {
-  const pool = createPool(notesClient.localChanges, notesClient.contract);
-  pool.run(createNote, { id: 'n1', spaceId: 'general', title: 'Draft', at });
-  pool.run(renameNote, { id: 'n1', title: 'Final', at });
-  expect(pool.get(noteRecord, 'n1')?.title).toBe('Final');
+  const pool = Pool.createPool(notesClient.localChanges, notesClient.contract);
+  pool.run(Notes.createNote, { id: 'n1', spaceId: 'general', title: 'Draft', at });
+  pool.run(Notes.renameNote, { id: 'n1', title: 'Final', at });
+  expect(pool.get(Notes.noteRecord, 'n1')?.title).toBe('Final');
 });
 
 test('a screen gives no ID and no time: the pool stamps the new note', () => {
-  const pool = createPool(notesClient.localChanges, notesClient.contract, {
-    stamps: testStamps(at),
+  const pool = Pool.createPool(notesClient.localChanges, notesClient.contract, {
+    stamps: PoolState.testStamps(at),
   });
-  pool.run(createNote, { spaceId: 'general', title: 'Draft' });
+  pool.run(Notes.createNote, { spaceId: 'general', title: 'Draft' });
   // The transaction took `id-1`, so the note got `id-2`.
-  expect(pool.get(noteRecord, 'id-2')).toEqual({
+  expect(pool.get(Notes.noteRecord, 'id-2')).toEqual({
     id: 'id-2',
     spaceId: 'general',
     title: 'Draft',
@@ -41,20 +41,20 @@ test('a screen gives no ID and no time: the pool stamps the new note', () => {
 });
 
 function server<A, E>(program: Effect.Effect<A, E, Database | Outbox | SyncGroups>) {
-  return Effect.runPromise(program.pipe(Effect.provide(NotesTest())));
+  return Effect.runPromise(program.pipe(Effect.provide(TestingNotes.NotesTest())));
 }
 
 test('the server changes write the owner record and return the change for clients', async () => {
   const [created, renamed, stored] = await server(
     Effect.gen(function* () {
       const db = yield* Database;
-      const actor = testActor;
+      const actor = Actor.testActor;
       const first = yield* createNoteServer.run(
         { id: 'n1', spaceId: 'general', title: 'Draft', at },
         { db, actor },
       );
       const second = yield* renameNoteServer.run({ id: 'n1', title: 'Final', at }, { db, actor });
-      return [first, second, yield* findNote(db, actor.organizationId, 'n1')];
+      return [first, second, yield* RepoNotes.findNote(db, actor.organizationId, 'n1')];
     }),
   );
   expect(created.map((change) => change.id)).toEqual(['n1']);
@@ -66,7 +66,7 @@ test('a repeated create returns the stored note, and keeps its first title', asy
   const [first, repeat] = await server(
     Effect.gen(function* () {
       const db = yield* Database;
-      const actor = testActor;
+      const actor = Actor.testActor;
       const run = (title: string) =>
         createNoteServer.run({ id: 'n1', spaceId: 'general', title, at }, { db, actor });
       return [yield* run('Draft'), yield* run('Other')];
@@ -80,7 +80,7 @@ test('the server rejects a rename of a missing note and a title that is too long
   const reasons = await server(
     Effect.gen(function* () {
       const db = yield* Database;
-      const actor = testActor;
+      const actor = Actor.testActor;
       const missing = yield* renameNoteServer
         .run({ id: 'none', title: 'x', at }, { db, actor })
         .pipe(Effect.flip);
@@ -104,14 +104,17 @@ test('only a member of a space can write a note there, and the note is in its sp
   const [outsider, member] = await server(
     Effect.gen(function* () {
       const db = yield* Database;
-      yield* createSpaceServer.run({ id: 'design', name: 'Design', at }, { db, actor: testActor });
-      const other = { ...testActor, userId: 'user-other' };
+      yield* createSpaceServer.run(
+        { id: 'design', name: 'Design', at },
+        { db, actor: Actor.testActor },
+      );
+      const other = { ...Actor.testActor, userId: 'user-other' };
       const refused = yield* createNoteServer
         .run({ id: 'n3', spaceId: 'design', title: 'Secret', at }, { db, actor: other })
         .pipe(Effect.flip);
       const written = yield* createNoteServer.run(
         { id: 'n4', spaceId: 'design', title: 'Plan', at },
-        { db, actor: testActor },
+        { db, actor: Actor.testActor },
       );
       return [refused, written];
     }),
@@ -121,35 +124,35 @@ test('only a member of a space can write a note there, and the note is in its sp
 });
 
 test('local CRUD preserves unrelated records and repeated create keeps the first note', () => {
-  const pool = createPool(notesClient.localChanges, notesClient.contract);
-  pool.run(createNote, { id: 'n1', spaceId: 'general', title: 'Draft', at });
-  pool.run(createNote, { id: 'n2', spaceId: 'general', title: 'Keep', at });
-  const other = pool.get(noteRecord, 'n2');
-  pool.run(createNote, {
+  const pool = Pool.createPool(notesClient.localChanges, notesClient.contract);
+  pool.run(Notes.createNote, { id: 'n1', spaceId: 'general', title: 'Draft', at });
+  pool.run(Notes.createNote, { id: 'n2', spaceId: 'general', title: 'Keep', at });
+  const other = pool.get(Notes.noteRecord, 'n2');
+  pool.run(Notes.createNote, {
     id: 'n1',
     spaceId: 'other',
     title: 'Overwrite',
     at: '2026-10-29T12:00:00.000Z',
   });
-  expect(pool.get(noteRecord, 'n1')).toMatchObject({
+  expect(pool.get(Notes.noteRecord, 'n1')).toMatchObject({
     title: 'Draft',
     spaceId: 'general',
     createdAt: at,
     updatedAt: at,
   });
   const later = '2026-10-30T12:00:00.000Z';
-  pool.run(renameNote, { id: 'n1', title: 'Edited', at: later });
-  expect(pool.get(noteRecord, 'n1')).toEqual({
+  pool.run(Notes.renameNote, { id: 'n1', title: 'Edited', at: later });
+  expect(pool.get(Notes.noteRecord, 'n1')).toEqual({
     id: 'n1',
     spaceId: 'general',
     title: 'Edited',
     createdAt: at,
     updatedAt: later,
   });
-  pool.run(renameNote, { id: 'missing', title: 'No record', at });
-  expect(pool.get(noteRecord, 'missing')).toBeUndefined();
-  const deletion = pool.run(deleteNote, { id: 'n1', at });
-  expect(pool.get(noteRecord, 'n1')).toBeUndefined();
+  pool.run(Notes.renameNote, { id: 'missing', title: 'No record', at });
+  expect(pool.get(Notes.noteRecord, 'missing')).toBeUndefined();
+  const deletion = pool.run(Notes.deleteNote, { id: 'n1', at });
+  expect(pool.get(Notes.noteRecord, 'n1')).toBeUndefined();
   pool.settle([
     {
       transactionId: deletion,
@@ -159,18 +162,18 @@ test('local CRUD preserves unrelated records and repeated create keeps the first
       code: 'forbidden',
     },
   ]);
-  expect(pool.get(noteRecord, 'n1')?.title).toBe('Edited');
-  pool.run(deleteNote, { id: 'n1', at: later });
-  pool.run(deleteNote, { id: 'n1', at: later });
-  expect(pool.get(noteRecord, 'n1')).toBeUndefined();
-  expect(pool.get(noteRecord, 'n2')).toEqual(other);
+  expect(pool.get(Notes.noteRecord, 'n1')?.title).toBe('Edited');
+  pool.run(Notes.deleteNote, { id: 'n1', at: later });
+  pool.run(Notes.deleteNote, { id: 'n1', at: later });
+  expect(pool.get(Notes.noteRecord, 'n1')).toBeUndefined();
+  expect(pool.get(Notes.noteRecord, 'n2')).toEqual(other);
 });
 
 test('server deletion is scoped, emits a tombstone, and keeps the other note', async () => {
   const result = await server(
     Effect.gen(function* () {
       const db = yield* Database;
-      const actor = testActor;
+      const actor = Actor.testActor;
       yield* createSpaceServer.run({ id: 'private', name: 'Private', at }, { db, actor });
       for (const id of ['delete-me', 'keep-me']) {
         yield* createNoteServer.run({ id, spaceId: 'private', title: id, at }, { db, actor });
@@ -181,7 +184,7 @@ test('server deletion is scoped, emits a tombstone, and keeps the other note', a
       const outsider = yield* deleteNoteServer
         .run({ id: 'delete-me', at }, { db, actor: { ...actor, userId: 'outsider' } })
         .pipe(Effect.flip);
-      const before = yield* findNote(db, actor.organizationId, 'delete-me');
+      const before = yield* RepoNotes.findNote(db, actor.organizationId, 'delete-me');
       const changes = yield* deleteNoteServer.run({ id: 'delete-me', at }, { db, actor });
       const missing = yield* deleteNoteServer
         .run({ id: 'delete-me', at }, { db, actor })
@@ -192,8 +195,8 @@ test('server deletion is scoped, emits a tombstone, and keeps the other note', a
         before,
         changes,
         missing,
-        removed: yield* findNote(db, actor.organizationId, 'delete-me'),
-        kept: yield* findNote(db, actor.organizationId, 'keep-me'),
+        removed: yield* RepoNotes.findNote(db, actor.organizationId, 'delete-me'),
+        kept: yield* RepoNotes.findNote(db, actor.organizationId, 'keep-me'),
       };
     }),
   );
@@ -215,7 +218,7 @@ test('a repeated create checks the stored space, even when the input names an ac
   const result = await server(
     Effect.gen(function* () {
       const db = yield* Database;
-      const actor = testActor;
+      const actor = Actor.testActor;
       yield* createSpaceServer.run({ id: 'private', name: 'Private', at }, { db, actor });
       yield* createNoteServer.run(
         { id: 'private-note', spaceId: 'private', title: 'Private title', at },
@@ -227,7 +230,7 @@ test('a repeated create checks the stored space, even when the input names an ac
           { db, actor: { ...actor, userId: 'outsider' } },
         )
         .pipe(Effect.flip);
-      const kept = yield* findNote(db, actor.organizationId, 'private-note');
+      const kept = yield* RepoNotes.findNote(db, actor.organizationId, 'private-note');
       return { refused, kept };
     }),
   );

@@ -2,35 +2,28 @@ import type {
   IxLogoMarqueeItemOption,
   IxLogoMarqueeOptions,
 } from '@repo/design-system/ui/ix-logo-marquee-options';
-import {
-  ixLogoMarqueeEvents,
-  ixLogoMarqueeMessage,
-  ixLogoMarqueeSpec,
-} from '@repo/design-system/ui/ix-logo-marquee-state';
+import * as IxLogoMarqueeState from '@repo/design-system/ui/ix-logo-marquee-state';
 import { ixLogoMarquee as ixLogoMarqueeStyles } from '@repo/design-system/ui/styles/ix-logo-marquee';
-import {
-  marqueeLoop,
-  prefersReducedMotion,
-} from '@repo/design-system/ui/web/internal/ix-logo-marquee-loop';
+import * as IxLogoMarqueeLoop from '@repo/design-system/ui/web/internal/ix-logo-marquee-loop';
 import { ixMediaWeb } from '@repo/design-system/ui/web/internal/ix-media.stylex';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
-const IxLogoMarqueeControl = Html.component(ixLogoMarqueeSpec).make({
+const IxLogoMarqueeControl = Html.component(IxLogoMarqueeState.ixLogoMarqueeSpec).make({
   init: () => ({ copies: 4, held: false }),
   update: {
     MeasuredCopies: ($, { copies }) => ($.model.copies === copies ? $.model : $.evolve({ copies })),
     HeldChanged: ($, { held }) => ($.model.held === held ? $.model : $.evolve({ held })),
-    Selected: ($, { id }) => $.emit(ixLogoMarqueeEvents.Selected({ id })),
+    Selected: ($, { id }) => $.emit(IxLogoMarqueeState.ixLogoMarqueeEvents.Selected({ id })),
   },
   parts: (p, model) => ({
     copies: model.copies,
     held: model.held,
-    root: p.part('section', (section) => section.onMount(marqueeLoop(p.props))),
+    root: p.part('section', (section) => section.onMount(IxLogoMarqueeLoop.marqueeLoop(p.props))),
     select: p.part('button', (button, id: string) =>
-      button.on('click', ixLogoMarqueeMessage.Selected({ id })),
+      button.on('click', IxLogoMarqueeState.ixLogoMarqueeMessage.Selected({ id })),
     ),
   }),
 });
@@ -40,7 +33,7 @@ export function ixLogoMarquee<M, R = never>(
   h: Html.H<M>,
   options: IxLogoMarqueeOptions<M, View.Content<M, R>>,
 ) {
-  const reduced = prefersReducedMotion();
+  const reduced = IxLogoMarqueeLoop.prefersReducedMotion();
   const label = options.label ?? 'Logos';
   const gap = options.gap ?? 40;
   const paused = options.paused ?? false;

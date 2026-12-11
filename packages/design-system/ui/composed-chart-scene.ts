@@ -1,14 +1,5 @@
-import {
-  axisValue,
-  groupedInteger,
-  shortDate,
-  weekdayDate,
-} from '@repo/design-system/ui/advanced-cartesian/format';
-import {
-  dateValue,
-  linearTicks,
-  niceDomain,
-} from '@repo/design-system/ui/advanced-cartesian/scales';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Scales from '@repo/design-system/ui/advanced-cartesian/scales';
 import type { ComposedChartOptions } from '@repo/design-system/ui/composed-chart-options';
 
 export const composedMargin = { top: 20, right: 20, bottom: 32, left: 48 } as const;
@@ -89,7 +80,7 @@ export function composedSeriesOpacity(
 }
 
 export function composedRowSummary(row: ComposedRowMeta): string {
-  const parts = row.entries.map((entry) => `${entry.label} ${groupedInteger(entry.value)}`);
+  const parts = row.entries.map((entry) => `${entry.label} ${Format.groupedInteger(entry.value)}`);
   return `${row.fullDate}: ${parts.join(', ')}`;
 }
 
@@ -139,11 +130,11 @@ export function composedScene(
   const stackGap = options.stackGap ?? 2;
 
   const sorted = options.data
-    .map((row) => ({ row, time: dateValue(row.date)?.getTime() ?? 0 }))
+    .map((row) => ({ row, time: Scales.dateValue(row.date)?.getTime() ?? 0 }))
     .toSorted((a, b) => a.time - b.time);
 
   const maxValue = computeMaxValue(sorted, options, stacked);
-  const [yMin, yMax] = niceDomain([0, Math.max(10, maxValue * 1.1)], 5);
+  const [yMin, yMax] = Scales.niceDomain([0, Math.max(10, maxValue * 1.1)], 5);
   const ySpan = Math.max(1e-6, yMax - yMin);
   const yOf = (v: number) => innerHeight - ((v - yMin) / ySpan) * innerHeight;
 
@@ -213,8 +204,8 @@ export function composedScene(
 
     return {
       index: rowIndex,
-      dateLabel: shortDate(d),
-      fullDate: weekdayDate(d),
+      dateLabel: Format.shortDate(d),
+      fullDate: Format.weekdayDate(d),
       cx,
       hitX: slot * rowIndex,
       hitWidth: slot,
@@ -240,9 +231,9 @@ export function composedScene(
     };
   });
 
-  const yTicks = linearTicks([yMin, yMax], 5).map((value) => ({
+  const yTicks = Scales.linearTicks([yMin, yMax], 5).map((value) => ({
     position: yOf(value),
-    label: axisValue(Math.round(value)),
+    label: Format.axisValue(Math.round(value)),
   }));
   const step = Math.max(1, Math.floor(rows.length / 5));
   const xTicks: ComposedTick[] = [];

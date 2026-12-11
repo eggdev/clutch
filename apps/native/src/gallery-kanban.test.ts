@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -10,7 +10,7 @@ import { galleryKanban } from '@/src/gallery-kanban';
 
 const Inner = Native.component({
   name: 'NativeGalleryKanbanInner',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -26,7 +26,7 @@ const Route = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
 });
 
 const run = <A>(

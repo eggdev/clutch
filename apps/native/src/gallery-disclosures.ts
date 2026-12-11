@@ -1,4 +1,4 @@
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { accordion } from '@repo/design-system/ui/native/accordion';
 import { collapsible } from '@repo/design-system/ui/native/collapsible';
 import { icon } from '@repo/design-system/ui/native/icon';
@@ -80,7 +80,7 @@ export function galleryDisclosures<M>(h: ThemedH<M>) {
       .style({
         borderWidth: 1,
         borderColor: t.line,
-        borderRadius: nativeMetrics.radiusControl,
+        borderRadius: NativeTokens.nativeMetrics.radiusControl,
         paddingHorizontal: 16,
         paddingVertical: 12,
       })
@@ -88,7 +88,7 @@ export function galleryDisclosures<M>(h: ThemedH<M>) {
         h.text
           .style({
             color: t.fg,
-            fontFamily: nativeMetrics.monoFamily,
+            fontFamily: NativeTokens.nativeMetrics.monoFamily,
             fontSize: 14,
             lineHeight: 20,
           })
@@ -171,7 +171,7 @@ export function galleryDisclosures<M>(h: ThemedH<M>) {
                             fontSize: 14,
                             lineHeight: 20,
                             fontWeight: '600',
-                            fontFamily: nativeMetrics.fontFamily,
+                            fontFamily: NativeTokens.nativeMetrics.fontFamily,
                           })
                           .children(section.title),
                         c

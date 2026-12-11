@@ -1,4 +1,4 @@
-import { closest } from '@repo/design-system/ui/web/internal/navigation-dom';
+import * as NavigationDom from '@repo/design-system/ui/web/internal/navigation-dom';
 import type { NavScope } from '@repo/design-system/ui/web/internal/navigation-scope';
 
 /**
@@ -70,7 +70,7 @@ export function installPointer(scope: NavScope) {
   node.addEventListener(
     'pointerover',
     (event) => {
-      const trigger = closest(event.target, '[data-nm-trigger]');
+      const trigger = NavigationDom.closest(event.target, '[data-nm-trigger]');
       if (
         own(trigger) &&
         !trigger.contains(event.relatedTarget instanceof Node ? event.relatedTarget : null)
@@ -78,7 +78,7 @@ export function installPointer(scope: NavScope) {
         scope.clickClosed.delete(trigger);
         scope.escapeClosed.delete(trigger.dataset['nmTrigger'] ?? '');
       }
-      const viewport = closest(event.target, '[data-nm-viewport]');
+      const viewport = NavigationDom.closest(event.target, '[data-nm-viewport]');
       if (
         own(viewport) &&
         !viewport.contains(event.relatedTarget instanceof Node ? event.relatedTarget : null)
@@ -94,7 +94,7 @@ export function installPointer(scope: NavScope) {
       if (!mouse(event)) {
         return;
       }
-      const trigger = closest(event.target, '[data-nm-trigger]');
+      const trigger = NavigationDom.closest(event.target, '[data-nm-trigger]');
       if (!own(trigger)) {
         return;
       }
@@ -113,7 +113,7 @@ export function installPointer(scope: NavScope) {
       if (!mouse(event)) {
         return;
       }
-      const trigger = closest(event.target, '[data-nm-trigger]');
+      const trigger = NavigationDom.closest(event.target, '[data-nm-trigger]');
       if (
         own(trigger) &&
         !trigger.contains(event.relatedTarget instanceof Node ? event.relatedTarget : null)
@@ -121,7 +121,7 @@ export function installPointer(scope: NavScope) {
         triggerLeave();
         moved.delete(trigger);
       }
-      const viewport = closest(event.target, '[data-nm-viewport]');
+      const viewport = NavigationDom.closest(event.target, '[data-nm-viewport]');
       if (
         own(viewport) &&
         !viewport.contains(event.relatedTarget instanceof Node ? event.relatedTarget : null)
@@ -134,7 +134,7 @@ export function installPointer(scope: NavScope) {
   node.addEventListener(
     'click',
     (event) => {
-      const trigger = closest(event.target, '[data-nm-trigger]');
+      const trigger = NavigationDom.closest(event.target, '[data-nm-trigger]');
       if (own(trigger)) {
         const value = trigger.dataset['nmTrigger'] ?? '';
         const isOpen = scope.value() === value;
@@ -151,7 +151,7 @@ export function installPointer(scope: NavScope) {
         }
         return;
       }
-      const link = closest(event.target, '[data-nm-link]');
+      const link = NavigationDom.closest(event.target, '[data-nm-link]');
       if (own(link) && !event.metaKey && event.target instanceof Element) {
         scope.dismissEvent(event.target);
       }

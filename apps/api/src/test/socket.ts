@@ -1,8 +1,8 @@
 import { BunHttpServer } from '@effect/platform-bun';
 import type { Actors } from '@repo/identity/service/actors';
-import { ActorsTest } from '@repo/identity/testing/actor';
-import { WebhookSignatureTest } from '@repo/notes/testing/webhook';
-import { DatabaseSqlite } from '@repo/sync/runtime/database.server';
+import * as Actor from '@repo/identity/testing/actor';
+import * as Webhook from '@repo/notes/testing/webhook';
+import * as RuntimeDatabase from '@repo/sync/runtime/database.server';
 import { WakeSqlite } from '@repo/sync/runtime/wake.server';
 import { Database } from '@repo/sync/service/database';
 import type { Wake } from '@repo/sync/service/wake';
@@ -13,7 +13,7 @@ import { RpcClient, RpcSerialization } from 'effect/rpc';
 import { Socket } from 'effect/socket';
 
 import { api } from '@/server';
-import { probeServer } from '@/test/probe';
+import * as Probe from '@/test/probe';
 
 /**
  * The whole API and the probe package on a test HTTP server, over `database`,
@@ -21,20 +21,21 @@ import { probeServer } from '@/test/probe';
  */
 function testApi<E, R>(
   database: Layer.Layer<Database | Wake, E, R>,
-  actors: Layer.Layer<Actors> = ActorsTest(),
+  actors: Layer.Layer<Actors> = Actor.ActorsTest(),
 ) {
-  return api(database, [probeServer]).pipe(
+  return api(database, [Probe.probeServer]).pipe(
     Layer.provide(actors),
-    Layer.provide(WebhookSignatureTest),
+    Layer.provide(Webhook.WebhookSignatureTest),
     Layer.provideMerge(BunHttpServer.layerTest),
   );
 }
 
 /** The whole API on a test HTTP server, over a fresh in-memory database, with these actors. */
-export const testServerWith = (actors: Layer.Layer<Actors>) => testApi(DatabaseSqlite(), actors);
+export const testServerWith = (actors: Layer.Layer<Actors>) =>
+  testApi(RuntimeDatabase.DatabaseSqlite(), actors);
 
 /** The whole API on a test HTTP server, over a fresh in-memory database. */
-export const testServer = testServerWith(ActorsTest());
+export const testServer = testServerWith(Actor.ActorsTest());
 
 /**
  * One process of the API over a database that the test provides, such as

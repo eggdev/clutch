@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-import { formatFinding, writeFindings } from '@tools/findings';
+import * as Findings from '@tools/findings';
 import type { Finding } from '@tools/findings';
 
 /**
@@ -98,7 +98,7 @@ function sizeProblems(
 
 /** The findings, in the order of their text form. */
 function sorted(findings: Finding[]) {
-  const text = new Map(findings.map((finding) => [finding, formatFinding(finding)]));
+  const text = new Map(findings.map((finding) => [finding, Findings.formatFinding(finding)]));
   return findings.toSorted((a, b) => {
     const [left, right] = [text.get(a) ?? '', text.get(b) ?? ''];
     return left < right ? -1 : Number(left > right);
@@ -183,10 +183,14 @@ export async function checkFileSize(root: string): Promise<Finding[]> {
 if (import.meta.main) {
   const root = process.cwd();
   const errors = await checkFileSize(root);
-  writeFindings(root, check, errors);
+  Findings.writeFindings(root, check, errors);
   if (errors.length) {
     console.error(
-      [`File size check failed (${errors.length}).`, '', ...errors.map(formatFinding)].join('\n'),
+      [
+        `File size check failed (${errors.length}).`,
+        '',
+        ...errors.map(Findings.formatFinding),
+      ].join('\n'),
     );
     process.exitCode = 1;
   } else {

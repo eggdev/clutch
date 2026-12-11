@@ -8,7 +8,7 @@ import type {
   ThinkingStepSourcesOptions,
   ThinkingStepsOptions,
 } from '@repo/design-system/ui/thinking-steps-options';
-import { showsDescription, statusLabel } from '@repo/design-system/ui/thinking-steps-state';
+import * as ThinkingStepsState from '@repo/design-system/ui/thinking-steps-state';
 import { Check } from 'lucide';
 
 type NativeInput<M, R> = string | Native.NoTextInput<M, R>;
@@ -59,7 +59,7 @@ export function thinkingStep<M, R = never>(
     .style(s.step.view)
     .prop('accessible', true)
     .prop('accessibilityRole', 'text')
-    .prop('accessibilityLabel', `${options.title}, ${statusLabel(status)}`)
+    .prop('accessibilityLabel', `${options.title}, ${ThinkingStepsState.statusLabel(status)}`)
     .prop('accessibilityState', { selected: status === 'active' });
   const withClass = options.className ? root.prop('className', options.className) : root;
   const { description } = options;
@@ -78,7 +78,7 @@ export function thinkingStep<M, R = never>(
         h.text
           .style({ ...s.title.text, ...(status === 'pending' && s.titlePending.text) })
           .children(options.title),
-        !(description === undefined || !showsDescription(status, description)) &&
+        !(description === undefined || !ThinkingStepsState.showsDescription(status, description)) &&
           descriptionView(h, description),
       ),
   );

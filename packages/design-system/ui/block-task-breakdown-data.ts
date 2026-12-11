@@ -1,4 +1,4 @@
-import { hueColors } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 
 export const DEFAULT_GOAL = 'Let patients join a waitlist for cancelled slots';
 /** Two people work in parallel, so the plan takes half its effort in working days. */
@@ -27,11 +27,11 @@ export const PEOPLE: Readonly<globalThis.Record<string, PlannerPerson>> = {
 };
 
 export const PERSON_COLOR: Readonly<globalThis.Record<1 | 2 | 3 | 4 | 5, string>> = {
-  1: hueColors.sky.fill,
-  2: hueColors.green.fill,
-  3: hueColors.orange.fill,
-  4: hueColors.violet.fill,
-  5: hueColors.pink.fill,
+  1: BlockColors.hueColors.sky.fill,
+  2: BlockColors.hueColors.green.fill,
+  3: BlockColors.hueColors.orange.fill,
+  4: BlockColors.hueColors.violet.fill,
+  5: BlockColors.hueColors.pink.fill,
 };
 
 export type Alt = {

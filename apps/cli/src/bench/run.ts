@@ -5,11 +5,11 @@ import { mkdtemp, readFile, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { agentCommand, agentEnv, limits, readAgentOutput } from '@/bench/harness';
+import * as Harness from '@/bench/harness';
 import type { Exit } from '@/bench/harness';
 import type { BenchConfig, BenchTask, Suite } from '@/bench/suite';
-import { git, gitOrThrow } from '@/git';
-import { worktreeSettings } from '@/worktree/settings';
+import * as Git from '@/git';
+import * as Settings from '@/worktree/settings';
 
 /** The outcome of one task with one config. */
 export type PairResult = {
@@ -110,7 +110,7 @@ async function cloneInto(dir: string, repo: string, commit: string) {
     ['checkout', '--quiet', '--detach', 'FETCH_HEAD'],
   ];
   for (const step of steps) {
-    const result = await git(dir, ...step);
+    const result = await Git.git(dir, ...step);
     if (!result.ok) {
       return `git ${step.join(' ')} failed: ${result.err}\n`;
     }
@@ -120,8 +120,8 @@ async function cloneInto(dir: string, repo: string, commit: string) {
 
 /** The lines and files that differ from `commit`, with new files. */
 async function changed(dir: string, commit: string) {
-  await gitOrThrow(dir, 'add', '--all');
-  const numstat = await git(dir, 'diff', '--cached', '--numstat', commit);
+  await Git.gitOrThrow(dir, 'add', '--all');
+  const numstat = await Git.git(dir, 'diff', '--cached', '--numstat', commit);
   const rows = numstat.out ? numstat.out.split('\n') : [];
   let lines = 0;
   for (const row of rows) {
@@ -138,7 +138,7 @@ async function changed(dir: string, commit: string) {
  */
 async function setupOf(dir: string, runnerSetup: string[], log: WriteStream) {
   try {
-    const { setup } = await worktreeSettings(dir);
+    const { setup } = await Settings.worktreeSettings(dir);
     return [...runnerSetup, ...setup];
   } catch (error) {
     log.write(`${(error as Error).message}\n`);
@@ -159,9 +159,9 @@ export async function runPair(
   config: BenchConfig,
   logFile: string,
 ): Promise<PairResult> {
-  const command = agentCommand(config.harness, config.model);
+  const command = Harness.agentCommand(config.harness, config.model);
   const log = createWriteStream(logFile);
-  const env = agentEnv(process.env);
+  const env = Harness.agentEnv(process.env);
   const base = { task: task.name, config: config.name, model: config.model };
   const dir = await realpath(await mkdtemp(path.join(tmpdir(), 'clutch-bench-')));
   liveCheckouts.add(dir);
@@ -176,7 +176,11 @@ export async function runPair(
     let setupOk = steps !== null;
     for (const step of steps ?? []) {
       log.write(`$ ${step}\n`);
-      const result = await exec(shell(step), { cwd: dir, env, minutes: limits.checkMinutes }, log);
+      const result = await exec(
+        shell(step),
+        { cwd: dir, env, minutes: Harness.limits.checkMinutes },
+        log,
+      );
       if (result.code !== 0 || result.timedOut) {
         setupOk = false;
         break;
@@ -188,14 +192,18 @@ export async function runPair(
     log.write(`$ ${command.join(' ')}\n`);
     const started = performance.now();
     const input = benchPrompt(suite.prompt, task, issue);
-    const agent = await exec(command, { cwd: dir, env, input, minutes: limits.minutes }, log);
+    const agent = await exec(
+      command,
+      { cwd: dir, env, input, minutes: Harness.limits.minutes },
+      log,
+    );
     const seconds = Math.round((performance.now() - started) / 1000);
-    const { exit, turns } = readAgentOutput(agent.code, agent.timedOut, agent.stdout);
+    const { exit, turns } = Harness.readAgentOutput(agent.code, agent.timedOut, agent.stdout);
     const diff = await changed(dir, task.commit);
     log.write(`\n$ ${task.check}\n`);
     const check = await exec(
       shell(task.check),
-      { cwd: dir, env: { ...env, CLUTCH_BENCH_REPO: repo }, minutes: limits.checkMinutes },
+      { cwd: dir, env: { ...env, CLUTCH_BENCH_REPO: repo }, minutes: Harness.limits.checkMinutes },
       log,
     );
     const pass = check.code === 0 && !check.timedOut;

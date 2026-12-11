@@ -1,24 +1,8 @@
 import type { Tree } from '@nx/devkit';
 import { names } from '@nx/devkit';
-import {
-  addToArray,
-  declaresConstant,
-  insertBeforeContract,
-  mergeNamedImport,
-} from '@tools/generators/shared/registry.ts';
-import {
-  addAppDependency,
-  addDependencies,
-  afterWrite,
-  ensureFile,
-  register,
-  versionOf,
-} from '@tools/generators/shared/workspace.ts';
-import {
-  afterWorkflowWrite,
-  assertKebab,
-  ensureInProofManifest,
-} from '@tools/generators/workflow/render.ts';
+import * as RegistryTs from '@tools/generators/shared/registry.ts';
+import * as WorkspaceTs from '@tools/generators/shared/workspace.ts';
+import * as RenderTs from '@tools/generators/workflow/render.ts';
 import ts from 'typescript';
 
 export type AppWorkflowOptions = {
@@ -207,7 +191,7 @@ function addToContractProperty(source: string, property: string, element: string
     (prop) => ts.isPropertyAssignment(prop) && prop.name.getText(file) === property,
   );
   if (hasProperty) {
-    return addToArray(source, { property }, element);
+    return RegistryTs.addToArray(source, { property }, element);
   }
   const last = target.properties.at(-1);
   if (!last) {
@@ -232,7 +216,7 @@ function addToContractProperty(source: string, property: string, element: string
 export function addAppWorkflow(tree: Tree, options: AppWorkflowOptions): string {
   const packageName = options.package.trim();
   const workflowName = options.name.trim();
-  assertKebab(workflowName, 'Workflow name');
+  RenderTs.assertKebab(workflowName, 'Workflow name');
 
   const directory = `packages/${packageName}`;
   const contractFile = `${directory}/contract/${packageName}.ts`;
@@ -261,12 +245,12 @@ export function addAppWorkflow(tree: Tree, options: AppWorkflowOptions): string 
     `${name.propertyName}WorkflowState`,
     `${name.propertyName}WorkflowEffectJob`,
   ]) {
-    if (declaresConstant(contractSource, constant)) {
+    if (RegistryTs.declaresConstant(contractSource, constant)) {
       throw new Error(`${contractFile} already declares \`${constant}\`. Choose another name.`);
     }
   }
 
-  ensureInProofManifest(tree, machinePath, true);
+  RenderTs.ensureInProofManifest(tree, machinePath, true);
   tree.write(machinePath, renderAppWorkflowMachine(name.className, name.propertyName));
   tree.write(
     serverPath,
@@ -283,20 +267,20 @@ export function addAppWorkflow(tree: Tree, options: AppWorkflowOptions): string 
     `export const ${name.propertyName}WorkflowEffectJob = workflowEffectJob(${name.propertyName}Workflow);`,
   ].join('\n');
 
-  contractSource = insertBeforeContract(contractSource, declarations);
-  contractSource = mergeNamedImport(
+  contractSource = RegistryTs.insertBeforeContract(contractSource, declarations);
+  contractSource = RegistryTs.mergeNamedImport(
     contractSource,
     `@repo/${packageName}/workflows/${name.fileName}.machine`,
     [`${name.propertyName}Machine`],
     false,
   );
-  contractSource = mergeNamedImport(
+  contractSource = RegistryTs.mergeNamedImport(
     contractSource,
     '@repo/sync/contract/engine-groups',
     ['organizationGroup'],
     false,
   );
-  contractSource = mergeNamedImport(
+  contractSource = RegistryTs.mergeNamedImport(
     contractSource,
     '@repo/sync/contract/workflow',
     ['workflow', 'workflowEffectJob', 'workflowStateRecord'],
@@ -326,16 +310,16 @@ export function addAppWorkflow(tree: Tree, options: AppWorkflowOptions): string 
     tree.delete(`${directory}/ui/.gitkeep`);
   }
 
-  addDependencies(
+  WorkspaceTs.addDependencies(
     tree,
     directory,
-    { '@repo/sync': 'workspace:*', effect: versionOf(tree, 'effect') },
+    { '@repo/sync': 'workspace:*', effect: WorkspaceTs.versionOf(tree, 'effect') },
     ['../sync'],
   );
 
   const pkgNames = names(packageName);
   const serverFile = `${directory}/runtime/server.server.ts`;
-  ensureFile(
+  WorkspaceTs.ensureFile(
     tree,
     serverFile,
     [
@@ -347,22 +331,22 @@ export function addAppWorkflow(tree: Tree, options: AppWorkflowOptions): string 
       '',
     ].join('\n'),
   );
-  register(
+  WorkspaceTs.register(
     tree,
     serverFile,
     `import { ${name.propertyName}WorkflowEffects } from '@repo/${packageName}/workflows/${name.fileName}.server';`,
     { property: 'jobs' },
     `${name.propertyName}WorkflowEffects`,
   );
-  addAppDependency(tree, 'apps/api/package.json', `@repo/${packageName}`);
+  WorkspaceTs.addAppDependency(tree, 'apps/api/package.json', `@repo/${packageName}`);
   return machinePath;
 }
 
 /** Creates a verified application workflow, generates its Dafny proof artifacts and formats the workspace. */
 export function appWorkflowGenerator(tree: Tree, options: AppWorkflowOptions) {
   const machinePath = addAppWorkflow(tree, options);
-  const formatAndSync = afterWrite(tree, true);
-  const generateProofs = afterWorkflowWrite(tree, machinePath);
+  const formatAndSync = WorkspaceTs.afterWrite(tree, true);
+  const generateProofs = RenderTs.afterWorkflowWrite(tree, machinePath);
   return () => {
     formatAndSync();
     generateProofs();

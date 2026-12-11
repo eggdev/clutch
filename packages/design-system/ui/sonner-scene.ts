@@ -1,6 +1,6 @@
-import { sonnerFrame } from '@repo/design-system/ui/sonner-geometry';
+import * as SonnerGeometry from '@repo/design-system/ui/sonner-geometry';
 import type { SonnerToasterOptions } from '@repo/design-system/ui/sonner-options';
-import { toastOffset } from '@repo/design-system/ui/sonner-state';
+import * as SonnerState from '@repo/design-system/ui/sonner-state';
 import type { SonnerEntry, sonnerSpec } from '@repo/design-system/ui/sonner-state';
 
 type Model = typeof sonnerSpec.model.Type;
@@ -21,7 +21,7 @@ export type SonnerScene = {
 /** Where the stack puts one toast now. */
 export function toastFrame(scene: SonnerScene, entry: SonnerEntry, index: number) {
   const { options, model, position } = scene;
-  return sonnerFrame({
+  return SonnerGeometry.sonnerFrame({
     index,
     top: position.startsWith('top'),
     mounted: entry.mounted,
@@ -34,7 +34,9 @@ export function toastFrame(scene: SonnerScene, entry: SonnerEntry, index: number
     expanded: model.expanded || (options.expand === true && entry.mounted),
     visible: index + 1 <= scene.visible,
     gap: scene.gap,
-    offset: entry.removed ? entry.offsetBeforeRemove : toastOffset(model, entry.toast, options),
+    offset: entry.removed
+      ? entry.offsetBeforeRemove
+      : SonnerState.toastOffset(model, entry.toast, options),
     initialHeight: options.expand ? undefined : entry.initialHeight,
     frontHeight: scene.frontHeight,
   });

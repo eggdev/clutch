@@ -1,8 +1,8 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
-import { journeys } from '@tools/journeys/journeys';
-import { parseRegistry, readRegistry, registryFile } from '@tools/lint/import-policy.mjs';
+import * as Journeys from '@tools/journeys/journeys';
+import * as ImportPolicyMjs from '@tools/lint/import-policy.mjs';
 import { Option } from 'effect';
 
 /**
@@ -20,7 +20,7 @@ export const notWritten = 'not-written';
 export const journeyRatchet = 'invariants-without-journey';
 const ratchetsFile = '.clutch/ratchets.json';
 const countCommand = 'bun tools/check-primitives.ts --count';
-const addRatchet = `mise exec -- bun run clutch ratchet add ${journeyRatchet} --command '${countCommand}' --files ${registryFile}`;
+const addRatchet = `mise exec -- bun run clutch ratchet add ${journeyRatchet} --command '${countCommand}' --files ${ImportPolicyMjs.registryFile}`;
 
 type Entry = {
   id?: string;
@@ -150,7 +150,7 @@ function countProblem(root: string, count: number): string | null {
   if (!ratchet) {
     return `${entries(count)}, and ${ratchetsFile} has no \`${journeyRatchet}\` ratchet to hold that count. Add it: ${addRatchet}`;
   }
-  const baseline = ratchet.counts?.[registryFile] ?? 0;
+  const baseline = ratchet.counts?.[ImportPolicyMjs.registryFile] ?? 0;
   if (count > baseline) {
     return `${entries(count)}, but the \`${journeyRatchet}\` ratchet allows ${baseline}. The count only goes down. Write the journey of each new invariant first.`;
   }
@@ -191,7 +191,7 @@ function registryProblems(root: string, registry: Registry): string[] {
       ]);
     }
   }
-  const journeyIds = new Set(journeys(root).map((journey) => journey.id));
+  const journeyIds = new Set(Journeys.journeys(root).map((journey) => journey.id));
   for (const invariant of invariants) {
     for (const problem of invariantProblems(root, invariant, journeyIds)) {
       problems.push([`invariant \`${invariant.id}\``, problem]);
@@ -210,18 +210,18 @@ function registryProblems(root: string, registry: Registry): string[] {
       ]);
     }
   }
-  return problems.map(([entry, problem]) => `${registryFile}: ${entry} ${problem}`);
+  return problems.map(([entry, problem]) => `${ImportPolicyMjs.registryFile}: ${entry} ${problem}`);
 }
 
 /** The problems of the registry in `root`. A project with no registry has nothing to check. */
 export function checkPrimitives(root: string): string[] {
-  const registry: Registry | null = readRegistry(root);
+  const registry: Registry | null = ImportPolicyMjs.readRegistry(root);
   if (!registry) {
     return [];
   }
   const errors: string[] = [];
   try {
-    parseRegistry(registry);
+    ImportPolicyMjs.parseRegistry(registry);
   } catch (error) {
     errors.push(error instanceof Error ? error.message : String(error));
   }
@@ -234,9 +234,9 @@ export function checkPrimitives(root: string): string[] {
  * nothing when the count is 0.
  */
 export function journeyCount(root: string): string[] {
-  const registry: Registry | null = readRegistry(root);
+  const registry: Registry | null = ImportPolicyMjs.readRegistry(root);
   const count = registry ? countNotWritten(registry) : 0;
-  return count > 0 ? [`${registryFile}:${count}`] : [];
+  return count > 0 ? [`${ImportPolicyMjs.registryFile}:${count}`] : [];
 }
 
 if (import.meta.main && process.argv.includes('--count')) {
@@ -250,7 +250,7 @@ if (import.meta.main && process.argv.includes('--count')) {
     console.error(
       [
         `Primitives check failed (${errors.length}).`,
-        `Fix each entry below in ${registryFile}. See docs/contributing/architecture/index.md#modules.`,
+        `Fix each entry below in ${ImportPolicyMjs.registryFile}. See docs/contributing/architecture/index.md#modules.`,
         '',
         ...errors,
       ].join('\n'),

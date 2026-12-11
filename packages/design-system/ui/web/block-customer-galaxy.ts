@@ -1,26 +1,16 @@
-import { fill } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type {
   AccountStatus,
   BlockCustomerGalaxyOptions,
 } from '@repo/design-system/ui/block-customer-galaxy-options';
-import {
-  BlockCustomerGalaxyMessage as Message,
-  blockCustomerGalaxyEmit,
-  blockCustomerGalaxyProps,
-  blockCustomerGalaxySpec,
-  blockCustomerGalaxyState,
-  blockCustomerGalaxyView,
-} from '@repo/design-system/ui/block-customer-galaxy-state';
-import { STATUSES } from '@repo/design-system/ui/block-customer-galaxy-world';
+import * as BlockCustomerGalaxyState from '@repo/design-system/ui/block-customer-galaxy-state';
+import * as BlockCustomerGalaxyWorld from '@repo/design-system/ui/block-customer-galaxy-world';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
 import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  customerGalaxyCanvas,
-  setGalaxyWorld,
-} from '@repo/design-system/ui/web/internal/block-customer-galaxy-mount';
+import * as BlockCustomerGalaxyMount from '@repo/design-system/ui/web/internal/block-customer-galaxy-mount';
 import { blockCustomerGalaxyWeb as web } from '@repo/design-system/ui/web/internal/block-customer-galaxy.stylex';
 import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
@@ -49,7 +39,7 @@ const stepAccountKey = (
   flown: { readonly members: ReadonlyArray<number> } | undefined,
   currentAccount: number,
   key: string,
-): typeof Message.Type | undefined => {
+): typeof BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Type | undefined => {
   const list = clusters.length === 1 ? (clusters[0]?.members ?? []) : (flown?.members ?? []);
   if (list.length === 0) {
     return undefined;
@@ -57,7 +47,9 @@ const stepAccountKey = (
   const at = list.indexOf(currentAccount);
   const dir = key === 'ArrowDown' ? 1 : -1;
   const accountId = list[clampAccountIndex(at, dir, list.length)];
-  return accountId === undefined ? undefined : Message.Pick({ account: accountId });
+  return accountId === undefined
+    ? undefined
+    : BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Pick({ account: accountId });
 };
 
 /** A status's role, or a cluster's categorical slot. */
@@ -70,30 +62,30 @@ const STATUS_FILL: Readonly<globalThis.Record<AccountStatus, string>> = {
 const toneFill = (tone: { readonly status?: AccountStatus; readonly slot?: number }) =>
   tone.status === undefined ? `var(--data-${tone.slot ?? 1}-fill)` : STATUS_FILL[tone.status];
 
-const Control = Html.component(blockCustomerGalaxySpec).make({
-  ...blockCustomerGalaxyState,
+const Control = Html.component(BlockCustomerGalaxyState.blockCustomerGalaxySpec).make({
+  ...BlockCustomerGalaxyState.blockCustomerGalaxyState,
   view: (h, model) => {
     const p = h.props;
-    const v = blockCustomerGalaxyView(p, model);
+    const v = BlockCustomerGalaxyState.blockCustomerGalaxyView(p, model);
     const { labels: words, clusters, flown, ranked, top, status, fmtMoney, fmtCount } = v;
     const titleId = h.id('customer-galaxy-title');
     const worldId = h.id('customer-galaxy-world');
-    setGalaxyWorld(worldId, v.world);
+    BlockCustomerGalaxyMount.setGalaxyWorld(worldId, v.world);
 
     const onStageKey = ({ key }: { readonly key: string }) => {
-      let msg: typeof Message.Type | undefined;
+      let msg: typeof BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Type | undefined;
       if (key === 'Escape') {
-        msg = Message.Back();
+        msg = BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Back();
       } else if (key === '+' || key === '=') {
-        msg = Message.Zoom({ dir: 'in' });
+        msg = BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Zoom({ dir: 'in' });
       } else if (key === '-') {
-        msg = Message.Zoom({ dir: 'out' });
+        msg = BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Zoom({ dir: 'out' });
       } else if ((key === 'ArrowLeft' || key === 'ArrowRight') && clusters.length >= 2) {
         const at = clusters.findIndex((c) => c.key === model.cluster);
         const dir = key === 'ArrowRight' ? 1 : -1;
         const target = clusters[nextIndex(at, dir, clusters.length)];
         if (target !== undefined) {
-          msg = Message.Fly({ cluster: target.key });
+          msg = BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Fly({ cluster: target.key });
         }
       } else if (key === 'ArrowUp' || key === 'ArrowDown') {
         msg = stepAccountKey(clusters, flown, model.account, key);
@@ -101,7 +93,11 @@ const Control = Html.component(blockCustomerGalaxySpec).make({
       return msg;
     };
 
-    const zoomButton = (label: string, icon: typeof Minus, message: typeof Message.Type) =>
+    const zoomButton = (
+      label: string,
+      icon: typeof Minus,
+      message: typeof BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Type,
+    ) =>
       h.button
         .key(label)
         .attrs({ type: 'button', 'aria-label': label })
@@ -130,7 +126,8 @@ const Control = Html.component(blockCustomerGalaxySpec).make({
         label: words.groupBy,
         options: v.groupOptions,
         value: v.group,
-        onChange: (group) => Message.SetGroup({ group }),
+        onChange: (group) =>
+          BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.SetGroup({ group }),
       }),
     );
     if (p.status !== 'ready' || v.isEmpty) {
@@ -143,7 +140,9 @@ const Control = Html.component(blockCustomerGalaxySpec).make({
           statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
-            retry: p.canRetry ? Message.Retried() : undefined,
+            retry: p.canRetry
+              ? BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Retried()
+              : undefined,
             empty: p.empty,
             isEmpty: v.isEmpty,
             labels: words,
@@ -162,7 +161,7 @@ const Control = Html.component(blockCustomerGalaxySpec).make({
           .class(css(web.legend))
           .attr('aria-hidden', 'true')
           .children(
-            ...STATUSES.map((name) =>
+            ...BlockCustomerGalaxyWorld.STATUSES.map((name) =>
               h.span
                 .key(name)
                 .class(css(web.legendItem))
@@ -192,7 +191,7 @@ const Control = Html.component(blockCustomerGalaxySpec).make({
               .class(css(web.stageCanvas))
               .on('keydown', onStageKey, { preventDefault: true })
               .onMount(
-                customerGalaxyCanvas({
+                BlockCustomerGalaxyMount.customerGalaxyCanvas({
                   world: worldId,
                   group: v.group,
                   cluster: model.cluster,
@@ -207,9 +206,21 @@ const Control = Html.component(blockCustomerGalaxySpec).make({
               .attrs({ role: 'group', 'aria-label': words.view })
               .class(css(web.zoomGroup))
               .children(
-                zoomButton(words.zoomOut, Minus, Message.Zoom({ dir: 'out' })),
-                zoomButton(words.zoomIn, Plus, Message.Zoom({ dir: 'in' })),
-                zoomButton(words.fit, Maximize, Message.Back()),
+                zoomButton(
+                  words.zoomOut,
+                  Minus,
+                  BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Zoom({ dir: 'out' }),
+                ),
+                zoomButton(
+                  words.zoomIn,
+                  Plus,
+                  BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Zoom({ dir: 'in' }),
+                ),
+                zoomButton(
+                  words.fit,
+                  Maximize,
+                  BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Back(),
+                ),
               ),
           ),
           h.div.class(css(web.aside)).children(
@@ -241,7 +252,8 @@ const Control = Html.component(blockCustomerGalaxySpec).make({
                 { value: 'accounts', label: words.accounts },
               ],
               value: model.rank,
-              onChange: (rank) => Message.SetRank({ rank }),
+              onChange: (rank) =>
+                BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.SetRank({ rank }),
             }),
             h.ul
               .class(css(web.rankList))
@@ -255,14 +267,21 @@ const Control = Html.component(blockCustomerGalaxySpec).make({
                       .attrs({
                         type: 'button',
                         'aria-pressed': active ? 'true' : 'false',
-                        'aria-label': fill(words.rankRow, {
+                        'aria-label': BlockAnalytics.fill(words.rankRow, {
                           name: r.c.label,
                           revenue: fmtMoney(r.c.revenue),
                           count: fmtCount(r.c.count),
                         }),
                       })
                       .class(css(web.rankBtn))
-                      .on('click', active ? Message.Back() : Message.Fly({ cluster: r.c.key }))
+                      .on(
+                        'click',
+                        active
+                          ? BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Back()
+                          : BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Fly({
+                              cluster: r.c.key,
+                            }),
+                      )
                       .children(
                         h.span.class(css(web.rankRow)).children(
                           h.span
@@ -292,7 +311,7 @@ const Control = Html.component(blockCustomerGalaxySpec).make({
         flown !== undefined &&
           h.ol
             .class(css(blockChromeWeb.srOnly))
-            .attr('aria-label', fill(words.largest, { name: flown.label }))
+            .attr('aria-label', BlockAnalytics.fill(words.largest, { name: flown.label }))
             .children(
               ...flown.members.slice(0, 12).map((id) => {
                 const a = p.accounts[id];
@@ -302,9 +321,12 @@ const Control = Html.component(blockCustomerGalaxySpec).make({
                 return h.li.key(`big-${id}`).children(
                   h.button
                     .attr('type', 'button')
-                    .on('click', Message.Pick({ account: id }))
+                    .on(
+                      'click',
+                      BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Pick({ account: id }),
+                    )
                     .children(
-                      fill(words.accountRow, {
+                      BlockAnalytics.fill(words.accountRow, {
                         name: a.name,
                         revenue: fmtMoney(a.revenue),
                         status: v.statusWord[a.status].toLowerCase(),
@@ -325,7 +347,7 @@ const Control = Html.component(blockCustomerGalaxySpec).make({
 export function blockCustomerGalaxy<M>(h: Html.H<M>, options: BlockCustomerGalaxyOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockCustomerGalaxyProps(options),
-    onEmit: blockCustomerGalaxyEmit(options),
+    props: BlockCustomerGalaxyState.blockCustomerGalaxyProps(options),
+    onEmit: BlockCustomerGalaxyState.blockCustomerGalaxyEmit(options),
   });
 }

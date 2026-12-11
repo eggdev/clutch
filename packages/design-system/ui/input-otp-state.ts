@@ -1,5 +1,5 @@
 import type { InputOTPMode, InputOTPOptions } from '@repo/design-system/ui/input-otp-options';
-import { otpTyped } from '@repo/design-system/ui/input-otp-selection';
+import * as InputOtpSelection from '@repo/design-system/ui/input-otp-selection';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -128,7 +128,11 @@ const otp = Component.define(otpSpec);
 const typed = ($: Update, raw: string) => {
   const { maxLength, pattern, pasteTransformer } = $.props;
   const current = otpDisplay($.props, $.model);
-  const next = otpTyped(raw, current, { maxLength, pattern, transform: pasteTransformer });
+  const next = InputOtpSelection.otpTyped(raw, current, {
+    maxLength,
+    pattern,
+    transform: pasteTransformer,
+  });
   const answered = $.model.answered + 1;
   if (next === undefined || next === current) {
     return $.evolve({ answered });

@@ -1,11 +1,11 @@
 import { Animation, Pressable } from '@effect/ui-native/kit';
 import type { NumberInputOptions } from '@repo/design-system/ui/field-options';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeInput } from '@repo/design-system/ui/native/internal/specialty-input';
 import { specialty } from '@repo/design-system/ui/native/styles/specialty-input';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { numberActions } from '@repo/design-system/ui/specialty-input';
+import * as SpecialtyInput from '@repo/design-system/ui/specialty-input';
 import { Minus, Plus } from 'lucide';
 
 const digits = '0123456789'.split('');
@@ -14,7 +14,7 @@ function roller<M>(h: ThemedH<M>, value: number) {
   const chars = String(value).split('');
   const line = 20;
   const text = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 14,
     lineHeight: line,
     color: h.reads.theme.fg,
@@ -48,7 +48,7 @@ function roller<M>(h: ThemedH<M>, value: number) {
     );
 }
 export function numberInput<M>(h: ThemedH<M>, options: NumberInputOptions<M> = {}) {
-  const a = numberActions(options);
+  const a = SpecialtyInput.numberActions(options);
   const style = specialty(h.reads.theme);
   const step = (decrease: boolean) => {
     const blocked = decrease ? a.atMin : a.atMax;

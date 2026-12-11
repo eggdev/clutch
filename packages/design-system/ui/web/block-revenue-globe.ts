@@ -1,15 +1,7 @@
-import { fill } from '@repo/design-system/ui/block-analytics';
-import { circlePath } from '@repo/design-system/ui/block-revenue-globe-geo';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockRevenueGlobeGeo from '@repo/design-system/ui/block-revenue-globe-geo';
 import type { BlockRevenueGlobeOptions } from '@repo/design-system/ui/block-revenue-globe-options';
-import {
-  BlockRevenueGlobeMessage as Message,
-  blockRevenueGlobeSpec,
-  blockRevenueGlobeState,
-  blockRevenueGlobeEmit,
-  blockRevenueGlobeProps,
-  blockRevenueGlobeView,
-  buildGlobeScene,
-} from '@repo/design-system/ui/block-revenue-globe-state';
+import * as BlockRevenueGlobeState from '@repo/design-system/ui/block-revenue-globe-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
@@ -33,25 +25,32 @@ const STAGE_H = 420;
 /** A region's categorical slot as its fill. */
 const slotFill = (slot: number) => `var(--data-${slot}-fill)`;
 
-const Control = Html.component(blockRevenueGlobeSpec).make({
-  ...blockRevenueGlobeState,
+const Control = Html.component(BlockRevenueGlobeState.blockRevenueGlobeSpec).make({
+  ...BlockRevenueGlobeState.blockRevenueGlobeState,
   view: (h, model) => {
     const p = h.props;
-    const v = blockRevenueGlobeView(p, model);
+    const v = BlockRevenueGlobeState.blockRevenueGlobeView(p, model);
     const { labels: words, t, totals, ranked, top, topMax, hours, hourMax, inReplay, status } = v;
     const { clock, fmtMoney, fmtCount } = v;
     const titleId = h.id('revenue-globe-title');
-    const scene = buildGlobeScene(p, model, STAGE_W, STAGE_H);
+    const scene = BlockRevenueGlobeState.buildGlobeScene(p, model, STAGE_W, STAGE_H);
 
     const cityButton = (
       r: (typeof ranked)[number],
-      children: ReadonlyArray<View.Content<typeof Message.Type>>,
+      children: ReadonlyArray<
+        View.Content<typeof BlockRevenueGlobeState.BlockRevenueGlobeMessage.Type>
+      >,
     ) =>
       h.button
         .attr('type', 'button')
         .attr('aria-pressed', model.city === r.c.id ? 'true' : 'false')
         .class(css(web.cityBtn))
-        .on('click', Message.Select({ city: model.city === r.c.id ? '' : r.c.id }))
+        .on(
+          'click',
+          BlockRevenueGlobeState.BlockRevenueGlobeMessage.Select({
+            city: model.city === r.c.id ? '' : r.c.id,
+          }),
+        )
         .children(children);
 
     const lead = h.div
@@ -75,14 +74,14 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
         button(h, {
           variant: 'outline',
           size: 'sm',
-          onPress: Message.Replay(),
+          onPress: BlockRevenueGlobeState.BlockRevenueGlobeMessage.Replay(),
         })
           .attr('aria-label', words.replayToday)
           .children(icon(h, { icon: RotateCw, size: 16 }), words.replayToday),
         button(h, {
           variant: 'outline',
           size: 'icon-sm',
-          onPress: Message.ToggleSpin(),
+          onPress: BlockRevenueGlobeState.BlockRevenueGlobeMessage.ToggleSpin(),
         })
           .attr('aria-label', model.spin ? words.pause : words.resume)
           .attr('aria-pressed', model.spin ? 'false' : 'true')
@@ -99,7 +98,9 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
           statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
-            retry: p.canRetry ? Message.Retried() : undefined,
+            retry: p.canRetry
+              ? BlockRevenueGlobeState.BlockRevenueGlobeMessage.Retried()
+              : undefined,
             empty: p.empty,
             isEmpty: v.isEmpty,
             labels: words,
@@ -130,24 +131,38 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
                 ({ key, shift }: { readonly key: string; readonly shift: boolean }) => {
                   const step = shift ? 0.28 : 0.14;
                   if (key === 'Escape') {
-                    return Message.Select({ city: '' });
+                    return BlockRevenueGlobeState.BlockRevenueGlobeMessage.Select({ city: '' });
                   }
                   if (key === 'ArrowLeft') {
-                    return Message.Turned({ dyaw: -step, dpitch: 0 });
+                    return BlockRevenueGlobeState.BlockRevenueGlobeMessage.Turned({
+                      dyaw: -step,
+                      dpitch: 0,
+                    });
                   }
                   if (key === 'ArrowRight') {
-                    return Message.Turned({ dyaw: step, dpitch: 0 });
+                    return BlockRevenueGlobeState.BlockRevenueGlobeMessage.Turned({
+                      dyaw: step,
+                      dpitch: 0,
+                    });
                   }
                   if (key === 'ArrowUp') {
-                    return Message.Turned({ dyaw: 0, dpitch: step * 0.7 });
+                    return BlockRevenueGlobeState.BlockRevenueGlobeMessage.Turned({
+                      dyaw: 0,
+                      dpitch: step * 0.7,
+                    });
                   }
                   if (key === 'ArrowDown') {
-                    return Message.Turned({ dyaw: 0, dpitch: -step * 0.7 });
+                    return BlockRevenueGlobeState.BlockRevenueGlobeMessage.Turned({
+                      dyaw: 0,
+                      dpitch: -step * 0.7,
+                    });
                   }
                   if (key === '+' || key === '=') {
-                    return Message.Zoom({ dir: 'in' });
+                    return BlockRevenueGlobeState.BlockRevenueGlobeMessage.Zoom({ dir: 'in' });
                   }
-                  return key === '-' ? Message.Zoom({ dir: 'out' }) : undefined;
+                  return key === '-'
+                    ? BlockRevenueGlobeState.BlockRevenueGlobeMessage.Zoom({ dir: 'out' })
+                    : undefined;
                 },
                 { preventDefault: false },
               )
@@ -162,7 +177,7 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
                 }),
                 scene.dots.map((d, i) =>
                   h.path.key(`d-${i}`).attrs({
-                    d: circlePath(d.x, d.y, 1.2),
+                    d: BlockRevenueGlobeGeo.circlePath(d.x, d.y, 1.2),
                     fill: 'var(--fg-muted)',
                     'fill-opacity': String(d.alpha),
                   }),
@@ -180,11 +195,16 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
                   h.g.key(`c-${c.id}`).children(
                     h.path
                       .attrs({
-                        d: circlePath(c.x, c.y, c.r),
+                        d: BlockRevenueGlobeGeo.circlePath(c.x, c.y, c.r),
                         fill: slotFill(c.slot),
                         'fill-opacity': c.dim ? '0.35' : '1',
                       })
-                      .on('click', Message.Select({ city: model.city === c.id ? '' : c.id })),
+                      .on(
+                        'click',
+                        BlockRevenueGlobeState.BlockRevenueGlobeMessage.Select({
+                          city: model.city === c.id ? '' : c.id,
+                        }),
+                      ),
                     c.chosen &&
                       h.circle.attrs({
                         cx: String(c.x),
@@ -207,7 +227,7 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
                       'stroke-width': '2',
                     }),
                     h.path.attrs({
-                      d: circlePath(scene.hq.x, scene.hq.y, 2.2),
+                      d: BlockRevenueGlobeGeo.circlePath(scene.hq.x, scene.hq.y, 2.2),
                       fill: 'var(--fg)',
                     }),
                   ),
@@ -217,18 +237,22 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
               button(h, {
                 variant: 'outline',
                 size: 'icon-sm',
-                onPress: Message.Zoom({ dir: 'out' }),
+                onPress: BlockRevenueGlobeState.BlockRevenueGlobeMessage.Zoom({ dir: 'out' }),
               })
                 .attr('aria-label', words.zoomOut)
                 .children(icon(h, { icon: Minus, size: 16 })),
               button(h, {
                 variant: 'outline',
                 size: 'icon-sm',
-                onPress: Message.Zoom({ dir: 'in' }),
+                onPress: BlockRevenueGlobeState.BlockRevenueGlobeMessage.Zoom({ dir: 'in' }),
               })
                 .attr('aria-label', words.zoomIn)
                 .children(icon(h, { icon: Plus, size: 16 })),
-              button(h, { variant: 'outline', size: 'icon-sm', onPress: Message.Reset() })
+              button(h, {
+                variant: 'outline',
+                size: 'icon-sm',
+                onPress: BlockRevenueGlobeState.BlockRevenueGlobeMessage.Reset(),
+              })
                 .attr('aria-label', words.fit)
                 .children(icon(h, { icon: Maximize, size: 16 })),
             ),
@@ -289,7 +313,7 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
             h.details.children(
               h.summary
                 .class(css(web.allSummary))
-                .children(fill(words.allCities, { count: String(p.cities.length) })),
+                .children(BlockAnalytics.fill(words.allCities, { count: String(p.cities.length) })),
               h.ul.class(css(web.allList)).children(
                 ranked.map((r) =>
                   h.li.key(`all-${r.c.id}`).children(
@@ -299,7 +323,7 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
                           .class(css(model.city === r.c.id && web.cityNameActive))
                           .children(r.c.name),
                         h.span.class(css(blockChromeWeb.tabular)).children(
-                          fill(words.cityRow, {
+                          BlockAnalytics.fill(words.cityRow, {
                             revenue: fmtMoney(r.revenue),
                             count: fmtCount(r.count),
                           }),
@@ -341,7 +365,8 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
               min: 0,
               max: 1440,
               step: 10,
-              onValueChange: (to) => Message.Seek({ to: to[0] ?? 0 }),
+              onValueChange: (to) =>
+                BlockRevenueGlobeState.BlockRevenueGlobeMessage.Seek({ to: to[0] ?? 0 }),
             }),
           ),
           h.div
@@ -368,7 +393,7 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
 export function blockRevenueGlobe<M>(h: Html.H<M>, options: BlockRevenueGlobeOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockRevenueGlobeProps(options),
-    onEmit: blockRevenueGlobeEmit(options),
+    props: BlockRevenueGlobeState.blockRevenueGlobeProps(options),
+    onEmit: BlockRevenueGlobeState.blockRevenueGlobeEmit(options),
   });
 }

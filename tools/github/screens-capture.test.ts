@@ -3,13 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import {
-  captureScreens,
-  pushEvidence,
-  renderSection,
-  selectJourneys,
-  shotsIn,
-} from '@tools/github/screens-capture';
+import * as ScreensCapture from '@tools/github/screens-capture';
 import type { Camera, Shot } from '@tools/github/screens-capture';
 import type { Result, Run } from '@tools/github/stack';
 import type { Journey } from '@tools/journeys/journeys';
@@ -70,7 +64,7 @@ test('a local run gives its phone and desktop shots, in screen, width and scheme
   ]) {
     await put(`${shotsFolder}/${file}`, 'png');
   }
-  const shots = shotsIn(root, ['notes', 'auth']);
+  const shots = ScreensCapture.shotsIn(root, ['notes', 'auth']);
   expect(shots.map((shot) => path.basename(shot.file))).toEqual([
     'after-delete-mobile-light.png',
     'home-mobile-light.png',
@@ -103,14 +97,16 @@ test('a feature change runs its own journeys that take a shot, and a shared chan
     journey('auth', 'sign-in'),
     { ...journey('auth', 'sign-in'), platform: 'native' as const },
   ];
-  expect(selectJourneys(root, ['features/notes/web/notes-screen.ts'], all)).toEqual({
+  expect(ScreensCapture.selectJourneys(root, ['features/notes/web/notes-screen.ts'], all)).toEqual({
     features: ['notes'],
     selected: [journey('notes', 'notes-crud')],
   });
-  expect(selectJourneys(root, ['packages/design-system/ui/button.ts'], all)).toEqual({
-    features: ['notes', 'auth'],
-    selected: [journey('notes', 'notes-crud'), journey('auth', 'sign-in')],
-  });
+  expect(ScreensCapture.selectJourneys(root, ['packages/design-system/ui/button.ts'], all)).toEqual(
+    {
+      features: ['notes', 'auth'],
+      selected: [journey('notes', 'notes-crud'), journey('auth', 'sign-in')],
+    },
+  );
 });
 
 const shot = (name: string, width: Shot['width'], scheme: Shot['scheme']): Shot => ({
@@ -132,7 +128,9 @@ test('the evidence of a head goes on its branch ref through the Git data API, af
     ['gh api --method POST repos/{owner}/{repo}/git/trees', { out: 'tr3e\n' }],
     ['gh api --method POST repos/{owner}/{repo}/git/commits', { out: `${evidence}\n` }],
   ]);
-  expect(await pushEvidence(first.run, { branch: 'cl/notes', head, shots })).toBe(evidence);
+  expect(await ScreensCapture.pushEvidence(first.run, { branch: 'cl/notes', head, shots })).toBe(
+    evidence,
+  );
   expect(first.sent).toEqual([
     { content: png('mobile').toString('base64'), encoding: 'base64' },
     { content: png('desktop').toString('base64'), encoding: 'base64' },
@@ -166,7 +164,11 @@ test('the evidence of a head goes on its branch ref through the Git data API, af
     ['gh api repos/{owner}/{repo}/git/ref/', { out: `${parent}\n` }],
     ['gh api --method POST repos/{owner}/{repo}/git/commits', { out: `${evidence}\n` }],
   ]);
-  await pushEvidence(later.run, { branch: 'cl/notes', head, shots: shots.slice(0, 1) });
+  await ScreensCapture.pushEvidence(later.run, {
+    branch: 'cl/notes',
+    head,
+    shots: shots.slice(0, 1),
+  });
   expect(later.sent.at(-1)).toMatchObject({ parents: [parent] });
   expect(later.calls.at(-1)).toBe(
     `gh api --method PATCH repos/{owner}/{repo}/git/refs/clutch/screens/cl/notes -f sha=${evidence} -F force=false --silent`,
@@ -182,16 +184,16 @@ test('the evidence ref takes nothing but a whole PNG image', async () => {
   ]) {
     await put(path.relative(root, text.file), bytes);
     const gh = github([['gh api repos/{owner}/{repo}/git/ref/', { ok: false }]]);
-    await expect(pushEvidence(gh.run, { branch: 'cl', head, shots: [text] })).rejects.toThrow(
-      'is not a PNG image, so it does not go on the evidence ref.',
-    );
+    await expect(
+      ScreensCapture.pushEvidence(gh.run, { branch: 'cl', head, shots: [text] }),
+    ).rejects.toThrow('is not a PNG image, so it does not go on the evidence ref.');
     expect(gh.calls.some((call) => call.includes('--method POST'))).toBe(false);
   }
 });
 
 test('the section shows each screen before and after, and marks a new one', () => {
   const light = shot('home', 'mobile', 'light');
-  const section = renderSection({
+  const section = ScreensCapture.renderSection({
     repo: 'acme/shop',
     head,
     evidence,
@@ -221,12 +223,12 @@ test('the section shows each screen before and after, and marks a new one', () =
 test('a product with one appearance shows one row for each width', async () => {
   await put(`${shotsFolder}/home-mobile-dark.png`, png('m'));
   await put(`${shotsFolder}/home-desktop-dark.png`, png('d'));
-  const shots = shotsIn(root, ['notes']);
+  const shots = ScreensCapture.shotsIn(root, ['notes']);
   expect(shots.map((each) => `${each.width}-${each.scheme}`)).toEqual([
     'mobile-dark',
     'desktop-dark',
   ]);
-  const section = renderSection({
+  const section = ScreensCapture.renderSection({
     repo: 'acme/shop',
     head,
     evidence,
@@ -263,21 +265,29 @@ const failing: Camera = () => Promise.resolve('The journey notes-crud failed.');
 test('a capture skips a change that a user cannot see, and fails when no journey shows it', async () => {
   const camera = unused;
   const docs = github(repoAnswers('tools/github/pr.ts\ndocs/a.md\n'));
-  expect(await captureScreens(docs.run, root, { base: 'main', branch: 'cl', camera })).toEqual({
+  expect(
+    await ScreensCapture.captureScreens(docs.run, root, { base: 'main', branch: 'cl', camera }),
+  ).toEqual({
     skipped: 'No changed file is user-visible, so the PR needs no screens.',
   });
   const off = github([
     ['git show HEAD:clutch.yaml', { out: 'screens:\n  gate: off\n' }],
     ...repoAnswers('features/notes/web/notes-screen.ts\n'),
   ]);
-  expect(await captureScreens(off.run, root, { base: 'main', branch: 'cl', camera })).toEqual({
+  expect(
+    await ScreensCapture.captureScreens(off.run, root, { base: 'main', branch: 'cl', camera }),
+  ).toEqual({
     skipped: 'screens.gate in clutch.yaml is off, so the PR needs no screens.',
   });
   // A native screen: the web journeys cannot show it.
   const native = github(
     repoAnswers('features/notes/native/notes-screen.tsx\napps/native/src/app.ts\n'),
   );
-  const nativeOnly = await captureScreens(native.run, root, { base: 'main', branch: 'cl', camera });
+  const nativeOnly = await ScreensCapture.captureScreens(native.run, root, {
+    base: 'main',
+    branch: 'cl',
+    camera,
+  });
   expect(nativeOnly).toEqual({
     failed: [
       'The change touches only native screens (features/notes/native/notes-screen.tsx, apps/native/src/app.ts), and `pr shots` runs web journeys, which cannot show them. Show them from a device instead:',
@@ -289,14 +299,20 @@ test('a capture skips a change that a user cannot see, and fails when no journey
   });
   await put('features/auth/journeys/sign-in.journey.ts', 'steps: []');
   const auth = github(repoAnswers('features/auth/web/auth-screens.ts\n'));
-  expect(await captureScreens(auth.run, root, { base: 'main', branch: 'cl', camera })).toEqual({
+  expect(
+    await ScreensCapture.captureScreens(auth.run, root, { base: 'main', branch: 'cl', camera }),
+  ).toEqual({
     failed:
       "No web journey of auth takes a shot. Add `shot('<screen>')` to the journey at each screen that the change touches, or write `Screens: none (<reason>)` in the ## Screens section.",
   });
   await put('features/notes/journeys/notes-crud.journey.ts', "steps: [shot('home')]");
   const notes = github(repoAnswers('features/notes/web/notes-screen.ts\n'));
   expect(
-    await captureScreens(notes.run, root, { base: 'main', branch: 'cl', camera: failing }),
+    await ScreensCapture.captureScreens(notes.run, root, {
+      base: 'main',
+      branch: 'cl',
+      camera: failing,
+    }),
   ).toEqual({ failed: 'The journey notes-crud failed.' });
 });
 
@@ -312,7 +328,11 @@ test('a capture of a visible change runs the journeys, pushes the evidence and g
     return Promise.resolve(shots);
   };
   const gh = github(repoAnswers('features/notes/web/notes-screen.ts\n'));
-  const captured = await captureScreens(gh.run, root, { base: 'main', branch: 'cl', camera });
+  const captured = await ScreensCapture.captureScreens(gh.run, root, {
+    base: 'main',
+    branch: 'cl',
+    camera,
+  });
   expect(ran).toEqual(['notes-crud']);
   if (!('section' in captured)) {
     throw new Error(`expected a section, got ${JSON.stringify(captured)}`);

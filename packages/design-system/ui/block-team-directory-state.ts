@@ -1,10 +1,4 @@
-import {
-  GROUPS,
-  PEOPLE,
-  inGroup,
-  matchingPeople,
-  settleSelected,
-} from '@repo/design-system/ui/block-team-directory-data';
+import * as BlockTeamDirectoryData from '@repo/design-system/ui/block-team-directory-data';
 import { Effect, Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
 
@@ -39,18 +33,20 @@ const definition = Component.define(blockTeamDirectorySpec);
 const Message = BlockTeamDirectoryMessage;
 
 function nextGroupForKey(current: string, key: string): string | undefined {
-  const index = Math.max(0, GROUPS.map(String).indexOf(current));
+  const index = Math.max(0, BlockTeamDirectoryData.GROUPS.map(String).indexOf(current));
   if (key === 'ArrowRight' || key === 'ArrowDown') {
-    return GROUPS[(index + 1) % GROUPS.length];
+    return BlockTeamDirectoryData.GROUPS[(index + 1) % BlockTeamDirectoryData.GROUPS.length];
   }
   if (key === 'ArrowLeft' || key === 'ArrowUp') {
-    return GROUPS[(index + GROUPS.length - 1) % GROUPS.length];
+    return BlockTeamDirectoryData.GROUPS[
+      (index + BlockTeamDirectoryData.GROUPS.length - 1) % BlockTeamDirectoryData.GROUPS.length
+    ];
   }
   if (key === 'Home') {
-    return GROUPS[0];
+    return BlockTeamDirectoryData.GROUPS[0];
   }
   if (key === 'End') {
-    return GROUPS.at(-1);
+    return BlockTeamDirectoryData.GROUPS.at(-1);
   }
   return undefined;
 }
@@ -83,9 +79,15 @@ const state = {
   })),
   update: definition.update({
     Searched: ($, { value }) =>
-      $.evolve({ query: value, selected: settleSelected(value, $.model.group, $.model.selected) }),
+      $.evolve({
+        query: value,
+        selected: BlockTeamDirectoryData.settleSelected(value, $.model.group, $.model.selected),
+      }),
     SetGroup: ($, { group }) =>
-      $.evolve({ group, selected: settleSelected($.model.query, group, $.model.selected) }),
+      $.evolve({
+        group,
+        selected: BlockTeamDirectoryData.settleSelected($.model.query, group, $.model.selected),
+      }),
     GroupKey: ($, { key }) => {
       const next = nextGroupForKey($.model.group, key);
       if (next === undefined) {
@@ -93,14 +95,17 @@ const state = {
       }
       return $.evolve({
         group: next,
-        selected: settleSelected($.model.query, next, $.model.selected),
+        selected: BlockTeamDirectoryData.settleSelected($.model.query, next, $.model.selected),
         focusNonce: $.model.focusNonce + 1,
         focusId: `g:${next}`,
       });
     },
     Select: ($, { id }) => $.evolve({ selected: id, copied: false }),
     ListKey: ($, { key }) => {
-      const visible = inGroup(matchingPeople($.model.query), $.model.group);
+      const visible = BlockTeamDirectoryData.inGroup(
+        BlockTeamDirectoryData.matchingPeople($.model.query),
+        $.model.group,
+      );
       if (visible.length === 0) {
         return $.model;
       }
@@ -149,10 +154,12 @@ const blockTeamDirectoryStateRaw = {
 
 /** Computes filtered people, active selection, and per-group counts for the view. */
 export function blockTeamDirectoryView(model: Model) {
-  const found = matchingPeople(model.query);
-  const visible = inGroup(found, model.group);
-  const current = PEOPLE.find((p) => p.id === model.selected) ?? PEOPLE[0];
-  const countFor = (group: string) => inGroup(found, group).length;
+  const found = BlockTeamDirectoryData.matchingPeople(model.query);
+  const visible = BlockTeamDirectoryData.inGroup(found, model.group);
+  const current =
+    BlockTeamDirectoryData.PEOPLE.find((p) => p.id === model.selected) ??
+    BlockTeamDirectoryData.PEOPLE[0];
+  const countFor = (group: string) => BlockTeamDirectoryData.inGroup(found, group).length;
   return { found, visible, current, countFor };
 }
 

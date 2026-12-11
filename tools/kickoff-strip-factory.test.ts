@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { strip } from '@tools/kickoff-strip';
+import * as KickoffStrip from '@tools/kickoff-strip';
 import { inRepo } from '@tools/testing/in-repo';
 
 test('the real clutch.files.yaml keeps factory/ workflows and resets spark.yaml via strip.write', async () => {
@@ -21,7 +21,7 @@ test('the real clutch.files.yaml keeps factory/ workflows and resets spark.yaml 
       'factory/runners/spark.yaml': 'machine: spark\nt3_environment: old-id\nssh: agent-dgx\n',
     },
     async (root) => {
-      const result = await strip(root, 'shop');
+      const result = await KickoffStrip.strip(root, 'shop');
       expect(result.removed).toContain('factory/benchmarks/');
       expect(result.written).toEqual(['factory/runners/spark.yaml']);
       expect(existsSync(path.join(root, 'factory/benchmarks'))).toBe(false);

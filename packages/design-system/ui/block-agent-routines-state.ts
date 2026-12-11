@@ -1,11 +1,5 @@
-import { beatSubscription } from '@repo/design-system/ui/agent-kit';
-import {
-  REPEATS,
-  ROUTINES,
-  STEP_COUNT,
-  lastRunLabel,
-  newRoutine,
-} from '@repo/design-system/ui/block-agent-routines-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAgentRoutinesData from '@repo/design-system/ui/block-agent-routines-data';
 import type { Routine } from '@repo/design-system/ui/block-agent-routines-data';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -78,11 +72,16 @@ const beat = ($: Update) => {
     if (r.step === 0) {
       return r;
     }
-    if (r.step < STEP_COUNT) {
+    if (r.step < BlockAgentRoutinesData.STEP_COUNT) {
       return { ...r, step: r.step + 1 };
     }
     done.push(r.name);
-    return { ...r, step: 0, last: lastRunLabel(), history: `${r.history}g`.slice(-12) };
+    return {
+      ...r,
+      step: 0,
+      last: BlockAgentRoutinesData.lastRunLabel(),
+      history: `${r.history}g`.slice(-12),
+    };
   });
   return $.evolve({
     routines,
@@ -93,7 +92,7 @@ const beat = ($: Update) => {
 
 export const routinesState = {
   init: (): RoutinesModel => ({
-    routines: ROUTINES,
+    routines: BlockAgentRoutinesData.ROUTINES,
     open: 0,
     nextId: 5,
     run: 0,
@@ -125,7 +124,7 @@ export const routinesState = {
         }),
       Add: () =>
         $.evolve({
-          routines: [...model.routines, newRoutine(model.nextId)],
+          routines: [...model.routines, BlockAgentRoutinesData.newRoutine(model.nextId)],
           open: model.nextId,
           nextId: model.nextId + 1,
           note: 'New routine added. Choose when it runs.',
@@ -133,7 +132,7 @@ export const routinesState = {
       Rename: ({ id, value }) =>
         $.evolve({ routines: change(model, id, (x) => ({ ...x, name: value })) }),
       Repeat: ({ id, value }) => {
-        const repeat = REPEATS.find((r) => r.value === value)?.value;
+        const repeat = BlockAgentRoutinesData.REPEATS.find((r) => r.value === value)?.value;
         return repeat === undefined
           ? model
           : $.evolve({
@@ -164,7 +163,7 @@ export const routinesState = {
     readonly model: RoutinesModel;
     readonly props: { readonly beatMs: number };
   }) => [
-    beatSubscription(
+    AgentKit.beatSubscription(
       'agent-routines-beat',
       model.routines.some((r) => r.step > 0),
       [model.run, model.beat],

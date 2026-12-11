@@ -3,8 +3,8 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { must } from '@tools/github/github';
-import { marker, screensConfig, sectionHeading, visibleFiles } from '@tools/github/screens-gate';
+import * as Github from '@tools/github/github';
+import * as ScreensGate from '@tools/github/screens-gate';
 import type { Run } from '@tools/github/stack';
 import type { Journey } from '@tools/journeys/journeys';
 
@@ -89,8 +89,8 @@ const nativeOnly = (visible: ReadonlyArray<string>) => {
     `The change touches only native screens (${shown}), and \`pr shots\` runs web journeys, which cannot show them. Show them from a device instead:`,
     '1. Lease an iOS or Android device from the device pool, as the verify skill says (.agents/skills/verify/SKILL.md).',
     '2. Run the native journey of each touched screen with `mise exec -- bun run journey --native <ios|android>`. Each `shot` step saves `<name>.png` in `test-results/journeys/native/runs/<time>-<platform>/<journey>/`.',
-    `3. Drag those PNGs into the ${sectionHeading} section of the PR body, and add the line \`Screens: none (native only: <journey> on <device>, shots above)\`.`,
-    `A change that a user cannot see writes \`Screens: none (<reason>)\` in the ${sectionHeading} section instead.`,
+    `3. Drag those PNGs into the ${ScreensGate.sectionHeading} section of the PR body, and add the line \`Screens: none (native only: <journey> on <device>, shots above)\`.`,
+    `A change that a user cannot see writes \`Screens: none (<reason>)\` in the ${ScreensGate.sectionHeading} section instead.`,
   ].join('\n');
 };
 
@@ -156,7 +156,7 @@ const pngEnd = Buffer.from([0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60
 async function post(run: Run, dir: string, endpoint: string, body: object) {
   const file = path.join(dir, `${endpoint}-${crypto.randomUUID()}.json`);
   await writeFile(file, JSON.stringify(body));
-  return must(run, [
+  return Github.must(run, [
     'gh',
     'api',
     '--method',
@@ -210,7 +210,7 @@ export async function pushEvidence(
       tree: await post(run, dir, 'trees', { tree }),
       parents: parent ? [parent] : [],
     });
-    await must(
+    await Github.must(
       run,
       parent
         ? [
@@ -266,9 +266,9 @@ export function renderSection(section: {
   const screens = [...new Set(shots.map((shot) => `${shot.feature}: ${shot.name}`))];
   const features = [...new Set(shots.map((shot) => shot.feature))].join(', ');
   const lines = [
-    sectionHeading,
+    ScreensGate.sectionHeading,
     '',
-    marker(head, evidence),
+    ScreensGate.marker(head, evidence),
     `\`bun run pr shots\` captured the journeys of ${features} at ${head.slice(0, 7)}. Before is the committed baseline at the merge base ${mergeBase.slice(0, 7)}. Phone is ${pixels.mobile} px wide, and desktop ${pixels.desktop} px.`,
   ];
   for (const screen of screens) {
@@ -296,11 +296,16 @@ export async function captureScreens(
   root: string,
   options: { base: string; branch: string; camera: Camera },
 ): Promise<Captured> {
-  const head = await must(run, ['git', 'rev-parse', 'HEAD']);
+  const head = await Github.must(run, ['git', 'rev-parse', 'HEAD']);
   const yaml = await run(['git', 'show', 'HEAD:clutch.yaml']);
-  const config = screensConfig(yaml.ok ? yaml.out : '');
-  const diff = await must(run, ['git', 'diff', '--name-only', `origin/${options.base}...HEAD`]);
-  const visible = visibleFiles(diff.split('\n').filter(Boolean), config);
+  const config = ScreensGate.screensConfig(yaml.ok ? yaml.out : '');
+  const diff = await Github.must(run, [
+    'git',
+    'diff',
+    '--name-only',
+    `origin/${options.base}...HEAD`,
+  ]);
+  const visible = ScreensGate.visibleFiles(diff.split('\n').filter(Boolean), config);
   if (config.gate === 'off') {
     return { skipped: 'screens.gate in clutch.yaml is off, so the PR needs no screens.' };
   }
@@ -319,7 +324,7 @@ export async function captureScreens(
   if (selected.length === 0) {
     const which = features.length > 0 ? `of ${features.join(', ')} ` : '';
     return {
-      failed: `No web journey ${which}takes a shot. Add \`shot('<screen>')\` to the journey at each screen that the change touches, or write \`Screens: none (<reason>)\` in the ${sectionHeading} section.`,
+      failed: `No web journey ${which}takes a shot. Add \`shot('<screen>')\` to the journey at each screen that the change touches, or write \`Screens: none (<reason>)\` in the ${ScreensGate.sectionHeading} section.`,
     };
   }
   const shots = await options.camera(root, selected);
@@ -331,7 +336,7 @@ export async function captureScreens(
       failed: `The journeys ${selected.map((journey) => journey.id).join(', ')} wrote no phone or desktop shot.`,
     };
   }
-  const mergeBase = await must(run, ['git', 'merge-base', `origin/${options.base}`, 'HEAD']);
+  const mergeBase = await Github.must(run, ['git', 'merge-base', `origin/${options.base}`, 'HEAD']);
   const before = new Set<Shot>();
   for (const shot of shots) {
     const baseline = `features/${shot.feature}/journeys/__screenshots__/${shotFile(shot)}`;
@@ -341,7 +346,7 @@ export async function captureScreens(
     }
   }
   const evidence = await pushEvidence(run, { branch: options.branch, head, shots });
-  const repo = await must(run, [
+  const repo = await Github.must(run, [
     'gh',
     'repo',
     'view',

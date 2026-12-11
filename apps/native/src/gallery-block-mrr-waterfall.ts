@@ -1,28 +1,23 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  LoadIntent,
-  loadInitial,
-  loadSimulator,
-  loadStatus,
-} from '@repo/application/ui/gallery-analytics';
+import * as GalleryAnalytics from '@repo/application/ui/gallery-analytics';
 import { waterfallOptions } from '@repo/application/ui/gallery-mrr-waterfall';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { blockMrrWaterfall } from '@repo/design-system/ui/native/block-mrr-waterfall';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const revenue = loadSimulator('NativeGalleryBlockMrrWaterfall');
+const revenue = GalleryAnalytics.loadSimulator('NativeGalleryBlockMrrWaterfall');
 
-const Live = Native.component({ ...revenue.spec, reads: nativeThemeReads }).make({
+const Live = Native.component({ ...revenue.spec, reads: Theme.nativeThemeReads }).make({
   ...revenue.state,
   view: (h, model) =>
     blockMrrWaterfall(h, {
       key: 'mrr-waterfall',
       ...waterfallOptions(model.data.view),
-      status: loadStatus(model.data.status),
+      status: GalleryAnalytics.loadStatus(model.data.status),
       errorMessage: 'Could not load the revenue. Try again.',
-      onPeriodChange: (view) => revenue.ask(LoadIntent.Changed({ view })),
-      onRetry: () => revenue.ask(LoadIntent.Retried()),
+      onPeriodChange: (view) => revenue.ask(GalleryAnalytics.LoadIntent.Changed({ view })),
+      onRetry: () => revenue.ask(GalleryAnalytics.LoadIntent.Retried()),
     }),
 });
 
@@ -30,14 +25,14 @@ const Live = Native.component({ ...revenue.spec, reads: nativeThemeReads }).make
 export function galleryBlockMrrWaterfall<M>(h: ThemedH<M>) {
   return {
     'block-mrr-waterfall': () =>
-      h.view.style({ gap: nativeMetrics.spacing * 6 }).children(
-        Live(h, { key: 'live', props: loadInitial('sep') }),
+      h.view.style({ gap: NativeTokens.nativeMetrics.spacing * 6 }).children(
+        Live(h, { key: 'live', props: GalleryAnalytics.loadInitial('sep') }),
         blockMrrWaterfall(h, {
           key: 'loading',
           ...waterfallOptions('sep', false),
           status: 'loading',
         }),
-        Live(h, { key: 'error', props: loadInitial('sep', 'error') }),
+        Live(h, { key: 'error', props: GalleryAnalytics.loadInitial('sep', 'error') }),
         blockMrrWaterfall(h, { key: 'empty', ...waterfallOptions('sep', false) }),
       ),
   };

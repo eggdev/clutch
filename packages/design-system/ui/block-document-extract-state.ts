@@ -1,12 +1,4 @@
-import {
-  EXTRACT_DEFAULT_FILE,
-  EXTRACT_FIELDS,
-  EXTRACT_FIT,
-  EXTRACT_LOW,
-  EXTRACT_TICK_MS,
-  EXTRACT_ZOOMS,
-  extractIndexOf,
-} from '@repo/design-system/ui/block-document-extract-data';
+import * as BlockDocumentExtractData from '@repo/design-system/ui/block-document-extract-data';
 import type { ExtractJson } from '@repo/design-system/ui/block-document-extract-data';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Component, Mount, UiSchema } from 'effect/ui';
@@ -59,9 +51,9 @@ const definition = Component.define(blockDocumentExtractSpec);
 
 const blockDocumentExtractStateRaw = {
   init: definition.init(() => ({
-    file: EXTRACT_DEFAULT_FILE,
+    file: BlockDocumentExtractData.EXTRACT_DEFAULT_FILE,
     tab: 'fields',
-    zoom: EXTRACT_FIT,
+    zoom: BlockDocumentExtractData.EXTRACT_FIT,
     phase: 'idle' as const,
     read: 0,
     run: 0,
@@ -77,8 +69,13 @@ const blockDocumentExtractStateRaw = {
   update: definition.update({
     Tab: ($, { value }) => $.evolve({ tab: value }),
     Zoomed: ($, { delta }) =>
-      $.evolve({ zoom: Math.max(0, Math.min(EXTRACT_ZOOMS.length - 1, $.model.zoom + delta)) }),
-    Fitted: ($) => $.evolve({ zoom: EXTRACT_FIT }),
+      $.evolve({
+        zoom: Math.max(
+          0,
+          Math.min(BlockDocumentExtractData.EXTRACT_ZOOMS.length - 1, $.model.zoom + delta),
+        ),
+      }),
+    Fitted: ($) => $.evolve({ zoom: BlockDocumentExtractData.EXTRACT_FIT }),
     Chose: ($, { name, size }) =>
       $.evolve({
         file: { name, size },
@@ -108,17 +105,17 @@ const blockDocumentExtractStateRaw = {
         return m;
       }
       const n = m.read + 1;
-      return n >= EXTRACT_FIELDS.length
-        ? $.evolve({ phase: 'done' as const, read: EXTRACT_FIELDS.length })
+      return n >= BlockDocumentExtractData.EXTRACT_FIELDS.length
+        ? $.evolve({ phase: 'done' as const, read: BlockDocumentExtractData.EXTRACT_FIELDS.length })
         : $.evolve({ read: n });
     },
     Edited: ($, { key, value }) =>
-      $.model.read > extractIndexOf(key)
+      $.model.read > BlockDocumentExtractData.extractIndexOf(key)
         ? $.evolve({ edits: { ...$.model.edits, [key]: value }, accepted: false })
         : $.model,
     Confirmed: ($, { key }) => {
       const m = $.model;
-      if (m.read <= extractIndexOf(key)) {
+      if (m.read <= BlockDocumentExtractData.extractIndexOf(key)) {
         return m;
       }
       return $.evolve({
@@ -131,13 +128,19 @@ const blockDocumentExtractStateRaw = {
     AcceptAll: ($) => {
       const m = $.model;
       return m.phase === 'done'
-        ? $.evolve({ confirmed: EXTRACT_FIELDS.map((f) => f.key), accepted: true })
+        ? $.evolve({
+            confirmed: BlockDocumentExtractData.EXTRACT_FIELDS.map((f) => f.key),
+            accepted: true,
+          })
         : m;
     },
     Review: ($) => {
       const m = $.model;
-      const next = EXTRACT_FIELDS.find(
-        (f, i) => i < m.read && f.confidence < EXTRACT_LOW && !m.confirmed.includes(f.key),
+      const next = BlockDocumentExtractData.EXTRACT_FIELDS.find(
+        (f, i) =>
+          i < m.read &&
+          f.confidence < BlockDocumentExtractData.EXTRACT_LOW &&
+          !m.confirmed.includes(f.key),
       );
       return next === undefined
         ? m
@@ -164,7 +167,10 @@ export const documentExtractClock = Mount.makeStream(
         let timer: ReturnType<typeof setInterval> | undefined;
         const apply = (args: { readonly running: boolean }) => {
           if (args.running && timer === undefined) {
-            timer = setInterval(() => Queue.offerUnsafe(queue, Message.Tick()), EXTRACT_TICK_MS);
+            timer = setInterval(
+              () => Queue.offerUnsafe(queue, Message.Tick()),
+              BlockDocumentExtractData.EXTRACT_TICK_MS,
+            );
           } else if (!args.running && timer !== undefined) {
             clearInterval(timer);
             timer = undefined;
@@ -209,33 +215,40 @@ function buildExtractJson(
 
 export const blockDocumentExtractView = (model: BlockDocumentExtractModel) => {
   const live = model.phase === 'live';
-  const zoom = EXTRACT_ZOOMS[model.zoom] ?? EXTRACT_ZOOMS[EXTRACT_FIT];
-  const has = (key: string) => model.read > extractIndexOf(key);
+  const zoom =
+    BlockDocumentExtractData.EXTRACT_ZOOMS[model.zoom] ??
+    BlockDocumentExtractData.EXTRACT_ZOOMS[BlockDocumentExtractData.EXTRACT_FIT];
+  const has = (key: string) => model.read > BlockDocumentExtractData.extractIndexOf(key);
   const valueOf = (key: string) =>
-    has(key) ? (model.edits[key] ?? EXTRACT_FIELDS[extractIndexOf(key)]?.value ?? '') : '';
+    has(key)
+      ? (model.edits[key] ??
+        BlockDocumentExtractData.EXTRACT_FIELDS[BlockDocumentExtractData.extractIndexOf(key)]
+          ?.value ??
+        '')
+      : '';
   const isConfirmed = (key: string) => model.confirmed.includes(key);
-  const needReview = EXTRACT_FIELDS.filter(
+  const needReview = BlockDocumentExtractData.EXTRACT_FIELDS.filter(
     (f, i) =>
       i < model.read &&
-      f.confidence < EXTRACT_LOW &&
+      f.confidence < BlockDocumentExtractData.EXTRACT_LOW &&
       !model.confirmed.includes(f.key) &&
       model.edits[f.key] === undefined,
   ).length;
-  const custom = model.file.name !== EXTRACT_DEFAULT_FILE.name;
-  let statusText = `${EXTRACT_FIELDS.length} fields read, ${model.confirmed.length} confirmed.${needReview > 0 ? ` ${needReview} need a look.` : ''}${custom ? ' Sample values: no file is read here.' : ''}`;
+  const custom = model.file.name !== BlockDocumentExtractData.EXTRACT_DEFAULT_FILE.name;
+  let statusText = `${BlockDocumentExtractData.EXTRACT_FIELDS.length} fields read, ${model.confirmed.length} confirmed.${needReview > 0 ? ` ${needReview} need a look.` : ''}${custom ? ' Sample values: no file is read here.' : ''}`;
   if (model.phase === 'idle') {
-    statusText = `${EXTRACT_FIELDS.length} fields to fill from this document.`;
+    statusText = `${BlockDocumentExtractData.EXTRACT_FIELDS.length} fields to fill from this document.`;
   } else if (live) {
-    statusText = `Reading the page: ${model.read} of ${EXTRACT_FIELDS.length} fields.`;
+    statusText = `Reading the page: ${model.read} of ${BlockDocumentExtractData.EXTRACT_FIELDS.length} fields.`;
   } else if (model.phase === 'stopped') {
-    statusText = `Stopped after ${model.read} of ${EXTRACT_FIELDS.length} fields.`;
+    statusText = `Stopped after ${model.read} of ${BlockDocumentExtractData.EXTRACT_FIELDS.length} fields.`;
   }
 
   const jsonValue = buildExtractJson(has, valueOf);
 
   const tab = model.tab === 'json' || model.tab === 'schema' ? model.tab : 'fields';
   const allRead = model.phase === 'done';
-  const allConfirmed = model.confirmed.length === EXTRACT_FIELDS.length;
+  const allConfirmed = model.confirmed.length === BlockDocumentExtractData.EXTRACT_FIELDS.length;
 
   return {
     live,

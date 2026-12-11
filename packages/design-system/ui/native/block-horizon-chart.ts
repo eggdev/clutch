@@ -1,54 +1,43 @@
 import { Pan } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  ROW_H,
-  ROW_PITCH,
-  bandLabel,
-  bandOpacity,
-  bandPath,
-  clamp,
-} from '@repo/design-system/ui/block-horizon-chart-data';
+import * as BlockHorizonChartData from '@repo/design-system/ui/block-horizon-chart-data';
 import type { HorizonSeries } from '@repo/design-system/ui/block-horizon-chart-data';
 import type { BlockHorizonChartOptions } from '@repo/design-system/ui/block-horizon-chart-options';
-import {
-  BlockHorizonChartMessage as Message,
-  blockHorizonChartEmit,
-  blockHorizonChartProps,
-  blockHorizonChartSpec,
-  blockHorizonChartState,
-  blockHorizonChartView,
-} from '@repo/design-system/ui/block-horizon-chart-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockHorizonChartState from '@repo/design-system/ui/block-horizon-chart-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowDown, ArrowUp } from 'lucide';
 
 const DEFAULT_PLOT_W = 220;
 
-const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeReads }).make({
-  ...blockHorizonChartState,
+const Control = Native.component({
+  ...BlockHorizonChartState.blockHorizonChartSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockHorizonChartState.blockHorizonChartState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const { props } = h;
-    const v = blockHorizonChartView(props, model);
+    const v = BlockHorizonChartState.blockHorizonChartView(props, model);
     const { labels, rows, count, cursor, day, date, cursorSeries, crosshairX } = v;
     const sideColor = { above: theme.data1Fill, below: theme.data6Fill };
     const plotW = model.plotWidth > 0 ? model.plotWidth : DEFAULT_PLOT_W;
 
     const smallMuted = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 12,
       lineHeight: 16,
       color: theme.fgMuted,
     };
     const rowText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 13,
       lineHeight: 18,
       fontWeight: '500' as const,
@@ -73,9 +62,9 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
                 height: 10,
                 borderRadius: 4,
                 backgroundColor: sideColor[side],
-                opacity: bandOpacity(i, count),
+                opacity: BlockHorizonChartData.bandOpacity(i, count),
               }),
-              h.text.style(smallMuted).children(bandLabel(i, count, v.pct)),
+              h.text.style(smallMuted).children(BlockHorizonChartData.bandLabel(i, count, v.pct)),
             ),
         ),
       );
@@ -83,47 +72,54 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
     const strip = (s: HorizonSeries) => {
       const paths = [
         ...globalThis.Array.from({ length: count }, (_, i) =>
-          chartPath
+          ChartSvg.chartPath
             .key(`up-${i}`)
-            .prop('d', bandPath(s.gap, 1, i, count))
+            .prop('d', BlockHorizonChartData.bandPath(s.gap, 1, i, count))
             .prop('fill', sideColor.above)
-            .prop('fillOpacity', bandOpacity(i, count)),
+            .prop('fillOpacity', BlockHorizonChartData.bandOpacity(i, count)),
         ),
         ...globalThis.Array.from({ length: count }, (_, i) =>
-          chartPath
+          ChartSvg.chartPath
             .key(`down-${i}`)
-            .prop('d', bandPath(s.gap, -1, i, count))
+            .prop('d', BlockHorizonChartData.bandPath(s.gap, -1, i, count))
             .prop('fill', sideColor.below)
-            .prop('fillOpacity', bandOpacity(i, count)),
+            .prop('fillOpacity', BlockHorizonChartData.bandOpacity(i, count)),
         ),
       ];
       return h.view
         .key(`strip-${s.id}`)
         .style({
-          height: ROW_H,
+          height: BlockHorizonChartData.ROW_H,
           width: '100%',
           overflow: 'hidden',
           borderRadius: 6,
           backgroundColor: theme.bg,
         })
         .children(
-          chartSurface
+          ChartSvg.chartSurface
             .key(`svg-${s.id}`)
-            .style({ width: plotW, height: ROW_H })
+            .style({ width: plotW, height: BlockHorizonChartData.ROW_H })
             .prop('vbWidth', v.days - 1)
-            .prop('vbHeight', ROW_H)
+            .prop('vbHeight', BlockHorizonChartData.ROW_H)
             .prop('bbWidth', plotW)
-            .prop('bbHeight', ROW_H)
+            .prop('bbHeight', BlockHorizonChartData.ROW_H)
             .prop('align', 'none')
             .children(paths),
         );
     };
 
     const scrubAt = (x: number, y: number) =>
-      Message.Hovered({
-        day: clamp(Math.round((clamp(x, 0, plotW) / plotW) * (v.days - 1)), 0, v.days - 1),
-        row: clamp(
-          Math.floor(clamp(y, 0, rows.length * ROW_PITCH) / ROW_PITCH),
+      BlockHorizonChartState.BlockHorizonChartMessage.Hovered({
+        day: BlockHorizonChartData.clamp(
+          Math.round((BlockHorizonChartData.clamp(x, 0, plotW) / plotW) * (v.days - 1)),
+          0,
+          v.days - 1,
+        ),
+        row: BlockHorizonChartData.clamp(
+          Math.floor(
+            BlockHorizonChartData.clamp(y, 0, rows.length * BlockHorizonChartData.ROW_PITCH) /
+              BlockHorizonChartData.ROW_PITCH,
+          ),
           0,
           rows.length - 1,
         ),
@@ -146,7 +142,8 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
               label: labels.sortBy,
               options: v.sorts,
               value: model.sort,
-              onChange: (value) => Message.PickedSort({ value }),
+              onChange: (value) =>
+                BlockHorizonChartState.BlockHorizonChartMessage.PickedSort({ value }),
             }),
           ),
           h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
@@ -156,7 +153,8 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
               label: labels.bandsLabel,
               options: v.bandOptions,
               value: String(count),
-              onChange: (value) => Message.PickedBands({ value }),
+              onChange: (value) =>
+                BlockHorizonChartState.BlockHorizonChartMessage.PickedBands({ value }),
             }),
           ),
         ),
@@ -171,7 +169,9 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
           statusBody(h, {
             status: props.status,
             errorMessage: props.errorMessage,
-            retry: props.canRetry ? Message.Retried() : undefined,
+            retry: props.canRetry
+              ? BlockHorizonChartState.BlockHorizonChartMessage.Retried()
+              : undefined,
             empty: props.empty,
             isEmpty: rows.length === 0,
             labels,
@@ -212,18 +212,21 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
               ...rows.map((s) =>
                 h.view
                   .key(`name-${s.id}`)
-                  .style({ height: ROW_H, justifyContent: 'center' })
+                  .style({ height: BlockHorizonChartData.ROW_H, justifyContent: 'center' })
                   .children(h.text.prop('numberOfLines', 1).style(rowText).children(s.name)),
               ),
             ),
           Pan(h, {
             onStart: (g) => scrubAt(g.moveX, g.moveY),
             onMove: (g) => scrubAt(g.moveX, g.moveY),
-            onEnd: () => Message.Left(),
+            onEnd: () => BlockHorizonChartState.BlockHorizonChartMessage.Left(),
           })
             .style({ flex: 1, position: 'relative' })
             .on('layout', ({ layout }) =>
-              Message.MeasuredPlot({ width: layout.width, height: layout.height }),
+              BlockHorizonChartState.BlockHorizonChartMessage.MeasuredPlot({
+                width: layout.width,
+                height: layout.height,
+              }),
             )
             .children(
               h.view.style({ gap: 4 }).children(...rows.map(strip)),
@@ -240,7 +243,10 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
                   .children(
                     h.view.style({
                       position: 'absolute',
-                      top: cursor.row * ROW_PITCH + ROW_H / 2 - 5,
+                      top:
+                        cursor.row * BlockHorizonChartData.ROW_PITCH +
+                        BlockHorizonChartData.ROW_H / 2 -
+                        5,
                       left: -4,
                       width: 10,
                       height: 10,
@@ -257,7 +263,7 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
               return h.view
                 .key(`latest-${s.id}`)
                 .style({
-                  height: ROW_H,
+                  height: BlockHorizonChartData.ROW_H,
                   flexDirection: 'row',
                   alignItems: 'center',
                   justifyContent: 'flex-end',
@@ -302,7 +308,7 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
 export function blockHorizonChart<M>(h: ThemedH<M>, options: BlockHorizonChartOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockHorizonChartProps(options),
-    onEmit: blockHorizonChartEmit(options),
+    props: BlockHorizonChartState.blockHorizonChartProps(options),
+    onEmit: BlockHorizonChartState.blockHorizonChartEmit(options),
   });
 }

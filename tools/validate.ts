@@ -1,12 +1,12 @@
 import { availableParallelism, totalmem } from 'node:os';
 import path from 'node:path';
 
-import { changedFiles, findBase } from '@tools/check-base';
-import { clearFindings, findingChecks, readFindings } from '@tools/findings';
+import * as CheckBase from '@tools/check-base';
+import * as Findings from '@tools/findings';
 import type { Finding } from '@tools/findings';
-import { isDocsOnly } from '@tools/hooks/paths.mjs';
-import { loadAdjustedParallel, localNxCacheEnv, withHostSlot } from '@tools/host-gate';
-import { cleanStaleOutTsc } from '@tools/out-tsc';
+import * as PathsMjs from '@tools/hooks/paths.mjs';
+import * as HostGate from '@tools/host-gate';
+import * as OutTsc from '@tools/out-tsc';
 
 /**
  * Runs Nx targets for `validate`, `check` and the pre-push hook, so each one
@@ -84,7 +84,7 @@ export function defaultParallelCount(cores = availableParallelism(), memoryBytes
 
 /** Runs Nx. `stdout` is `inherit`, or 2 to send its output to standard error. */
 function runNx(args: string[], env: Env, stdout: 'inherit' | 2 = 'inherit') {
-  const parallel = loadAdjustedParallel(defaultParallelCount());
+  const parallel = HostGate.loadAdjustedParallel(defaultParallelCount());
   return Bun.spawnSync([process.execPath, 'x', 'nx', ...args], {
     env: validateEnv({ NX_PARALLEL: String(parallel), ...env }),
     stdout,
@@ -265,7 +265,7 @@ export async function observe(
 export function findingsDocument(
   exitCode: number,
   byCheck: Record<string, Finding[]>,
-  expected: ReadonlyArray<string> = findingChecks,
+  expected: ReadonlyArray<string> = Findings.findingChecks,
 ) {
   return {
     exitCode,
@@ -284,7 +284,7 @@ export function findingsDocument(
  */
 function validateJson(root: string, env: Record<string, string | undefined>) {
   const runFindings = path.join(root, 'tmp/check-findings', `run-${process.pid}-${Date.now()}`);
-  clearFindings(root, runFindings);
+  Findings.clearFindings(root, runFindings);
   try {
     const exitCode = runNx(
       runManyArgs(validateTargets),
@@ -292,11 +292,11 @@ function validateJson(root: string, env: Record<string, string | undefined>) {
       2,
     );
     console.log(
-      JSON.stringify(findingsDocument(exitCode, readFindings(root, runFindings)), null, 2),
+      JSON.stringify(findingsDocument(exitCode, Findings.readFindings(root, runFindings)), null, 2),
     );
     return exitCode;
   } finally {
-    clearFindings(root, runFindings);
+    Findings.clearFindings(root, runFindings);
   }
 }
 
@@ -314,7 +314,7 @@ export function changedPlan(base: string | null, files: string[] | null) {
     return { kind: 'none' as const, steps: [] };
   }
   const checks = runManyArgs(['checks']);
-  if (files.every(isDocsOnly)) {
+  if (files.every(PathsMjs.isDocsOnly)) {
     return { kind: 'docs' as const, steps: [checks] };
   }
   const affected = validateTargets.filter((target) => target !== 'checks');
@@ -329,8 +329,8 @@ export function changedPlan(base: string | null, files: string[] | null) {
 
 /** Runs the plan for the change at `root` and reports the time against the budget. */
 async function validateChanged(root: string, explicitBase?: string, extraEnv: Env = {}) {
-  const base = findBase(root, explicitBase ?? process.env['CHECK_BASE']);
-  const plan = changedPlan(base, base === null ? null : changedFiles(root, base));
+  const base = CheckBase.findBase(root, explicitBase ?? process.env['CHECK_BASE']);
+  const plan = changedPlan(base, base === null ? null : CheckBase.changedFiles(root, base));
   const why = {
     full: 'no base to compare with, so everything runs',
     none: 'nothing changed',
@@ -339,7 +339,7 @@ async function validateChanged(root: string, explicitBase?: string, extraEnv: En
   }[plan.kind];
   console.log(`validate --changed: ${why}.`);
   const started = performance.now();
-  const parallel = loadAdjustedParallel(defaultParallelCount());
+  const parallel = HostGate.loadAdjustedParallel(defaultParallelCount());
   const concurrent = parallel >= 6 && plan.steps.length > 1;
   const stepParallel = concurrent
     ? Math.max(2, Math.floor(parallel / plan.steps.length))
@@ -369,7 +369,7 @@ async function validateChanged(root: string, explicitBase?: string, extraEnv: En
 
 if (import.meta.main) {
   const args = process.argv.slice(2);
-  const cleaned = cleanStaleOutTsc(process.cwd());
+  const cleaned = OutTsc.cleanStaleOutTsc(process.cwd());
   if (cleaned.length > 0) {
     const log = args.includes('--json') ? console.error : console.log;
     log(`Removed stale out-tsc output before validation: ${cleaned.join(', ')}`);
@@ -377,7 +377,7 @@ if (import.meta.main) {
   if (args.includes('--quick')) {
     process.exit(runTargets(checkTargets, validateEnv(process.env)));
   }
-  const cacheEnv = await localNxCacheEnv();
+  const cacheEnv = await HostGate.localNxCacheEnv();
   if (args.includes('--json')) {
     if (args.includes('--changed')) {
       console.error('validate --json runs every target. Run it without --changed and --quick.');
@@ -385,7 +385,7 @@ if (import.meta.main) {
     }
     process.exit(validateJson(process.cwd(), validateEnv(process.env, { CI: '1', ...cacheEnv })));
   }
-  const code = await withHostSlot('validate', 2, () => {
+  const code = await HostGate.withHostSlot('validate', 2, () => {
     if (args.includes('--changed')) {
       const at = args.indexOf('--base');
       return validateChanged(process.cwd(), at === -1 ? undefined : args[at + 1], cacheEnv);

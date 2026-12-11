@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 
-import { defineContract } from '@repo/sync/contract/define';
-import { organizationGroup } from '@repo/sync/contract/engine-groups';
-import { record } from '@repo/sync/contract/record';
-import { fillRecords } from '@repo/sync/repo/events';
+import * as Define from '@repo/sync/contract/define';
+import * as EngineGroups from '@repo/sync/contract/engine-groups';
+import * as ContractRecord from '@repo/sync/contract/record';
+import * as Events from '@repo/sync/repo/events';
 import { Database } from '@repo/sync/service/database';
-import { EventLog, eventLog } from '@repo/sync/service/event-log';
+import * as ServiceEventLog from '@repo/sync/service/event-log';
 import { DatabaseTest } from '@repo/sync/testing/database';
 import type { Change } from '@repo/sync/types/protocol';
 import { Effect, Layer } from 'effect';
@@ -17,11 +17,11 @@ import type { Context } from 'effect';
  */
 
 /** A card of the organization, so each change of `Card` fits a declared record. */
-const cardRecord = record('Card', {
+const cardRecord = ContractRecord.record('Card', {
   fields: { id: 'string', title: 'string' },
-  groups: [organizationGroup.ofScope],
+  groups: [EngineGroups.organizationGroup.ofScope],
 });
-const cards = defineContract('cards', { records: [cardRecord], commands: [], loads: [] });
+const cards = Define.defineContract('cards', { records: [cardRecord], commands: [], loads: [] });
 
 const change = (id: string, groups: ReadonlyArray<string>): Change => ({
   model: 'Card',
@@ -67,16 +67,18 @@ const eventRows = (db: Context.Service.Shape<typeof Database>) =>
   );
 
 /** Runs a program with the log and the database itself. */
-function withDatabase<A, E>(program: Effect.Effect<A, E, EventLog | Database>) {
+function withDatabase<A, E>(program: Effect.Effect<A, E, ServiceEventLog.EventLog | Database>) {
   return Effect.runPromise(
-    program.pipe(Effect.provide(Layer.provideMerge(eventLog([cards]), DatabaseTest()))),
+    program.pipe(
+      Effect.provide(Layer.provideMerge(ServiceEventLog.eventLog([cards]), DatabaseTest())),
+    ),
   );
 }
 
 test('a change that moves a record names the groups it left, and its event is indexed under them', async () => {
   const result = await withDatabase(
     Effect.gen(function* () {
-      const log = yield* EventLog;
+      const log = yield* ServiceEventLog.EventLog;
       const db = yield* Database;
       yield* log.commit('org-a', 't1', () => Effect.succeed([change('a', ['space:x', 'org:a'])]));
       yield* log.commit('org-a', 't2', () => Effect.succeed([change('a', ['space:y', 'org:a'])]));
@@ -99,7 +101,7 @@ test('a change that moves a record names the groups it left, and its event is in
 test('the record state follows each change of one event, and a delete marks it', async () => {
   const result = await withDatabase(
     Effect.gen(function* () {
-      const log = yield* EventLog;
+      const log = yield* ServiceEventLog.EventLog;
       const db = yield* Database;
       // Two changes of one record in one event: the second leaves the groups of the first.
       yield* log.commit('org-a', 't1', () =>
@@ -134,7 +136,7 @@ test('the record state follows each change of one event, and a delete marks it',
 test('a log with events and no record state gets the state of each record from its events', async () => {
   const result = await withDatabase(
     Effect.gen(function* () {
-      const log = yield* EventLog;
+      const log = yield* ServiceEventLog.EventLog;
       const db = yield* Database;
       // Events that an older server wrote: it kept no record state.
       const legacyEvents = [
@@ -181,7 +183,7 @@ test('a log with events and no record state gets the state of each record from i
         `;
       }
       yield* db`INSERT INTO sync_counters (organization_id, next_sync_id) VALUES ('org-a', 4), ('org-b', 2)`;
-      yield* fillRecords(db);
+      yield* Events.fillRecords(db);
       const filledRows = yield* db<{
         readonly organization_id: string;
         readonly record_id: string;
@@ -203,7 +205,7 @@ test('a log with events and no record state gets the state of each record from i
         deleted: row.deleted !== 0,
       }));
       // A second run changes nothing, and the next move names the group that it left.
-      yield* fillRecords(db);
+      yield* Events.fillRecords(db);
       const again = yield* db`SELECT record_id FROM sync_records`;
       yield* log.commit('org-a', 't5', () => Effect.succeed([change('a', ['space:z'])]));
       const events = yield* eventRows(db);

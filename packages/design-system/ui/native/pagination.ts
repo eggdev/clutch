@@ -1,9 +1,9 @@
 import { Link, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { pagination as paginationStyles } from '@repo/design-system/ui/native/styles/pagination';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type {
   PaginationClassOptions,
@@ -12,28 +12,23 @@ import type {
   PaginationOptions,
   PaginationRootOptions,
 } from '@repo/design-system/ui/pagination-options';
-import {
-  currentPage,
-  paginationBindings,
-  paginationLabels,
-  paginationMessage,
-  paginationRange,
-  paginationSpec,
-  paginationState,
-} from '@repo/design-system/ui/pagination-state';
+import * as PaginationState from '@repo/design-system/ui/pagination-state';
 import type { View } from 'effect/ui';
 import { ChevronLeft, ChevronRight, Ellipsis } from 'lucide';
 
-const Control = Native.component({ ...paginationSpec, reads: nativeThemeReads }).make({
-  ...paginationState,
+const Control = Native.component({
+  ...PaginationState.paginationSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...PaginationState.paginationState,
   parts: (p, model) => ({
-    page: currentPage(p.props, model),
+    page: PaginationState.currentPage(p.props, model),
     /** A pressable bound to the pagination's own message: it selects `page`. */
     go: p.part('view', (view, page: number, disabled: boolean) =>
       Pressable(
         { view },
         {
-          onPress: disabled ? undefined : paginationMessage.Selected({ page }),
+          onPress: disabled ? undefined : PaginationState.paginationMessage.Selected({ page }),
           props: { disabled },
         },
       ),
@@ -49,7 +44,7 @@ export function paginationItem<M>(h: ThemedH<M>, _options: PaginationClassOption
 }
 /** Touch slop that grows a cell of `height` to the 44pt control size, as web's coarse hit area. */
 const slop = (height: number) => {
-  const grow = Math.max(0, (nativeMetrics.controlHeight - height) / 2);
+  const grow = Math.max(0, (NativeTokens.nativeMetrics.controlHeight - height) / 2);
   return { top: grow, bottom: grow, left: grow, right: grow };
 };
 function targetFor<M>(h: ThemedH<M>, options: PaginationLinkOptions<M>) {
@@ -156,13 +151,13 @@ export function paginationEllipsis<M>(h: ThemedH<M>, options: PaginationEllipsis
 
 /** A whole pagination: Previous, the page range with its gaps, and Next. */
 function wholePagination<M>(h: ThemedH<M>, options: PaginationOptions<M>) {
-  const labels = paginationLabels(options.labels);
+  const labels = PaginationState.paginationLabels(options.labels);
   const format = new Intl.NumberFormat(options.locale);
   const last = Math.max(1, Math.trunc(options.count));
   const s = paginationStyles(h.reads.theme);
   const muted = h.reads.theme.fgMuted;
   return Control(h, {
-    ...paginationBindings(options),
+    ...PaginationState.paginationBindings(options),
     view: (p) => {
       const link = (page: number, label: string, flags: { active: boolean; disabled: boolean }) =>
         p
@@ -201,21 +196,22 @@ function wholePagination<M>(h: ThemedH<M>, options: PaginationOptions<M>) {
                     text(labels.previous),
                   ),
               ),
-            paginationRange(last, p.page, options.siblings, options.boundaries).map((item) =>
-              typeof item === 'number'
-                ? paginationItem(h)
-                    .key(String(item))
-                    .children(
-                      link(item, labels.page(format.format(item)), {
-                        active: item === p.page,
-                        disabled: false,
-                      })
-                        .style(s.sizePage.view)
-                        .children(text(format.format(item), item === p.page)),
-                    )
-                : paginationItem(h)
-                    .key(item)
-                    .children(paginationEllipsis(h, { label: labels.more })),
+            PaginationState.paginationRange(last, p.page, options.siblings, options.boundaries).map(
+              (item) =>
+                typeof item === 'number'
+                  ? paginationItem(h)
+                      .key(String(item))
+                      .children(
+                        link(item, labels.page(format.format(item)), {
+                          active: item === p.page,
+                          disabled: false,
+                        })
+                          .style(s.sizePage.view)
+                          .children(text(format.format(item), item === p.page)),
+                      )
+                  : paginationItem(h)
+                      .key(item)
+                      .children(paginationEllipsis(h, { label: labels.more })),
             ),
             paginationItem(h)
               .key('next')

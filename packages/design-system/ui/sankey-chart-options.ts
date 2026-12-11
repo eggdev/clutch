@@ -1,4 +1,4 @@
-import { specialtyPalette } from '@repo/design-system/ui/specialty-chart-shared';
+import * as SpecialtyChartShared from '@repo/design-system/ui/specialty-chart-shared';
 
 export type SankeyNodeDatum = {
   readonly name: string;
@@ -32,7 +32,7 @@ export type SankeyChartOptions<Message = unknown> = {
   readonly ariaLabel?: string;
 };
 
-const [indigo = '', cyan = '', , green = '', red = ''] = specialtyPalette;
+const [indigo = '', cyan = '', , green = '', red = ''] = SpecialtyChartShared.specialtyPalette;
 
 export const sankeyNodes: ReadonlyArray<SankeyNodeDatum> = [
   { name: 'Organic', category: 'source', color: indigo },

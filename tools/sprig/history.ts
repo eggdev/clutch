@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { must } from '@tools/github/github';
+import * as Github from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 
 /** A first-parent commit of the default branch, as the promoter reads it. */
@@ -41,7 +41,7 @@ const versionLine = /^[+-]\s*"version":\s*"[^"]*",?\s*$/u;
  * output differently.
  */
 async function trustedChange(run: Run, root: string, sha: string) {
-  const git = (...args: string[]) => must(run, ['git', '-C', root, ...args]);
+  const git = (...args: string[]) => Github.must(run, ['git', '-C', root, ...args]);
   const names = await git('diff', '--name-only', `${sha}^1`, sha);
   const files = names.split('\n').filter(Boolean);
   for (const file of files) {
@@ -68,7 +68,7 @@ async function trustedChange(run: Run, root: string, sha: string) {
 
 /** The first-parent commits after `base` up to `tip`, oldest first. */
 export async function firstParents(run: Run, root: string, base: string, tip: string) {
-  const out = await must(run, [
+  const out = await Github.must(run, [
     'git',
     '-C',
     root,

@@ -1,63 +1,63 @@
 import { LayoutAnimation, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { disclosureChevron } from '@repo/design-system/ui/disclosure-state';
+import * as DisclosureState from '@repo/design-system/ui/disclosure-state';
 import type { IxCollapsibleBannerOptions } from '@repo/design-system/ui/ix-collapsible-banner-options';
-import {
-  currentIxBannerState,
-  ixBannerCloseIcon,
-  ixBannerNoticeIcon,
-  ixCollapsibleBannerEvents,
-  ixCollapsibleBannerMessage,
-  ixCollapsibleBannerSpec,
-  nextIxBannerToggleState,
-} from '@repo/design-system/ui/ix-collapsible-banner-state';
+import * as IxCollapsibleBannerState from '@repo/design-system/ui/ix-collapsible-banner-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { ixCollapsibleBanner as ixCollapsibleBannerStyles } from '@repo/design-system/ui/native/styles/ix-collapsible-banner';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
 const IxBannerControl = Native.component({
-  ...ixCollapsibleBannerSpec,
-  reads: nativeThemeReads,
+  ...IxCollapsibleBannerState.ixCollapsibleBannerSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: ($) => ({ internal: $.props.defaultState }),
   update: {
     Toggled: ($) => {
-      const current = currentIxBannerState($.props, $.model);
-      const next = nextIxBannerToggleState(current);
+      const current = IxCollapsibleBannerState.currentIxBannerState($.props, $.model);
+      const next = IxCollapsibleBannerState.nextIxBannerToggleState(current);
       const step = ($.props.state === undefined ? $.evolve({ internal: next }) : $).emit(
-        ixCollapsibleBannerEvents.StateChanged({ state: next }),
+        IxCollapsibleBannerState.ixCollapsibleBannerEvents.StateChanged({ state: next }),
       );
       return $.reads.theme.reducedMotion ? step : step.viewTransition([LayoutAnimation.spring]);
     },
     Folded: ($) => {
       const step = (
         $.props.state === undefined ? $.evolve({ internal: 'folded' as const }) : $
-      ).emit(ixCollapsibleBannerEvents.StateChanged({ state: 'folded' }));
+      ).emit(IxCollapsibleBannerState.ixCollapsibleBannerEvents.StateChanged({ state: 'folded' }));
       return $.reads.theme.reducedMotion ? step : step.viewTransition([LayoutAnimation.spring]);
     },
     Dismissed: ($) => {
       const step = ($.props.state === undefined ? $.evolve({ internal: 'dismissed' as const }) : $)
-        .emit(ixCollapsibleBannerEvents.StateChanged({ state: 'dismissed' }))
-        .emit(ixCollapsibleBannerEvents.Dismissed());
+        .emit(
+          IxCollapsibleBannerState.ixCollapsibleBannerEvents.StateChanged({ state: 'dismissed' }),
+        )
+        .emit(IxCollapsibleBannerState.ixCollapsibleBannerEvents.Dismissed());
       return $.reads.theme.reducedMotion ? step : step.viewTransition([LayoutAnimation.spring]);
     },
   },
   parts: (p, model) => {
-    const state = currentIxBannerState(p.props, model);
+    const state = IxCollapsibleBannerState.currentIxBannerState(p.props, model);
     return {
       state,
       titleId: p.id('title'),
       bodyId: p.id('body'),
       toggle: p.part('view', (view, expanded: boolean) =>
-        Pressable({ view }, { onPress: ixCollapsibleBannerMessage.Toggled() })
+        Pressable(
+          { view },
+          { onPress: IxCollapsibleBannerState.ixCollapsibleBannerMessage.Toggled() },
+        )
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
           .prop('accessibilityState', { expanded }),
       ),
       dismiss: p.part('view', (view, label: string) =>
-        Pressable({ view }, { onPress: ixCollapsibleBannerMessage.Dismissed() })
+        Pressable(
+          { view },
+          { onPress: IxCollapsibleBannerState.ixCollapsibleBannerMessage.Dismissed() },
+        )
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
           .prop('accessibilityLabel', label),
@@ -115,7 +115,7 @@ export function ixCollapsibleBanner<M, R = never>(
                 .children(
                   options.icon ??
                     icon(h, {
-                      icon: ixBannerNoticeIcon,
+                      icon: IxCollapsibleBannerState.ixBannerNoticeIcon,
                       size: 15,
                       strokeWidth: 1.75,
                       color: h.reads.theme.fgMuted,
@@ -135,7 +135,7 @@ export function ixCollapsibleBanner<M, R = never>(
                         })
                         .children(
                           icon(h, {
-                            icon: disclosureChevron,
+                            icon: DisclosureState.disclosureChevron,
                             size: 14,
                             strokeWidth: 1.75,
                             color: h.reads.theme.fgMuted,
@@ -149,7 +149,7 @@ export function ixCollapsibleBanner<M, R = never>(
                   .style(styles.dismiss.view)
                   .children(
                     icon(h, {
-                      icon: ixBannerCloseIcon,
+                      icon: IxCollapsibleBannerState.ixBannerCloseIcon,
                       size: 13,
                       strokeWidth: 1.75,
                       color: h.reads.theme.fgMuted,

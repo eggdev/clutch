@@ -1,4 +1,4 @@
-import { randomCode } from '@repo/design-system/ui/scramble-text-state';
+import * as ScrambleTextState from '@repo/design-system/ui/scramble-text-state';
 import { color, radius, space } from '@repo/design-system/ui/tokens.stylex';
 import { button } from '@repo/design-system/ui/web/button';
 import { scrambleText } from '@repo/design-system/ui/web/scramble-text';
@@ -43,7 +43,7 @@ const ScrambleDemo = Html.component({
   message: Message,
 }).make({
   init: () => ({ code: initialCode }),
-  update: { Regenerated: ($) => $.evolve({ code: randomCode() }) },
+  update: { Regenerated: ($) => $.evolve({ code: ScrambleTextState.randomCode() }) },
   view: (h, model) =>
     h.div.class(stylex.props(styles.card).className).children(
       h.div.class(stylex.props(styles.row).className).children(

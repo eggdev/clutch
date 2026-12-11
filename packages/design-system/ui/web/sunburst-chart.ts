@@ -1,11 +1,11 @@
-import { stepIndex } from '@repo/design-system/ui/specialty-chart-shared';
+import * as SpecialtyChartShared from '@repo/design-system/ui/specialty-chart-shared';
 import { chartsSpecialty as s } from '@repo/design-system/ui/styles/charts-specialty';
 import type { SunburstChartOptions } from '@repo/design-system/ui/sunburst-chart-options';
 import { sunburstScene } from '@repo/design-system/ui/sunburst-chart-scene';
 import { advancedPieCenter } from '@repo/design-system/ui/web/advanced-pie-center';
 import { button } from '@repo/design-system/ui/web/button';
 import { specialtyWeb as web } from '@repo/design-system/ui/web/internal/charts-specialty.stylex';
-import { specialtyHint, specialtyTip } from '@repo/design-system/ui/web/internal/specialty-tip';
+import * as SpecialtyTip from '@repo/design-system/ui/web/internal/specialty-tip';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -36,7 +36,7 @@ export function sunburstChart<M>(h: Html.H<M>, props: SunburstChartOptions<M>) {
           'aria-label': scene.ariaLabel,
         })
         .on('keydown', (event) => {
-          const next = stepIndex(hovered, event.key, scene.arcs.length);
+          const next = SpecialtyChartShared.stepIndex(hovered, event.key, scene.arcs.length);
           return next === false ? undefined : props.onHoverChange?.(next);
         })
         .on('pointerleave', hover(null))
@@ -106,7 +106,7 @@ export function sunburstChart<M>(h: Html.H<M>, props: SunburstChartOptions<M>) {
           strong: center.strong,
         }),
       ),
-      tip && specialtyTip(h, tip, scene),
+      tip && SpecialtyTip.specialtyTip(h, tip, scene),
     );
   return h.div.children(
     scene.showBreadcrumb &&
@@ -133,6 +133,6 @@ export function sunburstChart<M>(h: Html.H<M>, props: SunburstChartOptions<M>) {
           ]),
         ),
     plot,
-    scene.showHint && specialtyHint(h, scene.hint(hovered)),
+    scene.showHint && SpecialtyTip.specialtyHint(h, scene.hint(hovered)),
   );
 }

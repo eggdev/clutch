@@ -1,12 +1,6 @@
-import {
-  memberProps,
-  MemberMessage,
-  memberSpec,
-  paletteColor,
-  formatCount,
-} from '@repo/design-system/ui/studio-charts-options';
+import * as StudioChartsOptions from '@repo/design-system/ui/studio-charts-options';
 import type { StudioMemberChartOptions } from '@repo/design-system/ui/studio-charts-options';
-import { memberScene, memberState } from '@repo/design-system/ui/studio-charts-scene';
+import * as StudioChartsScene from '@repo/design-system/ui/studio-charts-scene';
 import type { MemberScene } from '@repo/design-system/ui/studio-charts-scene';
 import { studioKit } from '@repo/design-system/ui/styles/studio-kit';
 import { button } from '@repo/design-system/ui/web/button';
@@ -16,7 +10,7 @@ import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Users } from 'lucide';
 
-type H = Html.H<typeof MemberMessage.Type>;
+type H = Html.H<typeof StudioChartsOptions.MemberMessage.Type>;
 const muted = 'var(--fg-muted)';
 
 function plot(h: H, scene: MemberScene) {
@@ -62,14 +56,14 @@ function plot(h: H, scene: MemberScene) {
       ),
       h.g
         .attr('transform', `translate(${left},0)`)
-        .on('pointerleave', MemberMessage.Hovered({ index: -1 }))
+        .on('pointerleave', StudioChartsOptions.MemberMessage.Hovered({ index: -1 }))
         .children(
           h.g.class(stylex.props(studioKitWeb.reveal).className).children(
             scene.dots.map((tier, i) =>
               h.path.key(`tier-${i}`).attrs({
                 d: tier.d,
                 fill: 'none',
-                stroke: paletteColor(0),
+                stroke: StudioChartsOptions.paletteColor(0),
                 'stroke-width': '2',
                 'stroke-dasharray': '2 1',
                 'stroke-opacity': String(tier.opacity),
@@ -83,14 +77,14 @@ function plot(h: H, scene: MemberScene) {
                 x2: String(scene.hover.x),
                 y1: '0',
                 y2: String(innerHeight),
-                stroke: paletteColor(0),
+                stroke: StudioChartsOptions.paletteColor(0),
                 'stroke-opacity': '0.4',
               }),
               h.circle.attrs({
                 cx: String(scene.hover.x),
                 cy: String(scene.hover.y),
                 r: '4.5',
-                fill: paletteColor(0),
+                fill: StudioChartsOptions.paletteColor(0),
                 stroke: 'var(--surface)',
                 'stroke-width': '2',
               }),
@@ -107,18 +101,29 @@ function plot(h: H, scene: MemberScene) {
                 fill: 'transparent',
                 'data-row': String(column.index),
               })
-              .on('pointerenter', MemberMessage.Hovered({ index: column.index }))
-              .on('pointerdown', MemberMessage.Hovered({ index: column.index })),
+              .on(
+                'pointerenter',
+                StudioChartsOptions.MemberMessage.Hovered({ index: column.index }),
+              )
+              .on(
+                'pointerdown',
+                StudioChartsOptions.MemberMessage.Hovered({ index: column.index }),
+              ),
           ),
         ),
     );
 }
 
-const Control = Html.component(memberSpec).make({
-  ...memberState,
+const Control = Html.component(StudioChartsOptions.memberSpec).make({
+  ...StudioChartsScene.memberState,
   view: (h, model) => {
     const { daily, endDate, ranges, title, className } = h.props;
-    const scene = memberScene({ daily, endDate, days: model.days, hover: model.hover });
+    const scene = StudioChartsScene.memberScene({
+      daily,
+      endDate,
+      days: model.days,
+      hover: model.hover,
+    });
     const { hover } = scene;
     const summary = hover ? `${hover.date}: ${hover.value} new members` : '';
     const delta = scene.change >= 0 ? studioKit.deltaUp : studioKit.deltaDown;
@@ -143,7 +148,7 @@ const Control = Html.component(memberSpec).make({
             .children(
               h.span
                 .class(stylex.props(studioKit.total, studioKitWeb.tabular).className)
-                .children(`+${formatCount(scene.big)}`),
+                .children(`+${StudioChartsOptions.formatCount(scene.big)}`),
               h.span
                 .class(
                   stylex.props(
@@ -168,17 +173,23 @@ const Control = Html.component(memberSpec).make({
               'aria-roledescription': 'dot-matrix area chart',
               'aria-label': `${title} by day. Use the left and right arrow keys to inspect a day.`,
             })
-            .on('blur', MemberMessage.Hovered({ index: -1 }))
+            .on('blur', StudioChartsOptions.MemberMessage.Hovered({ index: -1 }))
             .on(
               'keydown',
               ({ key }) => {
                 if (key === 'ArrowLeft' || key === 'ArrowRight') {
-                  return MemberMessage.Stepped({ delta: key === 'ArrowLeft' ? -1 : 1 });
+                  return StudioChartsOptions.MemberMessage.Stepped({
+                    delta: key === 'ArrowLeft' ? -1 : 1,
+                  });
                 }
                 if (key === 'Home' || key === 'End') {
-                  return MemberMessage.Hovered({ index: key === 'Home' ? 0 : scene.count - 1 });
+                  return StudioChartsOptions.MemberMessage.Hovered({
+                    index: key === 'Home' ? 0 : scene.count - 1,
+                  });
                 }
-                return key === 'Escape' ? MemberMessage.Hovered({ index: -1 }) : undefined;
+                return key === 'Escape'
+                  ? StudioChartsOptions.MemberMessage.Hovered({ index: -1 })
+                  : undefined;
               },
               { preventDefault: true },
             )
@@ -231,7 +242,7 @@ const Control = Html.component(memberSpec).make({
               label: `${days}D`,
               size: 'sm',
               variant: days === model.days ? 'secondary' : 'ghost',
-              onPress: MemberMessage.Picked({ days }),
+              onPress: StudioChartsOptions.MemberMessage.Picked({ days }),
             })
               .key(String(days))
               .attr('aria-pressed', days === model.days ? 'true' : 'false'),
@@ -253,7 +264,7 @@ const Control = Html.component(memberSpec).make({
 export function studioMemberChart<M = never>(h: Html.H<M>, options: StudioMemberChartOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: memberProps(options),
+    props: StudioChartsOptions.memberProps(options),
     onEmit: { RangeChanged: ({ days }) => options.onRangeChange?.(days) },
   });
 }

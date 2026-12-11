@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { checkReferences, sortProblems } from '@/factory/references';
+import * as References from '@/factory/references';
 import { readTree } from '@/factory/tree';
-import { frontmatter } from '@/issues/parse';
+import * as Parse from '@/issues/parse';
 
 export type BenchConfig = { name: string; model: string; harness: string };
 export type BenchTask = { name: string; commit: string; issue: string; check: string };
@@ -25,9 +25,9 @@ export type Suite = {
  */
 export async function loadSuite(treeDir: string, name: string): Promise<Suite> {
   const tree = await readTree(treeDir);
-  checkReferences(tree);
+  References.checkReferences(tree);
   if (tree.problems.length > 0) {
-    const lines = sortProblems(tree.problems).map(
+    const lines = References.sortProblems(tree.problems).map(
       (problem) => `${problem.file}: ${problem.key ? `${problem.key}: ` : ''}${problem.reason}`,
     );
     throw new Error(
@@ -46,7 +46,7 @@ export async function loadSuite(treeDir: string, name: string): Promise<Suite> {
   };
   const agentFile = `agents/${data.agent}/agent.md`;
   const agentText = await readFile(path.join(treeDir, agentFile), 'utf-8');
-  const prompt = agentText.slice(frontmatter(agentText)?.end ?? 0).trim();
+  const prompt = agentText.slice(Parse.frontmatter(agentText)?.end ?? 0).trim();
   const agent = tree.agents.find((item) => item.name === data.agent);
   const runner = tree.runners.find((item) => item.name === agent?.data['runner']);
   const setup = (runner?.data['setup'] as string[] | undefined) ?? [];

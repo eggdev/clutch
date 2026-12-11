@@ -1,20 +1,18 @@
 import { Modal, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  multiSelectBindings,
-  multiSelectMessage,
-  multiSelectSpec,
-  multiSelectState,
-} from '@repo/design-system/ui/multi-select-state';
+import * as MultiSelectState from '@repo/design-system/ui/multi-select-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { selectInput } from '@repo/design-system/ui/native/styles/select-input';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { MultiSelectOptions } from '@repo/design-system/ui/select-options';
 import { Check, ChevronDown, X } from 'lucide';
 
-const Control = Native.component({ ...multiSelectSpec, reads: nativeThemeReads }).make({
-  ...multiSelectState,
+const Control = Native.component({
+  ...MultiSelectState.multiSelectSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...MultiSelectState.multiSelectState,
   view: (h, model) => {
     const { options, value, placeholder, disabled } = h.props;
     const s = selectInput(h.reads.theme);
@@ -28,7 +26,7 @@ const Control = Native.component({ ...multiSelectSpec, reads: nativeThemeReads }
               h.text.style(s.chip.text).children(o.label),
               !disabled &&
                 Pressable(h, {
-                  onPress: multiSelectMessage.Remove({ value: o.value }),
+                  onPress: MultiSelectState.multiSelectMessage.Remove({ value: o.value }),
                   props: { hitSlop: 5 },
                 })
                   .prop('accessibilityRole', 'button')
@@ -40,7 +38,7 @@ const Control = Native.component({ ...multiSelectSpec, reads: nativeThemeReads }
     const list = options.map((o) => {
       const checked = value.includes(o.value);
       return Pressable(h, {
-        onPress: multiSelectMessage.Toggle({ value: o.value }),
+        onPress: MultiSelectState.multiSelectMessage.Toggle({ value: o.value }),
         props: { disabled: disabled || !!o.disabled },
       })
         .key(o.value)
@@ -57,7 +55,7 @@ const Control = Native.component({ ...multiSelectSpec, reads: nativeThemeReads }
     });
     return h.view.children(
       Pressable(h, {
-        onPress: multiSelectMessage[model.open ? 'Close' : 'Open'](),
+        onPress: MultiSelectState.multiSelectMessage[model.open ? 'Close' : 'Open'](),
         props: { disabled },
       })
         .prop('accessible', true)
@@ -78,7 +76,7 @@ const Control = Native.component({ ...multiSelectSpec, reads: nativeThemeReads }
         h.view
           .forward((node) =>
             Modal(h, {
-              onRequestClose: multiSelectMessage.Close(),
+              onRequestClose: MultiSelectState.multiSelectMessage.Close(),
               animationType: 'fade',
               transparent: true,
             }).children(node),
@@ -86,7 +84,7 @@ const Control = Native.component({ ...multiSelectSpec, reads: nativeThemeReads }
           .style(s.modalBackdrop.view)
           .children(
             Pressable(h, {
-              onPress: multiSelectMessage.Close(),
+              onPress: MultiSelectState.multiSelectMessage.Close(),
             })
               .prop('accessible', false)
               .style(s.backdrop.view),
@@ -97,5 +95,5 @@ const Control = Native.component({ ...multiSelectSpec, reads: nativeThemeReads }
 });
 
 export function multiSelect<M>(h: ThemedH<M>, options: MultiSelectOptions<M>) {
-  return Control(h, multiSelectBindings(options));
+  return Control(h, MultiSelectState.multiSelectBindings(options));
 }

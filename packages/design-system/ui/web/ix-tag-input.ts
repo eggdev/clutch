@@ -1,17 +1,5 @@
 import type { IxTagInputOptions } from '@repo/design-system/ui/ix-tag-input-options';
-import {
-  IX_TAG_FLASH_MS,
-  IX_TAG_REJECT_MS,
-  armedIxTagIndex,
-  claimsIxTagKey,
-  currentIxTags,
-  ixTagBindings,
-  ixTagMessage,
-  ixTagRejectionMessage,
-  ixTagSpec,
-  ixTagSplitter,
-  ixTagState,
-} from '@repo/design-system/ui/ix-tag-input-state';
+import * as IxTagInputState from '@repo/design-system/ui/ix-tag-input-state';
 import { ixTagInput as ixTagInputStyles } from '@repo/design-system/ui/styles/ix-tag-input';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixInputsBWeb } from '@repo/design-system/ui/web/internal/ix-inputs-b.stylex';
@@ -57,7 +45,7 @@ const rejectTimer = Mount.makeStream(
   'IxTagRejectTimer',
   { args: { seq: Schema.Number, visible: Schema.Boolean } },
   (_node: unknown, args, changes) =>
-    Stream.callback<typeof ixTagMessage.Type>((queue) =>
+    Stream.callback<typeof IxTagInputState.ixTagMessage.Type>((queue) =>
       Effect.gen(function* () {
         let timer: ReturnType<typeof setTimeout> | undefined;
         const arm = (seq: number, visible: boolean) => {
@@ -67,8 +55,8 @@ const rejectTimer = Mount.makeStream(
           }
           if (visible) {
             timer = setTimeout(() => {
-              Queue.offerUnsafe(queue, ixTagMessage.RejectExpired({ seq }));
-            }, IX_TAG_REJECT_MS);
+              Queue.offerUnsafe(queue, IxTagInputState.ixTagMessage.RejectExpired({ seq }));
+            }, IxTagInputState.IX_TAG_REJECT_MS);
           }
         };
         arm(args.seq, args.visible);
@@ -90,7 +78,7 @@ const flashTimer = Mount.makeStream(
   'IxTagFlashTimer',
   { args: { seq: Schema.Number, active: Schema.Boolean } },
   (_node: unknown, args, changes) =>
-    Stream.callback<typeof ixTagMessage.Type>((queue) =>
+    Stream.callback<typeof IxTagInputState.ixTagMessage.Type>((queue) =>
       Effect.gen(function* () {
         let timer: ReturnType<typeof setTimeout> | undefined;
         const arm = (seq: number, active: boolean) => {
@@ -100,8 +88,8 @@ const flashTimer = Mount.makeStream(
           }
           if (active) {
             timer = setTimeout(() => {
-              Queue.offerUnsafe(queue, ixTagMessage.FlashExpired({ seq }));
-            }, IX_TAG_FLASH_MS);
+              Queue.offerUnsafe(queue, IxTagInputState.ixTagMessage.FlashExpired({ seq }));
+            }, IxTagInputState.IX_TAG_FLASH_MS);
           }
         };
         arm(args.seq, args.active);
@@ -119,16 +107,16 @@ const flashTimer = Mount.makeStream(
     ),
 );
 
-const Control = Html.component(ixTagSpec).make({
-  ...ixTagState,
+const Control = Html.component(IxTagInputState.ixTagSpec).make({
+  ...IxTagInputState.ixTagState,
   view: (h, model) => {
     const { uid, label, placeholder, hint, className, separators, max } = h.props;
-    const tags = currentIxTags(h.props, model);
-    const armedIndex = armedIxTagIndex(model, tags);
+    const tags = IxTagInputState.currentIxTags(h.props, model);
+    const armedIndex = IxTagInputState.armedIxTagIndex(model, tags);
     const inputId = `${uid}-input`;
     const hintId = `${uid}-hint`;
-    const pastePattern = ixTagSplitter(separators);
-    const rejectionText = ixTagRejectionMessage(model.rejection, max);
+    const pastePattern = IxTagInputState.ixTagSplitter(separators);
+    const rejectionText = IxTagInputState.ixTagRejectionMessage(model.rejection, max);
     const showRejection = model.rejection?.visible === true && rejectionText.length > 0;
     const seen = new Map<string, number>();
 
@@ -184,7 +172,7 @@ const Control = Html.component(ixTagSpec).make({
                       lit && ixInputsBWeb.tagRemoveLit,
                     ).className,
                   )
-                  .on('click', ixTagMessage.Removed({ index, refocus: true }))
+                  .on('click', IxTagInputState.ixTagMessage.Removed({ index, refocus: true }))
                   .children(icon(h, { icon: X, size: 12, strokeWidth: 1.75 })),
               );
           }),
@@ -208,14 +196,14 @@ const Control = Html.component(ixTagSpec).make({
                   enterkeyhint: 'done',
                 })
                 .class(stylex.props(ixTagInputStyles.input, ixInputsBWeb.tagInput).className)
-                .on('input', ({ value }) => ixTagMessage.Typed({ value }))
-                .on('focus', ixTagMessage.Focused())
-                .on('blur', ixTagMessage.Blurred())
+                .on('input', ({ value }) => IxTagInputState.ixTagMessage.Typed({ value }))
+                .on('focus', IxTagInputState.ixTagMessage.Focused())
+                .on('blur', IxTagInputState.ixTagMessage.Blurred())
                 .on(
                   'keydown',
                   (event) =>
                     !event.composing &&
-                    claimsIxTagKey(
+                    IxTagInputState.claimsIxTagKey(
                       {
                         key: event.key,
                         start: event.selectionStart,
@@ -226,7 +214,7 @@ const Control = Html.component(ixTagSpec).make({
                       armedIndex,
                       separators,
                     )
-                      ? ixTagMessage.Key({
+                      ? IxTagInputState.ixTagMessage.Key({
                           key: event.key,
                           repeat: event.repeat,
                           start: event.selectionStart,
@@ -238,7 +226,9 @@ const Control = Html.component(ixTagSpec).make({
                 .on(
                   'paste',
                   ({ text }) =>
-                    pastePattern.test(text) ? ixTagMessage.Pasted({ text }) : undefined,
+                    pastePattern.test(text)
+                      ? IxTagInputState.ixTagMessage.Pasted({ text })
+                      : undefined,
                   { preventDefault: true },
                 ),
             ),
@@ -277,5 +267,5 @@ const Control = Html.component(ixTagSpec).make({
 
 export function ixTagInput<M>(h: Html.H<M>, options: IxTagInputOptions<M> = {}) {
   const uid = h.id('ix-tag-input', options.key ?? 'default');
-  return Control(h, ixTagBindings(uid, options));
+  return Control(h, IxTagInputState.ixTagBindings(uid, options));
 }

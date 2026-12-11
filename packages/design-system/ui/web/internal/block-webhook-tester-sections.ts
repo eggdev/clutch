@@ -1,9 +1,6 @@
-import {
-  BlockWebhookTesterMessage as Message,
-  blockWebhookTesterView,
-} from '@repo/design-system/ui/block-webhook-tester-state';
+import * as BlockWebhookTesterState from '@repo/design-system/ui/block-webhook-tester-state';
 import type { BlockWebhookTesterModel } from '@repo/design-system/ui/block-webhook-tester-state';
-import { formatClock } from '@repo/design-system/ui/block-webhooks-data';
+import * as BlockWebhooksData from '@repo/design-system/ui/block-webhooks-data';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { blockWebhookTesterPanels as p } from '@repo/design-system/ui/styles/block-webhook-tester-panels';
 import { copyButton } from '@repo/design-system/ui/web/copy-button';
@@ -15,7 +12,7 @@ import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { CircleCheck, CircleX, LoaderCircle, RotateCw } from 'lucide';
 
-type H = Html.H<typeof Message.Type>;
+type H = Html.H<typeof BlockWebhookTesterState.BlockWebhookTesterMessage.Type>;
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
@@ -30,14 +27,16 @@ const button = (...looks: ReadonlyArray<stylex.StyleXStyles | false>) =>
   );
 
 export function renderTesterResult(h: H, model: BlockWebhookTesterModel) {
-  const { busy, copyResultText, copyResultLabel } = blockWebhookTesterView(model);
+  const { busy, copyResultText, copyResultLabel } =
+    BlockWebhookTesterState.blockWebhookTesterView(model);
   const { answer } = model;
   return h.div.class(css(p.resultSection)).children(
     tabs(h, {
       key: 'webhook-tester-tabs',
       variant: 'underline',
       value: model.tab,
-      onValueChange: (value) => Message.PickedTab({ value }),
+      onValueChange: (value) =>
+        BlockWebhookTesterState.BlockWebhookTesterMessage.PickedTab({ value }),
       tabs: ['body', 'headers', 'request'],
       view: (t) =>
         t.root().children(
@@ -116,7 +115,7 @@ export function renderTesterResult(h: H, model: BlockWebhookTesterModel) {
 }
 
 export function renderTesterDeliveries(h: H, model: BlockWebhookTesterModel) {
-  const { failed } = blockWebhookTesterView(model);
+  const { failed } = BlockWebhookTesterState.blockWebhookTesterView(model);
   return h.section
     .attr('aria-label', 'Recent deliveries')
     .class(css(p.deliveries))
@@ -145,7 +144,7 @@ export function renderTesterDeliveries(h: H, model: BlockWebhookTesterModel) {
               h.span.class(css(p.deliveryEvent, blockChromeWeb.truncate)).children(d.event),
               h.span
                 .class(css(p.deliveryMeta, web.textRight, blockChromeWeb.tabular))
-                .children(formatClock(d.at, true)),
+                .children(BlockWebhooksData.formatClock(d.at, true)),
               h.span
                 .class(css(p.deliveryMeta, web.textRight, blockChromeWeb.tabular))
                 .children(`${d.ms} ms`),
@@ -158,7 +157,7 @@ export function renderTesterDeliveries(h: H, model: BlockWebhookTesterModel) {
                       'aria-label',
                       d.retrying
                         ? `Retrying ${d.event}`
-                        : `Retry ${d.event} from ${formatClock(d.at, true)}`,
+                        : `Retry ${d.event} from ${BlockWebhooksData.formatClock(d.at, true)}`,
                     )
                     .class(
                       button(
@@ -171,7 +170,10 @@ export function renderTesterDeliveries(h: H, model: BlockWebhookTesterModel) {
                         d.retrying && blockChromeWeb.disabled,
                       ),
                     )
-                    .on('click', Message.Retried({ id: d.id }))
+                    .on(
+                      'click',
+                      BlockWebhookTesterState.BlockWebhookTesterMessage.Retried({ id: d.id }),
+                    )
                     .children(
                       icon(h, {
                         icon: d.retrying ? LoaderCircle : RotateCw,

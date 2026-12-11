@@ -1,34 +1,15 @@
-import {
-  KEY_ICON,
-  PILL,
-  REVEAL_WASH,
-  SCOPES,
-  dayWord,
-  formatDay,
-  maskedSecret,
-} from '@repo/design-system/ui/block-api-keys-data';
+import * as BlockApiKeysData from '@repo/design-system/ui/block-api-keys-data';
 import type { ApiKey } from '@repo/design-system/ui/block-api-keys-data';
 import type { BlockApiKeysOptions } from '@repo/design-system/ui/block-api-keys-options';
-import {
-  BlockApiKeysMessage as Message,
-  blockApiKeysSpec,
-  blockApiKeysState,
-  keyView,
-} from '@repo/design-system/ui/block-api-keys-state';
+import * as BlockApiKeysState from '@repo/design-system/ui/block-api-keys-state';
 import { blockApiKeys as s } from '@repo/design-system/ui/styles/block-api-keys';
 import { blockApiKeysForm as f } from '@repo/design-system/ui/styles/block-api-keys-form';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { textField } from '@repo/design-system/ui/styles/text-field';
-import { checkbox } from '@repo/design-system/ui/web/checkbox';
+import * as WebCheckbox from '@repo/design-system/ui/web/checkbox';
 import { icon } from '@repo/design-system/ui/web/icon';
-import { pillTabs } from '@repo/design-system/ui/web/internal/agent-kit';
-import {
-  codeRow,
-  FocusOnMount,
-  monoTag,
-  statusPill,
-  css,
-} from '@repo/design-system/ui/web/internal/block-api-keys-parts';
+import * as AgentKit from '@repo/design-system/ui/web/internal/agent-kit';
+import * as BlockApiKeysParts from '@repo/design-system/ui/web/internal/block-api-keys-parts';
 import { blockApiKeysWeb as web } from '@repo/design-system/ui/web/internal/block-api-keys.stylex';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
@@ -37,7 +18,7 @@ import { Html } from 'effect/ui/html';
 import { ChevronDown, ChevronUp, CircleCheck, KeyRound, Plus, TriangleAlert } from 'lucide';
 
 const button = (...looks: ReadonlyArray<stylex.StyleXStyles | false>) =>
-  css(
+  BlockApiKeysParts.css(
     blockChrome.button,
     blockChrome.semibold,
     blockChromeWeb.buttonReset,
@@ -46,18 +27,21 @@ const button = (...looks: ReadonlyArray<stylex.StyleXStyles | false>) =>
     ...looks,
   );
 
-const Control = Html.component(blockApiKeysSpec).make({
-  ...blockApiKeysState,
+const Control = Html.component(BlockApiKeysState.blockApiKeysSpec).make({
+  ...BlockApiKeysState.blockApiKeysState,
   view: (h, model) => {
     const form = h.form
       .key('form')
       .attr('aria-label', 'Create an API key')
-      .class(css(f.form))
-      .on('submit', Message.Submitted(), { preventDefault: true })
+      .class(BlockApiKeysParts.css(f.form))
+      .on('submit', BlockApiKeysState.BlockApiKeysMessage.Submitted(), { preventDefault: true })
       .children(
-        h.div.class(css(f.formTop)).children(
-          h.div.class(css(f.nameCol)).children(
-            h.label.attr('for', 'api-keys-name').class(css(f.fieldLabel)).children('Key name'),
+        h.div.class(BlockApiKeysParts.css(f.formTop)).children(
+          h.div.class(BlockApiKeysParts.css(f.nameCol)).children(
+            h.label
+              .attr('for', 'api-keys-name')
+              .class(BlockApiKeysParts.css(f.fieldLabel))
+              .children('Key name'),
             h.input
               .class(stylex.props(textField.field, textField.regular, f.nameInput).className ?? '')
               .attr('id', 'api-keys-name')
@@ -66,19 +50,21 @@ const Control = Html.component(blockApiKeysSpec).make({
               .attr('aria-invalid', model.nameError ? 'true' : undefined)
               .attr('aria-describedby', model.nameError ? 'api-keys-name-error' : undefined)
               .value(model.name)
-              .on('input', ({ value }: { readonly value: string }) => Message.TypedName({ value }))
-              .onMount(FocusOnMount()),
+              .on('input', ({ value }: { readonly value: string }) =>
+                BlockApiKeysState.BlockApiKeysMessage.TypedName({ value }),
+              )
+              .onMount(BlockApiKeysParts.FocusOnMount()),
             model.nameError
               ? h.p
                   .attr('id', 'api-keys-name-error')
                   .attr('role', 'alert')
-                  .class(css(f.errorText))
+                  .class(BlockApiKeysParts.css(f.errorText))
                   .children('Name the key so you can tell it apart later.')
               : '',
           ),
-          h.div.class(css(f.envCol)).children(
-            h.span.class(css(f.fieldLabel)).children('Environment'),
-            pillTabs(h, {
+          h.div.class(BlockApiKeysParts.css(f.envCol)).children(
+            h.span.class(BlockApiKeysParts.css(f.fieldLabel)).children('Environment'),
+            AgentKit.pillTabs(h, {
               key: 'api-keys-env',
               label: 'Environment',
               value: model.env,
@@ -87,35 +73,36 @@ const Control = Html.component(blockApiKeysSpec).make({
                 { value: 'live', label: 'Live' },
               ],
               raised: true,
-              onChange: (value) => Message.PickedEnv({ value }),
+              onChange: (value) => BlockApiKeysState.BlockApiKeysMessage.PickedEnv({ value }),
             }),
           ),
         ),
         h.fieldset
-          .class(css(f.fieldset, web.fieldsetReset))
+          .class(BlockApiKeysParts.css(f.fieldset, web.fieldsetReset))
           .attr('aria-describedby', model.scopeError ? 'api-keys-scope-error' : undefined)
           .children(
-            h.legend.class(css(f.fieldLabel, web.legend)).children('Scopes'),
-            h.div.class(css(f.scopeGrid, web.scopeGrid)).children(
-              SCOPES.map((scope) => {
+            h.legend.class(BlockApiKeysParts.css(f.fieldLabel, web.legend)).children('Scopes'),
+            h.div.class(BlockApiKeysParts.css(f.scopeGrid, web.scopeGrid)).children(
+              BlockApiKeysData.SCOPES.map((scope) => {
                 const id = `api-keys-scope-${scope.id.replace(':', '-')}`;
                 return h.label
                   .key(id)
                   .attr('for', id)
-                  .class(css(f.scope, web.scopeLabel))
+                  .class(BlockApiKeysParts.css(f.scope, web.scopeLabel))
                   .children(
-                    checkbox(h, {
+                    WebCheckbox.checkbox(h, {
                       key: id,
                       id,
                       checked: model.scopes.includes(scope.id),
-                      className: css(f.checkbox),
-                      onCheckedChange: (on) => Message.ToggledScope({ id: scope.id, on }),
+                      className: BlockApiKeysParts.css(f.checkbox),
+                      onCheckedChange: (on) =>
+                        BlockApiKeysState.BlockApiKeysMessage.ToggledScope({ id: scope.id, on }),
                     }),
                     h.span
-                      .class(css(f.scopeText))
+                      .class(BlockApiKeysParts.css(f.scopeText))
                       .children(
-                        h.span.class(css(f.scopeId)).children(scope.id),
-                        h.span.class(css(f.scopeNote)).children(scope.note),
+                        h.span.class(BlockApiKeysParts.css(f.scopeId)).children(scope.id),
+                        h.span.class(BlockApiKeysParts.css(f.scopeNote)).children(scope.note),
                       ),
                   );
               }),
@@ -124,15 +111,15 @@ const Control = Html.component(blockApiKeysSpec).make({
               ? h.p
                   .attr('id', 'api-keys-scope-error')
                   .attr('role', 'alert')
-                  .class(css(f.errorText))
+                  .class(BlockApiKeysParts.css(f.errorText))
                   .children('Pick at least one scope.')
               : '',
           ),
-        h.div.class(css(f.actions)).children(
+        h.div.class(BlockApiKeysParts.css(f.actions)).children(
           h.button
             .attr('type', 'button')
             .class(button(blockChrome.ghostOnFg, s.h10, blockChromeWeb.hoverFill))
-            .on('click', Message.ClosedForm())
+            .on('click', BlockApiKeysState.BlockApiKeysMessage.ClosedForm())
             .children('Cancel'),
           h.button
             .attr('type', 'submit')
@@ -145,67 +132,79 @@ const Control = Html.component(blockApiKeysSpec).make({
       h.section
         .key('reveal')
         .attr('aria-label', 'New secret')
-        .class(css(f.reveal))
-        .style({ backgroundColor: REVEAL_WASH })
+        .class(BlockApiKeysParts.css(f.reveal))
+        .style({ backgroundColor: BlockApiKeysData.REVEAL_WASH })
         .children(
           h.h3
-            .class(css(f.revealTitle))
+            .class(BlockApiKeysParts.css(f.revealTitle))
             .children(
-              icon(h, { icon: CircleCheck, size: 15, color: PILL.success.ink }),
+              icon(h, { icon: CircleCheck, size: 15, color: BlockApiKeysData.PILL.success.ink }),
               `${secret.name} is ready`,
             ),
           h.p
-            .class(css(f.revealText))
+            .class(BlockApiKeysParts.css(f.revealText))
             .children('Copy the secret now. Fernhill shows it only once.'),
-          codeRow(h, { key: 'api-keys-secret', text: secret.value, label: 'Copy secret' }),
-          h.div.class(css(f.revealEnd)).children(
+          BlockApiKeysParts.codeRow(h, {
+            key: 'api-keys-secret',
+            text: secret.value,
+            label: 'Copy secret',
+          }),
+          h.div.class(BlockApiKeysParts.css(f.revealEnd)).children(
             h.button
               .attr('type', 'button')
               .class(button(blockChrome.secondary, s.h9, blockChromeWeb.hoverFill))
-              .on('click', Message.SavedSecret())
+              .on('click', BlockApiKeysState.BlockApiKeysMessage.SavedSecret())
               .children('I saved it'),
           ),
         );
 
     const row = (k: ApiKey) => {
       const open = model.expanded === k.id;
-      const { idle, stale } = keyView(k);
+      const { idle, stale } = BlockApiKeysState.keyView(k);
       const detailsId = `api-keys-details-${k.id}`;
       return h.li
         .key(k.id)
-        .class(css(s.row))
+        .class(BlockApiKeysParts.css(s.row))
         .children(
-          h.div.class(css(s.rowTop)).children(
-            h.div.class(css(s.rowLead)).children(
+          h.div.class(BlockApiKeysParts.css(s.rowTop)).children(
+            h.div.class(BlockApiKeysParts.css(s.rowLead)).children(
               h.div
-                .class(css(s.nameLine))
+                .class(BlockApiKeysParts.css(s.nameLine))
                 .children(
-                  h.span.class(css(s.keyName)).children(k.name),
-                  statusPill(h, k.env === 'live' ? 'success' : 'info').children(
+                  h.span.class(BlockApiKeysParts.css(s.keyName)).children(k.name),
+                  BlockApiKeysParts.statusPill(h, k.env === 'live' ? 'success' : 'info').children(
                     k.env === 'live' ? 'Live' : 'Test',
                   ),
                   stale
-                    ? statusPill(h, 'warning').children(
+                    ? BlockApiKeysParts.statusPill(h, 'warning').children(
                         icon(h, { icon: TriangleAlert, size: 12 }),
                         `Unused for ${idle} days`,
                       )
                     : '',
                 ),
-              h.span.class(css(s.masked)).children(maskedSecret(k)),
+              h.span
+                .class(BlockApiKeysParts.css(s.masked))
+                .children(BlockApiKeysData.maskedSecret(k)),
               h.ul
                 .attr('aria-label', `Scopes of ${k.name}`)
-                .class(css(s.scopes, web.listReset))
+                .class(BlockApiKeysParts.css(s.scopes, web.listReset))
                 .children(
-                  k.scopes.map((scope) => h.li.key(scope).children(monoTag(h).children(scope))),
+                  k.scopes.map((scope) =>
+                    h.li.key(scope).children(BlockApiKeysParts.monoTag(h).children(scope)),
+                  ),
                 ),
             ),
-            h.div.class(css(s.rowRight)).children(
-              h.div.class(css(s.dates)).children(
+            h.div.class(BlockApiKeysParts.css(s.rowRight)).children(
+              h.div.class(BlockApiKeysParts.css(s.dates)).children(
                 h.span
-                  .class(css(s.date))
-                  .style(stale ? { color: PILL.warning.ink } : {})
-                  .children(k.used === null ? 'Never used' : `Used ${dayWord(idle ?? 0)}`),
-                h.span.class(css(s.date)).children(`Created ${formatDay(k.created)}`),
+                  .class(BlockApiKeysParts.css(s.date))
+                  .style(stale ? { color: BlockApiKeysData.PILL.warning.ink } : {})
+                  .children(
+                    k.used === null ? 'Never used' : `Used ${BlockApiKeysData.dayWord(idle ?? 0)}`,
+                  ),
+                h.span
+                  .class(BlockApiKeysParts.css(s.date))
+                  .children(`Created ${BlockApiKeysData.formatDay(k.created)}`),
               ),
               h.button
                 .attr('type', 'button')
@@ -220,51 +219,56 @@ const Control = Html.component(blockApiKeysSpec).make({
                     blockChromeWeb.hoverInk,
                   ),
                 )
-                .on('click', Message.ToggledRow({ id: k.id }))
+                .on('click', BlockApiKeysState.BlockApiKeysMessage.ToggledRow({ id: k.id }))
                 .children(icon(h, { icon: open ? ChevronUp : ChevronDown, size: 16 })),
             ),
           ),
           open
             ? h.div
                 .attr('id', detailsId)
-                .class(css(s.details))
+                .class(BlockApiKeysParts.css(s.details))
                 .children(
                   h.dl
-                    .class(css(s.facts))
+                    .class(BlockApiKeysParts.css(s.facts))
                     .children(
                       h.div
-                        .class(css(s.fact))
+                        .class(BlockApiKeysParts.css(s.fact))
                         .children(
-                          h.dt.class(css(s.factTerm)).children('Created by'),
-                          h.dd.class(css(s.factValue)).children(k.creator),
+                          h.dt.class(BlockApiKeysParts.css(s.factTerm)).children('Created by'),
+                          h.dd.class(BlockApiKeysParts.css(s.factValue)).children(k.creator),
                         ),
                       h.div
-                        .class(css(s.fact))
+                        .class(BlockApiKeysParts.css(s.fact))
                         .children(
-                          h.dt.class(css(s.factTerm)).children('Calls, last 7 days'),
+                          h.dt
+                            .class(BlockApiKeysParts.css(s.factTerm))
+                            .children('Calls, last 7 days'),
                           h.dd
-                            .class(css(s.factValue, blockChromeWeb.tabular))
+                            .class(BlockApiKeysParts.css(s.factValue, blockChromeWeb.tabular))
                             .children(k.calls.toLocaleString('en-US')),
                         ),
                     ),
                   model.revoking === k.id
-                    ? h.div.class(css(f.confirm)).children(
+                    ? h.div.class(BlockApiKeysParts.css(f.confirm)).children(
                         h.button
                           .attr('type', 'button')
                           .class(button(blockChrome.ghostOnFg, s.h9, blockChromeWeb.hoverFill))
-                          .on('click', Message.KeptKey())
+                          .on('click', BlockApiKeysState.BlockApiKeysMessage.KeptKey())
                           .children('Keep key'),
                         h.button
                           .attr('type', 'button')
                           .class(button(blockChrome.primary, s.h9, f.revokeNow, web.revokeHover))
-                          .on('click', Message.Revoked({ id: k.id }))
+                          .on('click', BlockApiKeysState.BlockApiKeysMessage.Revoked({ id: k.id }))
                           .children('Revoke now'),
                       )
                     : h.button
                         .attr('type', 'button')
                         .attr('aria-label', `Revoke ${k.name}`)
                         .class(button(blockChrome.outline, s.h9, blockChromeWeb.hoverFill))
-                        .on('click', Message.AskedRevoke({ id: k.id }))
+                        .on(
+                          'click',
+                          BlockApiKeysState.BlockApiKeysMessage.AskedRevoke({ id: k.id }),
+                        )
                         .children('Revoke'),
                 )
             : '',
@@ -280,30 +284,33 @@ const Control = Html.component(blockApiKeysSpec).make({
 
     return h.section
       .attr('aria-label', 'API keys')
-      .class(css(blockChrome.card, s.card), h.props.className)
+      .class(BlockApiKeysParts.css(blockChrome.card, s.card), h.props.className)
       .children(
-        h.div.class(css(s.head)).children(
+        h.div.class(BlockApiKeysParts.css(s.head)).children(
           h.div
-            .class(css(s.headLead))
+            .class(BlockApiKeysParts.css(s.headLead))
             .children(
               h.h2
-                .class(css(s.titleRow))
-                .children(icon(h, { icon: KeyRound, size: 14, color: KEY_ICON }), 'API keys'),
+                .class(BlockApiKeysParts.css(s.titleRow))
+                .children(
+                  icon(h, { icon: KeyRound, size: 14, color: BlockApiKeysData.KEY_ICON }),
+                  'API keys',
+                ),
               h.p
-                .class(css(s.lede))
+                .class(BlockApiKeysParts.css(s.lede))
                 .children(
                   'Keys act as your clinic group. Keep them on your server, never in a browser or in source control.',
                 ),
             ),
-          h.div.class(css(s.headRight)).children(
+          h.div.class(BlockApiKeysParts.css(s.headRight)).children(
             h.span
               .attr('aria-live', 'polite')
-              .class(css(s.count))
+              .class(BlockApiKeysParts.css(s.count))
               .children(
                 rollingNumber(h, {
                   key: 'api-keys-count',
                   text: String(model.keys.length),
-                  className: css(s.countNumber),
+                  className: BlockApiKeysParts.css(s.countNumber),
                 }),
                 'active',
               ),
@@ -320,18 +327,23 @@ const Control = Html.component(blockApiKeysSpec).make({
                   (model.creating || model.secret !== null) && blockChromeWeb.disabled,
                 ),
               )
-              .on('click', Message.OpenedForm())
+              .on('click', BlockApiKeysState.BlockApiKeysMessage.OpenedForm())
               .children(icon(h, { icon: Plus, size: 14 }), 'Create key'),
           ),
         ),
         panel,
         model.keys.length === 0
-          ? h.p.class(css(s.empty)).children('No keys yet. Create one to connect a tool.')
+          ? h.p
+              .class(BlockApiKeysParts.css(s.empty))
+              .children('No keys yet. Create one to connect a tool.')
           : h.ul
               .attr('aria-label', 'Keys')
-              .class(css(s.list, web.listReset))
+              .class(BlockApiKeysParts.css(s.list, web.listReset))
               .children(model.keys.map(row)),
-        h.p.attr('role', 'status').class(css(blockChromeWeb.srOnly)).children(model.notice),
+        h.p
+          .attr('role', 'status')
+          .class(BlockApiKeysParts.css(blockChromeWeb.srOnly))
+          .children(model.notice),
       );
   },
 });

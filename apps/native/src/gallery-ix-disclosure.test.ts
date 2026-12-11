@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -10,7 +10,7 @@ import { galleryIxDisclosure } from '@/src/gallery-ix-disclosure';
 
 const AccordionInner = Native.component({
   name: 'NativeGalleryIxAccordionInner',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -21,7 +21,7 @@ const AccordionInner = Native.component({
 
 const BannerInner = Native.component({
   name: 'NativeGalleryIxBannerInner',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -32,7 +32,7 @@ const BannerInner = Native.component({
 
 const ShowMoreInner = Native.component({
   name: 'NativeGalleryIxShowMoreInner',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -52,7 +52,7 @@ const wrapTheme = (
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => inner(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => inner(h, {}) }),
   });
 
 const AccordionGallery = wrapTheme('NativeGalleryIxAccordionRoot', AccordionInner);

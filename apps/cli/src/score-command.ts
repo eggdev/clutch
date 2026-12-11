@@ -1,13 +1,13 @@
 import { parseArgs } from 'node:util';
 
 import { commandResult } from '@/command-result';
-import { originRepo, runGh } from '@/doctor/remote';
+import * as Remote from '@/doctor/remote';
 import type { Gh } from '@/doctor/remote';
-import { treeRoot } from '@/factory-command';
-import { cutText, postScore } from '@/score/comment';
+import * as FactoryCommand from '@/factory-command';
+import * as Comment from '@/score/comment';
 import type { Score } from '@/score/comment';
 import type { Fetch } from '@/score/judge';
-import { scorePull } from '@/score/run';
+import * as Run from '@/score/run';
 
 export type ScoreDeps = { gh?: Gh; fetch?: Fetch };
 
@@ -19,7 +19,7 @@ function render(score: Score) {
     `Judge ${score.judge}, ${score.seconds} s, head ${score.head.slice(0, 7)}.`,
   ];
   if (score.cuts.length > 0) {
-    lines.push(`Cut to fit the model: ${cutText(score.cuts)}.`);
+    lines.push(`Cut to fit the model: ${Comment.cutText(score.cuts)}.`);
   }
   return lines.join('\n');
 }
@@ -45,13 +45,13 @@ async function run(args: string[], cwd: string, deps: ScoreDeps) {
   if (!/^\d+$/u.test(values.pr ?? '') || pr < 1) {
     throw new Error('--pr takes the number of a pull request.');
   }
-  const gh = deps.gh ?? runGh;
-  const root = await treeRoot(cwd, values.root);
-  const repo = values.repo ?? (await originRepo(cwd));
+  const gh = deps.gh ?? Remote.runGh;
+  const root = await FactoryCommand.treeRoot(cwd, values.root);
+  const repo = values.repo ?? (await Remote.originRepo(cwd));
   if (!repo) {
     throw new Error('No GitHub origin remote. Pass --repo OWNER/NAME.');
   }
-  const result = await scorePull({
+  const result = await Run.scorePull({
     root: root.dir,
     scorer,
     repo,
@@ -70,7 +70,7 @@ async function run(args: string[], cwd: string, deps: ScoreDeps) {
     return 0;
   }
   const { score } = result;
-  const comment = values.post ? await postScore(gh, score) : undefined;
+  const comment = values.post ? await Comment.postScore(gh, score) : undefined;
   if (values.json) {
     console.log(JSON.stringify({ schemaVersion: 1, status: 'scored', ...score, comment }, null, 2));
     return 0;

@@ -2,7 +2,7 @@ import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { streamingCode } from '@repo/design-system/ui/native/streaming-code';
 import { streamingText } from '@repo/design-system/ui/native/streaming-text';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -24,14 +24,14 @@ const Inner = (name: string, view: (h: ThemedH<never>) => unknown) =>
     name: `${name}Inner`,
     model: Schema.Null,
     message: Schema.Never,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
   }).make({ init: () => null, update: {}, view: (h) => view(h as ThemedH<never>) as never });
 const Root = (name: string, view: (h: ThemedH<never>) => unknown) => {
   const inner = Inner(name, view);
   return Native.component({ name, model: Schema.Null, message: Schema.Never }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => inner(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => inner(h, {}) }),
   });
 };
 const accessible = (label: string) =>

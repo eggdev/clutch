@@ -1,13 +1,9 @@
-import {
-  ISSUE_PRIORITY_ICON,
-  blockIssueTrackerLabels,
-  issueErrorTitle,
-} from '@repo/design-system/ui/block-issue-tracker-options';
+import * as UiBlockIssueTrackerOptions from '@repo/design-system/ui/block-issue-tracker-options';
 import type {
   BlockIssueTrackerOptions,
   Issue,
 } from '@repo/design-system/ui/block-issue-tracker-options';
-import { withLabels } from '@repo/design-system/ui/block-labels';
+import * as BlockLabels from '@repo/design-system/ui/block-labels';
 import { fillLabel } from '@repo/design-system/ui/labels';
 import { avatar } from '@repo/design-system/ui/web/avatar';
 import { button } from '@repo/design-system/ui/web/button';
@@ -16,9 +12,9 @@ import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockIssueTrackerWeb as web } from '@repo/design-system/ui/web/internal/block-issue-tracker.stylex';
 import { blockOpenTarget } from '@repo/design-system/ui/web/internal/block-open';
-import { blockEmptyState } from '@repo/design-system/ui/web/internal/block-states';
+import * as BlockStates from '@repo/design-system/ui/web/internal/block-states';
 import { skeleton } from '@repo/design-system/ui/web/skeleton';
-import { table, tableBody, tableCell, tableRow } from '@repo/design-system/ui/web/table';
+import * as WebTable from '@repo/design-system/ui/web/table';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -32,7 +28,10 @@ const SKELETON_ROWS = 4;
  * The caller owns the list; `onOpen` makes each title open its issue.
  */
 export function blockIssueTracker<M>(h: Html.H<M>, options: BlockIssueTrackerOptions<M>) {
-  const l = withLabels(blockIssueTrackerLabels, options.labels);
+  const l = BlockLabels.withLabels(
+    UiBlockIssueTrackerOptions.blockIssueTrackerLabels,
+    options.labels,
+  );
   const status = options.status ?? 'ready';
   const root = h.div.class(css(web.root), options.className);
   const keyed = options.key === undefined ? root : root.key(options.key);
@@ -40,7 +39,7 @@ export function blockIssueTracker<M>(h: Html.H<M>, options: BlockIssueTrackerOpt
   if (status === 'error') {
     return keyed.children(
       emptyState(h, {
-        title: issueErrorTitle(options, l),
+        title: UiBlockIssueTrackerOptions.issueErrorTitle(options, l),
         tone: 'error',
         action:
           options.onRetry === undefined
@@ -51,7 +50,10 @@ export function blockIssueTracker<M>(h: Html.H<M>, options: BlockIssueTrackerOpt
   }
   if (status === 'ready' && options.issues.length === 0) {
     return keyed.children(
-      blockEmptyState(h, { message: options.emptyMessage, action: options.emptyAction }),
+      BlockStates.blockEmptyState(h, {
+        message: options.emptyMessage,
+        action: options.emptyAction,
+      }),
     );
   }
 
@@ -74,23 +76,24 @@ export function blockIssueTracker<M>(h: Html.H<M>, options: BlockIssueTrackerOpt
   };
 
   const row = (issue: Issue) =>
-    tableRow(h, { className: css(web.row) })
+    WebTable.tableRow(h, { className: css(web.row) })
       .key(issue.id)
       .children(
-        tableCell(h, { className: css(web.keyCell) }).children(
-          h.div
-            .class(css(web.keyWrap))
-            .children(
-              h.span
-                .class(css(web.priority, web[issue.priority]))
-                .children(icon(h, { icon: ISSUE_PRIORITY_ICON[issue.priority], size: 14 })),
-              h.span.class(css(blockChromeWeb.srOnly)).children(l[issue.priority]),
-              h.span.class(css(web.keyText)).children(issue.id),
+        WebTable.tableCell(h, { className: css(web.keyCell) }).children(
+          h.div.class(css(web.keyWrap)).children(
+            h.span.class(css(web.priority, web[issue.priority])).children(
+              icon(h, {
+                icon: UiBlockIssueTrackerOptions.ISSUE_PRIORITY_ICON[issue.priority],
+                size: 14,
+              }),
             ),
+            h.span.class(css(blockChromeWeb.srOnly)).children(l[issue.priority]),
+            h.span.class(css(web.keyText)).children(issue.id),
+          ),
         ),
-        tableCell(h, { className: css(web.titleCell) }).children(title(issue)),
-        tableCell(h, { className: css(web.statusCell) }).children(issue.status),
-        tableCell(h, { className: css(web.avatarCell) }).children(
+        WebTable.tableCell(h, { className: css(web.titleCell) }).children(title(issue)),
+        WebTable.tableCell(h, { className: css(web.statusCell) }).children(issue.status),
+        WebTable.tableCell(h, { className: css(web.avatarCell) }).children(
           issue.assignee === undefined
             ? h.span.class(css(blockChromeWeb.srOnly)).children(l.unassigned)
             : avatar(h, {
@@ -111,28 +114,31 @@ export function blockIssueTracker<M>(h: Html.H<M>, options: BlockIssueTrackerOpt
       );
 
   const loadingRow = (i: number) =>
-    tableRow(h, { className: css(web.row) })
+    WebTable.tableRow(h, { className: css(web.row) })
       .key(`skeleton-${i}`)
       .children(
-        tableCell(h, { className: css(web.keyCell) }).children(
+        WebTable.tableCell(h, { className: css(web.keyCell) }).children(
           skeleton(h, { className: css(web.skeletonKey) }),
         ),
-        tableCell(h, { className: css(web.titleCell) }).children(
+        WebTable.tableCell(h, { className: css(web.titleCell) }).children(
           skeleton(h, { className: css(web.skeletonTitle) }),
         ),
-        tableCell(h, { className: css(web.statusCell) }).children(
+        WebTable.tableCell(h, { className: css(web.statusCell) }).children(
           skeleton(h, { className: css(web.skeletonKey) }),
         ),
-        tableCell(h, { className: css(web.avatarCell) }).children(
+        WebTable.tableCell(h, { className: css(web.avatarCell) }).children(
           skeleton(h, { round: true, className: css(web.avatarRoot) }),
         ),
       );
 
   return keyed.children(
-    table(h, { className: css(web.table), label: status === 'loading' ? l.loading : options.label })
+    WebTable.table(h, {
+      className: css(web.table),
+      label: status === 'loading' ? l.loading : options.label,
+    })
       .attr('aria-busy', status === 'loading' ? 'true' : undefined)
       .children(
-        tableBody(h).children(
+        WebTable.tableBody(h).children(
           status === 'loading'
             ? globalThis.Array.from({ length: SKELETON_ROWS }, (_, i) => loadingRow(i))
             : options.issues.map(row),

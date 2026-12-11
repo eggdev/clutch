@@ -1,9 +1,9 @@
-import { galleryNames, hasGallerySample } from '@repo/application/ui/gallery';
-import { alert } from '@repo/design-system/ui/web/alert';
+import * as UiGallery from '@repo/application/ui/gallery';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
 import { aspectRatio as uiAspectRatio } from '@repo/design-system/ui/web/aspect-ratio';
 import { button } from '@repo/design-system/ui/web/button';
 import { separator as uiSeparator } from '@repo/design-system/ui/web/separator';
-import { sidebarGroupLabel } from '@repo/design-system/ui/web/sidebar';
+import * as WebSidebar from '@repo/design-system/ui/web/sidebar';
 import { skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
@@ -184,7 +184,7 @@ function linkButton<M>(h: Html.H<M>) {
   return LinkSample(h, {});
 }
 function sidebarLabel<M>(h: Html.H<M>) {
-  return sidebarGroupLabel(h).children('Workspace');
+  return WebSidebar.sidebarGroupLabel(h).children('Workspace');
 }
 
 const SampleMessage = UiSchema.TaggedEnum({ Pressed: {}, Changed: { value: Schema.Boolean } });
@@ -201,7 +201,7 @@ const SamplePage = Html.component({
       SampleMessage.Changed({ value }),
     );
     const { name } = h.props;
-    return hasGallerySample(samples, name) ? samples[name]() : h.p('Demo not found');
+    return UiGallery.hasGallerySample(samples, name) ? samples[name]() : h.p('Demo not found');
   },
 });
 const demos = {
@@ -231,7 +231,7 @@ function proposal<M>(h: Html.H<M>, name: string | undefined) {
     fallback: (result) =>
       h.main.class(stylex.props(styles.stage).className).children(
         AsyncResult.isFailure(result)
-          ? alert(h, {
+          ? WebAlert.alert(h, {
               variant: 'destructive',
               icon: CircleAlert,
               title: 'Could not load the proposal',
@@ -272,12 +272,14 @@ function gallery<M>(h: Html.H<M>, name?: string) {
                 ),
             ),
           h.div.class(stylex.props(styles.groups).className).children(
-            groupedGalleryNames(galleryNames).map((section) =>
+            groupedGalleryNames(UiGallery.galleryNames).map((section) =>
               h.section
                 .key(section.title)
                 .class(stylex.props(styles.groupCard).className)
                 .children(
-                  sidebarGroupLabel(h).children(`${section.title} (${section.items.length})`),
+                  WebSidebar.sidebarGroupLabel(h).children(
+                    `${section.title} (${section.items.length})`,
+                  ),
                   h.ul.class(stylex.props(styles.index).className).children(
                     section.items.map((key) =>
                       h.li

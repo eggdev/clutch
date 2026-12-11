@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import { parseDocument, stringify } from 'yaml';
 
-import { paths } from '@/config';
+import * as Config from '@/config';
 
 /**
  * A PR runs agent review on the host. GitHub Actions runs the CI checks, so the
@@ -22,7 +22,11 @@ function githubLogin() {
 }
 
 /** Adds configuration only; credentials and service lifecycle stay with the operator. */
-export function addRepository(repo: string, directory = paths.config, login = githubLogin): string {
+export function addRepository(
+  repo: string,
+  directory = Config.paths.config,
+  login = githubLogin,
+): string {
   if (!/^[a-z\d][\w.-]*\/[a-z\d][\w.-]*$/iu.test(repo)) {
     throw new Error('Expected <owner>/<repo>.');
   }

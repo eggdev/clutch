@@ -9,7 +9,7 @@ import type { MotionAxis, OutcomeExpected, Step, Target } from '@repo/journeys/t
 import type { CommandDeclaration } from '@repo/sync/contract/command';
 import type { CallOf, Fields } from '@repo/sync/contract/fields';
 import type { Load, RecordDeclaration, RecordFields } from '@repo/sync/contract/record';
-import { toolName } from '@repo/sync/contract/tools';
+import * as Tools from '@repo/sync/contract/tools';
 
 /** A button, by its accessible name. */
 export function button(name: string): Target {
@@ -102,7 +102,7 @@ export function tool<Name extends string, F extends Fields>(
       `The command ${declared.name} offers no agent tool. Declare a \`tool\` for it in its contract, or drop this step.`,
     );
   }
-  return { do: 'tool', name: toolName(declared.name), input };
+  return { do: 'tool', name: Tools.toolName(declared.name), input };
 }
 
 /** Waits until the device has no command without an answer from the server. */
@@ -149,7 +149,7 @@ export function serverHolds(
   }
   return {
     do: 'server-holds',
-    tool: `${toolName(declared.name)}_list`,
+    tool: `${Tools.toolName(declared.name)}_list`,
     id,
     field: fieldName,
     values,

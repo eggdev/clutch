@@ -1,12 +1,8 @@
-import {
-  buildBars,
-  computeValueDomain,
-  hashFract,
-} from '@repo/design-system/ui/advanced-bar-geometry';
+import * as AdvancedBarGeometry from '@repo/design-system/ui/advanced-bar-geometry';
 import type { PlotBasis } from '@repo/design-system/ui/advanced-bar-geometry';
 import type { AdvancedBarProps } from '@repo/design-system/ui/advanced-bar-options';
-import { axisValue, groupedInteger } from '@repo/design-system/ui/advanced-cartesian/format';
-import { linearTicks } from '@repo/design-system/ui/advanced-cartesian/scales';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Scales from '@repo/design-system/ui/advanced-cartesian/scales';
 
 const boxOffset = 14;
 const boxEstimate = 176;
@@ -129,7 +125,7 @@ export function advancedBarScene(props: AdvancedBarProps, width: number, height:
   const innerWidth = Math.max(1, size.width - margin.left - margin.right);
   const innerHeight = Math.max(1, size.height - margin.top - margin.bottom);
   const count = props.rows.length;
-  const domain = computeValueDomain(props);
+  const domain = AdvancedBarGeometry.computeValueDomain(props);
   const span = domain[1] - domain[0] || 1;
   const isVertical = orientation === 'vertical';
   const valToPos = (v: number) =>
@@ -148,7 +144,7 @@ export function advancedBarScene(props: AdvancedBarProps, width: number, height:
     bandStart: (i: number) => i * step + bandPad,
     valToPos,
   };
-  const { bars, squareTracks } = buildBars(props, basis);
+  const { bars, squareTracks } = AdvancedBarGeometry.buildBars(props, basis);
   const annotations = buildAnnotations(props, basis);
   const skCount = count > 0 ? count : 12;
   const skStep = innerWidth / skCount;
@@ -156,7 +152,10 @@ export function advancedBarScene(props: AdvancedBarProps, width: number, height:
   const skeletonBars =
     props.status === 'loading'
       ? globalThis.Array.from({ length: skCount }, (_, i) => {
-          const bh = Math.max(12, innerHeight * (0.22 + hashFract((i + 1) * 12.9898) * 0.62));
+          const bh = Math.max(
+            12,
+            innerHeight * (0.22 + AdvancedBarGeometry.hashFract((i + 1) * 12.9898) * 0.62),
+          );
           return {
             key: `sk-${i}`,
             x: i * skStep + (skStep - skWidth) / 2,
@@ -174,10 +173,10 @@ export function advancedBarScene(props: AdvancedBarProps, width: number, height:
     orientation,
     isVertical,
     baseline: basis.baseline,
-    valueTicks: linearTicks(domain, 5).map((value) => ({
+    valueTicks: Scales.linearTicks(domain, 5).map((value) => ({
       value,
       pos: valToPos(value),
-      label: axisValue(value),
+      label: Format.axisValue(value),
     })),
     categoryTicks: props.rows.map((row, index) => ({
       index,
@@ -287,7 +286,7 @@ export function advancedBarHover(scene: AdvancedBarScene, index: number, boxWidt
       key: s.key,
       label: s.label,
       color: s.color,
-      value: groupedInteger(s.values[index] ?? 0),
+      value: Format.groupedInteger(s.values[index] ?? 0),
     })),
   };
 }

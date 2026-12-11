@@ -1,59 +1,44 @@
 import * as Native from '@effect/ui-native/Native';
 import { button } from '@repo/design-system/ui/native/button';
 import { streamingCode as streamingCodeStyles } from '@repo/design-system/ui/native/styles/streaming-code';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { StreamingCodeOptions } from '@repo/design-system/ui/streaming-code-options';
-import {
-  codeReduce,
-  codeStatus,
-  codeSubscriptions,
-  DEFAULT_CODE_LINES,
-  initialCodeModel,
-  nextCount,
-  rawOf,
-  StreamingCodeEvents,
-  StreamingCodeMessage,
-  StreamingCodeModel,
-  StreamingCodeProps,
-  toneOf,
-  visibleLines,
-  writeCode,
-} from '@repo/design-system/ui/streaming-code-state';
+import * as StreamingCodeState from '@repo/design-system/ui/streaming-code-state';
 
 const Control = Native.component({
   name: 'StreamingCode',
-  props: StreamingCodeProps,
-  model: StreamingCodeModel,
-  message: StreamingCodeMessage,
-  events: StreamingCodeEvents,
-  reads: nativeThemeReads,
+  props: StreamingCodeState.StreamingCodeProps,
+  model: StreamingCodeState.StreamingCodeModel,
+  message: StreamingCodeState.StreamingCodeMessage,
+  events: StreamingCodeState.StreamingCodeEvents,
+  reads: Theme.nativeThemeReads,
 }).make({
-  init: ($) => initialCodeModel($.props),
+  init: ($) => StreamingCodeState.initialCodeModel($.props),
   update: {
     Ticked: ($, { from }) =>
       from === $.model.count
-        ? $.evolve({ count: nextCount($.model.count, $.props.lines.length) })
+        ? $.evolve({ count: StreamingCodeState.nextCount($.model.count, $.props.lines.length) })
         : $.model,
-    Replayed: ($) => $.evolve(codeReduce($.model, $.props, 'Replayed')),
-    PauseToggled: ($) => $.evolve(codeReduce($.model, $.props, 'PauseToggled')),
-    Stepped: ($) => $.evolve(codeReduce($.model, $.props, 'Stepped')),
+    Replayed: ($) => $.evolve(StreamingCodeState.codeReduce($.model, $.props, 'Replayed')),
+    PauseToggled: ($) => $.evolve(StreamingCodeState.codeReduce($.model, $.props, 'PauseToggled')),
+    Stepped: ($) => $.evolve(StreamingCodeState.codeReduce($.model, $.props, 'Stepped')),
     CopyPressed: ($) =>
-      $.emit(StreamingCodeEvents.Copied()).run(
-        writeCode.make({ value: $.props.raw, writeText: $.props.writeText }),
+      $.emit(StreamingCodeState.StreamingCodeEvents.Copied()).run(
+        StreamingCodeState.writeCode.make({ value: $.props.raw, writeText: $.props.writeText }),
       ),
     CopySucceeded: ($) => $.evolve({ copied: true, generation: $.model.generation + 1 }),
     CopyFailed: ($) => $.model,
     CopyReset: ($, { generation }) =>
       generation === $.model.generation ? $.evolve({ copied: false }) : $.model,
   },
-  subscriptions: ({ model, props }) => codeSubscriptions(model, props),
+  subscriptions: ({ model, props }) => StreamingCodeState.codeSubscriptions(model, props),
   view: (h, model) => {
     const s = streamingCodeStyles(h.reads.theme);
     const { lines, reducedMotion } = h.props;
-    const shown = visibleLines(model, h.props);
+    const shown = StreamingCodeState.visibleLines(model, h.props);
     const streaming = shown < lines.length;
-    const control = (label: string, onPress: typeof StreamingCodeMessage.Type) =>
+    const control = (label: string, onPress: typeof StreamingCodeState.StreamingCodeMessage.Type) =>
       button(h, { label, variant: 'ghost', size: 'sm', onPress });
     const root = h.view
       .prop('accessibilityRole', 'summary')
@@ -73,16 +58,23 @@ const Control = Native.component({
               h.text
                 .prop('accessibilityLiveRegion', 'polite')
                 .style(s.status.text)
-                .children(codeStatus(model, h.props)),
+                .children(StreamingCodeState.codeStatus(model, h.props)),
             ),
           h.view
             .style(s.controls.view)
             .children(
-              !reducedMotion && control('Replay', StreamingCodeMessage.Replayed()),
               !reducedMotion &&
-                control(model.paused ? 'Resume' : 'Pause', StreamingCodeMessage.PauseToggled()),
-              !reducedMotion && control('Step', StreamingCodeMessage.Stepped()),
-              control(model.copied ? 'Copied' : 'Copy code', StreamingCodeMessage.CopyPressed()),
+                control('Replay', StreamingCodeState.StreamingCodeMessage.Replayed()),
+              !reducedMotion &&
+                control(
+                  model.paused ? 'Resume' : 'Pause',
+                  StreamingCodeState.StreamingCodeMessage.PauseToggled(),
+                ),
+              !reducedMotion && control('Step', StreamingCodeState.StreamingCodeMessage.Stepped()),
+              control(
+                model.copied ? 'Copied' : 'Copy code',
+                StreamingCodeState.StreamingCodeMessage.CopyPressed(),
+              ),
             ),
         ),
       h.view.style(s.body.view).children(
@@ -96,7 +88,10 @@ const Control = Native.component({
                 .style(s.lineText.text)
                 .children(
                   line.map((token, at) =>
-                    h.text.key(`token-${at}`).style(s[toneOf(token.c)].text).children(token.t),
+                    h.text
+                      .key(`token-${at}`)
+                      .style(s[StreamingCodeState.toneOf(token.c)].text)
+                      .children(token.t),
                   ),
                 ),
               index === shown - 1 &&
@@ -113,14 +108,14 @@ const Control = Native.component({
 });
 
 export const streamingCode = <M>(h: ThemedH<M>, options: StreamingCodeOptions<M> = {}) => {
-  const lines = options.lines ?? DEFAULT_CODE_LINES;
+  const lines = options.lines ?? StreamingCodeState.DEFAULT_CODE_LINES;
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
       filename: options.filename ?? 'churn-batch.ts',
       language: options.language ?? 'TypeScript',
       lines,
-      raw: options.raw ?? rawOf(lines),
+      raw: options.raw ?? StreamingCodeState.rawOf(lines),
       startMs: options.startMs ?? 400,
       lineMs: options.lineMs ?? 240,
       holdMs: options.holdMs ?? 3200,

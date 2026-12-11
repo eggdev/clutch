@@ -1,47 +1,31 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { fill } from '@repo/design-system/ui/block-analytics';
-import {
-  MARKET_MIN_WINDOW,
-  MARKET_RANGES,
-  clamp,
-  marketFormats,
-} from '@repo/design-system/ui/block-market-terminal-format';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockMarketTerminalFormat from '@repo/design-system/ui/block-market-terminal-format';
 import type { BlockMarketTerminalOptions } from '@repo/design-system/ui/block-market-terminal-options';
-import {
-  BlockMarketTerminalMessage as Message,
-  blockMarketTerminalEmit,
-  blockMarketTerminalProps,
-  blockMarketTerminalSpec,
-  blockMarketTerminalState,
-  blockMarketTerminalView,
-} from '@repo/design-system/ui/block-market-terminal-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockMarketTerminalState from '@repo/design-system/ui/block-market-terminal-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
-import {
-  nativePillPicker,
-  renderNativeOrderTicket,
-  renderNativeWatchlistRow,
-} from '@repo/design-system/ui/native/internal/block-market-terminal-parts';
-import {
-  MARKET_CHART_HEIGHT,
-  marketCandlesSvg,
-} from '@repo/design-system/ui/native/internal/block-market-terminal-svg';
+import * as BlockMarketTerminalParts from '@repo/design-system/ui/native/internal/block-market-terminal-parts';
+import * as BlockMarketTerminalSvg from '@repo/design-system/ui/native/internal/block-market-terminal-svg';
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { switchControl } from '@repo/design-system/ui/native/switch';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ZoomIn, ZoomOut } from 'lucide';
 
-const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThemeReads }).make({
-  ...blockMarketTerminalState,
+const Control = Native.component({
+  ...BlockMarketTerminalState.blockMarketTerminalSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockMarketTerminalState.blockMarketTerminalState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const p = h.props;
-    const f = marketFormats(p.locale, p.currency);
+    const f = BlockMarketTerminalFormat.marketFormats(p.locale, p.currency);
     const {
       book,
       days,
@@ -65,20 +49,20 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
       isEmpty,
       notice,
       labels: words,
-    } = blockMarketTerminalView(p, model);
+    } = BlockMarketTerminalState.blockMarketTerminalView(p, model);
 
     const greenHex = theme.successFg;
     const coralHex = theme.errorFg;
     const toneHex = up ? greenHex : coralHex;
 
     const bodyText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 14,
       lineHeight: 20,
       color: theme.fg,
     };
     const smallMuted = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 12,
       lineHeight: 16,
       color: theme.fgMuted,
@@ -86,7 +70,7 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
 
     const maPill = (label: string, on: boolean, color: string, which: string) =>
       Pressable(h, {
-        onPress: Message.Averaged({ which }),
+        onPress: BlockMarketTerminalState.BlockMarketTerminalMessage.Averaged({ which }),
         props: { pressedStyle: { opacity: 0.85 } },
       })
         .key(`avg-${which}`)
@@ -117,7 +101,7 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
         );
 
     const candleAtX = (x: number) =>
-      clamp(
+      BlockMarketTerminalFormat.clamp(
         Math.floor((x / Math.max(1, model.chartWidth)) * rows.length),
         0,
         Math.max(0, rows.length - 1),
@@ -128,7 +112,9 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
         statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
-          retry: p.canRetry ? Message.Retried() : undefined,
+          retry: p.canRetry
+            ? BlockMarketTerminalState.BlockMarketTerminalMessage.Retried()
+            : undefined,
           empty: p.empty,
           isEmpty,
           labels: words,
@@ -161,7 +147,9 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
                   .children(rollingNumber(h, { key: 'mt-price', text: f.money(price) })),
                 h.text
                   .style({ ...bodyText, color: toneHex, fontVariant: ['tabular-nums'] })
-                  .children(fill(words.today, { change: f.change(change), pct: f.pct(pct) })),
+                  .children(
+                    BlockAnalytics.fill(words.today, { change: f.change(change), pct: f.pct(pct) }),
+                  ),
               ),
             h.view
               .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 4 })
@@ -207,7 +195,8 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
               switchControl(h, {
                 key: 'market-live',
                 checked: p.live,
-                onCheckedChange: (on) => Message.Lived({ on }),
+                onCheckedChange: (on) =>
+                  BlockMarketTerminalState.BlockMarketTerminalMessage.Lived({ on }),
                 attrs: { 'aria-label': words.livePrices },
               }),
             ),
@@ -216,30 +205,49 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
         h.view
           .style({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 })
           .children(
-            nativePillPicker(
+            BlockMarketTerminalParts.nativePillPicker(
               h,
               words.range,
-              MARKET_RANGES.map(([value]) => ({ value, label: words[value] })),
+              BlockMarketTerminalFormat.MARKET_RANGES.map(([value]) => ({
+                value,
+                label: words[value],
+              })),
               activeRange,
               (value) => {
-                const found = MARKET_RANGES.find(([v]) => v === value);
-                return Message.Ranged({ win: found ? found[1] : 65 });
+                const found = BlockMarketTerminalFormat.MARKET_RANGES.find(([v]) => v === value);
+                return BlockMarketTerminalState.BlockMarketTerminalMessage.Ranged({
+                  win: found ? found[1] : 65,
+                });
               },
             ),
             maPill(words.average10, model.ma10, theme.data1Fill, '10'),
             maPill(words.average40, model.ma40, theme.data2Fill, '40'),
             Pressable(h, {
               onPress:
-                win <= MARKET_MIN_WINDOW ? undefined : Message.Zoomed({ factor: 0.7, anchor: 0.5 }),
+                win <= BlockMarketTerminalFormat.MARKET_MIN_WINDOW
+                  ? undefined
+                  : BlockMarketTerminalState.BlockMarketTerminalMessage.Zoomed({
+                      factor: 0.7,
+                      anchor: 0.5,
+                    }),
               props: { pressedStyle: { opacity: 0.7 } },
             })
               .prop('accessible', true)
               .prop('accessibilityRole', 'button')
               .prop('accessibilityLabel', words.zoomIn)
-              .style({ padding: 6, opacity: win <= MARKET_MIN_WINDOW ? 0.4 : 1 })
+              .style({
+                padding: 6,
+                opacity: win <= BlockMarketTerminalFormat.MARKET_MIN_WINDOW ? 0.4 : 1,
+              })
               .children(icon(h, { icon: ZoomIn, size: 16, color: theme.fgMuted })),
             Pressable(h, {
-              onPress: win >= days ? undefined : Message.Zoomed({ factor: 1 / 0.7, anchor: 0.5 }),
+              onPress:
+                win >= days
+                  ? undefined
+                  : BlockMarketTerminalState.BlockMarketTerminalMessage.Zoomed({
+                      factor: 1 / 0.7,
+                      anchor: 0.5,
+                    }),
               props: { pressedStyle: { opacity: 0.7 } },
             })
               .prop('accessible', true)
@@ -249,7 +257,7 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
               .children(icon(h, { icon: ZoomOut, size: 16, color: theme.fgMuted })),
           ),
         h.text.style({ ...smallMuted, fontVariant: ['tabular-nums'] }).children(
-          fill(words.readout, {
+          BlockAnalytics.fill(words.readout, {
             date: f.monthDay(read.date),
             open: f.money(read.open),
             high: f.money(read.high),
@@ -259,13 +267,21 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
           }),
         ),
         h.view
-          .style({ height: MARKET_CHART_HEIGHT })
+          .style({ height: BlockMarketTerminalSvg.MARKET_CHART_HEIGHT })
           .prop('accessible', true)
-          .prop('accessibilityLabel', fill(words.chart, { symbol: book.id }))
-          .on('layout', ({ layout }) => Message.MeasuredChart({ width: layout.width }))
-          .on('pointerDown', ({ offsetX }) => Message.Hovered({ index: candleAtX(offsetX) }))
+          .prop('accessibilityLabel', BlockAnalytics.fill(words.chart, { symbol: book.id }))
+          .on('layout', ({ layout }) =>
+            BlockMarketTerminalState.BlockMarketTerminalMessage.MeasuredChart({
+              width: layout.width,
+            }),
+          )
+          .on('pointerDown', ({ offsetX }) =>
+            BlockMarketTerminalState.BlockMarketTerminalMessage.Hovered({
+              index: candleAtX(offsetX),
+            }),
+          )
           .children(
-            marketCandlesSvg({
+            BlockMarketTerminalSvg.marketCandlesSvg({
               rows,
               priceMin,
               priceMax,
@@ -292,8 +308,10 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
         })
         .children(
           h.text.style({ ...bodyText, fontWeight: '500' }).children(words.watchlist),
-          ...p.instruments.map((b) => renderNativeWatchlistRow(h, b, b.id === book.id, f, words)),
-          ...renderNativeOrderTicket(h, {
+          ...p.instruments.map((b) =>
+            BlockMarketTerminalParts.renderNativeWatchlistRow(h, b, b.id === book.id, f, words),
+          ),
+          ...BlockMarketTerminalParts.renderNativeOrderTicket(h, {
             symbol: book.id,
             side: model.side,
             kind: model.kind,
@@ -318,7 +336,7 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
 export function blockMarketTerminal<M>(h: ThemedH<M>, options: BlockMarketTerminalOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockMarketTerminalProps(options),
-    onEmit: blockMarketTerminalEmit(options),
+    props: BlockMarketTerminalState.blockMarketTerminalProps(options),
+    onEmit: BlockMarketTerminalState.blockMarketTerminalEmit(options),
   });
 }

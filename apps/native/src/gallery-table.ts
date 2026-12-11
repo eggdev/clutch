@@ -1,33 +1,26 @@
-import { galleryInvoices, invoiceColumns } from '@repo/application/ui/gallery-table';
-import {
-  table,
-  tableHeader,
-  tableBody,
-  tableFooter,
-  tableRow,
-  tableCell,
-  tableHead,
-  tableCaption,
-} from '@repo/design-system/ui/native/table';
+import * as GalleryTable from '@repo/application/ui/gallery-table';
+import * as NativeTable from '@repo/design-system/ui/native/table';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 export function galleryTable<M>(h: ThemedH<M>) {
   return {
     table: () =>
-      table(h).children(
-        tableCaption(h).children('A list of recent invoices.'),
-        tableHeader(h).children(
-          tableRow(h).children(
-            invoiceColumns.map((label) => tableHead(h).key(label).children(label)),
+      NativeTable.table(h).children(
+        NativeTable.tableCaption(h).children('A list of recent invoices.'),
+        NativeTable.tableHeader(h).children(
+          NativeTable.tableRow(h).children(
+            GalleryTable.invoiceColumns.map((label) =>
+              NativeTable.tableHead(h).key(label).children(label),
+            ),
           ),
         ),
-        tableBody(h).children(
-          galleryInvoices.map((values) =>
-            tableRow(h)
+        NativeTable.tableBody(h).children(
+          GalleryTable.galleryInvoices.map((values) =>
+            NativeTable.tableRow(h)
               .key(values[0])
               .children(
                 values.map((value, i) =>
-                  tableCell(h)
+                  NativeTable.tableCell(h)
                     .style(i === 0 ? { fontWeight: '500' } : {})
                     .key(String(i))
                     .children(value),
@@ -35,10 +28,10 @@ export function galleryTable<M>(h: ThemedH<M>) {
               ),
           ),
         ),
-        tableFooter(h).children(
-          tableRow(h).children(
-            tableCell(h, { colSpan: 3 }).children('Total'),
-            tableCell(h).children('$750.00'),
+        NativeTable.tableFooter(h).children(
+          NativeTable.tableRow(h).children(
+            NativeTable.tableCell(h, { colSpan: 3 }).children('Total'),
+            NativeTable.tableCell(h).children('$750.00'),
           ),
         ),
       ),

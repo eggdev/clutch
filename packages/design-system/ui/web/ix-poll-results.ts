@@ -1,12 +1,5 @@
 import type { IxPollResultsOptions } from '@repo/design-system/ui/ix-poll-results-options';
-import {
-  initialIxPollResultsModel,
-  ixPollAnnouncement,
-  ixPollResultsEvents,
-  ixPollResultsMessage,
-  ixPollResultsSpec,
-  ixPollRows,
-} from '@repo/design-system/ui/ix-poll-results-state';
+import * as IxPollResultsState from '@repo/design-system/ui/ix-poll-results-state';
 import { ixPollResults as ixPollResultsStyles } from '@repo/design-system/ui/styles/ix-poll-results';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixCardsWeb } from '@repo/design-system/ui/web/internal/ix-cards.stylex';
@@ -14,8 +7,8 @@ import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Check } from 'lucide';
 
-const IxPollResultsControl = Html.component(ixPollResultsSpec).make({
-  init: ($) => initialIxPollResultsModel($.props),
+const IxPollResultsControl = Html.component(IxPollResultsState.ixPollResultsSpec).make({
+  init: ($) => IxPollResultsState.initialIxPollResultsModel($.props),
   update: {
     Pressed: ($, { id }) => {
       const controlled = $.props.value !== undefined;
@@ -23,17 +16,19 @@ const IxPollResultsControl = Html.component(ixPollResultsSpec).make({
       if (chosen !== null) {
         return $.model;
       }
-      return (controlled ? $ : $.evolve({ internal: id })).emit(ixPollResultsEvents.Voted({ id }));
+      return (controlled ? $ : $.evolve({ internal: id })).emit(
+        IxPollResultsState.ixPollResultsEvents.Voted({ id }),
+      );
     },
   },
   parts: (p, model) => {
     const chosen = p.props.value === undefined ? model.internal : p.props.value;
-    const poll = ixPollRows(p.props.options, chosen);
+    const poll = IxPollResultsState.ixPollRows(p.props.options, chosen);
     return {
       poll,
-      announcement: ixPollAnnouncement(poll.rows, poll.total, poll.revealed),
+      announcement: IxPollResultsState.ixPollAnnouncement(poll.rows, poll.total, poll.revealed),
       option: p.part('button', (button, id: string) =>
-        button.on('click', ixPollResultsMessage.Pressed({ id })),
+        button.on('click', IxPollResultsState.ixPollResultsMessage.Pressed({ id })),
       ),
     };
   },

@@ -1,17 +1,6 @@
-import {
-  advancedRadarData,
-  advancedRadarMetrics,
-} from '@repo/design-system/ui/advanced-radar-chart-options';
+import * as UiAdvancedRadarChartOptions from '@repo/design-system/ui/advanced-radar-chart-options';
 import type { AdvancedRadarChartOptions } from '@repo/design-system/ui/advanced-radar-chart-options';
-import {
-  clamp,
-  insidePolygon,
-  outlineDistance,
-  placeTip,
-  polar,
-  polygonArea,
-  polygonPath,
-} from '@repo/design-system/ui/specialty-chart-shared';
+import * as SpecialtyChartShared from '@repo/design-system/ui/specialty-chart-shared';
 import type { Point } from '@repo/design-system/ui/specialty-chart-shared';
 
 /** A pointer this near a polygon's outline inspects it even when it is outside the fill. */
@@ -30,10 +19,10 @@ function anchorOf(sine: number) {
 
 /** Renderer-neutral geometry of the advanced radar: grid, axes, one polygon per series, and the inspection card. */
 export function advancedRadarScene(options: AdvancedRadarChartOptions = {}) {
-  const data = options.data ?? advancedRadarData;
-  const metrics = options.metrics ?? advancedRadarMetrics;
+  const data = options.data ?? UiAdvancedRadarChartOptions.advancedRadarData;
+  const metrics = options.metrics ?? UiAdvancedRadarChartOptions.advancedRadarMetrics;
   const size = Math.max(120, options.size ?? 320);
-  const margin = clamp(options.margin ?? 56, 0, size / 2 - 24);
+  const margin = SpecialtyChartShared.clamp(options.margin ?? 56, 0, size / 2 - 24);
   const levels = Math.max(1, Math.round(options.levels ?? 5));
   const radius = size / 2 - margin;
   const cx = size / 2;
@@ -46,21 +35,28 @@ export function advancedRadarScene(options: AdvancedRadarChartOptions = {}) {
   );
   const domain = niceMax(peak);
   const at = (index: number, value: number): Point =>
-    polar(cx, cy, (radius * clamp(value, 0, domain)) / domain, angle(index));
+    SpecialtyChartShared.polar(
+      cx,
+      cy,
+      (radius * SpecialtyChartShared.clamp(value, 0, domain)) / domain,
+      angle(index),
+    );
   const rings = globalThis.Array.from({ length: levels }, (_, level) => {
     const fraction = (level + 1) / levels;
     return {
       level,
       value: domain * fraction,
-      path: polygonPath(
-        metrics.map((_metric, index) => polar(cx, cy, radius * fraction, angle(index))),
+      path: SpecialtyChartShared.polygonPath(
+        metrics.map((_metric, index) =>
+          SpecialtyChartShared.polar(cx, cy, radius * fraction, angle(index)),
+        ),
       ),
     };
   });
   const axes = metrics.map((metric, index) => {
-    const edge = polar(cx, cy, radius, angle(index));
+    const edge = SpecialtyChartShared.polar(cx, cy, radius, angle(index));
     const sine = Math.sin(angle(index));
-    const label = polar(cx, cy, radius + 14, angle(index));
+    const label = SpecialtyChartShared.polar(cx, cy, radius + 14, angle(index));
     return {
       key: metric.key,
       text: metric.label,
@@ -82,7 +78,7 @@ export function advancedRadarScene(options: AdvancedRadarChartOptions = {}) {
       label: item.label,
       color: item.color,
       points,
-      path: polygonPath(points),
+      path: SpecialtyChartShared.polygonPath(points),
       mean,
       summary: `${item.label}: ${metrics.map((metric) => `${metric.label} ${item.values[metric.key] ?? 0}`).join(', ')}`,
     };
@@ -114,7 +110,7 @@ export function advancedRadarScene(options: AdvancedRadarChartOptions = {}) {
       for (const point of item.points) {
         top = point.y < top.y ? point : top;
       }
-      return placeTip(
+      return SpecialtyChartShared.placeTip(
         {
           title: item.label,
           rows: metrics.map((metric) => ({
@@ -130,14 +126,17 @@ export function advancedRadarScene(options: AdvancedRadarChartOptions = {}) {
     /** The series under a point: the smallest polygon holding it, else the one whose outline is within reach. -1 for none. */
     hit(x: number, y: number) {
       const inside = series
-        .filter((item) => insidePolygon(item.points, x, y))
-        .map((item) => ({ index: item.index, area: polygonArea(item.points) }))
+        .filter((item) => SpecialtyChartShared.insidePolygon(item.points, x, y))
+        .map((item) => ({ index: item.index, area: SpecialtyChartShared.polygonArea(item.points) }))
         .toSorted((a, b) => a.area - b.area)[0];
       if (inside) {
         return inside.index;
       }
       const near = series
-        .map((item) => ({ index: item.index, distance: outlineDistance(item.points, x, y) }))
+        .map((item) => ({
+          index: item.index,
+          distance: SpecialtyChartShared.outlineDistance(item.points, x, y),
+        }))
         .toSorted((a, b) => a.distance - b.distance)[0];
       return near && near.distance <= outlineReach ? near.index : -1;
     },

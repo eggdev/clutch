@@ -1,4 +1,4 @@
-import { BlockMetricExplorerMessage as Message } from '@repo/design-system/ui/block-metric-explorer-state';
+import * as BlockMetricExplorerState from '@repo/design-system/ui/block-metric-explorer-state';
 import type { blockMetricExplorerView } from '@repo/design-system/ui/block-metric-explorer-state';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockMetricExplorerWeb as web } from '@repo/design-system/ui/web/internal/block-metric-explorer.stylex';
@@ -9,7 +9,7 @@ import type { Html } from 'effect/ui/html';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-type H = Html.H<typeof Message.Type>;
+type H = Html.H<typeof BlockMetricExplorerState.BlockMetricExplorerMessage.Type>;
 
 /** The pinned week, the week shown and the difference between them. */
 export function renderMetricExplorerAside(h: H, v: ReturnType<typeof blockMetricExplorerView>) {
@@ -52,7 +52,7 @@ export function renderMetricExplorerAside(h: H, v: ReturnType<typeof blockMetric
                 .key('clear')
                 .attr('type', 'button')
                 .class(css(web.clearBtn, blockChromeWeb.interactive, blockChromeWeb.hoverInk))
-                .on('click', Message.Unpinned())
+                .on('click', BlockMetricExplorerState.BlockMetricExplorerMessage.Unpinned())
                 .children(words.clearPin),
         ),
       h.div

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import { checkAgentHooks, configs } from '@tools/check-agent-hooks';
-import { codeownersText } from '@tools/codeowners';
+import * as CheckAgentHooks from '@tools/check-agent-hooks';
+import * as Codeowners from '@tools/codeowners';
 import { inRepo } from '@tools/testing/in-repo';
 
 const command = (name: string, agent: string) =>
@@ -21,16 +21,16 @@ const pairs: [string, string][] = [
   ['Stop', 'end-of-turn'],
 ];
 const valid = {
-  [configs.claude]: config('claude', pairs),
-  [configs.codex]: config('codex', pairs),
+  [CheckAgentHooks.configs.claude]: config('claude', pairs),
+  [CheckAgentHooks.configs.codex]: config('codex', pairs),
   '.agents/hooks/guard-guardrails.ts': '',
   '.agents/hooks/end-of-turn.ts': '',
   'tools/guardrail-files.json': JSON.stringify({ patterns: ['nx.json', 'tools/lint/**'] }),
-  '.github/CODEOWNERS': codeownersText(['nx.json', 'tools/lint/**'], ['@owner']),
+  '.github/CODEOWNERS': Codeowners.codeownersText(['nx.json', 'tools/lint/**'], ['@owner']),
 };
 
 test('two configs that run the same scripts, and full CODEOWNERS, pass', async () => {
-  expect(await inRepo(valid, checkAgentHooks)).toEqual([]);
+  expect(await inRepo(valid, CheckAgentHooks.checkAgentHooks)).toEqual([]);
 });
 
 test('a hook in one config only, a wrong agent, and a missing or unused script fail', async () => {
@@ -38,8 +38,8 @@ test('a hook in one config only, a wrong agent, and a missing or unused script f
     await inRepo(
       {
         ...valid,
-        [configs.codex]: config('codex', [['PreToolUse', 'guard-guardrails']]),
-        [configs.claude]: JSON.stringify({
+        [CheckAgentHooks.configs.codex]: config('codex', [['PreToolUse', 'guard-guardrails']]),
+        [CheckAgentHooks.configs.claude]: JSON.stringify({
           hooks: {
             PreToolUse: [{ hooks: [{ command: command('guard-guardrails', 'claude') }] }],
             Stop: [{ hooks: [{ command: command('end-of-turn', 'codex') }] }],
@@ -48,7 +48,7 @@ test('a hook in one config only, a wrong agent, and a missing or unused script f
         }),
         '.agents/hooks/after-edit.ts': '',
       },
-      checkAgentHooks,
+      CheckAgentHooks.checkAgentHooks,
     ),
   ).toEqual([
     '.claude/settings.json: the Stop hook passes `codex` as the agent. Pass `claude`.',
@@ -60,9 +60,9 @@ test('a hook in one config only, a wrong agent, and a missing or unused script f
     await inRepo(
       {
         ...valid,
-        [configs.codex]: config('codex', [...pairs, ['PostToolUse', 'after-edit']]),
+        [CheckAgentHooks.configs.codex]: config('codex', [...pairs, ['PostToolUse', 'after-edit']]),
       },
-      checkAgentHooks,
+      CheckAgentHooks.checkAgentHooks,
     ),
   ).toEqual([
     '.claude/settings.json: register the PostToolUse after-edit hook that .codex/hooks.json has.',
@@ -72,17 +72,22 @@ test('a hook in one config only, a wrong agent, and a missing or unused script f
 
 test('CODEOWNERS must match the generated file and name an owner', async () => {
   expect(
-    await inRepo({ ...valid, '.github/CODEOWNERS': '/nx.json @owner\n' }, checkAgentHooks),
+    await inRepo(
+      { ...valid, '.github/CODEOWNERS': '/nx.json @owner\n' },
+      CheckAgentHooks.checkAgentHooks,
+    ),
   ).toEqual([
     '.github/CODEOWNERS: it does not match the one-way-door paths in .clutch/risk.yaml. Run: mise exec -- bun tools/codeowners.ts --write',
   ]);
   const extra = `${valid['.github/CODEOWNERS']}/docs/ @owner\n`;
-  expect(await inRepo({ ...valid, '.github/CODEOWNERS': extra }, checkAgentHooks)).toHaveLength(1);
-  expect(await inRepo({ ...valid, '.github/CODEOWNERS': '/nx.json\n' }, checkAgentHooks)).toEqual([
-    '.github/CODEOWNERS names no owner. Add a line such as `/AGENTS.md @owner`.',
-  ]);
+  expect(
+    await inRepo({ ...valid, '.github/CODEOWNERS': extra }, CheckAgentHooks.checkAgentHooks),
+  ).toHaveLength(1);
+  expect(
+    await inRepo({ ...valid, '.github/CODEOWNERS': '/nx.json\n' }, CheckAgentHooks.checkAgentHooks),
+  ).toEqual(['.github/CODEOWNERS names no owner. Add a line such as `/AGENTS.md @owner`.']);
   const { '.github/CODEOWNERS': _, ...withoutOwners } = valid;
-  expect(await inRepo(withoutOwners, checkAgentHooks)).toEqual([
+  expect(await inRepo(withoutOwners, CheckAgentHooks.checkAgentHooks)).toEqual([
     '.github/CODEOWNERS: the file is missing. Restore it from Clutch.',
   ]);
 });
@@ -103,16 +108,22 @@ const both = (agent: string, matcher: string) =>
 const guarded = (matcher: string) => ({
   ...valid,
   '.agents/hooks/guard-dev-servers.ts': '',
-  [configs.claude]: both('claude', matcher),
-  [configs.codex]: both('codex', 'Bash'),
+  [CheckAgentHooks.configs.claude]: both('claude', matcher),
+  [CheckAgentHooks.configs.codex]: both('codex', 'Bash'),
 });
 
 test('the Claude Code matcher of guard-dev-servers must name each iOS Simulator tool', async () => {
-  expect(await inRepo(guarded('Bash|mcp__Claude_Code_iOS_Simulator__.*'), checkAgentHooks)).toEqual(
-    [],
-  );
   expect(
-    await inRepo(guarded('Bash|mcp__Claude_Code_iOS_Simulator__build'), checkAgentHooks),
+    await inRepo(
+      guarded('Bash|mcp__Claude_Code_iOS_Simulator__.*'),
+      CheckAgentHooks.checkAgentHooks,
+    ),
+  ).toEqual([]);
+  expect(
+    await inRepo(
+      guarded('Bash|mcp__Claude_Code_iOS_Simulator__build'),
+      CheckAgentHooks.checkAgentHooks,
+    ),
   ).toEqual([
     '.claude/settings.json: the PreToolUse matcher of guard-dev-servers misses `mcp__Claude_Code_iOS_Simulator__control`. Add it, so the hook sees each simulator call.',
   ]);
@@ -123,15 +134,24 @@ test('a Claude Code subagent runs the end-of-turn checks, with no Codex match', 
     await inRepo(
       {
         ...valid,
-        [configs.claude]: config('claude', [...pairs, ['SubagentStop', 'end-of-turn']]),
+        [CheckAgentHooks.configs.claude]: config('claude', [
+          ...pairs,
+          ['SubagentStop', 'end-of-turn'],
+        ]),
       },
-      checkAgentHooks,
+      CheckAgentHooks.checkAgentHooks,
     ),
   ).toEqual([]);
   expect(
     await inRepo(
-      { ...valid, [configs.codex]: config('codex', [...pairs, ['SubagentStop', 'end-of-turn']]) },
-      checkAgentHooks,
+      {
+        ...valid,
+        [CheckAgentHooks.configs.codex]: config('codex', [
+          ...pairs,
+          ['SubagentStop', 'end-of-turn'],
+        ]),
+      },
+      CheckAgentHooks.checkAgentHooks,
     ),
   ).toEqual([
     '.claude/settings.json: register the SubagentStop end-of-turn hook that .codex/hooks.json has.',

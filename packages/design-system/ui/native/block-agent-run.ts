@@ -1,43 +1,26 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  RECAP,
-  STATUS,
-  STEPS,
-  isLive,
-  runAnnouncement,
-  secs,
-  stepView,
-  visibleSteps,
-} from '@repo/design-system/ui/block-agent-run-data';
+import * as BlockAgentRunData from '@repo/design-system/ui/block-agent-run-data';
 import type { Step } from '@repo/design-system/ui/block-agent-run-data';
 import { defaultRunBeatMs } from '@repo/design-system/ui/block-agent-run-options';
 import type { AgentRunOptions } from '@repo/design-system/ui/block-agent-run-options';
-import {
-  RunMessage as Message,
-  runSpec,
-  runState,
-} from '@repo/design-system/ui/block-agent-run-state';
+import * as BlockAgentRunState from '@repo/design-system/ui/block-agent-run-state';
 import type { RunModel } from '@repo/design-system/ui/block-agent-run-state';
 import { icon } from '@repo/design-system/ui/native/icon';
-import { iconButton, stopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
-import {
-  approval,
-  stopped,
-  summary,
-} from '@repo/design-system/ui/native/internal/block-run-panels';
+import * as AgentKit from '@repo/design-system/ui/native/internal/agent-kit';
+import * as BlockRunPanels from '@repo/design-system/ui/native/internal/block-run-panels';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
 import { blockAgentRun } from '@repo/design-system/ui/native/styles/block-agent-run';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, ChevronDown, ChevronUp, GitBranch, RotateCw } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockAgentRunState.RunMessage.Type>;
 
 const stepRow = (h: H, s: Step, i: number, model: RunModel, live: boolean) => {
   const { theme } = h.reads;
   const st = blockAgentRun(theme);
-  const { done, running } = stepView(i, model.t, live);
+  const { done, running } = BlockAgentRunData.stepView(i, model.t, live);
   const expanded = model.open.includes(i);
   const io = (label: string, body: string) =>
     h.view.children(
@@ -47,7 +30,7 @@ const stepRow = (h: H, s: Step, i: number, model: RunModel, live: boolean) => {
   const name = done ? s.did : s.doing;
   return h.view.key(`step-${i}`).children(
     Pressable(h, {
-      onPress: done ? Message.Toggle({ index: i }) : undefined,
+      onPress: done ? BlockAgentRunState.RunMessage.Toggle({ index: i }) : undefined,
       props: { disabled: !done, pressedStyle: { opacity: 0.8 } },
     })
       .prop('accessible', true)
@@ -55,7 +38,7 @@ const stepRow = (h: H, s: Step, i: number, model: RunModel, live: boolean) => {
       .prop(
         'accessibilityLabel',
         done
-          ? `${name} ${s.detail}, ${secs(s.dur)}`
+          ? `${name} ${s.detail}, ${BlockAgentRunData.secs(s.dur)}`
           : `${name} ${s.detail}, ${running ? 'Working' : 'Stopped'}`,
       )
       .prop('accessibilityState', { expanded, disabled: !done })
@@ -70,7 +53,7 @@ const stepRow = (h: H, s: Step, i: number, model: RunModel, live: boolean) => {
           ),
         done
           ? h.view.style(st.stepEnd.view).children(
-              h.text.style(st.duration.text).children(secs(s.dur)),
+              h.text.style(st.duration.text).children(BlockAgentRunData.secs(s.dur)),
               icon(h, { icon: Check, size: 16, color: theme.successFg }),
               icon(h, {
                 icon: expanded ? ChevronUp : ChevronDown,
@@ -89,10 +72,10 @@ const stepRow = (h: H, s: Step, i: number, model: RunModel, live: boolean) => {
 const recapRow = (h: H, model: RunModel) => {
   const { theme } = h.reads;
   const st = blockAgentRun(theme);
-  const open = model.open.includes(RECAP);
+  const open = model.open.includes(BlockAgentRunData.RECAP);
   return h.view.key('done').children(
     Pressable(h, {
-      onPress: Message.Toggle({ index: RECAP }),
+      onPress: BlockAgentRunState.RunMessage.Toggle({ index: BlockAgentRunData.RECAP }),
       props: { pressedStyle: { opacity: 0.8 } },
     })
       .prop('accessible', true)
@@ -107,39 +90,42 @@ const recapRow = (h: H, model: RunModel) => {
       ),
     open &&
       h.view.style(st.recap.view).children(
-        STEPS.map((s, i) =>
+        BlockAgentRunData.STEPS.map((s, i) =>
           h.text
             .key(`recap-${i}`)
             .style(st.recap.text)
-            .children(`${s.did} ${s.detail}, ${secs(s.dur)}`),
+            .children(`${s.did} ${s.detail}, ${BlockAgentRunData.secs(s.dur)}`),
         ),
       ),
   );
 };
 
-const Control = Native.component({ ...runSpec, reads: nativeThemeReads }).make({
-  ...runState,
+const Control = Native.component({
+  ...BlockAgentRunState.runSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockAgentRunState.runState,
   view: (h, model) => {
     const { theme } = h.reads;
     const kit = agentKit(theme);
     const st = blockAgentRun(theme);
     const { phase } = model;
-    const live = isLive(phase);
+    const live = BlockAgentRunData.isLive(phase);
     const going = live || phase === 'waiting';
-    const status = STATUS[phase];
+    const status = BlockAgentRunData.STATUS[phase];
     const rows =
       phase === 'done'
         ? [recapRow(h, model)]
-        : visibleSteps(model.approved, live, model.t).map(({ s, i }) =>
+        : BlockAgentRunData.visibleSteps(model.approved, live, model.t).map(({ s, i }) =>
             stepRow(h, s, i, model, live),
           );
     let tail = null;
     if (phase === 'waiting') {
-      tail = approval(h, model);
+      tail = BlockRunPanels.approval(h, model);
     } else if (phase === 'done') {
-      tail = summary(h, model);
+      tail = BlockRunPanels.summary(h, model);
     } else if (phase === 'stopped' || phase === 'rejected') {
-      tail = stopped(h, phase, model.approved);
+      tail = BlockRunPanels.stopped(h, phase, model.approved);
     }
     return h.view
       .prop('accessibilityLabel', 'Agent run')
@@ -175,16 +161,18 @@ const Control = Native.component({ ...runSpec, reads: nativeThemeReads }).make({
               h.text.style(st.meta.text).children(`${Math.floor(model.t / 10)}s`),
             ),
           ),
-          iconButton(h, {
+          AgentKit.iconButton(h, {
             label: going ? 'Stop the run' : 'Restart the run',
             variant: 'ghost',
             px: 10,
-            onPress: going ? Message.Stop() : Message.Restart(),
+            onPress: going
+              ? BlockAgentRunState.RunMessage.Stop()
+              : BlockAgentRunState.RunMessage.Restart(),
           })
             .key('action')
             .children(
               going
-                ? stopGlyph(h, theme.fgMuted, 12)
+                ? AgentKit.stopGlyph(h, theme.fgMuted, 12)
                 : icon(h, { icon: RotateCw, size: 16, color: theme.fgMuted }),
             ),
         ),
@@ -193,7 +181,7 @@ const Control = Native.component({ ...runSpec, reads: nativeThemeReads }).make({
         h.text
           .prop('accessibilityLiveRegion', 'polite')
           .style({ height: 0, opacity: 0 })
-          .children(runAnnouncement(phase)),
+          .children(BlockAgentRunData.runAnnouncement(phase)),
       );
   },
 });

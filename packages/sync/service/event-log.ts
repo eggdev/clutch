@@ -1,15 +1,15 @@
 import type { Contract } from '@repo/sync/contract/define';
-import { unfitting } from '@repo/sync/contract/fields';
+import * as Fields from '@repo/sync/contract/fields';
 import type { RecordDeclaration } from '@repo/sync/contract/record';
-import { appendEvent, eventsAfter, findTransaction, headOf } from '@repo/sync/repo/events';
+import * as Events from '@repo/sync/repo/events';
 import { liveRecords } from '@repo/sync/repo/records';
 import type { RecordCursor } from '@repo/sync/repo/records';
-import { oldestOf } from '@repo/sync/repo/trim';
+import * as Trim from '@repo/sync/repo/trim';
 import { Database } from '@repo/sync/service/database';
 import type { SqlDatabase } from '@repo/sync/service/database';
 import { liveDeltas } from '@repo/sync/service/live';
 import { seenDelta } from '@repo/sync/service/visible';
-import { Wake } from '@repo/sync/service/wake';
+import * as ServiceWake from '@repo/sync/service/wake';
 import type { Change, Delta } from '@repo/sync/types/protocol';
 import { Context, Effect, Layer, Option, Schedule, Stream } from 'effect';
 import type { Duration, PubSub, Scope } from 'effect';
@@ -128,7 +128,7 @@ function checkRecords(
       const named =
         change.data === null
           ? 'It has no data.'
-          : `These fields do not fit: ${unfitting(model.fields, change.data).join(', ')}.`;
+          : `These fields do not fit: ${Fields.unfitting(model.fields, change.data).join(', ')}.`;
       return Effect.die(
         new Error(
           `The upsert of ${change.model} ${change.id} does not match the fields of its record. ${named} Fix the server change that built it.`,
@@ -160,7 +160,7 @@ export function eventLog(
   return Layer.effect(EventLog)(
     Effect.gen(function* () {
       const db = yield* Database;
-      const wake = yield* Wake;
+      const wake = yield* ServiceWake.Wake;
       const live = yield* liveDeltas(db, pageSize);
       // A commit in another process wakes the reader of its organization here.
       yield* Stream.runForEach(wake.signals, (signal) => {
@@ -179,14 +179,14 @@ export function eventLog(
         Effect.gen(function* () {
           const result = yield* db.withTransaction(
             Effect.gen(function* () {
-              const known = yield* findTransaction(db, organizationId, transactionId);
+              const known = yield* Events.findTransaction(db, organizationId, transactionId);
               if (known !== undefined) {
                 return { syncId: known, appended: false };
               }
               const changes = yield* write(db);
               yield* checkGroups(changes);
               yield* checkRecords(declared, changes);
-              const stored = yield* appendEvent(db, organizationId, transactionId, changes);
+              const stored = yield* Events.appendEvent(db, organizationId, transactionId, changes);
               yield* wake.sendOnCommit(db, { kind: 'commit', organizationId });
               return { syncId: stored.syncId, appended: true };
             }),
@@ -199,13 +199,13 @@ export function eventLog(
 
       return {
         commit,
-        head: (organizationId: string) => headOf(db, organizationId),
-        oldest: (organizationId: string) => oldestOf(db, organizationId),
+        head: (organizationId: string) => Events.headOf(db, organizationId),
+        oldest: (organizationId: string) => Trim.oldestOf(db, organizationId),
         // The events after `after` that touch `groups`, a page at a time. A
         // page that is not full is the last.
         backlog: (organizationId, after, groups) =>
           Stream.paginate(after, (cursor) =>
-            eventsAfter(db, organizationId, cursor, groups, pageSize).pipe(
+            Events.eventsAfter(db, organizationId, cursor, groups, pageSize).pipe(
               Effect.map((page) => {
                 const last = page.last ?? cursor;
                 const deltas = page.deltas.flatMap((delta) => seenDelta(delta, groups) ?? []);

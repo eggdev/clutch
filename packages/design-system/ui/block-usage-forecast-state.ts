@@ -1,18 +1,5 @@
-import {
-  blockStatusProps,
-  count,
-  fill,
-  percent,
-  statusProps,
-  withLabels,
-} from '@repo/design-system/ui/block-analytics';
-import {
-  buildRows,
-  clamp,
-  costOf,
-  crossingOf,
-  usageOf,
-} from '@repo/design-system/ui/block-usage-forecast-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockUsageForecastData from '@repo/design-system/ui/block-usage-forecast-data';
 import { usageForecastLabels } from '@repo/design-system/ui/block-usage-forecast-options';
 import type { BlockUsageForecastOptions } from '@repo/design-system/ui/block-usage-forecast-options';
 import { Schema } from 'effect';
@@ -64,7 +51,7 @@ export const blockUsageForecastSpec = {
     pendingBudget: Schema.String,
     budgetErrorMeter: Schema.String,
     budgetError: Schema.String,
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: Schema.Struct({
     tab: Schema.String,
@@ -98,7 +85,7 @@ const changeBudget = ($: Update, value: number) => {
   if (meter === undefined) {
     return $.model;
   }
-  const budget = clamp(
+  const budget = BlockUsageForecastData.clamp(
     Math.round(value / meter.budgetStep) * meter.budgetStep,
     meter.budgetStep,
     meter.axisMax,
@@ -124,9 +111,9 @@ export const blockUsageForecastState = {
       StepBudget: ({ delta }) =>
         changeBudget($, (meterOf($.props, $.model.tab)?.budget ?? 0) + delta),
       HoveredDay: ({ index }) =>
-        $.evolve({ hoverIndex: index < 0 ? -1 : clamp(index, 0, days - 1) }),
+        $.evolve({ hoverIndex: index < 0 ? -1 : BlockUsageForecastData.clamp(index, 0, days - 1) }),
       FocusedDay: ({ index }) =>
-        $.evolve({ focusIndex: clamp(index, 0, days - 1), hoverIndex: -1 }),
+        $.evolve({ focusIndex: BlockUsageForecastData.clamp(index, 0, days - 1), hoverIndex: -1 }),
       BlurredChart: () => $.evolve({ focusIndex: -1 }),
       Measured: ({ width, height }) =>
         width === $.model.plotWidth && height === $.model.plotHeight
@@ -165,7 +152,7 @@ export const blockUsageForecastProps = <M>(options: BlockUsageForecastOptions<M>
   pendingBudget: options.pendingBudget ?? '',
   budgetErrorMeter: options.budgetError?.meter ?? '',
   budgetError: options.budgetError?.message ?? '',
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -176,8 +163,8 @@ export const blockUsageForecastEmit = <M>(options: BlockUsageForecastOptions<M>)
 
 /** The formatters and words a view prints with, in the caller's locale. */
 export const usageText = (props: Props) => {
-  const labels = withLabels(usageForecastLabels, props.labels);
-  const int = count(props.locale);
+  const labels = BlockAnalytics.withLabels(usageForecastLabels, props.labels);
+  const int = BlockAnalytics.count(props.locale);
   const money = new Intl.NumberFormat(props.locale, {
     style: 'currency',
     currency: props.currency,
@@ -192,7 +179,7 @@ export const usageText = (props: Props) => {
   return {
     labels,
     int,
-    pct: percent(props.locale),
+    pct: BlockAnalytics.percent(props.locale),
     money: (n: number) => money.format(n),
     short: (n: number) => short.format(n),
     monthDay: (d: Date) => monthDay.format(d),
@@ -208,23 +195,23 @@ export function blockUsageForecastView(props: Props, model: Model) {
   if (meter === undefined) {
     return null;
   }
-  const usage = usageOf(meter);
-  const rows = buildRows(meter);
+  const usage = BlockUsageForecastData.usageOf(meter);
+  const rows = BlockUsageForecastData.buildRows(meter);
   const today = meter.actual.length;
   const { budget } = meter;
-  const crossing = crossingOf(rows, budget, today);
+  const crossing = BlockUsageForecastData.crossingOf(rows, budget, today);
   const crossDate = crossing === null ? undefined : rows[crossing.day - 1]?.date;
   const headline =
     crossing === null || crossDate === undefined
-      ? fill(t.labels.headlineUnder, { noun: usage.noun })
-      : fill(crossing.passed ? t.labels.headlinePassed : t.labels.headlineReach, {
+      ? BlockAnalytics.fill(t.labels.headlineUnder, { noun: usage.noun })
+      : BlockAnalytics.fill(crossing.passed ? t.labels.headlinePassed : t.labels.headlineReach, {
           noun: usage.noun,
           date: t.monthDay(crossDate),
         });
   const usedPct = budget === 0 ? 0 : (usage.used / budget) * 100;
-  const costMid = costOf(usage, usage.projected, budget);
-  const costLow = costOf(usage, usage.low, budget);
-  const costHigh = costOf(usage, usage.high, budget);
+  const costMid = BlockUsageForecastData.costOf(usage, usage.projected, budget);
+  const costLow = BlockUsageForecastData.costOf(usage, usage.low, budget);
+  const costHigh = BlockUsageForecastData.costOf(usage, usage.high, budget);
   const ticks = [0, 1, 2, 3].map((i) => i * usage.tick);
   const activeIndex = model.hoverIndex >= 0 ? model.hoverIndex : model.focusIndex;
   const activeRow = activeIndex >= 0 ? rows[activeIndex] : undefined;

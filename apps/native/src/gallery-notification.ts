@@ -1,12 +1,9 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  notificationDemoSpec,
-  notificationDemoMessage,
-} from '@repo/application/ui/gallery-notification';
+import * as GalleryNotification from '@repo/application/ui/gallery-notification';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { notification } from '@repo/design-system/ui/native/notification';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Activity, Check } from 'lucide';
 
@@ -51,11 +48,18 @@ function renderNotification<M>(
   );
 }
 
-const Demo = Native.component({ ...notificationDemoSpec, reads: nativeThemeReads }).make({
+const Demo = Native.component({
+  ...GalleryNotification.notificationDemoSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
   init: () => ({ dismissed: [] }),
   update: { Dismiss: ($, { id }) => $.evolve({ dismissed: [...$.model.dismissed, id] }) },
   view: (h, m) =>
-    renderNotification(h, (id) => notificationDemoMessage.Dismiss({ id }), m.dismissed),
+    renderNotification(
+      h,
+      (id) => GalleryNotification.notificationDemoMessage.Dismiss({ id }),
+      m.dismissed,
+    ),
 });
 export function galleryNotification<M>(h: ThemedH<M>) {
   return { notification: () => Demo(h, {}) };

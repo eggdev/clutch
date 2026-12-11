@@ -4,7 +4,7 @@ import { ixProgressBar } from '@repo/design-system/ui/native/ix-progress-bar';
 import { ixReadingProgress } from '@repo/design-system/ui/native/ix-reading-progress';
 import { ixTaskSteps } from '@repo/design-system/ui/native/ix-task-steps';
 import { ixValueFlash } from '@repo/design-system/ui/native/ix-value-flash';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -15,7 +15,7 @@ const ProgressMessage = UiSchema.TaggedEnum({
 
 const NativeProgressBarDemo = Native.component({
   name: 'NativeGalleryIxProgressBarDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ value: Schema.NullOr(Schema.Number) }),
   message: ProgressMessage,
 }).make({
@@ -66,7 +66,7 @@ const ReadingMessage = UiSchema.TaggedEnum({
 
 const NativeReadingProgressDemo = Native.component({
   name: 'NativeGalleryIxReadingProgressDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ progress: Schema.Number }),
   message: ReadingMessage,
 }).make({
@@ -137,7 +137,7 @@ const TaskStepsMessage = UiSchema.TaggedEnum({
 
 const NativeTaskStepsDemo = Native.component({
   name: 'NativeGalleryIxTaskStepsDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ current: Schema.Number, failed: Schema.Boolean }),
   message: TaskStepsMessage,
 }).make({
@@ -193,7 +193,7 @@ const ValueFlashMessage = UiSchema.TaggedEnum({
 
 const NativeValueFlashDemo = Native.component({
   name: 'NativeGalleryIxValueFlashDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ value: Schema.Number }),
   message: ValueFlashMessage,
 }).make({

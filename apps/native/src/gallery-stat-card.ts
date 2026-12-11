@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { statCard } from '@repo/design-system/ui/native/stat-card';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -13,7 +13,7 @@ const RefundsDemo = Native.component({
   name: 'NativeGalleryStatCardRetry',
   model: Schema.Struct({ status: Schema.Literals(['loading', 'error']) }),
   message: RefundsMessage,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ status: 'error' as const }),
   update: { Retried: ($) => $.evolve({ status: 'loading' as const }) },

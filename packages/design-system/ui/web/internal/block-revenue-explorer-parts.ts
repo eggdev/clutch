@@ -1,9 +1,6 @@
-import { clamp } from '@repo/design-system/ui/block-revenue-explorer-data';
+import * as BlockRevenueExplorerData from '@repo/design-system/ui/block-revenue-explorer-data';
 import type { blockRevenueExplorerView } from '@repo/design-system/ui/block-revenue-explorer-state';
-import {
-  BlockRevenueExplorerMessage as Message,
-  nudgeWindow,
-} from '@repo/design-system/ui/block-revenue-explorer-state';
+import * as BlockRevenueExplorerState from '@repo/design-system/ui/block-revenue-explorer-state';
 import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
@@ -53,7 +50,7 @@ export const BrushDrag = Mount.makeStream(
   'RevenueExplorerBrush',
   { args: { start: Schema.Number, end: Schema.Number, count: Schema.Number } },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) =>
+    Stream.callback<typeof BlockRevenueExplorerState.BlockRevenueExplorerMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -66,7 +63,7 @@ export const BrushDrag = Mount.makeStream(
         let e0 = 0;
         const monthAt = (event: PointerEvent) => {
           const box = root.getBoundingClientRect();
-          return clamp(
+          return BlockRevenueExplorerData.clamp(
             Math.round(((event.clientX - box.left) / Math.max(1, box.width)) * (cur.count - 1)),
             0,
             cur.count - 1,
@@ -87,12 +84,22 @@ export const BrushDrag = Mount.makeStream(
             anchor = at;
           } else {
             const len = cur.end - cur.start;
-            const start = clamp(at - Math.floor(len / 2), 0, cur.count - 1 - len);
+            const start = BlockRevenueExplorerData.clamp(
+              at - Math.floor(len / 2),
+              0,
+              cur.count - 1 - len,
+            );
             part = 'body';
             s0 = start;
             e0 = start + len;
             anchor = at;
-            Queue.offerUnsafe(queue, Message.SetWindow({ start: s0, end: e0 }));
+            Queue.offerUnsafe(
+              queue,
+              BlockRevenueExplorerState.BlockRevenueExplorerMessage.SetWindow({
+                start: s0,
+                end: e0,
+              }),
+            );
           }
           root.setPointerCapture(event.pointerId);
           event.preventDefault();
@@ -102,9 +109,15 @@ export const BrushDrag = Mount.makeStream(
             return;
           }
           const delta = monthAt(event) - anchor;
-          const next = nudgeWindow(s0, e0, part, delta, cur.count);
+          const next = BlockRevenueExplorerState.nudgeWindow(s0, e0, part, delta, cur.count);
           if (next.start !== cur.start || next.end !== cur.end) {
-            Queue.offerUnsafe(queue, Message.SetWindow({ start: next.start, end: next.end }));
+            Queue.offerUnsafe(
+              queue,
+              BlockRevenueExplorerState.BlockRevenueExplorerMessage.SetWindow({
+                start: next.start,
+                end: next.end,
+              }),
+            );
           }
         };
         const up = (event: PointerEvent) => {
@@ -141,18 +154,26 @@ export function brushKeydown(
   part: 'start' | 'end' | 'body',
   key: string,
   shift: boolean,
-): typeof Message.Type | undefined {
+): typeof BlockRevenueExplorerState.BlockRevenueExplorerMessage.Type | undefined {
   const step = shift ? 3 : 1;
   if (key === 'ArrowLeft' || key === 'ArrowDown') {
-    return Message.Nudged({ part, delta: -step });
+    return BlockRevenueExplorerState.BlockRevenueExplorerMessage.Nudged({ part, delta: -step });
   }
   if (key === 'ArrowRight' || key === 'ArrowUp') {
-    return Message.Nudged({ part, delta: step });
+    return BlockRevenueExplorerState.BlockRevenueExplorerMessage.Nudged({ part, delta: step });
   }
   if (key === 'Home') {
-    return Message.Nudged({ part, delta: -Number.MAX_SAFE_INTEGER });
+    return BlockRevenueExplorerState.BlockRevenueExplorerMessage.Nudged({
+      part,
+      delta: -Number.MAX_SAFE_INTEGER,
+    });
   }
-  return key === 'End' ? Message.Nudged({ part, delta: Number.MAX_SAFE_INTEGER }) : undefined;
+  return key === 'End'
+    ? BlockRevenueExplorerState.BlockRevenueExplorerMessage.Nudged({
+        part,
+        delta: Number.MAX_SAFE_INTEGER,
+      })
+    : undefined;
 }
 
 export function brushHandle<M>(
@@ -186,7 +207,7 @@ export function brushHandle<M>(
 
 /** The range picker; Custom names a window the brush made, so picking it changes nothing. */
 export const rangePicker = (
-  h: Html.H<typeof Message.Type>,
+  h: Html.H<typeof BlockRevenueExplorerState.BlockRevenueExplorerMessage.Type>,
   label: string,
   options: ReturnType<typeof blockRevenueExplorerView>['rangeOptions'],
   value: string,
@@ -197,5 +218,9 @@ export const rangePicker = (
     options,
     value,
     onChange: (picked) =>
-      picked === 'custom' ? Message.Ignored() : Message.PickedRange({ months: Number(picked) }),
+      picked === 'custom'
+        ? BlockRevenueExplorerState.BlockRevenueExplorerMessage.Ignored()
+        : BlockRevenueExplorerState.BlockRevenueExplorerMessage.PickedRange({
+            months: Number(picked),
+          }),
   });

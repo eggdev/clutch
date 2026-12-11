@@ -1,30 +1,31 @@
 import type { EventCalendarScene, SceneEvent } from '@repo/design-system/ui/event-calendar-state';
-import {
-  eventCalendarMessage as message,
-  HOUR_HEIGHT,
-} from '@repo/design-system/ui/event-calendar-state';
-import {
-  dot,
-  fills,
-  press,
-  textStyle,
-} from '@repo/design-system/ui/native/internal/scheduling-parts';
+import * as EventCalendarState from '@repo/design-system/ui/event-calendar-state';
+import * as SchedulingParts from '@repo/design-system/ui/native/internal/scheduling-parts';
 import { scheduling } from '@repo/design-system/ui/native/styles/scheduling';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Match } from 'effect';
 
-type H = ThemedH<typeof message.Type>;
+type H = ThemedH<typeof EventCalendarState.eventCalendarMessage.Type>;
 
 /** One event as a button: a swatch, the title and, unless it lasts all day, the start time. */
 function chip(h: H, event: SceneEvent, where: string) {
   const st = scheduling(h.reads.theme);
-  return press(h, message.Selected({ id: event.id }), event.label, event.selected)
+  return SchedulingParts.press(
+    h,
+    EventCalendarState.eventCalendarMessage.Selected({ id: event.id }),
+    event.label,
+    event.selected,
+  )
     .key(`${where}-${event.id}`)
     .style({ ...st.chip.view, ...(event.selected && st.chipSelected.view) })
     .children(
-      dot(h, event.color),
-      h.text.style(textStyle(st.chipText)).prop('numberOfLines', 1).children(event.title),
-      event.time !== '' && h.text.style(textStyle(st.chipTime)).children(event.time),
+      SchedulingParts.dot(h, event.color),
+      h.text
+        .style(SchedulingParts.textStyle(st.chipText))
+        .prop('numberOfLines', 1)
+        .children(event.title),
+      event.time !== '' &&
+        h.text.style(SchedulingParts.textStyle(st.chipTime)).children(event.time),
     );
 }
 
@@ -39,7 +40,7 @@ function month(h: H, scene: EventCalendarScene) {
         .style(st.rowLine.view)
         .children(
           scene.weekdays.map((name) =>
-            h.text.key(name).style(textStyle(st.weekday)).children(name),
+            h.text.key(name).style(SchedulingParts.textStyle(st.weekday)).children(name),
           ),
         ),
       scene.weeks.map((week) =>
@@ -53,12 +54,16 @@ function month(h: H, scene: EventCalendarScene) {
                 .style({ ...st.cell.view, ...(day.outside && st.cellOutside.view) })
                 .prop('accessibilityLabel', day.full)
                 .children(
-                  press(h, message.OpenedDay({ day: day.ms }), `Open ${day.full}`)
+                  SchedulingParts.press(
+                    h,
+                    EventCalendarState.eventCalendarMessage.OpenedDay({ day: day.ms }),
+                    `Open ${day.full}`,
+                  )
                     .style({ ...st.dayNumber.view, ...(day.today && st.dayNumberToday.view) })
                     .children(
                       h.text
                         .style(
-                          textStyle(
+                          SchedulingParts.textStyle(
                             st.dayNumberText,
                             day.outside && st.dayNumberTextOutside,
                             day.today && st.dayNumberTextToday,
@@ -67,7 +72,8 @@ function month(h: H, scene: EventCalendarScene) {
                         .children(day.number),
                     ),
                   day.chips.map((event) => chip(h, event, String(day.ms))),
-                  day.more > 0 && h.text.style(textStyle(st.more)).children(`+${day.more} more`),
+                  day.more > 0 &&
+                    h.text.style(SchedulingParts.textStyle(st.more)).children(`+${day.more} more`),
                 ),
             ),
           ),
@@ -83,37 +89,42 @@ function column(h: H, scene: EventCalendarScene, index: number) {
   const st = scheduling(h.reads.theme);
   return h.view
     .key(String(day.ms))
-    .style({ ...st.column.view, height: (scene.minutes / 60) * HOUR_HEIGHT })
+    .style({ ...st.column.view, height: (scene.minutes / 60) * EventCalendarState.HOUR_HEIGHT })
     .prop('accessibilityLabel', day.full)
     .children(
       scene.hours.map((hour, i) =>
         h.view
           .key(`line-${hour.key}`)
           .prop('accessibilityElementsHidden', true)
-          .style({ ...st.gridLine.view, top: i * HOUR_HEIGHT }),
+          .style({ ...st.gridLine.view, top: i * EventCalendarState.HOUR_HEIGHT }),
       ),
       day.placed.map(({ event, top, height, col, cols }) =>
-        press(h, message.Selected({ id: event.id }), event.label, event.selected)
+        SchedulingParts.press(
+          h,
+          EventCalendarState.eventCalendarMessage.Selected({ id: event.id }),
+          event.label,
+          event.selected,
+        )
           .key(`block-${event.id}`)
           .style({
             ...st.block.view,
             ...(event.selected && st.blockSelected.view),
-            top: (top / 60) * HOUR_HEIGHT,
-            height: Math.max(20, (height / 60) * HOUR_HEIGHT),
+            top: (top / 60) * EventCalendarState.HOUR_HEIGHT,
+            height: Math.max(20, (height / 60) * EventCalendarState.HOUR_HEIGHT),
             left: `${(col / cols) * 100}%`,
             width: `${100 / cols}%`,
           })
           .children(
-            h.view.style({ ...st.blockBar.view, ...fills(st)[event.color] }),
+            h.view.style({ ...st.blockBar.view, ...SchedulingParts.fills(st)[event.color] }),
             h.view
               .style(st.blockText.view)
               .children(
                 h.text
-                  .style(textStyle(st.blockTitle))
+                  .style(SchedulingParts.textStyle(st.blockTitle))
                   .prop('numberOfLines', 1)
                   .children(event.title),
                 h.text
-                  .style(textStyle(st.blockRange))
+                  .style(SchedulingParts.textStyle(st.blockRange))
                   .prop('numberOfLines', 1)
                   .children(event.range),
               ),
@@ -123,7 +134,7 @@ function column(h: H, scene: EventCalendarScene, index: number) {
         scene.nowTop !== null &&
         h.view
           .prop('accessibilityElementsHidden', true)
-          .style({ ...st.nowLine.view, top: (scene.nowTop / 60) * HOUR_HEIGHT }),
+          .style({ ...st.nowLine.view, top: (scene.nowTop / 60) * EventCalendarState.HOUR_HEIGHT }),
     );
 }
 
@@ -138,14 +149,16 @@ function timeGrid(h: H, scene: EventCalendarScene) {
         scene.days.map((day) =>
           h.text
             .key(String(day.ms))
-            .style(textStyle(st.headCell, day.today && st.headCellToday))
+            .style(SchedulingParts.textStyle(st.headCell, day.today && st.headCellToday))
             .children(day.label),
         ),
       ),
       h.view.style(st.allDay.view).children(
         h.view
           .style(st.gutter.view)
-          .children(h.text.style(textStyle(st.gutterLabel)).children(scene.labels.allDay)),
+          .children(
+            h.text.style(SchedulingParts.textStyle(st.gutterLabel)).children(scene.labels.allDay),
+          ),
         scene.days.map((day) =>
           h.view
             .key(String(day.ms))
@@ -161,8 +174,10 @@ function timeGrid(h: H, scene: EventCalendarScene) {
             scene.hours.map((hour) =>
               h.view
                 .key(hour.key)
-                .style({ height: HOUR_HEIGHT })
-                .children(h.text.style(textStyle(st.gutterLabel)).children(hour.label)),
+                .style({ height: EventCalendarState.HOUR_HEIGHT })
+                .children(
+                  h.text.style(SchedulingParts.textStyle(st.gutterLabel)).children(hour.label),
+                ),
             ),
           ),
         h.view
@@ -180,7 +195,7 @@ function agenda(h: H, scene: EventCalendarScene) {
     .prop('accessibilityLabel', scene.title)
     .children(
       scene.agenda.length === 0
-        ? h.text.style(textStyle(st.empty)).children(scene.labels.noEvents)
+        ? h.text.style(SchedulingParts.textStyle(st.empty)).children(scene.labels.noEvents)
         : scene.agenda.map((day) =>
             h.view
               .key(String(day.ms))
@@ -188,19 +203,24 @@ function agenda(h: H, scene: EventCalendarScene) {
               .prop('accessibilityLabel', day.full)
               .children(
                 h.text
-                  .style(textStyle(st.agendaHead, day.today && st.agendaToday))
+                  .style(SchedulingParts.textStyle(st.agendaHead, day.today && st.agendaToday))
                   .children(day.today ? `${day.full}, ${scene.labels.today}` : day.full),
                 day.events.map((event) =>
-                  press(h, message.Selected({ id: event.id }), event.label, event.selected)
+                  SchedulingParts.press(
+                    h,
+                    EventCalendarState.eventCalendarMessage.Selected({ id: event.id }),
+                    event.label,
+                    event.selected,
+                  )
                     .key(event.id)
                     .style({
                       ...st.agendaRow.view,
                       ...(event.selected && st.agendaRowSelected.view),
                     })
                     .children(
-                      dot(h, event.color),
-                      h.text.style(textStyle(st.agendaTime)).children(event.range),
-                      h.text.style(textStyle(st.agendaTitle)).children(event.title),
+                      SchedulingParts.dot(h, event.color),
+                      h.text.style(SchedulingParts.textStyle(st.agendaTime)).children(event.range),
+                      h.text.style(SchedulingParts.textStyle(st.agendaTitle)).children(event.title),
                     ),
                 ),
               ),

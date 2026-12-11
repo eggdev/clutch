@@ -1,5 +1,5 @@
-import { isGone } from '@tools/kickoff-primitives';
-import { isStarter, keyPath } from '@tools/kickoff-strip';
+import * as KickoffPrimitives from '@tools/kickoff-primitives';
+import * as KickoffStrip from '@tools/kickoff-strip';
 import type { Git, Strip } from '@tools/kickoff-strip';
 import { isMap, isNode, isScalar, parse, parseDocument } from 'yaml';
 
@@ -13,7 +13,7 @@ export type StarterRemovals = {
 
 /** Whether `file` is a `paths` entry of `removals`, or lies in a folder entry. */
 export const strippedPath = (removals: StarterRemovals, file: string) =>
-  isGone(removals.paths, file);
+  KickoffPrimitives.isGone(removals.paths, file);
 
 /** The lines of `text` that hold each dotted `keys` path: its key line and its whole value. */
 function keyLines(text: string, keys: string[]) {
@@ -22,7 +22,7 @@ function keyLines(text: string, keys: string[]) {
   const lineAt = (offset: number) => starts.findLastIndex((start) => start <= offset);
   const all = text.split('\n');
   return keys.flatMap((key) => {
-    const at = keyPath(key);
+    const at = KickoffStrip.keyPath(key);
     const parent = at.length === 1 ? doc.contents : doc.getIn(at.slice(0, -1), true);
     const pair = isMap(parent)
       ? parent.items.find((item) => isScalar(item.key) && item.key.value === at.at(-1))
@@ -43,7 +43,7 @@ function keyLines(text: string, keys: string[]) {
  * kickoff's first pull request; every other change keeps its tier.
  */
 export async function starterRemovals(run: Git, base: string): Promise<StarterRemovals | null> {
-  if (!(await isStarter(run, base))) {
+  if (!(await KickoffStrip.isStarter(run, base))) {
     return null;
   }
   const files = await run(['show', `${base}:clutch.files.yaml`]);

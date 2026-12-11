@@ -1,38 +1,38 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  pickedLineExample,
-  rangedAreaExample,
-  traceDemoInit,
-  traceDemoSpec,
-  tracePages,
-} from '@repo/application/ui/gallery-trace-charts';
+import * as GalleryTraceCharts from '@repo/application/ui/gallery-trace-charts';
 import { areaChart } from '@repo/design-system/ui/native/area-chart';
 import { lineChart } from '@repo/design-system/ui/native/line-chart';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const LinePicker = Native.component({ ...traceDemoSpec, reads: nativeThemeReads }).make({
-  init: traceDemoInit,
+const LinePicker = Native.component({
+  ...GalleryTraceCharts.traceDemoSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  init: GalleryTraceCharts.traceDemoInit,
   update: {
     Picked: ($, { key }) => $.evolve({ series: key, hovered: null }),
     Ranged: ($, { value }) => $.evolve({ range: value, hovered: null }),
     Hovered: ($, { index }) => $.evolve({ hovered: index }),
   },
-  view: (h, model) => lineChart(h, pickedLineExample(model)),
+  view: (h, model) => lineChart(h, GalleryTraceCharts.pickedLineExample(model)),
 });
-const AreaRange = Native.component({ ...traceDemoSpec, reads: nativeThemeReads }).make({
-  init: traceDemoInit,
+const AreaRange = Native.component({
+  ...GalleryTraceCharts.traceDemoSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  init: GalleryTraceCharts.traceDemoInit,
   update: {
     Picked: ($, { key }) => $.evolve({ series: key, hovered: null }),
     Ranged: ($, { value }) => $.evolve({ range: value, hovered: null }),
     Hovered: ($, { index }) => $.evolve({ hovered: index }),
   },
-  view: (h, model) => areaChart(h, rangedAreaExample(model)),
+  view: (h, model) => areaChart(h, GalleryTraceCharts.rangedAreaExample(model)),
 });
 
 export function galleryTraceCharts<M>(h: ThemedH<M>) {
   return {
-    ...tracePages(
+    ...GalleryTraceCharts.tracePages(
       (key, example) => lineChart(h, { key, ...example }),
       (key, example) => areaChart(h, { key, ...example }),
     ),

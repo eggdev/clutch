@@ -1,18 +1,8 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import {
-  FEATURE_AREAS,
-  FEATURE_SORTS,
-  FEATURE_STATUS,
-  pluralWord,
-} from '@repo/design-system/ui/block-feature-voting-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockFeatureVotingData from '@repo/design-system/ui/block-feature-voting-data';
 import type { FeatureIdea, FeatureStatus } from '@repo/design-system/ui/block-feature-voting-data';
 import type { BlockFeatureVotingOptions } from '@repo/design-system/ui/block-feature-voting-options';
-import {
-  BlockFeatureVotingMessage as Message,
-  blockFeatureVotingSpec,
-  blockFeatureVotingState,
-  blockFeatureVotingView,
-} from '@repo/design-system/ui/block-feature-voting-state';
+import * as BlockFeatureVotingState from '@repo/design-system/ui/block-feature-voting-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
@@ -29,20 +19,24 @@ import { ChevronUp, MessageSquare, Plus } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockFeatureVotingSpec).make({
-  ...blockFeatureVotingState,
+const Control = Html.component(BlockFeatureVotingState.blockFeatureVotingSpec).make({
+  ...BlockFeatureVotingState.blockFeatureVotingState,
   view: (h, model) => {
-    const { total, votedCount, sorted, similar, typedEnough } = blockFeatureVotingView(model);
+    const { total, votedCount, sorted, similar, typedEnough } =
+      BlockFeatureVotingState.blockFeatureVotingView(model);
 
     const statusChip = (s: FeatureStatus) => {
-      const look = FEATURE_STATUS[s];
-      const statusHue = look.hue === null ? null : hueColors[look.hue];
+      const look = BlockFeatureVotingData.FEATURE_STATUS[s];
+      const statusHue = look.hue === null ? null : BlockColors.hueColors[look.hue];
       return h.span
         .class(css(web.statusPill, statusHue === null && web.statusPillDashed))
         .style(
           statusHue === null
             ? {}
-            : { backgroundColor: withAlpha(statusHue.fill, 0.15), color: statusHue.ink },
+            : {
+                backgroundColor: BlockColors.withAlpha(statusHue.fill, 0.15),
+                color: statusHue.ink,
+              },
         )
         .children(
           h.span
@@ -60,7 +54,7 @@ const Control = Html.component(blockFeatureVotingSpec).make({
           'aria-label': `Vote for ${idea.title}`,
         })
         .class(css(web.voteBtn, compact && web.voteBtnCompact, idea.voted && web.voteBtnOn))
-        .on('click', Message.Voted({ id: idea.id }))
+        .on('click', BlockFeatureVotingState.BlockFeatureVotingMessage.Voted({ id: idea.id }))
         .children(
           h.span
             .class(css(web.voteChevron, idea.voted && web.voteChevronOn))
@@ -74,7 +68,7 @@ const Control = Html.component(blockFeatureVotingSpec).make({
         );
 
     const row = (idea: FeatureIdea, index: number, count: number) => {
-      const area = FEATURE_AREAS.find((a) => a.id === idea.area);
+      const area = BlockFeatureVotingData.FEATURE_AREAS.find((a) => a.id === idea.area);
       return h.li
         .key(idea.id)
         .class(css(web.row, index === count - 1 && web.rowLast))
@@ -88,7 +82,11 @@ const Control = Html.component(blockFeatureVotingSpec).make({
                 h.span
                   .attr('aria-hidden', 'true')
                   .class(css(web.areaDot))
-                  .style(area === undefined ? {} : { backgroundColor: hueColors[area.hue].fill }),
+                  .style(
+                    area === undefined
+                      ? {}
+                      : { backgroundColor: BlockColors.hueColors[area.hue].fill },
+                  ),
                 area?.label ?? '',
               ),
               h.span
@@ -108,13 +106,15 @@ const Control = Html.component(blockFeatureVotingSpec).make({
           .key('form')
           .attr('aria-label', 'Suggest an idea')
           .class(css(web.form))
-          .on('submit', Message.Posted(), { preventDefault: true })
+          .on('submit', BlockFeatureVotingState.BlockFeatureVotingMessage.Posted(), {
+            preventDefault: true,
+          })
           .on(
             'keydown',
             ({ key }: { readonly key: string }) => {
-              let msg: typeof Message.Type | undefined;
+              let msg: typeof BlockFeatureVotingState.BlockFeatureVotingMessage.Type | undefined;
               if (key === 'Escape') {
-                msg = Message.Cancelled();
+                msg = BlockFeatureVotingState.BlockFeatureVotingMessage.Cancelled();
               }
               return msg;
             },
@@ -136,7 +136,7 @@ const Control = Html.component(blockFeatureVotingSpec).make({
                 })
                 .value(model.idea)
                 .on('input', ({ value }: { readonly value: string }) =>
-                  Message.IdeaTyped({ value }),
+                  BlockFeatureVotingState.BlockFeatureVotingMessage.IdeaTyped({ value }),
                 ),
               similar.length > 0
                 ? h.div
@@ -148,7 +148,7 @@ const Control = Html.component(blockFeatureVotingSpec).make({
                         .attr('role', 'status')
                         .class(css(web.similarHint))
                         .children(
-                          `${pluralWord(similar.length, 'idea')} ${similar.length === 1 ? 'looks' : 'look'} the same. A vote counts for more than a second post.`,
+                          `${BlockFeatureVotingData.pluralWord(similar.length, 'idea')} ${similar.length === 1 ? 'looks' : 'look'} the same. A vote counts for more than a second post.`,
                         ),
                       h.ul
                         .attr('aria-label', 'Ideas that look the same')
@@ -176,11 +176,13 @@ const Control = Html.component(blockFeatureVotingSpec).make({
                 .attrs({ role: 'radiogroup', 'aria-labelledby': 'feature-voting-area' })
                 .class(css(web.areaGroup))
                 .children(
-                  FEATURE_AREAS.map((area, i) => {
+                  BlockFeatureVotingData.FEATURE_AREAS.map((area, i) => {
                     const on = area.id === model.area;
                     const step = (d: number) =>
-                      FEATURE_AREAS[(i + d + FEATURE_AREAS.length) % FEATURE_AREAS.length]?.id ??
-                      area.id;
+                      BlockFeatureVotingData.FEATURE_AREAS[
+                        (i + d + BlockFeatureVotingData.FEATURE_AREAS.length) %
+                          BlockFeatureVotingData.FEATURE_AREAS.length
+                      ]?.id ?? area.id;
                     return h.button
                       .key(`area-${area.id}`)
                       .attrs({
@@ -191,15 +193,29 @@ const Control = Html.component(blockFeatureVotingSpec).make({
                         tabindex: on ? '0' : '-1',
                       })
                       .class(css(web.areaBtn, on && web.areaBtnOn))
-                      .on('click', Message.AreaPicked({ id: area.id, focus: false }))
+                      .on(
+                        'click',
+                        BlockFeatureVotingState.BlockFeatureVotingMessage.AreaPicked({
+                          id: area.id,
+                          focus: false,
+                        }),
+                      )
                       .on(
                         'keydown',
                         ({ key }: { readonly key: string }) => {
-                          let msg: typeof Message.Type | undefined;
+                          let msg:
+                            | typeof BlockFeatureVotingState.BlockFeatureVotingMessage.Type
+                            | undefined;
                           if (key === 'ArrowRight' || key === 'ArrowDown') {
-                            msg = Message.AreaPicked({ id: step(1), focus: true });
+                            msg = BlockFeatureVotingState.BlockFeatureVotingMessage.AreaPicked({
+                              id: step(1),
+                              focus: true,
+                            });
                           } else if (key === 'ArrowLeft' || key === 'ArrowUp') {
-                            msg = Message.AreaPicked({ id: step(-1), focus: true });
+                            msg = BlockFeatureVotingState.BlockFeatureVotingMessage.AreaPicked({
+                              id: step(-1),
+                              focus: true,
+                            });
                           }
                           return msg;
                         },
@@ -209,15 +225,21 @@ const Control = Html.component(blockFeatureVotingSpec).make({
                         h.span
                           .attr('aria-hidden', 'true')
                           .class(css(web.areaDot))
-                          .style({ backgroundColor: hueColors[area.hue].fill }),
+                          .style({ backgroundColor: BlockColors.hueColors[area.hue].fill }),
                         area.label,
                       );
                   }),
                 ),
             ),
             h.div.class(css(web.formActions)).children(
-              button(h, { variant: 'ghost', onPress: Message.Cancelled() }).children('Cancel'),
-              button(h, { disabled: !typedEnough, onPress: Message.Posted() })
+              button(h, {
+                variant: 'ghost',
+                onPress: BlockFeatureVotingState.BlockFeatureVotingMessage.Cancelled(),
+              }).children('Cancel'),
+              button(h, {
+                disabled: !typedEnough,
+                onPress: BlockFeatureVotingState.BlockFeatureVotingMessage.Posted(),
+              })
                 .attr('type', 'submit')
                 .children(similar.length > 0 ? 'Post anyway' : 'Post idea'),
             ),
@@ -241,7 +263,7 @@ const Control = Html.component(blockFeatureVotingSpec).make({
                 .class(css(blockChrome.subtitle))
                 .children('Vote on what we build next. The team reads every idea.'),
             ),
-          button(h, { onPress: Message.FormToggled() })
+          button(h, { onPress: BlockFeatureVotingState.BlockFeatureVotingMessage.FormToggled() })
             .attrs({
               'data-focus': 'suggest',
               'aria-expanded': model.composing ? 'true' : 'false',
@@ -253,14 +275,19 @@ const Control = Html.component(blockFeatureVotingSpec).make({
           uiTabs(h, {
             key: 'feature-voting-sort',
             value: model.sort,
-            onValueChange: (value) => Message.Sorted({ value }),
-            tabs: FEATURE_SORTS.map((s) => s.id),
+            onValueChange: (value) =>
+              BlockFeatureVotingState.BlockFeatureVotingMessage.Sorted({ value }),
+            tabs: BlockFeatureVotingData.FEATURE_SORTS.map((s) => s.id),
             view: (tabs) =>
               tabs.root().children(
                 tabs
                   .list()
                   .attr('aria-label', 'Sort ideas')
-                  .children(FEATURE_SORTS.map((s) => tabs.trigger(s.id).children(s.label))),
+                  .children(
+                    BlockFeatureVotingData.FEATURE_SORTS.map((s) =>
+                      tabs.trigger(s.id).children(s.label),
+                    ),
+                  ),
               ),
           }),
           h.p.class(css(web.totalVotes)).children(

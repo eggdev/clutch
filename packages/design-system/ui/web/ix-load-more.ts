@@ -2,13 +2,7 @@ import type {
   IxLoadMoreOptions,
   IxLoadMoreStatus,
 } from '@repo/design-system/ui/ix-load-more-options';
-import {
-  ixLoadMoreEvents,
-  ixLoadMoreMessage,
-  ixLoadMoreSpec,
-  ixLoadMoreStatusSchema,
-  resolveIxLoadMoreLabel,
-} from '@repo/design-system/ui/ix-load-more-state';
+import * as IxLoadMoreState from '@repo/design-system/ui/ix-load-more-state';
 import type { IxLoadMoreMessage } from '@repo/design-system/ui/ix-load-more-state';
 import { ixLoadMore as ixLoadMoreStyles } from '@repo/design-system/ui/styles/ix-load-more';
 import { icon } from '@repo/design-system/ui/web/icon';
@@ -24,7 +18,7 @@ const ixLoadMoreSentinel = Mount.makeStream(
   {
     args: {
       auto: Schema.Boolean,
-      status: ixLoadMoreStatusSchema,
+      status: IxLoadMoreState.ixLoadMoreStatusSchema,
       rootId: Schema.String,
       rootMargin: Schema.String,
     },
@@ -55,8 +49,8 @@ const ixLoadMoreSentinel = Mount.makeStream(
               Queue.offerUnsafe(
                 queue,
                 entry.isIntersecting
-                  ? ixLoadMoreMessage.SentinelEntered()
-                  : ixLoadMoreMessage.SentinelLeft(),
+                  ? IxLoadMoreState.ixLoadMoreMessage.SentinelEntered()
+                  : IxLoadMoreState.ixLoadMoreMessage.SentinelLeft(),
               );
             },
             { root, rootMargin: current.rootMargin, threshold: 0 },
@@ -92,18 +86,18 @@ const ixLoadMoreSentinel = Mount.makeStream(
     ),
 );
 
-const IxLoadMoreControl = Html.component(ixLoadMoreSpec).make({
+const IxLoadMoreControl = Html.component(IxLoadMoreState.ixLoadMoreSpec).make({
   init: () => null,
   update: {
     Pressed: ($) =>
       $.props.status === 'idle' || $.props.status === 'error'
-        ? $.emit(ixLoadMoreEvents.LoadRequested({ manual: true }))
+        ? $.emit(IxLoadMoreState.ixLoadMoreEvents.LoadRequested({ manual: true }))
         : $.model,
     SentinelEntered: ($) =>
       $.props.auto && $.props.status === 'idle'
-        ? $.emit(ixLoadMoreEvents.LoadRequested({ manual: false }))
+        ? $.emit(IxLoadMoreState.ixLoadMoreEvents.LoadRequested({ manual: false }))
         : $.model,
-    SentinelLeft: ($) => $.emit(ixLoadMoreEvents.SentinelLeft()),
+    SentinelLeft: ($) => $.emit(IxLoadMoreState.ixLoadMoreEvents.SentinelLeft()),
   },
   parts: (p) => ({
     status: p.props.status,
@@ -117,7 +111,9 @@ const IxLoadMoreControl = Html.component(ixLoadMoreSpec).make({
         }),
       ),
     ),
-    trigger: p.part('button', (btn) => btn.on('click', ixLoadMoreMessage.Pressed())),
+    trigger: p.part('button', (btn) =>
+      btn.on('click', IxLoadMoreState.ixLoadMoreMessage.Pressed()),
+    ),
   }),
 });
 
@@ -149,7 +145,7 @@ function toneStyle(status: IxLoadMoreStatus) {
 
 export function ixLoadMore<M>(h: Html.H<M>, options: IxLoadMoreOptions<M>) {
   const auto = options.auto ?? true;
-  const label = resolveIxLoadMoreLabel(options.status, options.labels);
+  const label = IxLoadMoreState.resolveIxLoadMoreLabel(options.status, options.labels);
   const interactive = options.status === 'idle' || options.status === 'error';
   const tone = toneStyle(options.status);
 

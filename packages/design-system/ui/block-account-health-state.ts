@@ -1,13 +1,7 @@
-import { band, elapsedPercent } from '@repo/design-system/ui/block-account-health-data';
+import * as BlockAccountHealthData from '@repo/design-system/ui/block-account-health-data';
 import { accountHealthLabels } from '@repo/design-system/ui/block-account-health-options';
 import type { BlockAccountHealthOptions } from '@repo/design-system/ui/block-account-health-options';
-import {
-  blockStatusProps,
-  fill,
-  percent,
-  statusProps,
-  withLabels,
-} from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -67,7 +61,7 @@ export const blockAccountHealthSpec = {
     addingTask: Schema.Boolean,
     taskError: Schema.String,
     canAddTask: Schema.Boolean,
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: Schema.Struct({ period: Schema.String }),
   message: BlockAccountHealthMessage,
@@ -120,7 +114,7 @@ export const blockAccountHealthProps = <M>(options: BlockAccountHealthOptions<M>
   addingTask: options.addingTask ?? false,
   taskError: options.taskError ?? '',
   canAddTask: options.onAddTask !== undefined,
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -139,15 +133,18 @@ const dayOf = (iso: string) => {
 
 /** What a view draws from the props and model: the period, the words and the figures. */
 export function blockAccountHealthView(props: Props, model: Model) {
-  const labels = withLabels(accountHealthLabels, props.labels);
+  const labels = BlockAnalytics.withLabels(accountHealthLabels, props.labels);
   const period = props.period ?? model.period;
   const periodLabel = props.periods.find((p) => p.value === period)?.label ?? period;
-  const pct = percent(props.locale, 1);
-  const whole = percent(props.locale, 0);
+  const pct = BlockAnalytics.percent(props.locale, 1);
+  const whole = BlockAnalytics.percent(props.locale, 0);
   const points = new Intl.NumberFormat(props.locale, { maximumFractionDigits: 0 });
-  const status = band(props.score);
+  const status = BlockAccountHealthData.band(props.score);
   const statusWord = { good: labels.good, watch: labels.watch, risk: labels.risk };
-  const elapsed = elapsedPercent(props.renewal.daysLeft, props.renewal.termDays);
+  const elapsed = BlockAccountHealthData.elapsedPercent(
+    props.renewal.daysLeft,
+    props.renewal.termDays,
+  );
   const date = new Intl.DateTimeFormat(props.locale, { month: 'short', day: 'numeric' }).format(
     dayOf(props.renewal.date),
   );
@@ -165,15 +162,15 @@ export function blockAccountHealthView(props: Props, model: Model) {
     statusWord,
     elapsed,
     score: points.format(props.score),
-    scoreSentence: fill(scoreTemplate, {
+    scoreSentence: BlockAnalytics.fill(scoreTemplate, {
       points: points.format(Math.abs(scoreChange)),
       period: periodLabel,
     }),
-    renews: fill(props.renewal.daysLeft === 1 ? labels.renewsOne : labels.renews, {
+    renews: BlockAnalytics.fill(props.renewal.daysLeft === 1 ? labels.renewsOne : labels.renews, {
       date,
       days: points.format(props.renewal.daysLeft),
     }),
-    termPassed: fill(labels.termPassed, { pct: whole(elapsed) }),
+    termPassed: BlockAnalytics.fill(labels.termPassed, { pct: whole(elapsed) }),
     /** `12.6%`: a change without its sign, which the arrow carries. */
     changeText: (change: number) => pct(Math.abs(change)),
   };

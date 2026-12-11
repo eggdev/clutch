@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 
-import { proofFiles } from '@tools/contract-claims';
+import * as ContractClaims from '@tools/contract-claims';
 import { Option } from 'effect';
 
 /**
@@ -185,7 +185,7 @@ if (import.meta.main) {
   const args = process.argv.slice(2);
   const seed = flag(args, '--seed') ?? newSeed();
   const runs = flag(args, '--runs') ?? huntRuns;
-  process.exitCode = huntClaims(proofFiles(process.cwd()), seed, runs, {
+  process.exitCode = huntClaims(ContractClaims.proofFiles(process.cwd()), seed, runs, {
     env: process.env,
     log: (line) => console.log(line),
   });

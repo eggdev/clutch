@@ -1,31 +1,14 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  KEY_ICON,
-  PILL,
-  REVEAL_WASH,
-  SCOPES,
-  dayWord,
-  formatDay,
-  maskedSecret,
-} from '@repo/design-system/ui/block-api-keys-data';
+import * as BlockApiKeysData from '@repo/design-system/ui/block-api-keys-data';
 import type { ApiKey } from '@repo/design-system/ui/block-api-keys-data';
 import type { BlockApiKeysOptions } from '@repo/design-system/ui/block-api-keys-options';
-import {
-  BlockApiKeysMessage as Message,
-  blockApiKeysSpec,
-  blockApiKeysState,
-  keyView,
-} from '@repo/design-system/ui/block-api-keys-state';
-import { checkbox } from '@repo/design-system/ui/native/checkbox';
+import * as BlockApiKeysState from '@repo/design-system/ui/block-api-keys-state';
+import * as NativeCheckbox from '@repo/design-system/ui/native/checkbox';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { input } from '@repo/design-system/ui/native/input';
-import { iconButton, pillTabs, textButton } from '@repo/design-system/ui/native/internal/agent-kit';
-import {
-  codeRow,
-  statusPill,
-  pillText,
-} from '@repo/design-system/ui/native/internal/block-api-keys-parts';
+import * as AgentKit from '@repo/design-system/ui/native/internal/agent-kit';
+import * as BlockApiKeysParts from '@repo/design-system/ui/native/internal/block-api-keys-parts';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import {
@@ -37,12 +20,15 @@ import {
   blockApiKeysFormNative,
 } from '@repo/design-system/ui/native/styles/block-api-keys-form';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronDown, ChevronUp, CircleCheck, KeyRound, Plus, TriangleAlert } from 'lucide';
 
-const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads }).make({
-  ...blockApiKeysState,
+const Control = Native.component({
+  ...BlockApiKeysState.blockApiKeysSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockApiKeysState.blockApiKeysState,
   view: (h, model) => {
     const { theme } = h.reads;
     const own = blockApiKeysStyles(theme);
@@ -64,7 +50,7 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
     const looksButton = (
       look: 'secondary' | 'revoke',
       label: string,
-      onPress: typeof Message.Type,
+      onPress: typeof BlockApiKeysState.BlockApiKeysMessage.Type,
     ) => {
       const base = look === 'revoke' ? chrome.primary : chrome.secondary;
       const extra = look === 'revoke' ? fm.revokeNow : undefined;
@@ -100,8 +86,10 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
               .prop('autoCorrect', false)
               .prop('autoCapitalize', 'none')
               .value(model.name)
-              .on('input', ({ value }: { readonly value: string }) => Message.TypedName({ value }))
-              .on('submit', () => Message.Submitted()),
+              .on('input', ({ value }: { readonly value: string }) =>
+                BlockApiKeysState.BlockApiKeysMessage.TypedName({ value }),
+              )
+              .on('submit', () => BlockApiKeysState.BlockApiKeysMessage.Submitted()),
             model.nameError &&
               h.text
                 .prop('accessibilityLiveRegion', 'assertive')
@@ -110,7 +98,7 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
           ),
           h.view.style(fm.envCol.view).children(
             h.text.style(fm.fieldLabel.text).children('Environment'),
-            pillTabs(h, {
+            AgentKit.pillTabs(h, {
               key: 'api-keys-env',
               label: 'Environment',
               value: model.env,
@@ -119,21 +107,22 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
                 { value: 'live', label: 'Live' },
               ],
               raised: true,
-              onChange: (value) => Message.PickedEnv({ value }),
+              onChange: (value) => BlockApiKeysState.BlockApiKeysMessage.PickedEnv({ value }),
             }),
           ),
         ),
         h.view.style(fm.fieldset.view).children(
           h.text.prop('accessibilityRole', 'header').style(fm.fieldLabel.text).children('Scopes'),
           h.view.style(fm.scopeGrid.view).children(
-            SCOPES.map((scope) =>
-              checkbox(h, {
+            BlockApiKeysData.SCOPES.map((scope) =>
+              NativeCheckbox.checkbox(h, {
                 key: `api-keys-scope-${scope.id}`,
                 card: true,
                 label: scope.id,
                 description: scope.note,
                 checked: model.scopes.includes(scope.id),
-                onCheckedChange: (on) => Message.ToggledScope({ id: scope.id, on }),
+                onCheckedChange: (on) =>
+                  BlockApiKeysState.BlockApiKeysMessage.ToggledScope({ id: scope.id, on }),
               }),
             ),
           ),
@@ -144,16 +133,16 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
               .children('Pick at least one scope.'),
         ),
         h.view.style(fm.actions.view).children(
-          textButton(h, {
+          AgentKit.textButton(h, {
             label: 'Cancel',
             variant: 'ghost',
-            onPress: Message.ClosedForm(),
+            onPress: BlockApiKeysState.BlockApiKeysMessage.ClosedForm(),
           }),
-          textButton(h, {
+          AgentKit.textButton(h, {
             label: 'Create key from form',
             text: 'Create key',
             variant: 'primary',
-            onPress: Message.Submitted(),
+            onPress: BlockApiKeysState.BlockApiKeysMessage.Submitted(),
           }),
         ),
       );
@@ -162,29 +151,41 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
       h.view
         .key('reveal')
         .prop('accessibilityLabel', 'New secret')
-        .style({ ...fm.reveal.view, backgroundColor: nativeColor(REVEAL_WASH) })
+        .style({ ...fm.reveal.view, backgroundColor: nativeColor(BlockApiKeysData.REVEAL_WASH) })
         .children(
-          h.view
-            .style(fm.revealTitle.view)
-            .children(
-              icon(h, { icon: CircleCheck, size: 15, color: nativeColor(PILL.success.ink) }),
-              h.text
-                .prop('accessibilityRole', 'header')
-                .style(fm.revealTitle.text)
-                .children(`${secret.name} is ready`),
-            ),
+          h.view.style(fm.revealTitle.view).children(
+            icon(h, {
+              icon: CircleCheck,
+              size: 15,
+              color: nativeColor(BlockApiKeysData.PILL.success.ink),
+            }),
+            h.text
+              .prop('accessibilityRole', 'header')
+              .style(fm.revealTitle.text)
+              .children(`${secret.name} is ready`),
+          ),
           h.text
             .style(fm.revealText.text)
             .children('Copy the secret now. Fernhill shows it only once.'),
-          codeRow(h, { key: 'api-keys-secret', text: secret.value, label: 'Copy secret' }),
+          BlockApiKeysParts.codeRow(h, {
+            key: 'api-keys-secret',
+            text: secret.value,
+            label: 'Copy secret',
+          }),
           h.view
             .style(fm.revealEnd.view)
-            .children(looksButton('secondary', 'I saved it', Message.SavedSecret())),
+            .children(
+              looksButton(
+                'secondary',
+                'I saved it',
+                BlockApiKeysState.BlockApiKeysMessage.SavedSecret(),
+              ),
+            ),
         );
 
     const row = (k: ApiKey) => {
       const open = model.expanded === k.id;
-      const { idle, stale } = keyView(k);
+      const { idle, stale } = BlockApiKeysState.keyView(k);
       const dateText = {
         ...own.date.text,
         textAlign: 'left' as const,
@@ -197,22 +198,25 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
             h.view.style(own.rowLead.view).children(
               h.view.style(own.nameLine.view).children(
                 h.text.style(own.keyName.text).children(k.name),
-                statusPill(h, k.env === 'live' ? 'success' : 'info').children(
-                  pillText(h, k.env === 'live' ? 'success' : 'info').children(
+                BlockApiKeysParts.statusPill(h, k.env === 'live' ? 'success' : 'info').children(
+                  BlockApiKeysParts.pillText(h, k.env === 'live' ? 'success' : 'info').children(
                     k.env === 'live' ? 'Live' : 'Test',
                   ),
                 ),
                 stale &&
-                  statusPill(h, 'warning').children(
+                  BlockApiKeysParts.statusPill(h, 'warning').children(
                     icon(h, {
                       icon: TriangleAlert,
                       size: 12,
-                      color: nativeColor(PILL.warning.ink),
+                      color: nativeColor(BlockApiKeysData.PILL.warning.ink),
                     }),
-                    pillText(h, 'warning').children(`Unused for ${idle} days`),
+                    BlockApiKeysParts.pillText(h, 'warning').children(`Unused for ${idle} days`),
                   ),
               ),
-              h.text.prop('selectable', true).style(own.masked.text).children(maskedSecret(k)),
+              h.text
+                .prop('selectable', true)
+                .style(own.masked.text)
+                .children(BlockApiKeysData.maskedSecret(k)),
               h.view
                 .prop('accessibilityLabel', `Scopes of ${k.name}`)
                 .style(own.scopes.view)
@@ -230,14 +234,16 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
                 h.text
                   .style({
                     ...dateText,
-                    ...(stale && { color: nativeColor(PILL.warning.ink) }),
+                    ...(stale && { color: nativeColor(BlockApiKeysData.PILL.warning.ink) }),
                   })
-                  .children(k.used === null ? 'Never used' : `Used ${dayWord(idle ?? 0)}`),
-                h.text.style(dateText).children(`Created ${formatDay(k.created)}`),
+                  .children(
+                    k.used === null ? 'Never used' : `Used ${BlockApiKeysData.dayWord(idle ?? 0)}`,
+                  ),
+                h.text.style(dateText).children(`Created ${BlockApiKeysData.formatDay(k.created)}`),
               ),
-              iconButton(h, {
+              AgentKit.iconButton(h, {
                 label: `${open ? 'Hide' : 'Show'} details for ${k.name}`,
-                onPress: Message.ToggledRow({ id: k.id }),
+                onPress: BlockApiKeysState.BlockApiKeysMessage.ToggledRow({ id: k.id }),
                 variant: 'ghost',
                 px: 8,
               })
@@ -269,19 +275,23 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
                 ),
               model.revoking === k.id
                 ? h.view.style(mergedForm('confirm')).children(
-                    textButton(h, {
+                    AgentKit.textButton(h, {
                       label: `Keep ${k.name}`,
                       text: 'Keep key',
                       variant: 'ghost',
-                      onPress: Message.KeptKey(),
+                      onPress: BlockApiKeysState.BlockApiKeysMessage.KeptKey(),
                     }),
-                    looksButton('revoke', `Revoke ${k.name} now`, Message.Revoked({ id: k.id })),
+                    looksButton(
+                      'revoke',
+                      `Revoke ${k.name} now`,
+                      BlockApiKeysState.BlockApiKeysMessage.Revoked({ id: k.id }),
+                    ),
                   )
-                : textButton(h, {
+                : AgentKit.textButton(h, {
                     label: `Revoke ${k.name}`,
                     text: 'Revoke',
                     variant: 'outline',
-                    onPress: Message.AskedRevoke({ id: k.id }),
+                    onPress: BlockApiKeysState.BlockApiKeysMessage.AskedRevoke({ id: k.id }),
                   }),
             ),
         );
@@ -300,24 +310,24 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
       .style({ ...chrome.card.view, ...own.card.view })
       .children(
         h.view.style(merged('head')).children(
-          h.view
-            .style(own.headLead.view)
-            .children(
-              h.view
-                .style(own.titleRow.view)
-                .children(
-                  icon(h, { icon: KeyRound, size: 14, color: nativeColor(KEY_ICON) }),
-                  h.text
-                    .prop('accessibilityRole', 'header')
-                    .style(own.titleRow.text)
-                    .children('API keys'),
-                ),
+          h.view.style(own.headLead.view).children(
+            h.view.style(own.titleRow.view).children(
+              icon(h, {
+                icon: KeyRound,
+                size: 14,
+                color: nativeColor(BlockApiKeysData.KEY_ICON),
+              }),
               h.text
-                .style(own.lede.text)
-                .children(
-                  'Keys act as your clinic group. Keep them on your server, never in a browser or in source control.',
-                ),
+                .prop('accessibilityRole', 'header')
+                .style(own.titleRow.text)
+                .children('API keys'),
             ),
+            h.text
+              .style(own.lede.text)
+              .children(
+                'Keys act as your clinic group. Keep them on your server, never in a browser or in source control.',
+              ),
+          ),
           h.view.style(merged('headRight')).children(
             h.view
               .prop('accessible', true)
@@ -332,13 +342,13 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
                   ),
                 h.text.style(own.count.text).children('active'),
               ),
-            textButton(h, {
+            AgentKit.textButton(h, {
               label: 'Create key',
               variant: 'primary',
               icon: Plus,
               iconColor: theme.onAccent,
               disabled: busy,
-              onPress: Message.OpenedForm(),
+              onPress: BlockApiKeysState.BlockApiKeysMessage.OpenedForm(),
             }),
           ),
         ),

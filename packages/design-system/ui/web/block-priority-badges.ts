@@ -1,9 +1,5 @@
-import { withLabels } from '@repo/design-system/ui/block-labels';
-import {
-  PRIORITY_ORDER,
-  PRIORITY_VARIANT,
-  blockPriorityBadgesLabels,
-} from '@repo/design-system/ui/block-priority-badges-options';
+import * as BlockLabels from '@repo/design-system/ui/block-labels';
+import * as UiBlockPriorityBadgesOptions from '@repo/design-system/ui/block-priority-badges-options';
 import type {
   BlockPriorityBadgeOptions,
   BlockPriorityBadgesOptions,
@@ -15,9 +11,12 @@ import type { Html } from 'effect/ui/html';
 
 /** One priority tag, colored by its status role. */
 export function blockPriorityBadge<M>(h: Html.H<M>, options: BlockPriorityBadgeOptions) {
-  const l = withLabels(blockPriorityBadgesLabels, options.labels);
+  const l = BlockLabels.withLabels(
+    UiBlockPriorityBadgesOptions.blockPriorityBadgesLabels,
+    options.labels,
+  );
   const badge = uiBadge(h, {
-    variant: PRIORITY_VARIANT[options.priority],
+    variant: UiBlockPriorityBadgesOptions.PRIORITY_VARIANT[options.priority],
     label: l[options.priority],
     className: options.className,
   }).attr('data-priority', options.priority);
@@ -26,12 +25,15 @@ export function blockPriorityBadge<M>(h: Html.H<M>, options: BlockPriorityBadgeO
 
 /** The priority tags, most pressing first, in a wrapping row. */
 export function blockPriorityBadges<M>(h: Html.H<M>, options: BlockPriorityBadgesOptions = {}) {
-  const l = withLabels(blockPriorityBadgesLabels, options.labels);
+  const l = BlockLabels.withLabels(
+    UiBlockPriorityBadgesOptions.blockPriorityBadgesLabels,
+    options.labels,
+  );
   const list = h.ul
     .class(stylex.props(web.list).className, options.className)
     .attr('aria-label', l.list)
     .children(
-      (options.priorities ?? PRIORITY_ORDER).map((priority) =>
+      (options.priorities ?? UiBlockPriorityBadgesOptions.PRIORITY_ORDER).map((priority) =>
         h.li.key(priority).children(blockPriorityBadge(h, { priority, labels: l })),
       ),
     );

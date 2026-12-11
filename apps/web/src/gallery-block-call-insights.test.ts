@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { SUMMARY } from '@repo/design-system/ui/block-call-insights-data';
+import * as BlockCallInsightsData from '@repo/design-system/ui/block-call-insights-data';
 import { blockCallInsights } from '@repo/design-system/ui/web/block-call-insights';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
@@ -84,7 +84,7 @@ test('web call insights writes the summary again', () =>
       const play = yield* HtmlPlay.make(Fast, {});
       yield* play.click(button('Write the summary again'));
       yield* TestHost.settle;
-      expect(play.root.text()).toContain(SUMMARY);
+      expect(play.root.text()).toContain(BlockCallInsightsData.SUMMARY);
       expect(play.root.get(button('Write the summary again'))).toBeDefined();
     }),
   ));

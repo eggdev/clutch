@@ -2,17 +2,12 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 
 import { BunHttpServer, BunRuntime } from '@effect/platform-bun';
-import {
-  ActorsBetterAuth,
-  ActorsDevWithAuth,
-  AuthBetterAuth,
-  resolveAuthSecret,
-} from '@repo/identity/runtime/better-auth.server';
+import * as BetterAuth from '@repo/identity/runtime/better-auth.server';
 import { Actors } from '@repo/identity/service/actors';
-import { WebhookSignatureLive } from '@repo/notes/service/webhook-signature';
-import { DatabaseSqlite } from '@repo/sync/runtime/database.server';
-import { SessionEnded, sessionEndedCode } from '@repo/sync/types/session-ended';
-import { tailnetHost } from '@repo/sync/types/tailnet';
+import * as WebhookSignature from '@repo/notes/service/webhook-signature';
+import * as Database from '@repo/sync/runtime/database.server';
+import * as TypesSessionEnded from '@repo/sync/types/session-ended';
+import * as Tailnet from '@repo/sync/types/tailnet';
 import { Config, Effect, Layer, Option } from 'effect';
 
 import { authDatabasePath } from '@/auth-db';
@@ -24,7 +19,9 @@ import type { TestPackage } from '@/server';
  * Production never trusts development actor headers or cookies; any request
  * without a valid session ends with `SessionEnded`.
  */
-const ActorsLive = ActorsBetterAuth(() => Effect.die(new SessionEnded({ code: sessionEndedCode })));
+const ActorsLive = BetterAuth.ActorsBetterAuth(() =>
+  Effect.die(new TypesSessionEnded.SessionEnded({ code: TypesSessionEnded.sessionEndedCode })),
+);
 
 /**
  * The actors of public mode, which `APP_ACCESS=public` selects: every
@@ -36,7 +33,8 @@ const ActorsLive = ActorsBetterAuth(() => Effect.die(new SessionEnded({ code: se
  */
 const ActorsPublic: Layer.Layer<Actors> = Layer.succeed(Actors)({
   access: 'public',
-  fromHeaders: () => Effect.die(new SessionEnded({ code: sessionEndedCode })),
+  fromHeaders: () =>
+    Effect.die(new TypesSessionEnded.SessionEnded({ code: TypesSessionEnded.sessionEndedCode })),
 });
 
 /**
@@ -68,7 +66,7 @@ const app = (more: ReadonlyArray<TestPackage>) =>
         mkdirSync(path.dirname(databasePath), { recursive: true });
       }
       if (access === 'public') {
-        return api(DatabaseSqlite(databasePath), more).pipe(Layer.provide(ActorsPublic));
+        return api(Database.DatabaseSqlite(databasePath), more).pipe(Layer.provide(ActorsPublic));
       }
       const explicitSecret = yield* Config.option(Config.String('BETTER_AUTH_SECRET'));
       const explicitBaseURL = yield* Config.option(Config.String('BETTER_AUTH_URL'));
@@ -80,7 +78,7 @@ const app = (more: ReadonlyArray<TestPackage>) =>
       );
       const syncOrigins = yield* Config.String('SYNC_ORIGINS').pipe(Config.withDefault(''));
       const dnsName = yield* Config.String('DEV_TAILNET_HOST').pipe(Config.withDefault(''));
-      const tailnet = production ? undefined : tailnetHost(dnsName);
+      const tailnet = production ? undefined : Tailnet.tailnetHost(dnsName);
       const trustedOrigins = [
         ...syncOrigins
           .split(',')
@@ -89,17 +87,17 @@ const app = (more: ReadonlyArray<TestPackage>) =>
         // BetterAuth matches the default HTTPS port separately from explicit ports.
         ...(tailnet ? [`https://${tailnet}`, `https://${tailnet}:*`] : []),
       ];
-      const authLayer = AuthBetterAuth({
+      const authLayer = BetterAuth.AuthBetterAuth({
         databasePath: authDatabasePath(databasePath),
-        secret: resolveAuthSecret(databasePath, Option.getOrUndefined(explicitSecret)),
+        secret: BetterAuth.resolveAuthSecret(databasePath, Option.getOrUndefined(explicitSecret)),
         baseURL,
         allowLocalhostOrigins: !production,
         ...(trustedOrigins.length > 0 ? { trustedOrigins } : {}),
       });
-      const actors = (production ? ActorsLive : ActorsDevWithAuth).pipe(
+      const actors = (production ? ActorsLive : BetterAuth.ActorsDevWithAuth).pipe(
         Layer.provideMerge(authLayer),
       );
-      return api(DatabaseSqlite(databasePath), more).pipe(Layer.provide(actors));
+      return api(Database.DatabaseSqlite(databasePath), more).pipe(Layer.provide(actors));
     }),
   );
 
@@ -115,7 +113,9 @@ const http = Layer.unwrap(
  */
 export function launch(more: ReadonlyArray<TestPackage> = []) {
   BunRuntime.runMain(
-    Layer.launch(app(more).pipe(Layer.provide(WebhookSignatureLive), Layer.provide(http))),
+    Layer.launch(
+      app(more).pipe(Layer.provide(WebhookSignature.WebhookSignatureLive), Layer.provide(http)),
+    ),
   );
 }
 

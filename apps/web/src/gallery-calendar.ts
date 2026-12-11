@@ -1,9 +1,9 @@
-import { CalendarSelectionSchema } from '@repo/design-system/ui/calendar-state';
+import * as CalendarState from '@repo/design-system/ui/calendar-state';
 import { calendar } from '@repo/design-system/ui/web/calendar';
 import { datePicker } from '@repo/design-system/ui/web/date-picker';
 import { dateRangePicker } from '@repo/design-system/ui/web/date-range-picker';
 import { timePicker } from '@repo/design-system/ui/web/time-picker';
-import { muted } from '@repo/design-system/ui/web/typography';
+import * as Typography from '@repo/design-system/ui/web/typography';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -14,8 +14,8 @@ import { asDate, asRange, demo, label, rangePresets, today } from '@/src/gallery
 import { CalendarVariantsDemo } from '@/src/gallery-calendar-variants';
 
 const Message = UiSchema.TaggedEnum({
-  PickedDate: { date: CalendarSelectionSchema },
-  PickedRange: { range: CalendarSelectionSchema },
+  PickedDate: { date: CalendarState.CalendarSelectionSchema },
+  PickedRange: { range: CalendarState.CalendarSelectionSchema },
   Changed: { value: Schema.String },
 });
 const pickers = stylex.create({
@@ -30,7 +30,10 @@ const pickers = stylex.create({
 });
 const CalendarDemo = Html.component({
   name: 'CalendarGallery',
-  model: Schema.Struct({ date: CalendarSelectionSchema, range: CalendarSelectionSchema }),
+  model: Schema.Struct({
+    date: CalendarState.CalendarSelectionSchema,
+    range: CalendarState.CalendarSelectionSchema,
+  }),
   message: Message,
 }).make({
   init: () => ({ date: new Date(2026, 11, 10), range: undefined }),
@@ -76,7 +79,7 @@ const CalendarDemo = Html.component({
 
 const DatePickerDemo = Html.component({
   name: 'DatePickerGallery',
-  model: Schema.Struct({ date: CalendarSelectionSchema }),
+  model: Schema.Struct({ date: CalendarState.CalendarSelectionSchema }),
   message: Message,
 }).make({
   init: () => ({ date: undefined }),
@@ -111,7 +114,7 @@ const DatePickerDemo = Html.component({
 /** The caller side of the range picker: it stores each change and shows the stored range. */
 const DateRangeDemo = Html.component({
   name: 'DateRangePickerGallery',
-  model: Schema.Struct({ range: CalendarSelectionSchema }),
+  model: Schema.Struct({ range: CalendarState.CalendarSelectionSchema }),
   message: Message,
 }).make({
   init: () => ({ range: undefined }),
@@ -139,7 +142,7 @@ const DateRangeDemo = Html.component({
         value: rangePresets(today)[0]?.range,
         disabled: true,
       }),
-      muted(h).children(`Range: ${label(range?.from)} to ${label(range?.to)}`),
+      Typography.muted(h).children(`Range: ${label(range?.from)} to ${label(range?.to)}`),
     );
   },
 });

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, test } from 'bun:test';
 
 import { chromium } from '@playwright/test';
 import type { Browser, Page } from '@playwright/test';
-import { expectMotion } from '@repo/journeys/testing/motion';
+import * as Motion from '@repo/journeys/testing/motion';
 
 /**
  * The motion helper in a real Chromium, in the `journeys` CI job. Run it with
@@ -49,7 +49,7 @@ async function sheet(html: string, drift = false) {
   const tab: Page = await context.newPage();
   try {
     await tab.setContent(html);
-    return await expectMotion(tab, {
+    return await Motion.expectMotion(tab, {
       name: 'the sheet',
       element: tab.locator('#sheet'),
       axis: 'x',

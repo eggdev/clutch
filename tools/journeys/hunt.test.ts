@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { countFirstRuns, hunt, huntLines, huntSummary, huntWarnings } from '@tools/journeys/hunt';
+import * as Hunt from '@tools/journeys/hunt';
 import type { Report } from '@tools/journeys/hunt';
 import type { Journey } from '@tools/journeys/journeys';
 
@@ -58,7 +58,7 @@ const report: Report = {
 };
 
 test('counts the first-run failures of each journey on each device', () => {
-  const counts = countFirstRuns(root, report, [notes, pay], devices);
+  const counts = Hunt.countFirstRuns(root, report, [notes, pay], devices);
   expect(counts).toEqual([
     {
       journey: notes,
@@ -78,26 +78,26 @@ test('counts the first-run failures of each journey on each device', () => {
 });
 
 test('names each journey with its count on each device, and says when one did not run', () => {
-  const counts = countFirstRuns(root, report, [notes, pay], devices);
-  expect(huntLines(counts)).toEqual([
+  const counts = Hunt.countFirstRuns(root, report, [notes, pay], devices);
+  expect(Hunt.huntLines(counts)).toEqual([
     'notes-sync: Phone 2 of 3, Desktop 1 of 2',
     'pay-invoice: Phone no run, Desktop no run',
   ]);
-  expect(huntWarnings(counts, 20)).toHaveLength(2);
-  expect(huntWarnings(counts, 20)[0]).toStartWith(
+  expect(Hunt.huntWarnings(counts, 20)).toHaveLength(2);
+  expect(Hunt.huntWarnings(counts, 20)[0]).toStartWith(
     '::warning title=Journey failed a first run::notes-sync',
   );
-  expect(huntWarnings(counts, 20)[1]).toStartWith(
+  expect(Hunt.huntWarnings(counts, 20)[1]).toStartWith(
     '::warning title=Journey did not run::pay-invoice',
   );
-  expect(huntSummary(counts, devices, 20, [])).toContain(
+  expect(Hunt.huntSummary(counts, devices, 20, [])).toContain(
     'The hunt did not measure `pay-invoice` on each device.',
   );
 });
 
 test('the step summary has a row for each journey and a column for each device', () => {
-  const counts = countFirstRuns(root, report, [notes], devices);
-  const summary = huntSummary(counts, devices, 20, ['A file did not load.\nat line 3']);
+  const counts = Hunt.countFirstRuns(root, report, [notes], devices);
+  const summary = Hunt.huntSummary(counts, devices, 20, ['A file did not load.\nat line 3']);
   expect(summary).toContain('| Journey | Phone | Desktop |');
   expect(summary).toContain('| `notes-sync` | 2 of 3 | 1 of 2 |');
   expect(summary).toContain('1 journey(s) failed a first run.');
@@ -115,9 +115,9 @@ test('a clean hunt says that no journey failed', () => {
       },
     ],
   };
-  const counts = countFirstRuns(root, clean, [notes], devices);
-  expect(huntWarnings(counts, 1)).toEqual([]);
-  expect(huntSummary(counts, devices, 1, [])).toContain('No journey failed a first run.');
+  const counts = Hunt.countFirstRuns(root, clean, [notes], devices);
+  expect(Hunt.huntWarnings(counts, 1)).toEqual([]);
+  expect(Hunt.huntSummary(counts, devices, 1, [])).toContain('No journey failed a first run.');
 });
 
 /** Runs `hunt` in a scratch repository, with a Playwright that writes the report that `write` makes. */
@@ -125,7 +125,7 @@ async function huntWith(write: (scratch: string) => Report | undefined) {
   const scratch = mkdtempSync(path.join(tmpdir(), 'hunt-'));
   const errors: string[] = [];
   try {
-    const code = await hunt(
+    const code = await Hunt.hunt(
       scratch,
       [notes],
       1,

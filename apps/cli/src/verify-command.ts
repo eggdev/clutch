@@ -1,9 +1,9 @@
 import { parseArgs } from 'node:util';
 
 import { commandResult } from '@/command-result';
-import { originRepo, runGh } from '@/doctor/remote';
+import * as Remote from '@/doctor/remote';
 import type { Gh } from '@/doctor/remote';
-import { postShots } from '@/verify/post';
+import * as Post from '@/verify/post';
 
 export type VerifyDeps = { gh?: Gh };
 
@@ -30,12 +30,12 @@ async function run(args: string[], cwd: string, deps: VerifyDeps) {
   if (values.head !== undefined && !/^[0-9a-f]{40}$/u.test(values.head)) {
     throw new Error('--head takes a full 40-character commit SHA.');
   }
-  const repo = values.repo ?? (await originRepo(cwd));
+  const repo = values.repo ?? (await Remote.originRepo(cwd));
   if (!repo) {
     throw new Error('No GitHub origin remote. Pass --repo OWNER/NAME.');
   }
-  const result = await postShots({
-    gh: deps.gh ?? runGh,
+  const result = await Post.postShots({
+    gh: deps.gh ?? Remote.runGh,
     repo,
     pr,
     files: positionals,

@@ -1,25 +1,20 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import type { Hue } from '@repo/design-system/ui/block-colors';
-import { CHECKS, TEAM, WAVES } from '@repo/design-system/ui/block-release-readiness-data';
+import * as BlockReleaseReadinessData from '@repo/design-system/ui/block-release-readiness-data';
 import type { Check } from '@repo/design-system/ui/block-release-readiness-data';
 import type { BlockReleaseReadinessOptions } from '@repo/design-system/ui/block-release-readiness-options';
-import {
-  BlockReleaseReadinessMessage as Message,
-  blockReleaseReadinessSpec,
-  blockReleaseReadinessState,
-  blockReleaseReadinessView,
-} from '@repo/design-system/ui/block-release-readiness-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockReleaseReadinessState from '@repo/design-system/ui/block-release-readiness-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
-import { checkbox } from '@repo/design-system/ui/native/checkbox';
+import * as NativeCheckbox from '@repo/design-system/ui/native/checkbox';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { progress } from '@repo/design-system/ui/native/progress';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { switchControl } from '@repo/design-system/ui/native/switch';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleCheck, Lock } from 'lucide';
 
@@ -27,7 +22,7 @@ function initialsBadge<M>(
   h: ThemedH<M>,
   options: { readonly initials: string; readonly hue: Hue; readonly stacked?: boolean },
 ) {
-  const tone = hueColors[options.hue];
+  const tone = BlockColors.hueColors[options.hue];
   return h.view
     .style({
       width: 28,
@@ -35,7 +30,7 @@ function initialsBadge<M>(
       borderRadius: 9999,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: nativeColor(withAlpha(tone.fill, 0.16)),
+      backgroundColor: nativeColor(BlockColors.withAlpha(tone.fill, 0.16)),
       marginLeft: options.stacked ? -6 : 0,
       borderWidth: options.stacked ? 2 : 0,
       borderColor: h.reads.theme.surface,
@@ -43,7 +38,7 @@ function initialsBadge<M>(
     .children(
       h.text
         .style({
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: 11,
           fontWeight: '600',
           color: nativeColor(tone.ink),
@@ -52,19 +47,25 @@ function initialsBadge<M>(
     );
 }
 
-const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeThemeReads }).make({
-  ...blockReleaseReadinessState,
+const Control = Native.component({
+  ...BlockReleaseReadinessState.blockReleaseReadinessSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockReleaseReadinessState.blockReleaseReadinessState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const { total, doneCount, complete, locked, summary, rolloutPct, rolloutLabel, hintText } =
-      blockReleaseReadinessView(model);
+      BlockReleaseReadinessState.blockReleaseReadinessView(model);
 
     const row = (c: Check) => {
       const checked = model.done.includes(c.id);
       return Pressable(h, {
         props: { disabled: locked },
-        onPress: Message.Toggled({ id: c.id, on: !checked }),
+        onPress: BlockReleaseReadinessState.BlockReleaseReadinessMessage.Toggled({
+          id: c.id,
+          on: !checked,
+        }),
       })
         .key(c.id)
         .prop('accessible', true)
@@ -74,24 +75,25 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
         .style({
           flexDirection: 'row',
           alignItems: 'flex-start',
-          gap: nativeMetrics.spacing * 3,
-          paddingHorizontal: nativeMetrics.spacing * 3,
-          paddingVertical: nativeMetrics.spacing * 2.5,
-          borderRadius: nativeMetrics.spacing * 3,
+          gap: NativeTokens.nativeMetrics.spacing * 3,
+          paddingHorizontal: NativeTokens.nativeMetrics.spacing * 3,
+          paddingVertical: NativeTokens.nativeMetrics.spacing * 2.5,
+          borderRadius: NativeTokens.nativeMetrics.spacing * 3,
         })
         .children(
           h.view.style({ marginTop: 2 }).children(
-            checkbox(h, {
+            NativeCheckbox.checkbox(h, {
               key: `release-check-${c.id}`,
               checked,
               disabled: locked,
-              onCheckedChange: (on) => Message.Toggled({ id: c.id, on }),
+              onCheckedChange: (on) =>
+                BlockReleaseReadinessState.BlockReleaseReadinessMessage.Toggled({ id: c.id, on }),
             }),
           ),
           h.view.style({ flex: 1, minWidth: 0, gap: 2 }).children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 14,
                 lineHeight: 20,
                 fontWeight: '500',
@@ -101,7 +103,7 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
               .children(c.title),
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 12,
                 lineHeight: 16,
                 color: theme.fgMuted,
@@ -117,7 +119,7 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
         return button(h, {
           variant: 'outline',
           label: 'Plan the next release',
-          onPress: Message.Reset(),
+          onPress: BlockReleaseReadinessState.BlockReleaseReadinessMessage.Reset(),
         });
       }
       if (model.phase === 'rolling') {
@@ -126,7 +128,7 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
       return button(h, {
         disabled: !complete,
         label: 'Start release',
-        onPress: Message.Started(),
+        onPress: BlockReleaseReadinessState.BlockReleaseReadinessMessage.Started(),
       });
     };
 
@@ -146,10 +148,13 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
             ),
           h.view
             .prop('accessible', true)
-            .prop('accessibilityLabel', TEAM.map((t) => t.name).join(', '))
+            .prop(
+              'accessibilityLabel',
+              BlockReleaseReadinessData.TEAM.map((t) => t.name).join(', '),
+            )
             .style({ flexDirection: 'row', alignItems: 'center' })
             .children(
-              TEAM.map((t, idx) =>
+              BlockReleaseReadinessData.TEAM.map((t, idx) =>
                 initialsBadge(h, {
                   initials: t.initials,
                   hue: t.hue,
@@ -160,9 +165,9 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
         ),
         h.view
           .style({
-            gap: nativeMetrics.spacing * 2,
-            paddingHorizontal: nativeMetrics.spacing * 5,
-            paddingTop: nativeMetrics.spacing * 4,
+            gap: NativeTokens.nativeMetrics.spacing * 2,
+            paddingHorizontal: NativeTokens.nativeMetrics.spacing * 5,
+            paddingTop: NativeTokens.nativeMetrics.spacing * 4,
           })
           .children(
             h.view
@@ -170,12 +175,12 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
                 flexDirection: 'row',
                 alignItems: 'baseline',
                 justifyContent: 'space-between',
-                gap: nativeMetrics.spacing * 3,
+                gap: NativeTokens.nativeMetrics.spacing * 3,
               })
               .children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 14,
                     fontWeight: '500',
                     color: theme.fg,
@@ -183,7 +188,7 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
                   .children(summary),
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 14,
                     color: theme.fgMuted,
                   })
@@ -193,18 +198,18 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
           ),
         h.view
           .style({
-            paddingHorizontal: nativeMetrics.spacing * 2,
-            paddingVertical: nativeMetrics.spacing * 3,
+            paddingHorizontal: NativeTokens.nativeMetrics.spacing * 2,
+            paddingVertical: NativeTokens.nativeMetrics.spacing * 3,
             gap: 2,
           })
-          .children(CHECKS.map(row)),
+          .children(BlockReleaseReadinessData.CHECKS.map(row)),
         h.view
           .style({
             borderTopWidth: 1,
             borderColor: theme.line,
-            paddingHorizontal: nativeMetrics.spacing * 5,
-            paddingVertical: nativeMetrics.spacing * 4,
-            gap: nativeMetrics.spacing * 4,
+            paddingHorizontal: NativeTokens.nativeMetrics.spacing * 5,
+            paddingVertical: NativeTokens.nativeMetrics.spacing * 4,
+            gap: NativeTokens.nativeMetrics.spacing * 4,
           })
           .children(
             h.view
@@ -212,13 +217,13 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                gap: nativeMetrics.spacing * 4,
+                gap: NativeTokens.nativeMetrics.spacing * 4,
               })
               .children(
                 h.view.style({ flex: 1, minWidth: 0 }).children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 14,
                       fontWeight: '500',
                       color: theme.fg,
@@ -226,7 +231,7 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
                     .children('Tell the clinic managers channel'),
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 12,
                       color: theme.fgMuted,
                     })
@@ -237,17 +242,18 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
                   checked: model.notify,
                   disabled: model.phase === 'rolling',
                   attrs: { 'aria-label': 'Tell the clinic managers channel' },
-                  onCheckedChange: (on) => Message.SetNotify({ on }),
+                  onCheckedChange: (on) =>
+                    BlockReleaseReadinessState.BlockReleaseReadinessMessage.SetNotify({ on }),
                 }),
               ),
             model.phase !== 'idle' &&
-              h.view.style({ gap: nativeMetrics.spacing * 2 }).children(
+              h.view.style({ gap: NativeTokens.nativeMetrics.spacing * 2 }).children(
                 h.view
                   .style({
                     flexDirection: 'row',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    gap: nativeMetrics.spacing * 3,
+                    gap: NativeTokens.nativeMetrics.spacing * 3,
                   })
                   .children(
                     h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
@@ -255,7 +261,7 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
                         icon(h, { icon: CircleCheck, size: 16, color: theme.successFg }),
                       h.text
                         .style({
-                          fontFamily: nativeMetrics.fontFamily,
+                          fontFamily: NativeTokens.nativeMetrics.fontFamily,
                           fontSize: 14,
                           fontWeight: model.phase === 'done' ? '500' : '400',
                           color: theme.fg,
@@ -264,11 +270,13 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
                     ),
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: 14,
                         color: theme.fgMuted,
                       })
-                      .children(`${model.waves} of ${WAVES.length} waves`),
+                      .children(
+                        `${model.waves} of ${BlockReleaseReadinessData.WAVES.length} waves`,
+                      ),
                   ),
                 progress(h, { value: rolloutPct, label: 'Rollout', size: 'sm' }),
               ),
@@ -278,7 +286,7 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
                 flexWrap: 'wrap',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                gap: nativeMetrics.spacing * 3,
+                gap: NativeTokens.nativeMetrics.spacing * 3,
               })
               .children(
                 h.view
@@ -289,7 +297,7 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
                       icon(h, { icon: Lock, size: 14, color: theme.fgMuted }),
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: 12,
                         color: theme.fgMuted,
                       })

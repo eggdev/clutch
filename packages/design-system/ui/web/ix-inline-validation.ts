@@ -1,23 +1,14 @@
 import type { IxInlineValidationOptions } from '@repo/design-system/ui/ix-inline-validation-options';
-import {
-  blurIxValidationModel,
-  checkedIxValidationPatch,
-  deriveIxValidationDisplay,
-  ixInlineValidationEffect,
-  ixInlineValidationEvents,
-  ixInlineValidationLineHeight,
-  ixInlineValidationMessage,
-  ixInlineValidationSpec,
-  ixValidationAlertIcon,
-  ixValidationCheckIcon,
-} from '@repo/design-system/ui/ix-inline-validation-state';
+import * as IxInlineValidationState from '@repo/design-system/ui/ix-inline-validation-state';
 import { ixInlineValidation as ixInlineValidationStyles } from '@repo/design-system/ui/styles/ix-inline-validation';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixInputsAWeb } from '@repo/design-system/ui/web/internal/ix-inputs-a.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
-const IxInlineValidationControl = Html.component(ixInlineValidationSpec).make({
+const IxInlineValidationControl = Html.component(
+  IxInlineValidationState.ixInlineValidationSpec,
+).make({
   init: () => ({
     touched: false,
     focused: false,
@@ -26,11 +17,13 @@ const IxInlineValidationControl = Html.component(ixInlineValidationSpec).make({
     message: '',
   }),
   update: {
-    ChangedInput: ($, { value }) => $.emit(ixInlineValidationEvents.Changed({ value })),
+    ChangedInput: ($, { value }) =>
+      $.emit(IxInlineValidationState.ixInlineValidationEvents.Changed({ value })),
     FocusedInput: ($) => ($.model.focused ? $.model : $.evolve({ focused: true })),
-    BlurredInput: ($) => $.evolve(blurIxValidationModel($.props.value, $.props.check)),
+    BlurredInput: ($) =>
+      $.evolve(IxInlineValidationState.blurIxValidationModel($.props.value, $.props.check)),
     CheckedValue: ($, { error, filled }) => {
-      const patch = checkedIxValidationPatch($.model, error, filled);
+      const patch = IxInlineValidationState.checkedIxValidationPatch($.model, error, filled);
       return patch === null ? $.model : $.evolve(patch);
     },
     WaitedOutDebounce: ($, { error }) =>
@@ -39,7 +32,11 @@ const IxInlineValidationControl = Html.component(ixInlineValidationSpec).make({
         : $.evolve({ status: 'invalid' as const, error, message: error }),
   },
   parts: (p, model) => {
-    const display = deriveIxValidationDisplay(p.props.value, p.props.check, model);
+    const display = IxInlineValidationState.deriveIxValidationDisplay(
+      p.props.value,
+      p.props.check,
+      model,
+    );
     return {
       status: display.status,
       focused: model.focused && !p.props.disabled,
@@ -50,7 +47,7 @@ const IxInlineValidationControl = Html.component(ixInlineValidationSpec).make({
       errorId: p.id('error'),
       root: p.part('div', (div) =>
         div.onMount(
-          ixInlineValidationEffect({
+          IxInlineValidationState.ixInlineValidationEffect({
             touched: model.touched,
             filled: p.props.value.length > 0,
             error: p.props.check,
@@ -61,9 +58,11 @@ const IxInlineValidationControl = Html.component(ixInlineValidationSpec).make({
       ),
       input: p.part('input', (input) =>
         input
-          .on('input', ({ value }) => ixInlineValidationMessage.ChangedInput({ value }))
-          .on('focus', () => ixInlineValidationMessage.FocusedInput())
-          .on('blur', () => ixInlineValidationMessage.BlurredInput()),
+          .on('input', ({ value }) =>
+            IxInlineValidationState.ixInlineValidationMessage.ChangedInput({ value }),
+          )
+          .on('focus', () => IxInlineValidationState.ixInlineValidationMessage.FocusedInput())
+          .on('blur', () => IxInlineValidationState.ixInlineValidationMessage.BlurredInput()),
       ),
     };
   },
@@ -168,7 +167,13 @@ export function ixInlineValidation<M>(h: Html.H<M>, options: IxInlineValidationO
                       valid && ixInputsAWeb.iconCellVisible,
                     ).className,
                   )
-                  .children(icon(h, { icon: ixValidationCheckIcon, size: 14, strokeWidth: 2 })),
+                  .children(
+                    icon(h, {
+                      icon: IxInlineValidationState.ixValidationCheckIcon,
+                      size: 14,
+                      strokeWidth: 2,
+                    }),
+                  ),
                 h.span
                   .key('invalid')
                   .class(
@@ -178,7 +183,13 @@ export function ixInlineValidation<M>(h: Html.H<M>, options: IxInlineValidationO
                       invalid && ixInputsAWeb.iconCellVisible,
                     ).className,
                   )
-                  .children(icon(h, { icon: ixValidationAlertIcon, size: 14, strokeWidth: 2.2 })),
+                  .children(
+                    icon(h, {
+                      icon: IxInlineValidationState.ixValidationAlertIcon,
+                      size: 14,
+                      strokeWidth: 2.2,
+                    }),
+                  ),
               ),
           ),
           h.div
@@ -186,7 +197,9 @@ export function ixInlineValidation<M>(h: Html.H<M>, options: IxInlineValidationO
               stylex.props(ixInlineValidationStyles.messageWrap, ixInputsAWeb.messageGrid)
                 .className,
             )
-            .style({ minHeight: `${reserveLines * ixInlineValidationLineHeight}px` })
+            .style({
+              minHeight: `${reserveLines * IxInlineValidationState.ixInlineValidationLineHeight}px`,
+            })
             .children(
               hint &&
                 h.p

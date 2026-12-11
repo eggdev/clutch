@@ -1,20 +1,13 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { fill } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { DataSlot } from '@repo/design-system/ui/block-colors';
 import type {
   ArenaAnswer,
   BlockModelArenaOptions,
 } from '@repo/design-system/ui/block-model-arena-options';
-import {
-  BlockModelArenaMessage as Message,
-  blockModelArenaEmit,
-  blockModelArenaProps,
-  blockModelArenaSpec,
-  blockModelArenaState,
-  blockModelArenaView,
-} from '@repo/design-system/ui/block-model-arena-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockModelArenaState from '@repo/design-system/ui/block-model-arena-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import { field } from '@repo/design-system/ui/native/field';
 import { icon } from '@repo/design-system/ui/native/icon';
@@ -23,33 +16,36 @@ import { statusBody } from '@repo/design-system/ui/native/internal/block-analyti
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { switchControl } from '@repo/design-system/ui/native/switch';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Play, RotateCcw, Scale, Square } from 'lucide';
 
-const sp = nativeMetrics.spacing;
+const sp = NativeTokens.nativeMetrics.spacing;
 
-const Control = Native.component({ ...blockModelArenaSpec, reads: nativeThemeReads }).make({
-  ...blockModelArenaState,
+const Control = Native.component({
+  ...BlockModelArenaState.blockModelArenaSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockModelArenaState.blockModelArenaState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const { props } = h;
-    const v = blockModelArenaView(props, model);
+    const v = BlockModelArenaState.blockModelArenaView(props, model);
     const { l, live } = v;
     const { round } = props;
     const fillOf = (slot: DataSlot) => theme[`data${slot}Fill`];
 
     const label = {
-      fontFamily: nativeMetrics.fontFamily,
-      fontSize: nativeMetrics.textLabel,
-      lineHeight: nativeMetrics.labelLineHeight,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+      fontSize: NativeTokens.nativeMetrics.textLabel,
+      lineHeight: NativeTokens.nativeMetrics.labelLineHeight,
       color: theme.fg,
     };
     const caption = {
-      fontFamily: nativeMetrics.fontFamily,
-      fontSize: nativeMetrics.textCaption,
-      lineHeight: nativeMetrics.captionLineHeight,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+      fontSize: NativeTokens.nativeMetrics.textCaption,
+      lineHeight: NativeTokens.nativeMetrics.captionLineHeight,
       color: theme.fgMuted,
     };
 
@@ -65,12 +61,12 @@ const Control = Native.component({ ...blockModelArenaSpec, reads: nativeThemeRea
       }
       return h.view
         .key(`card-${letter}`)
-        .prop('accessibilityLabel', fill(l.answer, { side: letter }))
+        .prop('accessibilityLabel', BlockAnalytics.fill(l.answer, { side: letter }))
         .prop('accessibilityState', { busy: answer?.status === 'thinking' })
         .style({
           minHeight: sp * 16,
-          borderRadius: nativeMetrics.radiusSurface,
-          borderWidth: nativeMetrics.hairline,
+          borderRadius: NativeTokens.nativeMetrics.radiusSurface,
+          borderWidth: NativeTokens.nativeMetrics.hairline,
           borderColor: won ? theme.accent : theme.line,
           backgroundColor: won ? theme.press : 'transparent',
           overflow: 'hidden',
@@ -84,7 +80,7 @@ const Control = Native.component({ ...blockModelArenaSpec, reads: nativeThemeRea
               justifyContent: 'space-between',
               gap: sp * 2,
               paddingHorizontal: sp * 3,
-              borderBottomWidth: nativeMetrics.hairline,
+              borderBottomWidth: NativeTokens.nativeMetrics.hairline,
               borderColor: theme.line,
             })
             .children(
@@ -99,7 +95,7 @@ const Control = Native.component({ ...blockModelArenaSpec, reads: nativeThemeRea
                           h.view.style({
                             width: sp * 2,
                             height: sp * 2,
-                            borderRadius: nativeMetrics.radiusPill,
+                            borderRadius: NativeTokens.nativeMetrics.radiusPill,
                             backgroundColor: fillOf(v.slotOf(answer.modelId)),
                           }),
                           h.text
@@ -123,7 +119,7 @@ const Control = Native.component({ ...blockModelArenaSpec, reads: nativeThemeRea
         disabled: !v.canVote && !loading,
         loading,
         loadingLabel: l.voting,
-        onPress: Message.Voted({ vote }),
+        onPress: BlockModelArenaState.BlockModelArenaMessage.Voted({ vote }),
       }).key(`vote-${vote}`);
     };
 
@@ -148,14 +144,14 @@ const Control = Native.component({ ...blockModelArenaSpec, reads: nativeThemeRea
                   h.view
                     .style({
                       height: sp,
-                      borderRadius: nativeMetrics.radiusPill,
+                      borderRadius: NativeTokens.nativeMetrics.radiusPill,
                       backgroundColor: theme.press,
                     })
                     .children(
                       h.view.style({
                         height: sp,
                         width: `${v.barShare(s.rating)}%`,
-                        borderRadius: nativeMetrics.radiusPill,
+                        borderRadius: NativeTokens.nativeMetrics.radiusPill,
                         backgroundColor: fillOf(v.slotOf(s.modelId)),
                       }),
                     ),
@@ -177,7 +173,7 @@ const Control = Native.component({ ...blockModelArenaSpec, reads: nativeThemeRea
           .style({
             padding: sp * 4,
             gap: sp * 4,
-            borderBottomWidth: nativeMetrics.hairline,
+            borderBottomWidth: NativeTokens.nativeMetrics.hairline,
             borderColor: theme.line,
           })
           .children(
@@ -199,7 +195,9 @@ const Control = Native.component({ ...blockModelArenaSpec, reads: nativeThemeRea
             statusBody(h, {
               status: props.status,
               errorMessage: props.errorMessage,
-              retry: props.canRetry ? Message.Retried() : undefined,
+              retry: props.canRetry
+                ? BlockModelArenaState.BlockModelArenaMessage.Retried()
+                : undefined,
               empty: props.empty,
               isEmpty: props.standings.length === 0,
               labels: l,
@@ -208,7 +206,7 @@ const Control = Native.component({ ...blockModelArenaSpec, reads: nativeThemeRea
             }),
             h.view
               .style({
-                minHeight: nativeMetrics.controlHeight,
+                minHeight: NativeTokens.nativeMetrics.controlHeight,
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -219,7 +217,8 @@ const Control = Native.component({ ...blockModelArenaSpec, reads: nativeThemeRea
                 switchControl(h, {
                   key: 'arena-hide',
                   checked: model.hide,
-                  onCheckedChange: (hide) => Message.HideChanged({ hide }),
+                  onCheckedChange: (hide) =>
+                    BlockModelArenaState.BlockModelArenaMessage.HideChanged({ hide }),
                   label: l.hideNames,
                 }),
               ),
@@ -232,8 +231,10 @@ const Control = Native.component({ ...blockModelArenaSpec, reads: nativeThemeRea
                 children: input(h, { disabled: live })
                   .prop('placeholder', l.placeholder)
                   .value(model.prompt)
-                  .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value }))
-                  .on('submit', Message.Ran()),
+                  .on('input', ({ value }: { readonly value: string }) =>
+                    BlockModelArenaState.BlockModelArenaMessage.Typed({ value }),
+                  )
+                  .on('submit', BlockModelArenaState.BlockModelArenaMessage.Ran()),
               }),
             ),
             button(h, {
@@ -241,7 +242,9 @@ const Control = Native.component({ ...blockModelArenaSpec, reads: nativeThemeRea
               icon: live ? Square : Play,
               label: live ? l.stop : l.run,
               disabled: !live && model.prompt.trim() === '',
-              onPress: live ? Message.Stopped() : Message.Ran(),
+              onPress: live
+                ? BlockModelArenaState.BlockModelArenaMessage.Stopped()
+                : BlockModelArenaState.BlockModelArenaMessage.Ran(),
             }).key('arena-run'),
           ),
           props.presets.length !== 0 &&
@@ -252,7 +255,7 @@ const Control = Native.component({ ...blockModelArenaSpec, reads: nativeThemeRea
                 props.presets.map((p, i) => {
                   const matched = model.prompt === p.prompt;
                   return Pressable(h, {
-                    onPress: Message.Preset({ index: i }),
+                    onPress: BlockModelArenaState.BlockModelArenaMessage.Preset({ index: i }),
                     props: { disabled: live, pressedStyle: { backgroundColor: theme.press } },
                   })
                     .key(`preset-${i}`)
@@ -261,10 +264,10 @@ const Control = Native.component({ ...blockModelArenaSpec, reads: nativeThemeRea
                     .prop('accessibilityLabel', p.label)
                     .prop('accessibilityState', { selected: matched, disabled: live })
                     .style({
-                      minHeight: nativeMetrics.controlHeight,
+                      minHeight: NativeTokens.nativeMetrics.controlHeight,
                       paddingHorizontal: sp * 3,
-                      borderRadius: nativeMetrics.radiusControl,
-                      borderWidth: nativeMetrics.hairline,
+                      borderRadius: NativeTokens.nativeMetrics.radiusControl,
+                      borderWidth: NativeTokens.nativeMetrics.hairline,
                       borderColor: theme.line,
                       backgroundColor: matched ? theme.press : 'transparent',
                       alignItems: 'center',
@@ -290,7 +293,7 @@ const Control = Native.component({ ...blockModelArenaSpec, reads: nativeThemeRea
                 icon: RotateCcw,
                 label: l.runAgain,
                 disabled: round === null || live,
-                onPress: Message.Ran(),
+                onPress: BlockModelArenaState.BlockModelArenaMessage.Ran(),
               }).key('arena-again'),
               props.vote === null
                 ? h.view
@@ -309,7 +312,7 @@ const Control = Native.component({ ...blockModelArenaSpec, reads: nativeThemeRea
                 : button(h, {
                     variant: 'secondary',
                     label: l.nextRound,
-                    onPress: Message.NextRound(),
+                    onPress: BlockModelArenaState.BlockModelArenaMessage.NextRound(),
                   }).key('arena-next'),
             ),
           h.text
@@ -329,7 +332,7 @@ const Control = Native.component({ ...blockModelArenaSpec, reads: nativeThemeRea
 export function blockModelArena<M>(h: ThemedH<M>, options: BlockModelArenaOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockModelArenaProps(options),
-    onEmit: blockModelArenaEmit(options),
+    props: BlockModelArenaState.blockModelArenaProps(options),
+    onEmit: BlockModelArenaState.blockModelArenaEmit(options),
   });
 }

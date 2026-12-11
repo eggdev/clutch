@@ -1,16 +1,16 @@
-import { must } from '@tools/github/github';
-import { mainChecks } from '@tools/github/main-checks';
-import { ghGit } from '@tools/release/publish';
-import { readChecks, verdictOf } from '@tools/sprig/checks';
+import * as Github from '@tools/github/github';
+import * as MainChecks from '@tools/github/main-checks';
+import * as Publish from '@tools/release/publish';
+import * as SprigChecks from '@tools/sprig/checks';
 import type { Checks, Verdict } from '@tools/sprig/checks';
 import { sprigOf } from '@tools/sprig/config';
 import type { Sprig } from '@tools/sprig/config';
 import type { Context, Judged } from '@tools/sprig/context';
-import { reason, short } from '@tools/sprig/context';
-import { firstParents } from '@tools/sprig/history';
+import * as SprigContext from '@tools/sprig/context';
+import * as History from '@tools/sprig/history';
 import type { Commit } from '@tools/sprig/history';
-import { halt, handleRed } from '@tools/sprig/red';
-import { readState, stateFile, writeState } from '@tools/sprig/state';
+import * as Red from '@tools/sprig/red';
+import * as SprigState from '@tools/sprig/state';
 import type { State } from '@tools/sprig/state';
 import { parse } from 'yaml';
 
@@ -40,7 +40,7 @@ const createDepth = 50;
 function judge(range: Commit[], checks: Map<string, Checks>): Judged[] {
   let parent: Verdict = 'green';
   const judged = range.map((commit) => {
-    const own = verdictOf(checks.get(commit.sha) ?? {});
+    const own = SprigChecks.verdictOf(checks.get(commit.sha) ?? {});
     const verdict = commit.trusted && own === 'pending' ? parent : own;
     parent = verdict;
     return { ...commit, checks: checks.get(commit.sha) ?? {}, own, verdict, excused: false };
@@ -75,7 +75,7 @@ function promotionTarget(judged: Judged[]) {
 }
 
 const git = (context: Context, ...args: string[]) =>
-  must(context.run, ['git', '-C', context.root, ...args]);
+  Github.must(context.run, ['git', '-C', context.root, ...args]);
 
 /** The text of the clutch.yaml of `sha`, or null. */
 async function yamlAt(context: Context, sha: string) {
@@ -103,11 +103,11 @@ async function verifiedTip(context: Context, branch: string) {
 /** Moves `branch` on origin to `sha`. The push is never forced, so the branch only moves forward. */
 async function pushBranch(context: Context, branch: string, sha: string) {
   const pushed = await context.run(
-    ghGit('-C', context.root, 'push', '--quiet', 'origin', `${sha}:refs/heads/${branch}`),
+    Publish.ghGit('-C', context.root, 'push', '--quiet', 'origin', `${sha}:refs/heads/${branch}`),
   );
   if (!pushed.ok) {
     throw new Error(
-      `The push of ${short(sha)} to ${branch} failed: ${(pushed.err || pushed.out).trim()}`,
+      `The push of ${SprigContext.short(sha)} to ${branch} failed: ${(pushed.err || pushed.out).trim()}`,
     );
   }
 }
@@ -122,8 +122,14 @@ async function createVerified(context: Context, branch: string, tip: string, nam
     tip,
   );
   const shas = listed.split('\n').filter(Boolean);
-  const checks = await readChecks(context.run, context.repo, shas, names, context.login);
-  const green = shas.find((sha) => verdictOf(checks.get(sha) ?? {}) === 'green');
+  const checks = await SprigChecks.readChecks(
+    context.run,
+    context.repo,
+    shas,
+    names,
+    context.login,
+  );
+  const green = shas.find((sha) => SprigChecks.verdictOf(checks.get(sha) ?? {}) === 'green');
   if (!green) {
     context.log(
       `No commit among the last ${createDepth} of ${context.trunk} has each check of main green from ${context.login}, so ${branch} waits.`,
@@ -132,7 +138,7 @@ async function createVerified(context: Context, branch: string, tip: string, nam
   }
   await pushBranch(context, branch, green);
   context.log(
-    `Created ${branch} at ${short(green)}, the newest commit of ${context.trunk} whose checks all passed.`,
+    `Created ${branch} at ${SprigContext.short(green)}, the newest commit of ${context.trunk} whose checks all passed.`,
   );
 }
 
@@ -154,7 +160,7 @@ async function ship(context: Context, target: Judged, tip: string) {
       }
     } catch (error) {
       context.log(
-        `The release failed: ${reason(error)}. To release by hand, run \`bun run release\`.`,
+        `The release failed: ${SprigContext.reason(error)}. To release by hand, run \`bun run release\`.`,
       );
     }
   }
@@ -165,8 +171,8 @@ async function ship(context: Context, target: Judged, tip: string) {
   const code = await context.deploy(target.sha);
   context.log(
     code === 0
-      ? `Deployed ${short(target.sha)}.`
-      : `The deploy of ${short(target.sha)} failed with exit code ${code}. Read the lines above.`,
+      ? `Deployed ${SprigContext.short(target.sha)}.`
+      : `The deploy of ${SprigContext.short(target.sha)} failed with exit code ${code}. Read the lines above.`,
   );
 }
 
@@ -203,7 +209,7 @@ async function read(context: Context) {
     return { kind: 'off' as const, tip };
   }
   // A PR needs only its required checks. The checks that run after the merge verify main too.
-  const names = await mainChecks(context.run, context.repo, trunk, sprig.mainChecks);
+  const names = await MainChecks.mainChecks(context.run, context.repo, trunk, sprig.mainChecks);
   if (names.length === 0) {
     return { kind: 'unchecked' as const, tip, sprig };
   }
@@ -223,8 +229,8 @@ async function read(context: Context) {
   if (!ancestor.ok) {
     return { kind: 'diverged' as const, tip, sprig, verified };
   }
-  const range = await firstParents(context.run, context.root, verified, tip);
-  const checks = await readChecks(
+  const range = await History.firstParents(context.run, context.root, verified, tip);
+  const checks = await SprigChecks.readChecks(
     context.run,
     context.repo,
     range.map((commit) => commit.sha),
@@ -255,7 +261,9 @@ async function advance(
     if (last?.verdict !== 'green') {
       return;
     }
-    context.log(`${context.trunk} is green again at ${short(last.sha)}. Sprig resumes.`);
+    context.log(
+      `${context.trunk} is green again at ${SprigContext.short(last.sha)}. Sprig resumes.`,
+    );
     delete state.halt;
     target = last;
   }
@@ -264,7 +272,7 @@ async function advance(
     await pushBranch(context, sprig.verified, target.sha);
     const count = judged.indexOf(target) + 1;
     context.log(
-      `Promoted ${sprig.verified} to ${short(target.sha)} (${target.subject}), ${count} commit${count === 1 ? '' : 's'} on.`,
+      `Promoted ${sprig.verified} to ${SprigContext.short(target.sha)} (${target.subject}), ${count} commit${count === 1 ? '' : 's'} on.`,
     );
     good = target.sha;
     await ship(context, target, tip);
@@ -276,7 +284,7 @@ async function advance(
     rest.find(unanswered);
   const firstRed = rest.find((commit) => commit.verdict === 'red');
   if (state.redSince !== undefined && now - state.redSince > redLimit && firstRed) {
-    await halt(
+    await Red.halt(
       context,
       state,
       { good, commits: rest, red: firstRed },
@@ -285,14 +293,14 @@ async function advance(
     return;
   }
   if (red) {
-    await handleRed(context, state, { good, commits: rest, red });
+    await Red.handleRed(context, state, { good, commits: rest, red });
   }
 }
 
 /** One promoter tick: read, promote, deploy, release and handle a red, each when it is due. Returns true when active. */
 export async function tick(context: Context): Promise<boolean> {
-  const file = await stateFile(context.run, context.root);
-  const state = await readState(file);
+  const file = await SprigState.stateFile(context.run, context.root);
+  const state = await SprigState.readState(file);
   try {
     const view = await read(context);
     switch (view.kind) {
@@ -314,7 +322,7 @@ export async function tick(context: Context): Promise<boolean> {
       }
       case 'diverged': {
         context.log(
-          `origin/${view.sprig.verified} (${short(view.verified)}) is not on ${context.trunk}, so the promoter does nothing. Move it to a commit of ${context.trunk} by hand.`,
+          `origin/${view.sprig.verified} (${SprigContext.short(view.verified)}) is not on ${context.trunk}, so the promoter does nothing. Move it to a commit of ${context.trunk} by hand.`,
         );
         return false;
       }
@@ -324,14 +332,14 @@ export async function tick(context: Context): Promise<boolean> {
       }
     }
   } finally {
-    await writeState(file, state);
+    await SprigState.writeState(file, state);
   }
 }
 
 /** What `sprig status` prints: the verified and default branch tips, each commit's verdict and the open steps. */
 export async function status(context: Context) {
   const view = await read(context);
-  const lines = [`${context.trunk}: ${short(view.tip)}`];
+  const lines = [`${context.trunk}: ${SprigContext.short(view.tip)}`];
   if (view.kind === 'off') {
     return [...lines, 'Sprig is off in clutch.yaml.'];
   }
@@ -341,7 +349,7 @@ export async function status(context: Context) {
   if (view.kind === 'missing') {
     return [...lines, `${view.sprig.verified}: does not exist yet. The next tick creates it.`];
   }
-  lines.push(`${view.sprig.verified}: ${short(view.verified)}`);
+  lines.push(`${view.sprig.verified}: ${SprigContext.short(view.verified)}`);
   if (view.kind === 'diverged') {
     return [...lines, `${view.sprig.verified} is not on ${context.trunk}.`];
   }
@@ -358,19 +366,19 @@ export async function status(context: Context) {
       failed.length > 0 ? failed.join(', ') : '',
     ].filter(Boolean);
     lines.push(
-      `  ${short(commit.sha)} ${commit.verdict.padEnd(7)} ${commit.subject}${tags.length > 0 ? ` [${tags.join('; ')}]` : ''}`,
+      `  ${SprigContext.short(commit.sha)} ${commit.verdict.padEnd(7)} ${commit.subject}${tags.length > 0 ? ` [${tags.join('; ')}]` : ''}`,
     );
   }
-  const state = await readState(await stateFile(context.run, context.root));
+  const state = await SprigState.readState(await SprigState.stateFile(context.run, context.root));
   if (state.bisect) {
     const { bisect } = state;
     lines.push(
-      `Bisect of ${bisect.jobs.join(', ')} red at ${short(bisect.red)}: good ${short(bisect.good)}, bad ${short(bisect.bad)}${bisect.probe ? `, testing ${short(bisect.probe)}` : ''}.`,
+      `Bisect of ${bisect.jobs.join(', ')} red at ${SprigContext.short(bisect.red)}: good ${SprigContext.short(bisect.good)}, bad ${SprigContext.short(bisect.bad)}${bisect.probe ? `, testing ${SprigContext.short(bisect.probe)}` : ''}.`,
     );
   }
   for (const key of Object.keys(state.reruns)) {
     const [sha = '', job] = key.split(' ');
-    lines.push(`Rerun asked: ${job} at ${short(sha)}.`);
+    lines.push(`Rerun asked: ${job} at ${SprigContext.short(sha)}.`);
   }
   if (state.halt) {
     lines.push(`Stopped: ${state.halt.reason}. Asked the owner: "${state.halt.asked}".`);

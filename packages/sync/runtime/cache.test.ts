@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
 
-import { localChange } from '@repo/sync/contract/command';
-import { clearCache, hydrateCache, writeCache } from '@repo/sync/runtime/cache';
-import { createPool } from '@repo/sync/runtime/pool';
-import { poolState, testCommand, testModel, testStamps } from '@repo/sync/testing/pool-state';
+import * as ContractCommand from '@repo/sync/contract/command';
+import * as Cache from '@repo/sync/runtime/cache';
+import * as Pool from '@repo/sync/runtime/pool';
+import * as PoolState from '@repo/sync/testing/pool-state';
 import { syncCacheKey } from '@repo/sync/types/records';
 import { Effect } from 'effect';
 import { KeyValueStore } from 'effect/persistence';
 
-const card = testModel('Card', { id: 'string', title: 'string' });
-const rename = testCommand('cards/rename', { id: 'string', title: 'string' }, 'local');
-const renameLocal = localChange(rename, (draft, input) => {
+const card = PoolState.testModel('Card', { id: 'string', title: 'string' });
+const rename = PoolState.testCommand('cards/rename', { id: 'string', title: 'string' }, 'local');
+const renameLocal = ContractCommand.localChange(rename, (draft, input) => {
   const current = draft.get(card, input.id);
   if (current) {
     draft.put(card, { ...current, title: input.title });
@@ -21,18 +21,20 @@ const declared = { records: [card], commands: [rename] };
 test('KeyValueStore hydrates confirmed records for the same contract digest and drops prior pending writes', async () => {
   const result = await Effect.runPromise(
     Effect.gen(function* () {
-      const first = createPool([renameLocal], declared, { stamps: testStamps() });
-      first.load(poolState({ lastSyncId: 4, tables: { Card: [{ id: 'a', title: 'Confirmed' }] } }));
+      const first = Pool.createPool([renameLocal], declared, { stamps: PoolState.testStamps() });
+      first.load(
+        PoolState.poolState({ lastSyncId: 4, tables: { Card: [{ id: 'a', title: 'Confirmed' }] } }),
+      );
       first.run(rename, { id: 'a', title: 'Optimistic' });
-      yield* writeCache(first, 'digest-v1');
+      yield* Cache.writeCache(first, 'digest-v1');
 
-      const warm = createPool([renameLocal], declared, { stamps: testStamps() });
-      yield* hydrateCache(warm, 'digest-v1');
+      const warm = Pool.createPool([renameLocal], declared, { stamps: PoolState.testStamps() });
+      yield* Cache.hydrateCache(warm, 'digest-v1');
 
-      const mismatch = createPool([renameLocal], declared, { stamps: testStamps() });
-      yield* hydrateCache(mismatch, 'digest-v2');
+      const mismatch = Pool.createPool([renameLocal], declared, { stamps: PoolState.testStamps() });
+      yield* Cache.hydrateCache(mismatch, 'digest-v2');
 
-      yield* clearCache();
+      yield* Cache.clearCache();
       const kvs = yield* KeyValueStore.KeyValueStore;
       const afterClear = yield* kvs.get(syncCacheKey);
 

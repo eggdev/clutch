@@ -1,11 +1,5 @@
 import type { FileInputOptions } from '@repo/design-system/ui/file-input-options';
-import {
-  FileMessage,
-  fileInputSpec,
-  fileInputState,
-  fileSize,
-  maxSizeLabel,
-} from '@repo/design-system/ui/file-input-state';
+import * as FileInputState from '@repo/design-system/ui/file-input-state';
 import { fileInput as fileInputStyles } from '@repo/design-system/ui/styles/file-input';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { FileZone } from '@repo/design-system/ui/web/internal/file-input-zone';
@@ -14,8 +8,8 @@ import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { FileText, Upload, X } from 'lucide';
 
-const Control = Html.component(fileInputSpec).make({
-  ...fileInputState,
+const Control = Html.component(FileInputState.fileInputSpec).make({
+  ...FileInputState.fileInputState,
   view: (h, model) => {
     const { accept, multiple, disabled, maxSize, className, attrs } = h.props;
     return h.div
@@ -66,7 +60,7 @@ const Control = Html.component(fileInputSpec).make({
                       stylex.props(fileInputStyles.hint, disabled && fileInputStyles.disabledText)
                         .className,
                     )
-                    .children(maxSizeLabel(maxSize)),
+                    .children(FileInputState.maxSizeLabel(maxSize)),
               ),
             h.input
               .class(stylex.props(fileInputWeb.hidden).className)
@@ -97,12 +91,12 @@ const Control = Html.component(fileInputSpec).make({
                         .children(file.name),
                       h.p
                         .class(stylex.props(fileInputStyles.size).className)
-                        .children(fileSize(file.size)),
+                        .children(FileInputState.fileSize(file.size)),
                     ),
                   h.button
                     .attrs({ type: 'button', 'aria-label': `Remove ${file.name}` })
                     .class(stylex.props(fileInputStyles.remove).className)
-                    .on('click', FileMessage.Removed({ index }))
+                    .on('click', FileInputState.FileMessage.Removed({ index }))
                     .children(icon(h, { icon: X, size: 16 })),
                 ),
             ),

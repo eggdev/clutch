@@ -1,12 +1,5 @@
 import type { DrawerOptions } from '@repo/design-system/ui/disclosure-options';
-import {
-  clampDrawerSnapOffset,
-  drawerDraggedDistance,
-  drawerSnapGeometry,
-  nextDrawerHandleSnap,
-  releaseDrawerSnap,
-  releaseDrawerWithoutSnaps,
-} from '@repo/design-system/ui/drawer-gesture';
+import * as DrawerGesture from '@repo/design-system/ui/drawer-gesture';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -58,17 +51,17 @@ export const drawerSpec = {
 type Props = typeof drawerSpec.props.Type;
 type Model = typeof drawerSpec.model.Type;
 type Update = Component.Update<Model, typeof DrawerMessage.Type, typeof events.Type, Props>;
-type Release = ReturnType<typeof nextDrawerHandleSnap>;
+type Release = ReturnType<typeof DrawerGesture.nextDrawerHandleSnap>;
 export function drawerPresentation(p: Props, m: Model) {
-  const geometry = drawerSnapGeometry(p.direction, m, p.snapPoints);
+  const geometry = DrawerGesture.drawerSnapGeometry(p.direction, m, p.snapPoints);
   const current = p.active === undefined ? m.snap : p.active;
   const index = Math.max(0, current === null ? -1 : p.snapPoints.indexOf(current));
   const base = geometry.offsets[index] ?? 0;
   const delta = m.delta ?? 0;
-  const distance = drawerDraggedDistance(p.direction, delta);
+  const distance = DrawerGesture.drawerDraggedDistance(p.direction, delta);
   let offset = base + delta;
   if (geometry.offsets.length) {
-    offset = clampDrawerSnapOffset(p.direction, offset, geometry.offsets);
+    offset = DrawerGesture.clampDrawerSnapOffset(p.direction, offset, geometry.offsets);
   } else if (distance > 0) {
     offset = Math.sign(delta) * Math.max(0, 8 * (Math.log(distance + 1) - 2));
   }
@@ -149,7 +142,7 @@ export const drawerBehavior = {
       Cycle: () =>
         settle(
           $,
-          nextDrawerHandleSnap(
+          DrawerGesture.nextDrawerHandleSnap(
             drawerPresentation(p, $.model).index,
             p.snapPoints.length,
             p.dismissible,
@@ -162,12 +155,12 @@ export const drawerBehavior = {
         }),
       Release: ({ delta, velocity: rawVelocity }) => {
         const scene = drawerPresentation(p, $.model);
-        const draggedDistance = drawerDraggedDistance(p.direction, delta);
+        const draggedDistance = DrawerGesture.drawerDraggedDistance(p.direction, delta);
         const velocity = Math.abs(rawVelocity);
         return settle(
           $,
           p.snapPoints.length
-            ? releaseDrawerSnap({
+            ? DrawerGesture.releaseDrawerSnap({
                 direction: p.direction,
                 offsets: scene.offsets,
                 activeIndex: scene.index,
@@ -177,7 +170,7 @@ export const drawerBehavior = {
                 sequential: p.sequential,
                 dismissible: p.dismissible,
               })
-            : releaseDrawerWithoutSnaps({
+            : DrawerGesture.releaseDrawerWithoutSnaps({
                 swipeOffset: delta,
                 draggedDistance,
                 velocity,

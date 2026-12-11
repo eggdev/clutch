@@ -1,4 +1,4 @@
-import { must } from '@tools/github/github';
+import * as Github from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 import { sprigOf } from '@tools/sprig/config';
 
@@ -28,7 +28,14 @@ async function verifiedTip(run: Run, root: string, yaml: string | null) {
   if (!fetched.ok) {
     return null;
   }
-  const sha = await must(run, ['git', '-C', root, 'rev-parse', '--verify', `${ref}^{commit}`]);
+  const sha = await Github.must(run, [
+    'git',
+    '-C',
+    root,
+    'rev-parse',
+    '--verify',
+    `${ref}^{commit}`,
+  ]);
   return { branch: sprig.verified, sha };
 }
 
@@ -52,7 +59,7 @@ export async function deployTarget(
   const commit =
     sha === undefined
       ? (verified?.sha ?? tip)
-      : await must(run, ['git', '-C', root, 'rev-parse', '--verify', `${sha}^{commit}`]);
+      : await Github.must(run, ['git', '-C', root, 'rev-parse', '--verify', `${sha}^{commit}`]);
   if (commit === tip) {
     return { commit };
   }

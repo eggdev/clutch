@@ -1,4 +1,4 @@
-import { galleryAvatarImage, brokenAvatarImage } from '@repo/application/ui/gallery-avatars';
+import * as GalleryAvatars from '@repo/application/ui/gallery-avatars';
 import { avatar } from '@repo/design-system/ui/web/avatar';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -10,13 +10,13 @@ export function galleryAvatar<M>(h: Html.H<M>) {
       h.div.class(stylex.props(demo.row).className).children(
         avatar(h, {
           key: 'loaded',
-          src: galleryAvatarImage,
+          src: GalleryAvatars.galleryAvatarImage,
           view: (a) =>
             a.root().children(a.image({ alt: 'Ada Lovelace' }), a.fallback()?.children('AL')),
         }),
         avatar(h, {
           key: 'broken',
-          src: brokenAvatarImage,
+          src: GalleryAvatars.brokenAvatarImage,
           view: (a) =>
             a.root().children(a.image({ alt: 'Grace Hopper' }), a.fallback()?.children('GH')),
         }),

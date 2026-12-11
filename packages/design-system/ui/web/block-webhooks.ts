@@ -1,21 +1,13 @@
-import { failing, totals } from '@repo/design-system/ui/block-webhooks-data';
+import * as BlockWebhooksData from '@repo/design-system/ui/block-webhooks-data';
 import type { Endpoint } from '@repo/design-system/ui/block-webhooks-data';
 import type { BlockWebhooksOptions } from '@repo/design-system/ui/block-webhooks-options';
-import {
-  BlockWebhooksMessage as Message,
-  blockWebhooksSpec,
-  blockWebhooksState,
-  blockWebhooksView,
-} from '@repo/design-system/ui/block-webhooks-state';
+import * as BlockWebhooksState from '@repo/design-system/ui/block-webhooks-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { blockWebhooks as s } from '@repo/design-system/ui/styles/block-webhooks';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  pillTone,
-  renderEndpointDetail,
-} from '@repo/design-system/ui/web/internal/block-webhooks-detail';
+import * as BlockWebhooksDetail from '@repo/design-system/ui/web/internal/block-webhooks-detail';
 import { blockWebhooksWeb as web } from '@repo/design-system/ui/web/internal/block-webhooks.stylex';
 import { FocusOnMount } from '@repo/design-system/ui/web/internal/inline-edit-focus';
 import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
@@ -26,10 +18,10 @@ import { CircleCheck, Plus, TriangleAlert } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockWebhooksSpec).make({
-  ...blockWebhooksState,
+const Control = Html.component(BlockWebhooksState.blockWebhooksSpec).make({
+  ...BlockWebhooksState.blockWebhooksState,
   view: (h, model) => {
-    const { endpoint: ep, summary } = blockWebhooksView(model);
+    const { endpoint: ep, summary } = BlockWebhooksState.blockWebhooksView(model);
     const button = (...looks: ReadonlyArray<stylex.StyleXStyles | false>) =>
       css(
         blockChrome.button,
@@ -42,16 +34,16 @@ const Control = Html.component(blockWebhooksSpec).make({
     const statusBadge = (rate: number | null, bad: number) => {
       if (rate === null) {
         return h.span
-          .class(css(s.pill, pillTone('neutral'), blockChromeWeb.nowrap))
+          .class(css(s.pill, BlockWebhooksDetail.pillTone('neutral'), blockChromeWeb.nowrap))
           .children('Waiting');
       }
       if (bad > 0) {
         return h.span
-          .class(css(s.pill, pillTone('warning'), blockChromeWeb.nowrap))
+          .class(css(s.pill, BlockWebhooksDetail.pillTone('warning'), blockChromeWeb.nowrap))
           .children(icon(h, { icon: TriangleAlert, size: 12 }), `${bad} failing`);
       }
       return h.span
-        .class(css(s.pill, pillTone('success'), blockChromeWeb.nowrap))
+        .class(css(s.pill, BlockWebhooksDetail.pillTone('success'), blockChromeWeb.nowrap))
         .children(icon(h, { icon: CircleCheck, size: 12 }), 'Healthy');
     };
 
@@ -59,7 +51,9 @@ const Control = Html.component(blockWebhooksSpec).make({
       .key('add-form')
       .attr('aria-label', 'Add an endpoint')
       .class(css(s.addForm))
-      .on('submit', Message.SubmittedAdd(), { preventDefault: true })
+      .on('submit', BlockWebhooksState.BlockWebhooksMessage.SubmittedAdd(), {
+        preventDefault: true,
+      })
       .children(
         h.div.class(css(s.nameCol)).children(
           h.label.attr('for', 'webhooks-add-name').class(css(s.fieldLabel)).children('Name'),
@@ -70,7 +64,9 @@ const Control = Html.component(blockWebhooksSpec).make({
             .attr('aria-invalid', model.addError === '' ? undefined : 'true')
             .attr('aria-describedby', model.addError === '' ? undefined : 'webhooks-add-error')
             .value(model.addName)
-            .on('input', ({ value }: { readonly value: string }) => Message.TypedName({ value }))
+            .on('input', ({ value }: { readonly value: string }) =>
+              BlockWebhooksState.BlockWebhooksMessage.TypedName({ value }),
+            )
             .onMount(FocusOnMount({})),
         ),
         h.div.class(css(s.urlCol)).children(
@@ -85,7 +81,9 @@ const Control = Html.component(blockWebhooksSpec).make({
             .attr('aria-invalid', model.addError === '' ? undefined : 'true')
             .attr('aria-describedby', model.addError === '' ? undefined : 'webhooks-add-error')
             .value(model.addUrl)
-            .on('input', ({ value }: { readonly value: string }) => Message.TypedUrl({ value })),
+            .on('input', ({ value }: { readonly value: string }) =>
+              BlockWebhooksState.BlockWebhooksMessage.TypedUrl({ value }),
+            ),
           model.addError === ''
             ? ''
             : h.p
@@ -105,7 +103,7 @@ const Control = Html.component(blockWebhooksSpec).make({
                 blockChromeWeb.hoverFill,
               ),
             )
-            .on('click', Message.ClosedAdd())
+            .on('click', BlockWebhooksState.BlockWebhooksMessage.ClosedAdd())
             .children('Cancel'),
           h.button
             .attr('type', 'submit')
@@ -115,8 +113,8 @@ const Control = Html.component(blockWebhooksSpec).make({
       );
 
     const endpointRow = (e: Endpoint) => {
-      const t = totals(e);
-      const bad = failing(e);
+      const t = BlockWebhooksData.totals(e);
+      const bad = BlockWebhooksData.failing(e);
       const on = e.id === ep?.id;
       return h.li.key(e.id).children(
         h.button
@@ -132,7 +130,7 @@ const Control = Html.component(blockWebhooksSpec).make({
               on && s.endpointRowOn,
             ),
           )
-          .on('click', Message.SelectedEndpoint({ id: e.id }))
+          .on('click', BlockWebhooksState.BlockWebhooksMessage.SelectedEndpoint({ id: e.id }))
           .children(
             h.span
               .class(css(s.endpointInfo))
@@ -183,7 +181,7 @@ const Control = Html.component(blockWebhooksSpec).make({
                 model.adding && blockChromeWeb.disabled,
               ),
             )
-            .on('click', Message.OpenedAdd())
+            .on('click', BlockWebhooksState.BlockWebhooksMessage.OpenedAdd())
             .children(icon(h, { icon: Plus, size: 14 }), 'Add endpoint'),
         ),
         model.adding ? addForm : '',
@@ -191,7 +189,7 @@ const Control = Html.component(blockWebhooksSpec).make({
           .attr('aria-label', 'Endpoints')
           .class(css(s.endpointList, web.listReset))
           .children(model.endpoints.map(endpointRow)),
-        ep === undefined ? '' : renderEndpointDetail(h, model, ep),
+        ep === undefined ? '' : BlockWebhooksDetail.renderEndpointDetail(h, model, ep),
         h.p.attr('role', 'status').class(css(blockChromeWeb.srOnly)).children(model.notice),
       );
   },

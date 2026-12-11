@@ -1,6 +1,6 @@
 import { appendFileSync } from 'node:fs';
 
-import { bunTests, onlyPattern, quarantined } from '@tools/flaky';
+import * as Flaky from '@tools/flaky';
 import type { FlakyTest } from '@tools/flaky';
 
 /**
@@ -52,13 +52,15 @@ export function report(outcomes: ReadonlyArray<Outcome>): string {
 }
 
 const bunRun = (test: FlakyTest) =>
-  Bun.spawnSync(['bun', 'test', test.file, '--test-name-pattern', onlyPattern(test)], {
+  Bun.spawnSync(['bun', 'test', test.file, '--test-name-pattern', Flaky.onlyPattern(test)], {
     stdout: 'inherit',
     stderr: 'inherit',
   }).exitCode === 0;
 
 if (import.meta.main) {
-  const outcomes = bunTests(quarantined(process.cwd())).map((test) => retry(test, bunRun));
+  const outcomes = Flaky.bunTests(Flaky.quarantined(process.cwd())).map((test) =>
+    retry(test, bunRun),
+  );
   const text = report(outcomes);
   console.log(text);
   if (process.env['GITHUB_STEP_SUMMARY']) {

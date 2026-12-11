@@ -1,9 +1,9 @@
-import { spaceGroup } from '@repo/access/contract/access';
-import { command } from '@repo/sync/contract/command';
-import { defineContract } from '@repo/sync/contract/define';
-import { text } from '@repo/sync/contract/fields';
+import * as Access from '@repo/access/contract/access';
+import * as ContractCommand from '@repo/sync/contract/command';
+import * as Define from '@repo/sync/contract/define';
+import * as Fields from '@repo/sync/contract/fields';
 import { job } from '@repo/sync/contract/job';
-import { load, record } from '@repo/sync/contract/record';
+import * as ContractRecord from '@repo/sync/contract/record';
 import type { RowOf } from '@repo/sync/contract/record';
 import { route } from '@repo/sync/contract/route';
 
@@ -16,14 +16,14 @@ import { route } from '@repo/sync/contract/route';
 /** The longest title. The field below, the body of the import route and the screen all read it. */
 export const maxTitleLength = 200;
 /** The title of a note, declared once: the record and each input that carries a title use it. */
-const title = text({ max: maxTitleLength });
+const title = Fields.text({ max: maxTitleLength });
 
 /**
  * A note, as the server sends it and the object pool holds it. A note is in
  * the group of its space, so only members of the space get it. Dates are ISO
  * strings.
  */
-export const noteRecord = record('Note', {
+export const noteRecord = ContractRecord.record('Note', {
   fields: {
     id: 'string',
     spaceId: 'string',
@@ -31,7 +31,7 @@ export const noteRecord = record('Note', {
     createdAt: 'string',
     updatedAt: 'string',
   },
-  groups: [spaceGroup.by('spaceId')],
+  groups: [Access.spaceGroup.by('spaceId')],
 });
 export type Note = RowOf<typeof noteRecord>;
 
@@ -40,9 +40,9 @@ export type Note = RowOf<typeof noteRecord>;
  * writes it, and no command changes it. It is in the group of its space, so
  * it loads with the notes of the space. The ID is the space ID.
  */
-export const spaceNoteCountRecord = record('SpaceNoteCount', {
+export const spaceNoteCountRecord = ContractRecord.record('SpaceNoteCount', {
   fields: { id: 'string', spaceId: 'string', noteCount: 'number', updatedAt: 'string' },
-  groups: [spaceGroup.by('spaceId')],
+  groups: [Access.spaceGroup.by('spaceId')],
 });
 export type SpaceNoteCount = RowOf<typeof spaceNoteCountRecord>;
 
@@ -50,7 +50,7 @@ export type SpaceNoteCount = RowOf<typeof spaceNoteCountRecord>;
  * The load function of notes: a gate asks for the notes of one space. An
  * agent reads the same notes through its tool, when it may load the space.
  */
-export const notesOf = load('notes/of-space', noteRecord, spaceGroup, {
+export const notesOf = ContractRecord.load('notes/of-space', noteRecord, Access.spaceGroup, {
   tool: { says: 'List the notes of a space, by the ID of the space.', fields: ['title'] },
 });
 
@@ -59,7 +59,7 @@ export const notesOf = load('notes/of-space', noteRecord, spaceGroup, {
  * it later. The object pool gives the note its ID and the time, so a repeat
  * of the same run writes the same note.
  */
-export const createNote = command('notes/create', {
+export const createNote = ContractCommand.command('notes/create', {
   input: { id: 'new-id', spaceId: 'string', title, at: 'now' },
   waits: 'local',
   access: 'group',
@@ -73,7 +73,7 @@ export const createNote = command('notes/create', {
 });
 
 /** Renames a note. The new title shows at once, and the server confirms it later. */
-export const renameNote = command('notes/rename', {
+export const renameNote = ContractCommand.command('notes/rename', {
   input: { id: 'string', title, at: 'now' },
   waits: 'local',
   access: 'group',
@@ -87,7 +87,7 @@ export const renameNote = command('notes/rename', {
 });
 
 /** Deletes one note; deleting a missing note leaves local state unchanged. */
-export const deleteNote = command('notes/delete', {
+export const deleteNote = ContractCommand.command('notes/delete', {
   input: { id: 'string', at: 'now' },
   waits: 'local',
   access: 'group',
@@ -122,7 +122,7 @@ export const importNote = route('notes/import-note', {
   says: 'An outside system posts one note to import it, signed with the webhook secret.',
 });
 
-export const notesContract = defineContract('notes', {
+export const notesContract = Define.defineContract('notes', {
   records: [noteRecord, spaceNoteCountRecord],
   commands: [createNote, renameNote, deleteNote],
   loads: [notesOf],

@@ -1,4 +1,4 @@
-import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockStatusLabels, BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 
 /** One small chart: a value per period, as many as `periods`. Its color is its slot, in the order given. */
@@ -32,7 +32,7 @@ export type BlockSmallMultiplesLabels = BlockStatusLabels & {
 };
 
 export const smallMultiplesLabels: BlockSmallMultiplesLabels = {
-  ...blockStatusLabels,
+  ...BlockAnalytics.blockStatusLabels,
   sortBy: 'Sort by',
   latest: 'Latest',
   growth: 'Growth',

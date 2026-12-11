@@ -1,14 +1,14 @@
-import { choiceSpec, choiceState, ChoiceMessage } from '@repo/design-system/ui/choice-state';
+import * as ChoiceState from '@repo/design-system/ui/choice-state';
 import { Effect, Match, Schema } from 'effect';
 import { Component, Mount } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
-export const ChoiceControl = Html.component(choiceSpec).make({
-  ...choiceState,
+export const ChoiceControl = Html.component(ChoiceState.choiceSpec).make({
+  ...ChoiceState.choiceState,
   parts: (p, model) => ({
     values: p.props.value ?? model.values,
     button: p.part('button', (button, value: string, disabled: boolean) =>
-      disabled ? button : button.on('click', ChoiceMessage.Pick({ item: value })),
+      disabled ? button : button.on('click', ChoiceState.ChoiceMessage.Pick({ item: value })),
     ),
   }),
 });

@@ -5,8 +5,8 @@ import path from 'node:path';
 
 import type { Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { addPackage } from '@tools/generators/package/generator.ts';
-import { addRecord, parseGroup, recordGenerator } from '@tools/generators/record/generator.ts';
+import * as GeneratorTs from '@tools/generators/package/generator.ts';
+import * as RecordGeneratorTs from '@tools/generators/record/generator.ts';
 
 const root = path.resolve(import.meta.dir, '../../..');
 
@@ -19,7 +19,7 @@ async function ledger(): Promise<Tree> {
   for (const name of ['effect']) {
     tree.write(`node_modules/${name}/package.json`, JSON.stringify({ version: '1.0.0' }));
   }
-  addPackage(tree, {
+  GeneratorTs.addPackage(tree, {
     name: 'ledger',
     sections: 'contract,repo,runtime',
     record: 'entry',
@@ -57,11 +57,14 @@ async function lint(tree: Tree): Promise<string[]> {
 }
 
 test('--group names org, user or a kind and its field, and nothing else', () => {
-  expect(parseGroup('org')).toEqual({ kind: 'org', field: null });
-  expect(parseGroup('user')).toEqual({ kind: 'user', field: 'userId' });
-  expect(parseGroup('space:spaceId')).toEqual({ kind: 'space', field: 'spaceId' });
+  expect(RecordGeneratorTs.parseGroup('org')).toEqual({ kind: 'org', field: null });
+  expect(RecordGeneratorTs.parseGroup('user')).toEqual({ kind: 'user', field: 'userId' });
+  expect(RecordGeneratorTs.parseGroup('space:spaceId')).toEqual({
+    kind: 'space',
+    field: 'spaceId',
+  });
   for (const wrong of ['', 'space', 'org:organizationId', 'Space:id', 'space:space_id']) {
-    expect(() => parseGroup(wrong)).toThrow('is not a group.');
+    expect(() => RecordGeneratorTs.parseGroup(wrong)).toThrow('is not a group.');
   }
 });
 
@@ -74,7 +77,11 @@ test('the CLI requires --group, so a record never syncs to the organization by d
 
 test('a kind group adds its record to the contract, its field, and its table and row mapping', async () => {
   const tree = await ledger();
-  recordGenerator(tree, { package: 'ledger', name: 'account', group: 'space:spaceId' });
+  RecordGeneratorTs.recordGenerator(tree, {
+    package: 'ledger',
+    name: 'account',
+    group: 'space:spaceId',
+  });
   const contract = tree.read('packages/ledger/contract/ledger.ts', 'utf-8') ?? '';
   expect(contract).toContain("import { record } from '@repo/sync/contract/record';");
   expect(contract).toContain("import type { RowOf } from '@repo/sync/contract/record';");
@@ -105,8 +112,8 @@ test('a kind group adds its record to the contract, its field, and its table and
 
 test('user and org records use the built-in helpers, and one import line per module', async () => {
   const tree = await ledger();
-  recordGenerator(tree, { package: 'ledger', name: 'draft', group: 'user' });
-  recordGenerator(tree, { package: 'ledger', name: 'notice', group: 'org' });
+  RecordGeneratorTs.recordGenerator(tree, { package: 'ledger', name: 'draft', group: 'user' });
+  RecordGeneratorTs.recordGenerator(tree, { package: 'ledger', name: 'notice', group: 'org' });
   const contract = tree.read('packages/ledger/contract/ledger.ts', 'utf-8') ?? '';
   expect(contract).toContain("groups: [userGroup.by('userId')],");
   expect(contract).toContain('groups: [organizationGroup.ofScope],');
@@ -121,11 +128,11 @@ test('user and org records use the built-in helpers, and one import line per mod
 
 test('a record needs the contract, and a record that the contract declares fails', async () => {
   const tree = await ledger();
-  addPackage(tree, { name: 'drafts', sections: 'types' });
-  expect(() => addRecord(tree, { package: 'drafts', name: 'draft', group: 'org' })).toThrow(
-    'packages/drafts/contract/drafts.ts does not exist.',
-  );
-  expect(() => addRecord(tree, { package: 'ledger', name: 'entry', group: 'org' })).toThrow(
-    'already declares `entryRecord`',
-  );
+  GeneratorTs.addPackage(tree, { name: 'drafts', sections: 'types' });
+  expect(() =>
+    RecordGeneratorTs.addRecord(tree, { package: 'drafts', name: 'draft', group: 'org' }),
+  ).toThrow('packages/drafts/contract/drafts.ts does not exist.');
+  expect(() =>
+    RecordGeneratorTs.addRecord(tree, { package: 'ledger', name: 'entry', group: 'org' }),
+  ).toThrow('already declares `entryRecord`');
 });

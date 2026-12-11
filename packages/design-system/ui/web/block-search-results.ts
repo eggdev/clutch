@@ -1,17 +1,5 @@
 import type { BlockSearchResultsOptions } from '@repo/design-system/ui/block-search-results-options';
-import {
-  BlockSearchResultsMessage as Message,
-  SEARCH_ITEMS,
-  SEARCH_KINDS,
-  SEARCH_SORTS,
-  SEARCH_SUGGESTIONS,
-  SEARCH_TEAMS,
-  blockSearchResultsSpec,
-  blockSearchResultsState,
-  runSearch,
-  searchAge,
-  searchPass,
-} from '@repo/design-system/ui/block-search-results-state';
+import * as BlockSearchResultsState from '@repo/design-system/ui/block-search-results-state';
 import type {
   SearchFilters,
   SearchItem,
@@ -20,17 +8,11 @@ import type {
 } from '@repo/design-system/ui/block-search-results-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
-import { checkbox } from '@repo/design-system/ui/web/checkbox';
+import * as WebCheckbox from '@repo/design-system/ui/web/checkbox';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  SlashFocus,
-  renderHighlight,
-  renderWebSearchPreview,
-  renderWebSuggestions,
-  searchKindIcon,
-} from '@repo/design-system/ui/web/internal/block-search-results-parts';
+import * as BlockSearchResultsParts from '@repo/design-system/ui/web/internal/block-search-results-parts';
 import { blockSearchResultsWeb as web } from '@repo/design-system/ui/web/internal/block-search-results.stylex';
 import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import { toggleGroup } from '@repo/design-system/ui/web/toggle-group';
@@ -43,8 +25,8 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 
 const optionId = (id: string) => `search-result-${id}`;
 
-const Control = Html.component(blockSearchResultsSpec).make({
-  ...blockSearchResultsState,
+const Control = Html.component(BlockSearchResultsState.blockSearchResultsSpec).make({
+  ...BlockSearchResultsState.blockSearchResultsState,
   view: (h, model) => {
     const filters: SearchFilters = {
       query: model.query,
@@ -52,12 +34,16 @@ const Control = Html.component(blockSearchResultsSpec).make({
       teams: model.teams,
       sort: model.sort,
     };
-    const results = runSearch(filters);
+    const results = BlockSearchResultsState.runSearch(filters);
     const active = results.find((r) => r.id === model.selected) ?? results[0];
     const typeCount = (k: SearchKind) =>
-      SEARCH_ITEMS.filter(searchPass(filters, 'types')).filter((i) => i.kind === k).length;
+      BlockSearchResultsState.SEARCH_ITEMS.filter(
+        BlockSearchResultsState.searchPass(filters, 'types'),
+      ).filter((i) => i.kind === k).length;
     const teamCount = (t: SearchTeam) =>
-      SEARCH_ITEMS.filter(searchPass(filters, 'teams')).filter((i) => i.team === t).length;
+      BlockSearchResultsState.SEARCH_ITEMS.filter(
+        BlockSearchResultsState.searchPass(filters, 'teams'),
+      ).filter((i) => i.team === t).length;
     const suggesting = model.focused && model.query === '';
 
     const move = (key: string): string | undefined => {
@@ -88,14 +74,14 @@ const Control = Html.component(blockSearchResultsSpec).make({
       label: string,
       count: number,
       checked: boolean,
-      onChange: (on: boolean) => typeof Message.Type,
+      onChange: (on: boolean) => typeof BlockSearchResultsState.BlockSearchResultsMessage.Type,
     ) =>
       h.div.key(id).children(
         h.label
           .attr('for', id)
           .class(css(web.facetLabel, count === 0 && !checked && web.facetMuted))
           .children(
-            checkbox(h, { key: id, id, checked, onCheckedChange: onChange }),
+            WebCheckbox.checkbox(h, { key: id, id, checked, onCheckedChange: onChange }),
             h.span.class(css(web.facetName, blockChromeWeb.truncate)).children(label),
             h.span
               .class(css(web.mutedXs, blockChromeWeb.tabular))
@@ -114,25 +100,26 @@ const Control = Html.component(blockSearchResultsSpec).make({
       .children(
         h.fieldset.class(css(web.fieldset)).children(
           h.legend.class(css(web.legend)).children('Type'),
-          SEARCH_KINDS.map((k) =>
+          BlockSearchResultsState.SEARCH_KINDS.map((k) =>
             facet(
               `search-type-${k.id}`,
               k.label,
               typeCount(k.id),
               model.types.includes(k.id),
-              (on) => Message.ToggledType({ id: k.id, on }),
+              (on) =>
+                BlockSearchResultsState.BlockSearchResultsMessage.ToggledType({ id: k.id, on }),
             ),
           ),
         ),
         h.fieldset.class(css(web.fieldset)).children(
           h.legend.class(css(web.legend)).children('Team'),
-          SEARCH_TEAMS.map((t) =>
+          BlockSearchResultsState.SEARCH_TEAMS.map((t) =>
             facet(
               `search-team-${t.replace(' ', '-').toLowerCase()}`,
               t,
               teamCount(t),
               model.teams.includes(t),
-              (on) => Message.ToggledTeam({ id: t, on }),
+              (on) => BlockSearchResultsState.BlockSearchResultsMessage.ToggledTeam({ id: t, on }),
             ),
           ),
         ),
@@ -146,21 +133,39 @@ const Control = Html.component(blockSearchResultsSpec).make({
         .attr('role', 'option')
         .attr('aria-selected', on ? 'true' : 'false')
         .class(css(web.resultRow, on && web.resultRowOn))
-        .on('click', Message.Selected({ id: item.id }))
+        .on('click', BlockSearchResultsState.BlockSearchResultsMessage.Selected({ id: item.id }))
         .children(
-          h.span.class(css(web.resultIcon)).children(searchKindIcon(h, item.kind)),
+          h.span
+            .class(css(web.resultIcon))
+            .children(BlockSearchResultsParts.searchKindIcon(h, item.kind)),
           h.span
             .class(css(web.resultCopy))
             .children(
               h.span
                 .class(css(web.resultTitle, blockChromeWeb.truncate))
-                .children(renderHighlight(h, item.title, model.query, `t-${item.id}`)),
+                .children(
+                  BlockSearchResultsParts.renderHighlight(
+                    h,
+                    item.title,
+                    model.query,
+                    `t-${item.id}`,
+                  ),
+                ),
               h.span
                 .class(css(web.resultBlurb))
-                .children(renderHighlight(h, item.blurb, model.query, `b-${item.id}`)),
+                .children(
+                  BlockSearchResultsParts.renderHighlight(
+                    h,
+                    item.blurb,
+                    model.query,
+                    `b-${item.id}`,
+                  ),
+                ),
               h.span
                 .class(css(web.resultMeta, blockChromeWeb.truncate))
-                .children(`${item.path}. ${item.who}, ${searchAge(item.days)}`),
+                .children(
+                  `${item.path}. ${item.who}, ${BlockSearchResultsState.searchAge(item.days)}`,
+                ),
             ),
         );
     };
@@ -181,14 +186,16 @@ const Control = Html.component(blockSearchResultsSpec).make({
           type: 'single',
           value: model.sort,
           onValueChange: (v) =>
-            v === '' || globalThis.Array.isArray(v) ? undefined : Message.SetSort({ value: v }),
+            v === '' || globalThis.Array.isArray(v)
+              ? undefined
+              : BlockSearchResultsState.BlockSearchResultsMessage.SetSort({ value: v }),
           className: css(web.sortGroup),
           attrs: { 'aria-label': 'Sort results' },
           view: (g) =>
             g
               .root()
               .children(
-                SEARCH_SORTS.map((s) =>
+                BlockSearchResultsState.SEARCH_SORTS.map((s) =>
                   g.item(s.value, { className: css(web.sortItem) }).children(s.label),
                 ),
               ),
@@ -216,7 +223,9 @@ const Control = Html.component(blockSearchResultsSpec).make({
                   'keydown',
                   ({ key }: { readonly key: string }) => {
                     const to = move(key);
-                    return to === undefined ? undefined : Message.MovedSelection({ to });
+                    return to === undefined
+                      ? undefined
+                      : BlockSearchResultsState.BlockSearchResultsMessage.MovedSelection({ to });
                   },
                   { preventDefault: false },
                 )
@@ -227,7 +236,7 @@ const Control = Html.component(blockSearchResultsSpec).make({
     return h.section
       .class(css(blockChrome.card, web.cardContainer), h.props.className)
       .attr('aria-label', 'Search Fernhill')
-      .onMount(SlashFocus({}))
+      .onMount(BlockSearchResultsParts.SlashFocus({}))
       .children(
         h.div.class(css(web.topBar)).children(
           h.h2.class(css(blockChrome.title)).children('Search Fernhill'),
@@ -250,28 +259,38 @@ const Control = Html.component(blockSearchResultsSpec).make({
                 .attr('spellcheck', 'false')
                 .attr('placeholder', 'Search documents, people and files')
                 .value(model.query)
-                .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value }))
-                .on('focus', Message.Focused())
-                .on('blur', Message.Blurred())
+                .on('input', ({ value }: { readonly value: string }) =>
+                  BlockSearchResultsState.BlockSearchResultsMessage.Typed({ value }),
+                )
+                .on('focus', BlockSearchResultsState.BlockSearchResultsMessage.Focused())
+                .on('blur', BlockSearchResultsState.BlockSearchResultsMessage.Blurred())
                 .on('keydown', ({ key }: { readonly key: string }) => {
-                  let msg: typeof Message.Type | undefined;
+                  let msg:
+                    | typeof BlockSearchResultsState.BlockSearchResultsMessage.Type
+                    | undefined;
                   if (suggesting) {
                     if (key === 'ArrowDown') {
-                      msg = Message.MovedSuggestion({ delta: 1 });
+                      msg = BlockSearchResultsState.BlockSearchResultsMessage.MovedSuggestion({
+                        delta: 1,
+                      });
                     } else if (key === 'ArrowUp') {
-                      msg = Message.MovedSuggestion({ delta: -1 });
+                      msg = BlockSearchResultsState.BlockSearchResultsMessage.MovedSuggestion({
+                        delta: -1,
+                      });
                     } else if (key === 'Enter' && model.suggest >= 0) {
-                      const picked = SEARCH_SUGGESTIONS[model.suggest];
+                      const picked = BlockSearchResultsState.SEARCH_SUGGESTIONS[model.suggest];
                       if (picked !== undefined) {
-                        msg = Message.PickedSuggestion({ text: picked.text });
+                        msg = BlockSearchResultsState.BlockSearchResultsMessage.PickedSuggestion({
+                          text: picked.text,
+                        });
                       }
                     }
                   } else if (key === 'Escape' && model.query !== '') {
-                    msg = Message.Cleared();
+                    msg = BlockSearchResultsState.BlockSearchResultsMessage.Cleared();
                   }
                   return msg;
                 }),
-              suggesting ? renderWebSuggestions(h, model.suggest) : '',
+              suggesting ? BlockSearchResultsParts.renderWebSuggestions(h, model.suggest) : '',
             ),
             h.span.class(css(web.slashSlot)).children(
               model.query === ''
@@ -280,7 +299,11 @@ const Control = Html.component(blockSearchResultsSpec).make({
                     .attr('aria-hidden', 'true')
                     .class(css(web.slashKbd))
                     .children('/')
-                : button(h, { variant: 'ghost', size: 'icon-sm', onPress: Message.Cleared() })
+                : button(h, {
+                    variant: 'ghost',
+                    size: 'icon-sm',
+                    onPress: BlockSearchResultsState.BlockSearchResultsMessage.Cleared(),
+                  })
                     .key('clear')
                     .attr('aria-label', 'Clear search')
                     .children(icon(h, { icon: X, size: 16 })),
@@ -289,7 +312,11 @@ const Control = Html.component(blockSearchResultsSpec).make({
         ),
         h.div
           .class(css(web.mainGrid))
-          .children(sidebar, list, renderWebSearchPreview(h, active, model.query, model.opened)),
+          .children(
+            sidebar,
+            list,
+            BlockSearchResultsParts.renderWebSearchPreview(h, active, model.query, model.opened),
+          ),
       );
   },
 });

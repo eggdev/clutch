@@ -1,8 +1,4 @@
-import {
-  REQUESTS,
-  requestCountText,
-  requestOrder,
-} from '@repo/design-system/ui/block-selection-toolbar-data';
+import * as BlockSelectionToolbarData from '@repo/design-system/ui/block-selection-toolbar-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -37,7 +33,7 @@ const Message = BlockSelectionToolbarMessage;
 
 const state = {
   init: definition.init(() => ({
-    present: REQUESTS.map((r) => r.id),
+    present: BlockSelectionToolbarData.REQUESTS.map((r) => r.id),
     selected: ['r1', 'r3'],
     notice: null,
   })),
@@ -75,7 +71,9 @@ const state = {
         ? $.model
         : $.evolve({
             present: [...$.model.present, ...$.model.notice.ids].toSorted(
-              (a, b) => requestOrder(a) - requestOrder(b),
+              (a, b) =>
+                BlockSelectionToolbarData.requestOrder(a) -
+                BlockSelectionToolbarData.requestOrder(b),
             ),
             notice: null,
           }),
@@ -96,18 +94,18 @@ const blockSelectionToolbarStateRaw = {
 };
 
 export function blockSelectionToolbarView(model: Model) {
-  const rows = REQUESTS.filter((r) => model.present.includes(r.id));
+  const rows = BlockSelectionToolbarData.REQUESTS.filter((r) => model.present.includes(r.id));
   const count = model.selected.length;
   const all = rows.length > 0 && count === rows.length;
   const { notice } = model;
   let noticeText = '';
   if (notice !== null) {
     if (notice.kind === 'offered') {
-      noticeText = `Slot offers sent to ${requestCountText(notice.ids.length)}.`;
+      noticeText = `Slot offers sent to ${BlockSelectionToolbarData.requestCountText(notice.ids.length)}.`;
     } else if (notice.kind === 'archived') {
-      noticeText = `${requestCountText(notice.ids.length)} archived`;
+      noticeText = `${BlockSelectionToolbarData.requestCountText(notice.ids.length)} archived`;
     } else {
-      noticeText = `${requestCountText(notice.ids.length)} deleted`;
+      noticeText = `${BlockSelectionToolbarData.requestCountText(notice.ids.length)} deleted`;
     }
   }
   return { rows, count, all, notice, noticeText };

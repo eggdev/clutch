@@ -1,11 +1,11 @@
 import { Modal, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { formatLongDate } from '@repo/design-system/ui/date-picker-state';
+import * as DatePickerState from '@repo/design-system/ui/date-picker-state';
 import { calendar } from '@repo/design-system/ui/native/calendar';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import { datePicker } from '@repo/design-system/ui/native/styles/date-picker';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { Calendar as CalendarIcon } from 'lucide';
@@ -23,7 +23,7 @@ const events = UiSchema.TaggedEnum({ Changed: { date: Schema.UndefinedOr(DateSch
 
 export const DatePickerControl = Native.component({
   name: 'DesignSystemDatePicker',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   props: Schema.Struct({
     id: Schema.String,
     today: DateSchema,
@@ -50,7 +50,8 @@ export const DatePickerControl = Native.component({
     const b = button(theme);
     const shown = h.props.value;
     const variant = b.secondary;
-    const label = shown === undefined ? placeholder : formatLongDate(shown, h.props.locale);
+    const label =
+      shown === undefined ? placeholder : DatePickerState.formatLongDate(shown, h.props.locale);
     const trigger = disabled ? h.view : Pressable(h, { onPress: message.SetOpen({ open: true }) });
     return h.view.children(
       trigger

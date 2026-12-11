@@ -1,14 +1,14 @@
-import { hueColors } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import { Schema } from 'effect';
 
 export type KbTone = 'blue' | 'green' | 'orange' | 'violet' | 'pink';
 
 export const KB_TONE_COLORS: Readonly<globalThis.Record<KbTone, string>> = {
-  blue: hueColors.sky.fill,
-  green: hueColors.emerald.fill,
-  orange: hueColors.orange.fill,
-  violet: hueColors.violet.fill,
-  pink: hueColors.pink.fill,
+  blue: BlockColors.hueColors.sky.fill,
+  green: BlockColors.hueColors.emerald.fill,
+  orange: BlockColors.hueColors.orange.fill,
+  violet: BlockColors.hueColors.violet.fill,
+  pink: BlockColors.hueColors.pink.fill,
 };
 
 export const KB_TONES: ReadonlyArray<KbTone> = ['blue', 'green', 'orange', 'violet', 'pink'];
@@ -110,10 +110,10 @@ export const KB_STEP = 5;
 export const KB_BEAT_MS = 420;
 
 export const KB_STAGE_COLORS: ReadonlyArray<string> = [
-  hueColors.sky.fill,
-  hueColors.emerald.fill,
-  hueColors.orange.fill,
-  hueColors.violet.fill,
+  BlockColors.hueColors.sky.fill,
+  BlockColors.hueColors.emerald.fill,
+  BlockColors.hueColors.orange.fill,
+  BlockColors.hueColors.violet.fill,
 ];
 const KB_STAGE_NAMES = ['Reading', 'Splitting', 'Embedding', 'Storing'] as const;
 

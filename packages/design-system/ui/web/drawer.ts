@@ -1,11 +1,5 @@
 import type { DrawerOptions, OverlayParts } from '@repo/design-system/ui/disclosure-options';
-import {
-  drawerBehavior,
-  drawerBindings,
-  DrawerMessage,
-  drawerPresentation,
-  drawerSpec,
-} from '@repo/design-system/ui/drawer-state';
+import * as DrawerState from '@repo/design-system/ui/drawer-state';
 import type { SurfacePartOptions } from '@repo/design-system/ui/options';
 import { drawer as drawerStyles } from '@repo/design-system/ui/styles/drawer';
 import { overlay } from '@repo/design-system/ui/styles/overlay';
@@ -23,10 +17,10 @@ type Parts<M, R> = OverlayParts<El<M, 'div'>, El<M, 'button'>, El<M, 'h2'>, El<M
     options: DrawerOptions<M, Parts<M, R>, View.Content<M, R>>,
   ) => View.Content<M, R>;
 };
-const Control = Html.component(drawerSpec).make({
-  ...drawerBehavior,
+const Control = Html.component(DrawerState.drawerSpec).make({
+  ...DrawerState.drawerBehavior,
   parts: (p, model) => {
-    const scene = drawerPresentation(p.props, model);
+    const scene = DrawerState.drawerPresentation(p.props, model);
     const host = p.part('div', (b, args: Parameters<typeof drawerInteraction>[0]) =>
       b.onMount(drawerInteraction(args)),
     );
@@ -38,8 +32,8 @@ const Control = Html.component(drawerSpec).make({
         forceRenderBackdrop: true,
       },
       onEmit: {
-        RequestedOpen: () => DrawerMessage.Open({ open: true }),
-        RequestedClose: () => DrawerMessage.Open({ open: false }),
+        RequestedOpen: () => DrawerState.DrawerMessage.Open({ open: true }),
+        RequestedClose: () => DrawerState.DrawerMessage.Open({ open: false }),
         Settled: constUndefined,
       },
       parts: (kit) => ({ kit, host, scene }),
@@ -54,7 +48,7 @@ function renderDrawer<M, R = never>(
   const uid = h.id('drawer', options.key ?? '');
   const side = options.direction ?? 'bottom';
   return Control(h, {
-    ...drawerBindings(options, uid),
+    ...DrawerState.drawerBindings(options, uid),
     view: ({ kit, host, scene }) =>
       options.view({
         open: kit.open,

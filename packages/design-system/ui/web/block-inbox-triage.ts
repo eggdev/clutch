@@ -1,13 +1,8 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import { INBOX_FOLDERS, initialsOf, stampOf } from '@repo/design-system/ui/block-inbox-triage-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockInboxTriageData from '@repo/design-system/ui/block-inbox-triage-data';
 import type { InboxThread } from '@repo/design-system/ui/block-inbox-triage-data';
 import type { BlockInboxTriageOptions } from '@repo/design-system/ui/block-inbox-triage-options';
-import {
-  BlockInboxTriageMessage as Message,
-  blockInboxTriageSpec,
-  blockInboxTriageState,
-  blockInboxTriageView,
-} from '@repo/design-system/ui/block-inbox-triage-state';
+import * as BlockInboxTriageState from '@repo/design-system/ui/block-inbox-triage-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
@@ -30,16 +25,17 @@ const HINTS = [
   ['Z', 'undo'],
 ] as const;
 
-const Control = Html.component(blockInboxTriageSpec).make({
-  ...blockInboxTriageState,
+const Control = Html.component(BlockInboxTriageState.blockInboxTriageSpec).make({
+  ...BlockInboxTriageState.blockInboxTriageState,
   view: (h, model) => {
-    const { list, active, unread, count, emptyTitle, emptyText } = blockInboxTriageView(model);
+    const { list, active, unread, count, emptyTitle, emptyText } =
+      BlockInboxTriageState.blockInboxTriageView(model);
 
     const row = (t: InboxThread) => {
       const on = t.id === active?.id;
       const open = model.open === t.id;
       const detailId = `inbox-triage-detail-${t.id}`;
-      const tone = hueColors[t.hue];
+      const tone = BlockColors.hueColors[t.hue];
       return h.li.key(t.id).children(
         h.button
           .attr('type', 'button')
@@ -48,7 +44,7 @@ const Control = Html.component(blockInboxTriageSpec).make({
           .attr('aria-expanded', open ? 'true' : 'false')
           .attr('aria-controls', detailId)
           .class(css(web.rowBtn, (on || open) && web.rowBtnActive, blockChromeWeb.hoverFill))
-          .on('click', Message.Toggled({ id: t.id }))
+          .on('click', BlockInboxTriageState.BlockInboxTriageMessage.Toggled({ id: t.id }))
           .children(
             h.span
               .attr('aria-hidden', 'true')
@@ -56,8 +52,8 @@ const Control = Html.component(blockInboxTriageSpec).make({
             h.span
               .attr('aria-hidden', 'true')
               .class(css(web.avatar))
-              .style({ backgroundColor: withAlpha(tone.fill, 0.2), color: tone.ink })
-              .children(initialsOf(t.who)),
+              .style({ backgroundColor: BlockColors.withAlpha(tone.fill, 0.2), color: tone.ink })
+              .children(BlockInboxTriageData.initialsOf(t.who)),
             h.span
               .class(css(web.rowContent))
               .children(
@@ -74,7 +70,9 @@ const Control = Html.component(blockInboxTriageSpec).make({
                     h.span.class(css(web.rowPreview)).children(t.body),
                   ),
               ),
-            h.span.class(css(web.rowStamp, blockChromeWeb.tabular)).children(stampOf(t.day, t.at)),
+            h.span
+              .class(css(web.rowStamp, blockChromeWeb.tabular))
+              .children(BlockInboxTriageData.stampOf(t.day, t.at)),
           ),
         open
           ? h.div
@@ -89,14 +87,16 @@ const Control = Html.component(blockInboxTriageSpec).make({
                     : button(h, {
                         variant: 'outline',
                         size: 'sm',
-                        onPress: Message.Archive({ id: t.id }),
+                        onPress: BlockInboxTriageState.BlockInboxTriageMessage.Archive({
+                          id: t.id,
+                        }),
                       }).children(icon(h, { icon: Archive, size: 16 }), 'Archive'),
                   model.folder === 'snoozed'
                     ? ''
                     : button(h, {
                         variant: 'outline',
                         size: 'sm',
-                        onPress: Message.Snooze({ id: t.id }),
+                        onPress: BlockInboxTriageState.BlockInboxTriageMessage.Snooze({ id: t.id }),
                       }).children(icon(h, { icon: Clock, size: 16 }), 'Snooze until Monday'),
                 ),
               )
@@ -133,7 +133,8 @@ const Control = Html.component(blockInboxTriageSpec).make({
                 key: 'inbox-triage-unread',
                 id: 'inbox-triage-unread',
                 checked: model.unreadOnly,
-                onCheckedChange: (on) => Message.UnreadOnly({ on }),
+                onCheckedChange: (on) =>
+                  BlockInboxTriageState.BlockInboxTriageMessage.UnreadOnly({ on }),
               }),
             ),
         ),
@@ -142,7 +143,7 @@ const Control = Html.component(blockInboxTriageSpec).make({
           .attr('aria-label', 'Folders')
           .class(css(web.tabsRow))
           .children(
-            INBOX_FOLDERS.map((f) => {
+            BlockInboxTriageData.INBOX_FOLDERS.map((f) => {
               const selected = model.folder === f.id;
               return h.button
                 .key(f.id)
@@ -150,7 +151,10 @@ const Control = Html.component(blockInboxTriageSpec).make({
                 .attr('role', 'tab')
                 .attr('aria-selected', selected ? 'true' : 'false')
                 .class(css(web.tabBtn, selected && web.tabBtnActive, blockChromeWeb.hoverInk))
-                .on('click', Message.Folder({ id: f.id, delta: 0 }))
+                .on(
+                  'click',
+                  BlockInboxTriageState.BlockInboxTriageMessage.Folder({ id: f.id, delta: 0 }),
+                )
                 .children(
                   f.label,
                   h.span
@@ -191,7 +195,9 @@ const Control = Html.component(blockInboxTriageSpec).make({
                   ? ''
                   : button(h, {
                       size: 'sm',
-                      onPress: Message.Undo({ id: model.toastMove }),
+                      onPress: BlockInboxTriageState.BlockInboxTriageMessage.Undo({
+                        id: model.toastMove,
+                      }),
                       label: 'Undo',
                     }),
               ),

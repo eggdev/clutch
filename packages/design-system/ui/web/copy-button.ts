@@ -1,11 +1,5 @@
 import type { CopyButtonOptions } from '@repo/design-system/ui/clipboard-options';
-import {
-  ClipboardWriter,
-  writeClipboard,
-  CopyMessage,
-  CopyModel,
-  copySubscriptions,
-} from '@repo/design-system/ui/copy-state';
+import * as CopyState from '@repo/design-system/ui/copy-state';
 import { copy } from '@repo/design-system/ui/styles/copy.stylex';
 import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import { copyPlain } from '@repo/design-system/ui/web/internal/copy-plain.stylex';
@@ -33,12 +27,12 @@ const Control = Html.component({
     label: Schema.String,
     copiedLabel: Schema.String,
     variant: Schema.Literals(['bordered', 'inline', 'plain']),
-    writeText: ClipboardWriter,
+    writeText: CopyState.ClipboardWriter,
     className: Schema.optional(Schema.String),
     attrs: Schema.Record(Schema.String, Schema.String),
   }),
-  model: CopyModel,
-  message: CopyMessage,
+  model: CopyState.CopyModel,
+  message: CopyState.CopyMessage,
   events: CopyEvents,
 }).make({
   init: () => ({ copied: false, generation: 0 }),
@@ -47,21 +41,21 @@ const Control = Html.component({
       $.props.disabled
         ? $.model
         : $.emit(CopyEvents.Clicked()).run(
-            writeClipboard.make({ value: $.props.value, writeText: $.props.writeText }),
+            CopyState.writeClipboard.make({ value: $.props.value, writeText: $.props.writeText }),
           ),
     Copied: ($) => $.evolve({ copied: true, generation: $.model.generation + 1 }),
     Failed: ($) => $.model,
     Reset: ($, { generation }) =>
       generation === $.model.generation ? $.evolve({ copied: false }) : $.model,
   },
-  subscriptions: ({ model, props }) => copySubscriptions(model, props.timeout),
+  subscriptions: ({ model, props }) => CopyState.copySubscriptions(model, props.timeout),
   view: (h, model) => {
     let button = h.button
       .disabled(h.props.disabled)
       .attr('type', 'button')
       .attr('aria-label', model.copied ? h.props.copiedLabel : h.props.label)
       .class(stylex.props(variantStyles[h.props.variant]).className, h.props.className)
-      .on('click', CopyMessage.Pressed());
+      .on('click', CopyState.CopyMessage.Pressed());
     for (const [name, value] of Object.entries(h.props.attrs)) {
       button = button.attr(name, value);
     }

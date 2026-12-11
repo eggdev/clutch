@@ -1,8 +1,4 @@
-import {
-  activityMinutes,
-  browserVisitors,
-  monthlyVisitors,
-} from '@repo/design-system/fixtures/charts';
+import * as Charts from '@repo/design-system/fixtures/charts';
 import { dailyTraffic } from '@repo/design-system/fixtures/daily-traffic';
 import type { BarChartOptions, ChartSeries } from '@repo/design-system/ui/cartesian-chart-options';
 import { Schema } from 'effect';
@@ -47,7 +43,7 @@ const longDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone:
 
 const months = {
   description: 'January - June 2024',
-  data: monthlyVisitors,
+  data: Charts.monthlyVisitors,
   xKey: 'month',
   formatTick: short,
   footer: {
@@ -59,7 +55,7 @@ const months = {
 } satisfies Partial<BarExample>;
 const browsers = {
   ...months,
-  data: browserVisitors,
+  data: Charts.browserVisitors,
   xKey: 'browser',
   formatTick: (browser: string) => browser,
   series: [visitors],
@@ -160,7 +156,7 @@ export const barStateExamples = (model: typeof barStatesSpec.model.Type) => [
 ];
 
 const activities = {
-  data: activityMinutes,
+  data: Charts.activityMinutes,
   xKey: 'date',
   series: [
     { key: 'running', label: 'Running', token: 'data-1' },

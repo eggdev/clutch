@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { select } from '@repo/design-system/ui/native/select';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -31,7 +31,7 @@ const sizes = [
 const Message = UiSchema.TaggedEnum({ ChangedSize: { value: Schema.String } });
 const Demo = Native.component({
   name: 'SelectGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ size: Schema.String }),
   message: Message,
 }).make({

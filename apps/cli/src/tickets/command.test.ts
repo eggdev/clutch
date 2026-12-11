@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
 import path from 'node:path';
 
-import { gitOrThrow } from '@/git';
+import * as Git from '@/git';
 import { defined } from '@/testing/defined';
-import { gitRepo } from '@/testing/git-repo';
-import { storeFile } from '@/tickets/store';
+import * as GitRepo from '@/testing/git-repo';
+import * as Store from '@/tickets/store';
 
 /**
  * The tests that start the CLI in several processes. On a loaded 4-core
@@ -48,9 +48,9 @@ const tickets = (cwd: string, ...args: string[]) => clutch(cwd, 'tickets', ...ar
 test(
   'a ticket added in one worktree shows in another worktree of the project, with no commit',
   async () => {
-    await using repo = await gitRepo({ 'clutch.yaml': config('SH') });
+    await using repo = await GitRepo.gitRepo({ 'clutch.yaml': config('SH') });
     const other = path.join(repo.parent, 'other');
-    await gitOrThrow(repo.root, 'worktree', 'add', '--quiet', '-b', 'other', other);
+    await Git.gitOrThrow(repo.root, 'worktree', 'add', '--quiet', '-b', 'other', other);
 
     const added = await tickets(repo.root, 'add', 'Fix the login', '--description', 'It breaks.');
     expect(added).toMatchObject({
@@ -63,14 +63,16 @@ test(
       json: { ticket: { title: 'Fix the login' } },
     });
     expect(shown.json.ticket.phases).toMatchObject([{ phase: 'triage', status: 'ready' }]);
-    expect(await storeFile(other)).toBe(path.join(repo.root, '.git', 'clutch', 'tickets.sqlite'));
-    expect(await gitOrThrow(repo.root, 'status', '--porcelain')).toBe('');
+    expect(await Store.storeFile(other)).toBe(
+      path.join(repo.root, '.git', 'clutch', 'tickets.sqlite'),
+    );
+    expect(await Git.gitOrThrow(repo.root, 'status', '--porcelain')).toBe('');
   },
   spawnBudget,
 );
 
 test('when 20 processes claim one phase at once, 1 exits 0 and 19 exit 1', async () => {
-  await using repo = await gitRepo({ 'clutch.yaml': config('SH') });
+  await using repo = await GitRepo.gitRepo({ 'clutch.yaml': config('SH') });
   await tickets(repo.root, 'add', 'Race', '--description', 'One claim wins.');
   const claims = await Promise.all(
     globalThis.Array.from({ length: 20 }, (_, index) =>
@@ -94,7 +96,7 @@ test('when 20 processes claim one phase at once, 1 exits 0 and 19 exit 1', async
 test(
   'route exits 1 and names each missing requirement, then exits 0 once they are set',
   async () => {
-    await using repo = await gitRepo({ 'clutch.yaml': config('SH') });
+    await using repo = await GitRepo.gitRepo({ 'clutch.yaml': config('SH') });
     await tickets(repo.root, 'add', 'Fix', '--description', 'x', '--hold');
     const route = ['route', 'SH-1000', '--phases', 'build,review,deploy', '--reason', 'Clear bug.'];
     const refused = await tickets(repo.root, ...route);
@@ -152,10 +154,10 @@ test(
 test(
   'two projects have two store files, and neither reads the tickets of the other',
   async () => {
-    await using shop = await gitRepo({ 'clutch.yaml': config('SH') });
-    await using blog = await gitRepo({ 'clutch.yaml': config('BL') });
+    await using shop = await GitRepo.gitRepo({ 'clutch.yaml': config('SH') });
+    await using blog = await GitRepo.gitRepo({ 'clutch.yaml': config('BL') });
     await tickets(shop.root, 'add', 'Shop work', '--description', 'x');
-    expect(await storeFile(shop.root)).not.toBe(await storeFile(blog.root));
+    expect(await Store.storeFile(shop.root)).not.toBe(await Store.storeFile(blog.root));
     expect(await tickets(blog.root, 'show', 'SH-1000')).toMatchObject({
       code: 1,
       json: { message: 'No ticket SH-1000.' },
@@ -171,7 +173,7 @@ test(
 test(
   'clutch issues prints the same output after ticket writes',
   async () => {
-    await using repo = await gitRepo({
+    await using repo = await GitRepo.gitRepo({
       'clutch.yaml': config('CL'),
       '.clutch/issues/CL-001.md':
         "---\nid: CL-001\ntitle: 'One'\nphase: P0\nstatus: todo\ndepends_on: []\npr: ''\nowner: agent\n---\n\n# CL-001: One\n",

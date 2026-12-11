@@ -1,6 +1,6 @@
-import { must } from '@tools/github/github';
+import * as Github from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
-import { isStarter } from '@tools/kickoff-strip';
+import * as KickoffStrip from '@tools/kickoff-strip';
 import ts from 'typescript';
 import { parse } from 'yaml';
 
@@ -260,16 +260,16 @@ const kitChange = (before: string, after: string) =>
 
 /** Whether `base` is still the template's starter. */
 const starterBase = (run: Run, base: string) =>
-  isStarter(async (args) => {
+  KickoffStrip.isStarter(async (args) => {
     const result = await run(['git', ...args]);
     return result.ok ? result.out : null;
   }, base);
 
 /** Why the PR at `sha` weakens a journey or a budget. None means it does not. */
 export async function weakerJourneys(run: Run, defaultBranch: string, sha: string) {
-  const base = await must(run, ['git', 'merge-base', `origin/${defaultBranch}`, sha]);
-  const listed = await must(run, ['git', 'diff', '--name-status', '-M', base, sha]);
-  const show = (ref: string, file: string) => must(run, ['git', 'show', `${ref}:${file}`]);
+  const base = await Github.must(run, ['git', 'merge-base', `origin/${defaultBranch}`, sha]);
+  const listed = await Github.must(run, ['git', 'diff', '--name-status', '-M', base, sha]);
+  const show = (ref: string, file: string) => Github.must(run, ['git', 'show', `${ref}:${file}`]);
   const starter = await starterBase(run, base);
   const reasons: string[] = [];
   for (const line of listed.split('\n').filter(Boolean)) {

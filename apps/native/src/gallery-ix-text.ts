@@ -2,11 +2,8 @@ import * as Native from '@effect/ui-native/Native';
 import { ixIconMorph } from '@repo/design-system/ui/native/ix-icon-morph';
 import { ixStreamingText } from '@repo/design-system/ui/native/ix-streaming-text';
 import { ixTextReveal } from '@repo/design-system/ui/native/ix-text-reveal';
-import {
-  ixTypingIndicator,
-  ixTypingPresence,
-} from '@repo/design-system/ui/native/ix-typing-indicator';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as IxTypingIndicator from '@repo/design-system/ui/native/ix-typing-indicator';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import type { Component } from 'effect/ui';
@@ -20,7 +17,7 @@ const StreamDemoMessage = UiSchema.TaggedEnum({ Finished: {} });
 
 const StreamingDemo = Native.component({
   name: 'GalleryIxStreamingText',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ finished: Schema.Number }),
   message: StreamDemoMessage,
 }).make({
@@ -118,7 +115,7 @@ function textRevealDemo<M>(h: ThemedH<M>) {
 }
 
 function typingIndicatorDemo<M>(h: ThemedH<M>) {
-  return ixTypingPresence<M, Component.Shared<'NativeThemeProvider'>>(h, {
+  return IxTypingIndicator.ixTypingPresence<M, Component.Shared<'NativeThemeProvider'>>(h, {
     key: 'presence',
     view: (api) =>
       h.view.style({ width: 420, maxWidth: '100%', gap: 24 }).children(
@@ -126,7 +123,7 @@ function typingIndicatorDemo<M>(h: ThemedH<M>) {
           .key('slot')
           .style({ minHeight: 48, justifyContent: 'center' })
           .children(
-            ixTypingIndicator(h, {
+            IxTypingIndicator.ixTypingIndicator(h, {
               key: 'typing',
               typists: api.typists,
               sending: api.sending,

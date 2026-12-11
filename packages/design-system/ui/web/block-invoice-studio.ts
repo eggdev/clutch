@@ -1,17 +1,7 @@
-import {
-  formatMoney,
-  formatPct,
-  lineCents,
-  TAX_RATES,
-} from '@repo/design-system/ui/block-invoice-studio-data';
+import * as BlockInvoiceStudioData from '@repo/design-system/ui/block-invoice-studio-data';
 import type { InvoiceLine } from '@repo/design-system/ui/block-invoice-studio-data';
 import type { BlockInvoiceStudioOptions } from '@repo/design-system/ui/block-invoice-studio-options';
-import {
-  BlockInvoiceStudioMessage as Message,
-  blockInvoiceStudioSpec,
-  blockInvoiceStudioState,
-  blockInvoiceStudioView,
-} from '@repo/design-system/ui/block-invoice-studio-state';
+import * as BlockInvoiceStudioState from '@repo/design-system/ui/block-invoice-studio-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
@@ -27,10 +17,10 @@ import { Check, Plus, Trash2 } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockInvoiceStudioSpec).make({
-  ...blockInvoiceStudioState,
+const Control = Html.component(BlockInvoiceStudioState.blockInvoiceStudioSpec).make({
+  ...BlockInvoiceStudioState.blockInvoiceStudioState,
   view: (h, model) => {
-    const { dirty, subtotal, tax, total } = blockInvoiceStudioView(model);
+    const { dirty, subtotal, tax, total } = BlockInvoiceStudioState.blockInvoiceStudioView(model);
 
     const field = (
       line: InvoiceLine,
@@ -45,7 +35,11 @@ const Control = Html.component(blockInvoiceStudioSpec).make({
         .attr('inputmode', key === 'desc' ? undefined : 'decimal')
         .value(line[key])
         .on('input', ({ value }: { readonly value: string }) =>
-          Message.EditedLine({ id: line.id, field: key, value }),
+          BlockInvoiceStudioState.BlockInvoiceStudioMessage.EditedLine({
+            id: line.id,
+            field: key,
+            value,
+          }),
         );
 
     const address = (label: string, name: string, line: string) =>
@@ -123,13 +117,17 @@ const Control = Html.component(blockInvoiceStudioSpec).make({
                       .children(
                         rollingNumber(h, {
                           key: `line-amount-${line.id}`,
-                          text: formatMoney(lineCents(line)),
+                          text: BlockInvoiceStudioData.formatMoney(
+                            BlockInvoiceStudioData.lineCents(line),
+                          ),
                         }),
                       ),
                     button(h, {
                       variant: 'ghost',
                       size: 'icon-sm',
-                      onPress: Message.RemovedLine({ id: line.id }),
+                      onPress: BlockInvoiceStudioState.BlockInvoiceStudioMessage.RemovedLine({
+                        id: line.id,
+                      }),
                     })
                       .attr('aria-label', `Remove line ${i + 1}`)
                       .children(icon(h, { icon: Trash2, size: 14 })),
@@ -139,7 +137,7 @@ const Control = Html.component(blockInvoiceStudioSpec).make({
             button(h, {
               variant: 'ghost',
               className: css(web.addLineBtn),
-              onPress: Message.AddedLine(),
+              onPress: BlockInvoiceStudioState.BlockInvoiceStudioMessage.AddedLine(),
             }).children(icon(h, { icon: Plus, size: 14 }), 'Add line item'),
           ),
           h.div.class(css(web.summaryRow)).children(
@@ -152,18 +150,19 @@ const Control = Html.component(blockInvoiceStudioSpec).make({
                 .attr('id', 'invoice-studio-note')
                 .value(model.note)
                 .on('input', ({ value }: { readonly value: string }) =>
-                  Message.EditedNote({ value }),
+                  BlockInvoiceStudioState.BlockInvoiceStudioMessage.EditedNote({ value }),
                 ),
             ),
             h.dl.class(css(web.totalsList)).children(
-              h.div
-                .class(css(web.totalsRow))
-                .children(
-                  h.dt.class(css(web.totalsLabel)).children('Subtotal'),
-                  h.dd
-                    .class(css(web.totalsValue))
-                    .children(rollingNumber(h, { key: 'subtotal', text: formatMoney(subtotal) })),
+              h.div.class(css(web.totalsRow)).children(
+                h.dt.class(css(web.totalsLabel)).children('Subtotal'),
+                h.dd.class(css(web.totalsValue)).children(
+                  rollingNumber(h, {
+                    key: 'subtotal',
+                    text: BlockInvoiceStudioData.formatMoney(subtotal),
+                  }),
                 ),
+              ),
               h.div.class(css(web.taxRow)).children(
                 h.dt.class(css(web.totalsLabel)).children('Tax'),
                 h.dd.class(css(web.taxControls)).children(
@@ -172,7 +171,7 @@ const Control = Html.component(blockInvoiceStudioSpec).make({
                     .attr('aria-label', 'Tax rate')
                     .class(css(web.taxGroup))
                     .children(
-                      TAX_RATES.map((rate) => {
+                      BlockInvoiceStudioData.TAX_RATES.map((rate) => {
                         const on = rate === model.taxRate;
                         return h.button
                           .key(`tax-${rate}`)
@@ -180,13 +179,19 @@ const Control = Html.component(blockInvoiceStudioSpec).make({
                           .attr('role', 'radio')
                           .attr('aria-checked', on ? 'true' : 'false')
                           .class(css(web.taxPill, on && web.taxPillActive))
-                          .on('click', Message.PickedTax({ rate }))
-                          .children(formatPct(rate));
+                          .on(
+                            'click',
+                            BlockInvoiceStudioState.BlockInvoiceStudioMessage.PickedTax({ rate }),
+                          )
+                          .children(BlockInvoiceStudioData.formatPct(rate));
                       }),
                     ),
-                  h.span
-                    .class(css(web.taxAmount))
-                    .children(rollingNumber(h, { key: 'tax', text: formatMoney(tax) })),
+                  h.span.class(css(web.taxAmount)).children(
+                    rollingNumber(h, {
+                      key: 'tax',
+                      text: BlockInvoiceStudioData.formatMoney(tax),
+                    }),
+                  ),
                 ),
               ),
               h.div.class(css(web.totalDueRow)).children(
@@ -194,7 +199,12 @@ const Control = Html.component(blockInvoiceStudioSpec).make({
                 h.dd
                   .class(css(web.totalDueValue))
                   .attr('aria-live', 'polite')
-                  .children(rollingNumber(h, { key: 'total', text: formatMoney(total) })),
+                  .children(
+                    rollingNumber(h, {
+                      key: 'total',
+                      text: BlockInvoiceStudioData.formatMoney(total),
+                    }),
+                  ),
               ),
             ),
           ),
@@ -211,11 +221,11 @@ const Control = Html.component(blockInvoiceStudioSpec).make({
             button(h, {
               variant: 'ghost',
               disabled: !dirty,
-              onPress: Message.Discarded(),
+              onPress: BlockInvoiceStudioState.BlockInvoiceStudioMessage.Discarded(),
             }).children('Discard changes'),
             button(h, {
               disabled: !dirty,
-              onPress: Message.Saved(),
+              onPress: BlockInvoiceStudioState.BlockInvoiceStudioMessage.Saved(),
             }).children('Save draft'),
           ),
         ),

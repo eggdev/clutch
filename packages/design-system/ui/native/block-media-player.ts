@@ -1,45 +1,38 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  MEDIA_TOTAL_SECONDS,
-  MEDIA_TRACKS,
-  fmtClock,
-  mediaTrackAt,
-  spokenClock,
-} from '@repo/design-system/ui/block-media-player-data';
+import * as BlockMediaPlayerData from '@repo/design-system/ui/block-media-player-data';
 import type { BlockMediaPlayerOptions } from '@repo/design-system/ui/block-media-player-options';
-import {
-  BlockMediaPlayerMessage as Message,
-  blockMediaPlayerSpec,
-  blockMediaPlayerState,
-} from '@repo/design-system/ui/block-media-player-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockMediaPlayerState from '@repo/design-system/ui/block-media-player-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { mediaCoverNativeSvg } from '@repo/design-system/ui/native/internal/block-media-player-svg';
 import { slider } from '@repo/design-system/ui/native/slider';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Pause, Play, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide';
 
-const Control = Native.component({ ...blockMediaPlayerSpec, reads: nativeThemeReads }).make({
-  ...blockMediaPlayerState,
-  view: (h: ThemedH<typeof Message.Type>, model) => {
+const Control = Native.component({
+  ...BlockMediaPlayerState.blockMediaPlayerSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockMediaPlayerState.blockMediaPlayerState,
+  view: (h: ThemedH<typeof BlockMediaPlayerState.BlockMediaPlayerMessage.Type>, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const track = mediaTrackAt(model.track);
+    const track = BlockMediaPlayerData.mediaTrackAt(model.track);
     const second = Math.min(track.seconds, Math.floor(model.position));
     const shown = model.muted ? 0 : model.volume;
 
     const bodyText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 14,
       lineHeight: 20,
       color: theme.fg,
     };
     const mutedText = { ...bodyText, color: theme.fgMuted };
     const smallMuted = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 12,
       lineHeight: 16,
       color: theme.fgMuted,
@@ -82,10 +75,11 @@ const Control = Native.component({ ...blockMediaPlayerSpec, reads: nativeThemeRe
             min: 0,
             max: track.seconds,
             step: 1,
-            onValueChange: (v) => Message.Seeked({ to: v[0] ?? 0 }),
+            onValueChange: (v) =>
+              BlockMediaPlayerState.BlockMediaPlayerMessage.Seeked({ to: v[0] ?? 0 }),
             attrs: {
               'aria-label': 'Seek',
-              'aria-valuetext': `${spokenClock(second)} of ${spokenClock(track.seconds)}`,
+              'aria-valuetext': `${BlockMediaPlayerData.spokenClock(second)} of ${BlockMediaPlayerData.spokenClock(track.seconds)}`,
             },
           }),
           h.view
@@ -93,10 +87,10 @@ const Control = Native.component({ ...blockMediaPlayerSpec, reads: nativeThemeRe
             .children(
               h.text
                 .style({ ...smallMuted, fontVariant: ['tabular-nums'] })
-                .children(fmtClock(second)),
+                .children(BlockMediaPlayerData.fmtClock(second)),
               h.text
                 .style({ ...smallMuted, fontVariant: ['tabular-nums'] })
-                .children(fmtClock(track.seconds)),
+                .children(BlockMediaPlayerData.fmtClock(track.seconds)),
             ),
         ),
         h.view
@@ -108,7 +102,7 @@ const Control = Native.component({ ...blockMediaPlayerSpec, reads: nativeThemeRe
           })
           .children(
             Pressable(h, {
-              onPress: Message.Skipped({ by: -1 }),
+              onPress: BlockMediaPlayerState.BlockMediaPlayerMessage.Skipped({ by: -1 }),
               props: { pressedStyle: { opacity: 0.7 } },
             })
               .prop('accessible', true)
@@ -123,7 +117,7 @@ const Control = Native.component({ ...blockMediaPlayerSpec, reads: nativeThemeRe
               })
               .children(icon(h, { icon: SkipBack, size: 18, color: theme.fg })),
             Pressable(h, {
-              onPress: Message.Toggled(),
+              onPress: BlockMediaPlayerState.BlockMediaPlayerMessage.Toggled(),
               props: { pressedStyle: { opacity: 0.9 } },
             })
               .prop('accessible', true)
@@ -145,7 +139,7 @@ const Control = Native.component({ ...blockMediaPlayerSpec, reads: nativeThemeRe
                 }),
               ),
             Pressable(h, {
-              onPress: Message.Skipped({ by: 1 }),
+              onPress: BlockMediaPlayerState.BlockMediaPlayerMessage.Skipped({ by: 1 }),
               props: { pressedStyle: { opacity: 0.7 } },
             })
               .prop('accessible', true)
@@ -181,11 +175,13 @@ const Control = Native.component({ ...blockMediaPlayerSpec, reads: nativeThemeRe
                 h.text.style({ ...bodyText, fontWeight: '500' }).children('Playlist'),
                 h.text
                   .style({ ...smallMuted, fontVariant: ['tabular-nums'] })
-                  .children(`${MEDIA_TRACKS.length} tracks, ${fmtClock(MEDIA_TOTAL_SECONDS)}`),
+                  .children(
+                    `${BlockMediaPlayerData.MEDIA_TRACKS.length} tracks, ${BlockMediaPlayerData.fmtClock(BlockMediaPlayerData.MEDIA_TOTAL_SECONDS)}`,
+                  ),
               ),
               h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
                 Pressable(h, {
-                  onPress: Message.Muted(),
+                  onPress: BlockMediaPlayerState.BlockMediaPlayerMessage.Muted(),
                   props: { pressedStyle: { opacity: 0.7 } },
                 })
                   .prop('accessible', true)
@@ -212,21 +208,22 @@ const Control = Native.component({ ...blockMediaPlayerSpec, reads: nativeThemeRe
                     min: 0,
                     max: 100,
                     step: 1,
-                    onValueChange: (v) => Message.Volumed({ value: v[0] ?? 0 }),
+                    onValueChange: (v) =>
+                      BlockMediaPlayerState.BlockMediaPlayerMessage.Volumed({ value: v[0] ?? 0 }),
                     attrs: { 'aria-label': 'Volume' },
                   }),
                 ),
               ),
             ),
           h.view.style({ gap: 2 }).children(
-            MEDIA_TRACKS.map((t, i) => {
+            BlockMediaPlayerData.MEDIA_TRACKS.map((t, i) => {
               const active = i === model.track;
               let trackGlyph = String(i + 1);
               if (active) {
                 trackGlyph = model.playing ? '▶' : '❚❚';
               }
               return Pressable(h, {
-                onPress: Message.Picked({ index: i }),
+                onPress: BlockMediaPlayerState.BlockMediaPlayerMessage.Picked({ index: i }),
                 props: { pressedStyle: { opacity: 0.85 } },
               })
                 .key(t.id)
@@ -261,7 +258,7 @@ const Control = Native.component({ ...blockMediaPlayerSpec, reads: nativeThemeRe
                   ),
                   h.text
                     .style({ ...smallMuted, fontVariant: ['tabular-nums'] })
-                    .children(fmtClock(t.seconds)),
+                    .children(BlockMediaPlayerData.fmtClock(t.seconds)),
                 );
             }),
           ),

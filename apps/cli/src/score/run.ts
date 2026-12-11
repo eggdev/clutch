@@ -2,10 +2,10 @@ import { createHash } from 'node:crypto';
 
 import type { Gh } from '@/doctor/remote';
 import type { Score } from '@/score/comment';
-import { askJudge } from '@/score/judge';
+import * as Judge from '@/score/judge';
 import type { Fetch } from '@/score/judge';
-import { judgeMessages } from '@/score/prompt';
-import { readPull } from '@/score/pull';
+import * as Prompt from '@/score/prompt';
+import * as Pull from '@/score/pull';
 import { loadScorer } from '@/score/scorer';
 
 /**
@@ -37,9 +37,9 @@ export async function scorePull(
   if (options.sample && !sampled(scorer.name, options.repo, options.pr, scorer.samplingRate)) {
     return { status: 'skipped', samplingRate: scorer.samplingRate };
   }
-  const pull = await readPull(options.gh, options.repo, options.pr);
-  const { messages, cuts } = judgeMessages(scorer, pull);
-  const verdict = await askJudge({
+  const pull = await Pull.readPull(options.gh, options.repo, options.pr);
+  const { messages, cuts } = Prompt.judgeMessages(scorer, pull);
+  const verdict = await Judge.askJudge({
     baseUrl: scorer.judge.baseUrl,
     model: scorer.judge.id,
     messages,

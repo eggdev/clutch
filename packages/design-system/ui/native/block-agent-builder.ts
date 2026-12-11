@@ -1,37 +1,26 @@
 import * as Native from '@effect/ui-native/Native';
 import { app } from '@repo/design-system/fixtures/agent-apps';
-import { toneColors } from '@repo/design-system/ui/agent-kit';
-import {
-  LIMIT,
-  MODELS,
-  SAMPLE_FILES,
-  TOOLS,
-  kb,
-  same,
-} from '@repo/design-system/ui/block-agent-builder-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAgentBuilderData from '@repo/design-system/ui/block-agent-builder-data';
 import type { FileRef, ToolDef } from '@repo/design-system/ui/block-agent-builder-data';
 import { defaultBuilderBeatMs } from '@repo/design-system/ui/block-agent-builder-options';
 import type { AgentBuilderOptions } from '@repo/design-system/ui/block-agent-builder-options';
-import {
-  BuilderMessage as Message,
-  builderSpec,
-  builderState,
-} from '@repo/design-system/ui/block-agent-builder-state';
+import * as BlockAgentBuilderState from '@repo/design-system/ui/block-agent-builder-state';
 import type { BuilderModel } from '@repo/design-system/ui/block-agent-builder-state';
-import { menuLabel, menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
 import { button } from '@repo/design-system/ui/native/button';
 import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
 import { icon } from '@repo/design-system/ui/native/icon';
-import { appTile, iconButton, pillTabs } from '@repo/design-system/ui/native/internal/agent-kit';
-import { chat, field } from '@repo/design-system/ui/native/internal/block-agent-builder-chat';
+import * as InternalAgentKit from '@repo/design-system/ui/native/internal/agent-kit';
+import * as BlockAgentBuilderChat from '@repo/design-system/ui/native/internal/block-agent-builder-chat';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
 import { blockAgentBuilder } from '@repo/design-system/ui/native/styles/block-agent-builder';
 import { switchControl } from '@repo/design-system/ui/native/switch';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleCheck, File, Pencil, Upload, X } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockAgentBuilderState.BuilderMessage.Type>;
 type Model = BuilderModel;
 
 const header = (h: H, model: Model) => {
@@ -39,16 +28,18 @@ const header = (h: H, model: Model) => {
   const s = blockAgentBuilder(h.reads.theme);
   const { theme } = h.reads;
   const title = model.editing
-    ? field(h, s.nameField.view)
+    ? BlockAgentBuilderChat.field(h, s.nameField.view)
         .key('name-input')
         .prop('accessibilityLabel', 'Agent name')
         .prop('autoFocus', true)
         .prop('returnKeyType', 'done')
         .prop('submitBehavior', 'blurAndSubmit')
         .value(model.nameDraft)
-        .on('input', ({ value }: { readonly value: string }) => Message.Name({ value }))
-        .on('blur', () => Message.SaveName())
-        .on('submit', () => Message.SaveName())
+        .on('input', ({ value }: { readonly value: string }) =>
+          BlockAgentBuilderState.BuilderMessage.Name({ value }),
+        )
+        .on('blur', () => BlockAgentBuilderState.BuilderMessage.SaveName())
+        .on('submit', () => BlockAgentBuilderState.BuilderMessage.SaveName())
     : h.view
         .key('name')
         .style(s.nameRow.view)
@@ -57,11 +48,11 @@ const header = (h: H, model: Model) => {
             .prop('accessibilityRole', 'header')
             .style(kit.title.text)
             .children(model.config.name),
-          iconButton(h, {
+          InternalAgentKit.iconButton(h, {
             variant: 'ghost',
             px: 6,
             label: 'Rename the agent',
-            onPress: Message.EditName(),
+            onPress: BlockAgentBuilderState.BuilderMessage.EditName(),
           })
             .key('rename')
             .children(icon(h, { icon: Pencil, size: 14, color: theme.fgMuted })),
@@ -73,7 +64,7 @@ const header = (h: H, model: Model) => {
         title,
         h.text.style(s.teamLine.text).children(`Front desk team, version ${model.version}`),
       ),
-    pillTabs(h, {
+    InternalAgentKit.pillTabs(h, {
       key: 'builder-tabs',
       label: 'Configure or test',
       value: model.tab,
@@ -81,7 +72,7 @@ const header = (h: H, model: Model) => {
         { value: 'configure', label: 'Configure' },
         { value: 'test', label: 'Test' },
       ],
-      onChange: (v) => Message.Tab({ value: v }),
+      onChange: (v) => BlockAgentBuilderState.BuilderMessage.Tab({ value: v }),
       raised: true,
       tall: true,
     }),
@@ -93,9 +84,13 @@ const toolRow = (h: H, model: Model, t: ToolDef, i: number) => {
   const on = model.config.tools[i] === true;
   return h.view
     .key(`tool-${t.id}`)
-    .style({ ...s.row.view, ...s.toolRow.view, ...(i === TOOLS.length - 1 && s.toolRowLast.view) })
+    .style({
+      ...s.row.view,
+      ...s.toolRow.view,
+      ...(i === BlockAgentBuilderData.TOOLS.length - 1 && s.toolRowLast.view),
+    })
     .children(
-      appTile(h, app(t.app), 5, !on),
+      InternalAgentKit.appTile(h, app(t.app), 5, !on),
       h.view
         .style(s.rowCopy.view)
         .children(
@@ -105,7 +100,7 @@ const toolRow = (h: H, model: Model, t: ToolDef, i: number) => {
       switchControl(h, {
         key: `builder-tool-${t.id}`,
         checked: on,
-        onCheckedChange: (v) => Message.Tool({ index: i, on: v }),
+        onCheckedChange: (v) => BlockAgentBuilderState.BuilderMessage.Tool({ index: i, on: v }),
         attrs: { 'aria-label': `${t.name}: ${t.desc}` },
       }),
     );
@@ -120,12 +115,12 @@ const fileRow = (h: H, f: FileRef, i: number) => {
     .children(
       icon(h, { icon: File, size: 16, color: theme.fgMuted }),
       h.text.style(s.fileName.text).children(f.name),
-      h.text.style(s.fileSize.text).children(kb(f.size)),
-      iconButton(h, {
+      h.text.style(s.fileSize.text).children(BlockAgentBuilderData.kb(f.size)),
+      InternalAgentKit.iconButton(h, {
         variant: 'ghost',
         px: 8,
         label: `Remove ${f.name}`,
-        onPress: Message.RemoveFile({ index: i }),
+        onPress: BlockAgentBuilderState.BuilderMessage.RemoveFile({ index: i }),
       })
         .key(`remove-${f.name}`)
         .children(icon(h, { icon: X, size: 16, color: theme.fgMuted })),
@@ -135,11 +130,14 @@ const fileRow = (h: H, f: FileRef, i: number) => {
 /** There is no file chooser here: Add file takes the next sample file that is not on the list yet. */
 const addFile = (h: H, model: Model) => {
   const have = new Set(model.config.files.map((f) => f.name));
-  const next = SAMPLE_FILES.find((f) => !have.has(f.name));
+  const next = BlockAgentBuilderData.SAMPLE_FILES.find((f) => !have.has(f.name));
   return button(h, {
     variant: 'outline',
     disabled: next === undefined,
-    onPress: next === undefined ? undefined : Message.Files({ files: [next] }),
+    onPress:
+      next === undefined
+        ? undefined
+        : BlockAgentBuilderState.BuilderMessage.Files({ files: [next] }),
     label: 'Add file',
   })
     .prop('accessibilityHint', 'Adds a sample knowledge file')
@@ -150,7 +148,7 @@ const configure = (h: H, model: Model) => {
   const s = blockAgentBuilder(h.reads.theme);
   const cfg = model.config;
   const toolsOn = cfg.tools.filter(Boolean).length;
-  const full = cfg.instructions.length >= LIMIT;
+  const full = cfg.instructions.length >= BlockAgentBuilderData.LIMIT;
   return h.view
     .key('configure')
     .style(s.body.view)
@@ -158,16 +156,24 @@ const configure = (h: H, model: Model) => {
       h.view.style(s.modelRow.view).children(
         h.view.children(
           h.text.style(s.label.text).children('Model'),
-          h.text.style(s.hint.text).children(MODELS.find((m) => m.value === cfg.model)?.hint ?? ''),
+          h.text
+            .style(s.hint.text)
+            .children(BlockAgentBuilderData.MODELS.find((m) => m.value === cfg.model)?.hint ?? ''),
         ),
         dropdownMenu(h, {
           key: 'builder-model',
           trigger: { label: cfg.model, variant: 'outline' },
           nodes: [
-            menuLabel({}, 'Model'),
-            menuRadioGroup(
-              { value: cfg.model, onValueChange: (v: string) => Message.Model({ value: v }) },
-              ...MODELS.map((m) => menuRadioItem({ value: m.value, label: m.value }, m.value)),
+            MenuNodes.menuLabel({}, 'Model'),
+            MenuNodes.menuRadioGroup(
+              {
+                value: cfg.model,
+                onValueChange: (v: string) =>
+                  BlockAgentBuilderState.BuilderMessage.Model({ value: v }),
+              },
+              ...BlockAgentBuilderData.MODELS.map((m) =>
+                MenuNodes.menuRadioItem({ value: m.value, label: m.value }, m.value),
+              ),
             ),
           ],
         }),
@@ -178,25 +184,29 @@ const configure = (h: H, model: Model) => {
           .prop('accessibilityLiveRegion', 'polite')
           .style({ ...s.counter.text, ...(full && s.counterFull.text) })
           .children(
-            `${cfg.instructions.length.toLocaleString('en-US')} of ${LIMIT.toLocaleString('en-US')}`,
+            `${cfg.instructions.length.toLocaleString('en-US')} of ${BlockAgentBuilderData.LIMIT.toLocaleString('en-US')}`,
           ),
       ),
-      field(h, s.textarea.view, true)
+      BlockAgentBuilderChat.field(h, s.textarea.view, true)
         .prop('accessibilityLabel', 'Instructions')
-        .prop('maxLength', LIMIT)
+        .prop('maxLength', BlockAgentBuilderData.LIMIT)
         .prop('placeholder', 'Tell the agent what to do, and what never to do')
         .value(cfg.instructions)
-        .on('input', ({ value }: { readonly value: string }) => Message.Instructions({ value })),
+        .on('input', ({ value }: { readonly value: string }) =>
+          BlockAgentBuilderState.BuilderMessage.Instructions({ value }),
+        ),
       h.view
         .style(s.sectionHead.view)
         .children(
           h.text.prop('accessibilityRole', 'header').style(s.label.text).children('Tools'),
-          h.text.style(s.counter.text).children(`${toolsOn} of ${TOOLS.length} on`),
+          h.text
+            .style(s.counter.text)
+            .children(`${toolsOn} of ${BlockAgentBuilderData.TOOLS.length} on`),
         ),
       h.view
         .prop('accessibilityLabel', 'Tools')
         .style(s.list.view)
-        .children(TOOLS.map((t, i) => toolRow(h, model, t, i))),
+        .children(BlockAgentBuilderData.TOOLS.map((t, i) => toolRow(h, model, t, i))),
       h.view
         .style(s.knowRow.view)
         .children(
@@ -217,10 +227,14 @@ const configure = (h: H, model: Model) => {
 const footer = (h: H, model: Model) => {
   const kit = agentKit(h.reads.theme);
   const s = blockAgentBuilder(h.reads.theme);
-  const dirty = !same(model.config, model.published);
+  const dirty = !BlockAgentBuilderData.same(model.config, model.published);
   const publishing = model.publishing >= 0;
   const dot = (tone: 'pink' | 'amber') =>
-    h.view.style({ ...kit.dot.view, ...kit.dot2.view, backgroundColor: toneColors[tone].solid });
+    h.view.style({
+      ...kit.dot.view,
+      ...kit.dot2.view,
+      backgroundColor: AgentKit.toneColors[tone].solid,
+    });
   const state = () => {
     if (publishing) {
       return [dot('pink'), h.text.style(s.status.text).children('Publishing')];
@@ -228,7 +242,7 @@ const footer = (h: H, model: Model) => {
     return dirty
       ? [dot('amber'), h.text.style(s.status.text).children('Unpublished changes')]
       : [
-          icon(h, { icon: CircleCheck, size: 16, color: toneColors.green.solid }),
+          icon(h, { icon: CircleCheck, size: 16, color: AgentKit.toneColors.green.solid }),
           h.text.style(s.status.text).children(`Version ${model.version} is live`),
         ];
   };
@@ -237,20 +251,23 @@ const footer = (h: H, model: Model) => {
     publishing
       ? button(h, {
           variant: 'outline',
-          onPress: Message.CancelPublish(),
+          onPress: BlockAgentBuilderState.BuilderMessage.CancelPublish(),
           label: 'Publishing',
         }).key('publish')
       : button(h, {
           variant: 'primary',
           disabled: !dirty,
-          onPress: dirty ? Message.Publish() : undefined,
+          onPress: dirty ? BlockAgentBuilderState.BuilderMessage.Publish() : undefined,
           label: 'Publish',
         }).key('publish'),
   );
 };
 
-const Control = Native.component({ ...builderSpec, reads: nativeThemeReads }).make({
-  ...builderState,
+const Control = Native.component({
+  ...BlockAgentBuilderState.builderSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockAgentBuilderState.builderState,
   view: (h, model) => {
     const kit = agentKit(h.reads.theme);
     const s = blockAgentBuilder(h.reads.theme);
@@ -259,7 +276,7 @@ const Control = Native.component({ ...builderSpec, reads: nativeThemeReads }).ma
       .style({ ...kit.surface.view, ...s.surface.view })
       .children(
         header(h, model),
-        model.tab === 'configure' ? configure(h, model) : chat(h, model),
+        model.tab === 'configure' ? configure(h, model) : BlockAgentBuilderChat.chat(h, model),
         footer(h, model),
         h.text
           .prop('accessibilityLiveRegion', 'polite')

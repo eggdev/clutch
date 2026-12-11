@@ -1,37 +1,23 @@
 import * as Native from '@effect/ui-native/Native';
 import { app } from '@repo/design-system/fixtures/agent-apps';
-import { toneColors } from '@repo/design-system/ui/agent-kit';
-import {
-  TEAMS,
-  inTeam,
-  installsText,
-  searchAgents,
-  whereName,
-} from '@repo/design-system/ui/block-agent-gallery-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAgentGalleryData from '@repo/design-system/ui/block-agent-gallery-data';
 import type { Agent } from '@repo/design-system/ui/block-agent-gallery-data';
 import { defaultGalleryBeatMs } from '@repo/design-system/ui/block-agent-gallery-options';
 import type { AgentGalleryOptions } from '@repo/design-system/ui/block-agent-gallery-options';
-import {
-  GalleryMessage as Message,
-  galleryState,
-  gallerySpec,
-} from '@repo/design-system/ui/block-agent-gallery-state';
+import * as BlockAgentGalleryState from '@repo/design-system/ui/block-agent-gallery-state';
 import type { GalleryModel } from '@repo/design-system/ui/block-agent-gallery-state';
 import { icon } from '@repo/design-system/ui/native/icon';
-import { appTile, pillTabs, textButton } from '@repo/design-system/ui/native/internal/agent-kit';
-import {
-  allowPanel,
-  previewPanel,
-  wherePanel,
-} from '@repo/design-system/ui/native/internal/block-agent-gallery-panels';
+import * as InternalAgentKit from '@repo/design-system/ui/native/internal/agent-kit';
+import * as BlockAgentGalleryPanels from '@repo/design-system/ui/native/internal/block-agent-gallery-panels';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
 import { blockAgentGallery } from '@repo/design-system/ui/native/styles/block-agent-gallery';
 import { textField } from '@repo/design-system/ui/native/styles/text-field';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, Download, Star } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockAgentGalleryState.GalleryMessage.Type>;
 type Model = GalleryModel;
 
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
@@ -39,38 +25,40 @@ const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
 const panel = (h: H, model: Model, a: Agent) => {
   const { preview, flow } = model;
   if (preview?.id === a.id) {
-    return previewPanel(h, a, preview);
+    return BlockAgentGalleryPanels.previewPanel(h, a, preview);
   }
   if (flow?.id !== a.id) {
     return null;
   }
-  return flow.step === 'where' ? wherePanel(h, a, flow) : allowPanel(h, a, flow);
+  return flow.step === 'where'
+    ? BlockAgentGalleryPanels.wherePanel(h, a, flow)
+    : BlockAgentGalleryPanels.allowPanel(h, a, flow);
 };
 
 const actions = (h: H, model: Model, a: Agent) => {
   const s = blockAgentGallery(h.reads.theme);
   const where = model.installed[String(a.id)];
   return h.view.style(s.actions.view).children(
-    textButton(h, {
+    InternalAgentKit.textButton(h, {
       variant: 'ghost',
-      onPress: Message.Preview({ id: a.id }),
+      onPress: BlockAgentGalleryState.GalleryMessage.Preview({ id: a.id }),
       label: `Preview ${a.name}`,
       text: 'Preview',
     }).key(`preview-${a.id}`),
     where === undefined
-      ? textButton(h, {
+      ? InternalAgentKit.textButton(h, {
           variant: 'outline',
-          onPress: Message.Install({ id: a.id }),
+          onPress: BlockAgentGalleryState.GalleryMessage.Install({ id: a.id }),
           label: `Install ${a.name}`,
           text: 'Install',
         }).key(`install-${a.id}`)
-      : textButton(h, {
+      : InternalAgentKit.textButton(h, {
           variant: 'outline',
-          onPress: Message.Remove({ id: a.id }),
-          label: `Installed in ${whereName(where)}. Remove ${a.name}`,
+          onPress: BlockAgentGalleryState.GalleryMessage.Remove({ id: a.id }),
+          label: `Installed in ${BlockAgentGalleryData.whereName(where)}. Remove ${a.name}`,
           text: 'Installed',
           icon: Check,
-          iconColor: toneColors.green.solid,
+          iconColor: AgentKit.toneColors.green.solid,
         }).key(`installed-${a.id}`),
   );
 };
@@ -97,7 +85,9 @@ const card = (h: H, model: Model, a: Agent) => {
         .children(
           h.view
             .style(s.tiles.view)
-            .children(a.apps.map((id) => appTile(h, app(id), 5).key(`tile-${a.id}-${id}`))),
+            .children(
+              a.apps.map((id) => InternalAgentKit.appTile(h, app(id), 5).key(`tile-${a.id}-${id}`)),
+            ),
           h.text.style(s.model.text).children(a.model),
         ),
       h.text
@@ -112,13 +102,13 @@ const card = (h: H, model: Model, a: Agent) => {
             h.view
               .style(s.stats.view)
               .children(
-                stat(h, 'Rated', Star, toneColors.pink.solid, a.rating.toFixed(1)),
+                stat(h, 'Rated', Star, AgentKit.toneColors.pink.solid, a.rating.toFixed(1)),
                 stat(
                   h,
                   'Installs',
                   Download,
                   h.reads.theme.fgMuted,
-                  installsText(a.installs + installed),
+                  BlockAgentGalleryData.installsText(a.installs + installed),
                 ),
               ),
             actions(h, model, a),
@@ -144,13 +134,15 @@ const search = (h: H, model: Model) => {
       ...s.search.text,
     })
     .value(model.query)
-    .on('input', ({ value }: { readonly value: string }) => Message.Query({ value }));
+    .on('input', ({ value }: { readonly value: string }) =>
+      BlockAgentGalleryState.GalleryMessage.Query({ value }),
+    );
 };
 
 const top = (h: H, model: Model, searched: ReadonlyArray<Agent>) => {
   const kit = agentKit(h.reads.theme);
   const s = blockAgentGallery(h.reads.theme);
-  const count = (team: string) => inTeam(searched, team).length;
+  const count = (team: string) => BlockAgentGalleryData.inTeam(searched, team).length;
   return h.view.style(s.top.view).children(
     h.view
       .style(s.topRow.view)
@@ -169,15 +161,15 @@ const top = (h: H, model: Model, searched: ReadonlyArray<Agent>) => {
         search(h, model),
       ),
     h.view.style(s.tabsWrap.view).children(
-      pillTabs(h, {
+      InternalAgentKit.pillTabs(h, {
         key: 'gallery-teams',
         label: 'Team',
         value: model.tab,
         tabs: [
           { value: 'all', label: 'All', count: count('all') },
-          ...TEAMS.map((t) => ({ value: t, label: t, count: count(t) })),
+          ...BlockAgentGalleryData.TEAMS.map((t) => ({ value: t, label: t, count: count(t) })),
         ],
-        onChange: (v) => Message.Tab({ value: v }),
+        onChange: (v) => BlockAgentGalleryState.GalleryMessage.Tab({ value: v }),
         tall: true,
       }),
     ),
@@ -194,21 +186,24 @@ const empty = (h: H, model: Model) => {
           ? 'No agent in this team yet.'
           : `No agent matches "${model.query.trim()}".`,
       ),
-    textButton(h, {
+    InternalAgentKit.textButton(h, {
       variant: 'outline',
-      onPress: Message.ClearFilters(),
+      onPress: BlockAgentGalleryState.GalleryMessage.ClearFilters(),
       label: 'Clear search and team',
     }),
   );
 };
 
-const Control = Native.component({ ...gallerySpec, reads: nativeThemeReads }).make({
-  ...galleryState,
+const Control = Native.component({
+  ...BlockAgentGalleryState.gallerySpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockAgentGalleryState.galleryState,
   view: (h, model) => {
     const kit = agentKit(h.reads.theme);
     const s = blockAgentGallery(h.reads.theme);
-    const searched = searchAgents(model.query);
-    const shown = inTeam(searched, model.tab);
+    const searched = BlockAgentGalleryData.searchAgents(model.query);
+    const shown = BlockAgentGalleryData.inTeam(searched, model.tab);
     return h.view
       .prop('accessibilityLabel', 'Agent gallery')
       .style(kit.surface.view)

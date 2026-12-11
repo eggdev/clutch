@@ -1,12 +1,7 @@
-import { ARTICLES, inFolder } from '@repo/design-system/ui/block-sidebar-content-data';
-import {
-  STATUS_TONE,
-  TONE_STYLE,
-  labelOf,
-  pageFor,
-} from '@repo/design-system/ui/block-sidebar-data';
+import * as BlockSidebarContentData from '@repo/design-system/ui/block-sidebar-content-data';
+import * as BlockSidebarData from '@repo/design-system/ui/block-sidebar-data';
 import type { SidebarLayout, SidebarSection } from '@repo/design-system/ui/block-sidebar-data';
-import { BlockSidebarMessage as Message } from '@repo/design-system/ui/block-sidebar-state';
+import * as BlockSidebarState from '@repo/design-system/ui/block-sidebar-state';
 import type { BlockSidebarModel } from '@repo/design-system/ui/block-sidebar-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
@@ -18,7 +13,7 @@ import type { Html } from 'effect/ui/html';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-type H = Html.H<typeof Message.Type>;
+type H = Html.H<typeof BlockSidebarState.BlockSidebarMessage.Type>;
 
 export function renderSidebarStatsPage(
   h: H,
@@ -27,8 +22,8 @@ export function renderSidebarStatsPage(
   current: string,
   clinicName: string,
 ) {
-  const page = pageFor(current);
-  const title = labelOf(sections, current);
+  const page = BlockSidebarData.pageFor(current);
+  const title = BlockSidebarData.labelOf(sections, current);
   const sub =
     layout === 'workspace' ? `${clinicName}, Thursday 12 November` : 'Thursday 12 November';
   const stat = (label: string, value: number) =>
@@ -58,7 +53,7 @@ export function renderSidebarStatsPage(
         h.h4.class(css(blockChrome.title)).children('Next visits'),
         h.ul.class(css(pageWeb.visitList)).children(
           page.visits.map((x, i) => {
-            const tone = TONE_STYLE[STATUS_TONE[x.status]];
+            const tone = BlockSidebarData.TONE_STYLE[BlockSidebarData.STATUS_TONE[x.status]];
             return h.li
               .key(`visit-${i}`)
               .class(css(pageWeb.visitRow))
@@ -82,7 +77,7 @@ export function renderSidebarStatsPage(
 }
 
 export function renderSidebarMailPage(h: H, model: BlockSidebarModel, current: string) {
-  const list = inFolder(current);
+  const list = BlockSidebarContentData.inFolder(current);
   const open = list.find((m) => m.id === model.mail) ?? list[0];
   return h.div.class(css(pageWeb.mailGrid)).children(
     h.ul
@@ -105,7 +100,7 @@ export function renderSidebarMailPage(h: H, model: BlockSidebarModel, current: s
                   on && web.navButtonActive,
                 ),
               )
-              .on('click', Message.PickedMail({ id: m.id }))
+              .on('click', BlockSidebarState.BlockSidebarMessage.PickedMail({ id: m.id }))
               .children(
                 h.span
                   .class(css(pageWeb.mailRowTop))
@@ -144,7 +139,12 @@ export function renderSidebarMailPage(h: H, model: BlockSidebarModel, current: s
                     blockChromeWeb.interactive,
                   ),
                 )
-                .on('click', Message.Acted({ text: `Reply to ${open.from} started.` }))
+                .on(
+                  'click',
+                  BlockSidebarState.BlockSidebarMessage.Acted({
+                    text: `Reply to ${open.from} started.`,
+                  }),
+                )
                 .children('Reply'),
               h.button
                 .attr('type', 'button')
@@ -158,7 +158,12 @@ export function renderSidebarMailPage(h: H, model: BlockSidebarModel, current: s
                     blockChromeWeb.hoverFill,
                   ),
                 )
-                .on('click', Message.Acted({ text: `Booking for ${open.from} opened.` }))
+                .on(
+                  'click',
+                  BlockSidebarState.BlockSidebarMessage.Acted({
+                    text: `Booking for ${open.from} opened.`,
+                  }),
+                )
                 .children('Open booking'),
             ),
             model.status === ''
@@ -174,7 +179,9 @@ export function renderSidebarMailPage(h: H, model: BlockSidebarModel, current: s
 }
 
 export function renderSidebarDocsPage(h: H, model: BlockSidebarModel, current: string) {
-  const a = ARTICLES.find((x) => x.id === current) ?? ARTICLES[0];
+  const a =
+    BlockSidebarContentData.ARTICLES.find((x) => x.id === current) ??
+    BlockSidebarContentData.ARTICLES[0];
   if (a === undefined) {
     return h.div;
   }
@@ -215,7 +222,7 @@ export function renderSidebarDocsPage(h: H, model: BlockSidebarModel, current: s
                 model.heading === s.id && pageWeb.tocButtonActive,
               ),
             )
-            .on('click', Message.PickedHeading({ id: s.id }))
+            .on('click', BlockSidebarState.BlockSidebarMessage.PickedHeading({ id: s.id }))
             .children(s.heading),
         ),
       ),

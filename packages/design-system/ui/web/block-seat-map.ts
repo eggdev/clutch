@@ -1,33 +1,11 @@
-import {
-  FEE,
-  MAX_SEATS,
-  MAX_ZOOM,
-  SEATS,
-  SEAT_BY_ID,
-  TIERS,
-  ZOOM_STEP,
-  cents,
-  formatMinutes,
-  plural,
-  seatName,
-  tierOf,
-  usd,
-  usd0,
-} from '@repo/design-system/ui/block-seat-map-data';
+import * as BlockSeatMapData from '@repo/design-system/ui/block-seat-map-data';
 import type { TierId } from '@repo/design-system/ui/block-seat-map-data';
 import type { BlockSeatMapOptions } from '@repo/design-system/ui/block-seat-map-options';
-import {
-  BlockSeatMapMessage as Message,
-  blockSeatMapSpec,
-  blockSeatMapState,
-} from '@repo/design-system/ui/block-seat-map-state';
+import * as BlockSeatMapState from '@repo/design-system/ui/block-seat-map-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
-import {
-  MapPointer,
-  renderWebSeatMapSvg,
-} from '@repo/design-system/ui/web/internal/block-seat-map-svg';
+import * as BlockSeatMapSvg from '@repo/design-system/ui/web/internal/block-seat-map-svg';
 import { blockSeatMapWeb as web } from '@repo/design-system/ui/web/internal/block-seat-map.stylex';
 import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
@@ -37,20 +15,20 @@ import { Calendar, Clock, Maximize, Minus, Plus, X } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className ?? '';
 
-const Control = Html.component(blockSeatMapSpec).make({
-  ...blockSeatMapState,
+const Control = Html.component(BlockSeatMapState.blockSeatMapSpec).make({
+  ...BlockSeatMapState.blockSeatMapState,
   view: (h, model) => {
     const picked = new Set(model.picks);
     const taken = new Set(model.taken);
     const left = (tier: TierId) =>
-      SEATS.filter(
+      BlockSeatMapData.SEATS.filter(
         (s) => s.tier === tier && s.base === 'open' && !picked.has(s.id) && !taken.has(s.id),
       ).length;
 
     const zoomButton = (
       label: string,
       icon: Parameters<typeof uiIcon>[1]['icon'],
-      message: typeof Message.Type,
+      message: typeof BlockSeatMapState.BlockSeatMapMessage.Type,
       disabled = false,
     ) =>
       button(h, { variant: 'outline', size: 'icon-sm', disabled, onPress: message })
@@ -60,9 +38,9 @@ const Control = Html.component(blockSeatMapSpec).make({
 
     const mapBox = h.div
       .class(css(web.mapBox))
-      .onMount(MapPointer({ focus: model.focus, tick: model.tick }))
+      .onMount(BlockSeatMapSvg.MapPointer({ focus: model.focus, tick: model.tick }))
       .children(
-        renderWebSeatMapSvg(h, model),
+        BlockSeatMapSvg.renderWebSeatMapSvg(h, model),
         h.div
           .attr('role', 'group')
           .attr('aria-label', 'Zoom')
@@ -71,16 +49,22 @@ const Control = Html.component(blockSeatMapSpec).make({
             zoomButton(
               'Zoom in',
               Plus,
-              Message.Zoomed({ factor: ZOOM_STEP }),
-              model.zoom >= MAX_ZOOM - 0.001,
+              BlockSeatMapState.BlockSeatMapMessage.Zoomed({ factor: BlockSeatMapData.ZOOM_STEP }),
+              model.zoom >= BlockSeatMapData.MAX_ZOOM - 0.001,
             ),
             zoomButton(
               'Zoom out',
               Minus,
-              Message.Zoomed({ factor: 1 / ZOOM_STEP }),
+              BlockSeatMapState.BlockSeatMapMessage.Zoomed({
+                factor: 1 / BlockSeatMapData.ZOOM_STEP,
+              }),
               model.zoom <= 1.001,
             ),
-            zoomButton('Show the whole hall', Maximize, Message.ResetView()),
+            zoomButton(
+              'Show the whole hall',
+              Maximize,
+              BlockSeatMapState.BlockSeatMapMessage.ResetView(),
+            ),
           ),
       );
 
@@ -141,18 +125,18 @@ const Control = Html.component(blockSeatMapSpec).make({
               .children(
                 h.rect
                   .attrs({ x: '1.5', y: '1.5', width: '13', height: '13', rx: '3.5' })
-                  .style({ fill: tierOf('middle').color }),
+                  .style({ fill: BlockSeatMapData.tierOf('middle').color }),
               ),
             'Wheelchair space',
           ),
       );
 
     const lines = model.picks.flatMap((id, i) => {
-      const s = SEAT_BY_ID.get(id);
+      const s = BlockSeatMapData.SEAT_BY_ID.get(id);
       if (s === undefined) {
         return [];
       }
-      const tier = tierOf(s.tier);
+      const tier = BlockSeatMapData.tierOf(s.tier);
       return [
         h.li
           .key(id)
@@ -160,16 +144,19 @@ const Control = Html.component(blockSeatMapSpec).make({
           .children(
             h.span
               .class(css(web.pickName))
-              .children(seatName(s), h.span.class(css(web.pickTier)).children(`, ${tier.name}`)),
+              .children(
+                BlockSeatMapData.seatName(s),
+                h.span.class(css(web.pickTier)).children(`, ${tier.name}`),
+              ),
             h.span.class(css(web.pickRight)).children(
-              h.span.children(usd(tier.price)),
+              h.span.children(BlockSeatMapData.usd(tier.price)),
               button(h, {
                 variant: 'ghost',
                 size: 'icon-sm',
                 className: css(web.removeBtn),
-                onPress: Message.RemovedSeat({ id }),
+                onPress: BlockSeatMapState.BlockSeatMapMessage.RemovedSeat({ id }),
               })
-                .attr('aria-label', `Remove ${seatName(s).toLowerCase()}`)
+                .attr('aria-label', `Remove ${BlockSeatMapData.seatName(s).toLowerCase()}`)
                 .children(uiIcon(h, { icon: X, size: 14 })),
             ),
           ),
@@ -178,13 +165,13 @@ const Control = Html.component(blockSeatMapSpec).make({
 
     let rawSubtotal = 0;
     for (const id of model.picks) {
-      const s = SEAT_BY_ID.get(id);
+      const s = BlockSeatMapData.SEAT_BY_ID.get(id);
       if (s !== undefined) {
-        rawSubtotal += tierOf(s.tier).price;
+        rawSubtotal += BlockSeatMapData.tierOf(s.tier).price;
       }
     }
-    const subtotal = cents(rawSubtotal);
-    const fee = cents(model.picks.length * FEE);
+    const subtotal = BlockSeatMapData.cents(rawSubtotal);
+    const fee = BlockSeatMapData.cents(model.picks.length * BlockSeatMapData.FEE);
     const remaining = model.remainingMs;
 
     const panel = h.div.class(css(web.panel)).children(
@@ -194,7 +181,9 @@ const Control = Html.component(blockSeatMapSpec).make({
             .class(css(web.panelTitle))
             .children(
               'Your seats ',
-              h.span.class(css(web.panelCount)).children(`${model.picks.length} of ${MAX_SEATS}`),
+              h.span
+                .class(css(web.panelCount))
+                .children(`${model.picks.length} of ${BlockSeatMapData.MAX_SEATS}`),
             ),
           remaining === 0
             ? ''
@@ -204,7 +193,7 @@ const Control = Html.component(blockSeatMapSpec).make({
                 .class(css(web.holdTimer))
                 .children(
                   uiIcon(h, { icon: Clock, size: 16 }),
-                  `Held for ${formatMinutes(remaining)}`,
+                  `Held for ${BlockSeatMapData.formatMinutes(remaining)}`,
                 ),
         ),
         model.picks.length === 0
@@ -219,10 +208,14 @@ const Control = Html.component(blockSeatMapSpec).make({
             .key('fee')
             .class(css(web.feeRow))
             .children(
-              h.dt.class(css(web.feeLabel)).children(`Booking fee, ${usd(FEE)} a seat`),
+              h.dt
+                .class(css(web.feeLabel))
+                .children(`Booking fee, ${BlockSeatMapData.usd(BlockSeatMapData.FEE)} a seat`),
               h.dd
                 .class(css(web.ddReset))
-                .children(rollingNumber(h, { key: 'seat-map-fee', text: usd(fee) })),
+                .children(
+                  rollingNumber(h, { key: 'seat-map-fee', text: BlockSeatMapData.usd(fee) }),
+                ),
             ),
           h.div
             .key('total')
@@ -232,7 +225,7 @@ const Control = Html.component(blockSeatMapSpec).make({
               h.dd.class(css(web.ddReset)).children(
                 rollingNumber(h, {
                   key: 'seat-map-total',
-                  text: usd(cents(subtotal + fee)),
+                  text: BlockSeatMapData.usd(BlockSeatMapData.cents(subtotal + fee)),
                   className: css(web.totalAmount),
                 }),
               ),
@@ -242,11 +235,11 @@ const Control = Html.component(blockSeatMapSpec).make({
         button(h, {
           className: css(web.bookBtn),
           disabled: model.picks.length === 0,
-          onPress: Message.Booked(),
+          onPress: BlockSeatMapState.BlockSeatMapMessage.Booked(),
         }).children(
           model.picks.length === 0
             ? 'Choose a seat to book'
-            : `Book ${plural(model.picks.length, 'seat')}`,
+            : `Book ${BlockSeatMapData.plural(model.picks.length, 'seat')}`,
         ),
       ),
     );
@@ -277,12 +270,12 @@ const Control = Html.component(blockSeatMapSpec).make({
           .attr('aria-label', 'Price tiers')
           .class(css(web.tiersBar))
           .children(
-            TIERS.map((t) =>
+            BlockSeatMapData.TIERS.map((t) =>
               button(h, {
                 variant: model.tier === t.id ? 'secondary' : 'outline',
                 size: 'sm',
                 className: css(web.tierButton),
-                onPress: Message.PickedTier({ tier: t.id }),
+                onPress: BlockSeatMapState.BlockSeatMapMessage.PickedTier({ tier: t.id }),
               })
                 .key(t.id)
                 .attr('aria-pressed', model.tier === t.id ? 'true' : 'false')
@@ -292,7 +285,7 @@ const Control = Html.component(blockSeatMapSpec).make({
                     .class(css(web.tierDot))
                     .style({ backgroundColor: t.color }),
                   t.name,
-                  h.span.class(css(web.tierPrice)).children(usd0(t.price)),
+                  h.span.class(css(web.tierPrice)).children(BlockSeatMapData.usd0(t.price)),
                   h.span.class(css(web.tierLeft)).children(`${left(t.id)} left`),
                 ),
             ),

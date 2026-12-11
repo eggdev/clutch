@@ -1,14 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  advancedSeriesDemos,
-  advancedSeriesNames,
-} from '@repo/design-system/ui/advanced-cartesian/advanced-series-options';
-import {
-  advancedSeriesChart,
-  advancedSeriesLegend,
-} from '@repo/design-system/ui/native/advanced-series-chart';
+import * as AdvancedSeriesOptions from '@repo/design-system/ui/advanced-cartesian/advanced-series-options';
+import * as AdvancedSeriesChart from '@repo/design-system/ui/native/advanced-series-chart';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -19,8 +13,8 @@ const Message = UiSchema.TaggedEnum({
 /** The source demo: the chart over its legend, where pressing a row dims the other series. */
 const Demo = Native.component({
   name: 'GalleryAdvancedSeries',
-  reads: nativeThemeReads,
-  props: Schema.Struct({ name: Schema.Literals(advancedSeriesNames) }),
+  reads: Theme.nativeThemeReads,
+  props: Schema.Struct({ name: Schema.Literals(AdvancedSeriesOptions.advancedSeriesNames) }),
   model: Schema.Struct({ hovered: Schema.NullOr(Schema.Number) }),
   message: Message,
 }).make({
@@ -29,16 +23,16 @@ const Demo = Native.component({
     Hovered: ($, { index }) => $.evolve({ hovered: index }),
   },
   view: (h, model) => {
-    const demo = advancedSeriesDemos[h.props.name];
+    const demo = AdvancedSeriesOptions.advancedSeriesDemos[h.props.name];
     return h.view.style({ gap: 16, width: '100%' }).children(
-      advancedSeriesChart(h, {
+      AdvancedSeriesChart.advancedSeriesChart(h, {
         kind: demo.kind,
         title: demo.title,
         data: demo.data,
         series: demo.series,
         legendHoveredIndex: model.hovered,
       }),
-      advancedSeriesLegend(h, {
+      AdvancedSeriesChart.advancedSeriesLegend(h, {
         items: demo.legend,
         hoveredIndex: model.hovered,
         onHoverChange: (index) => Message.Hovered({ index }),

@@ -1,16 +1,9 @@
-import { fill } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type {
   ArenaAnswer,
   BlockModelArenaOptions,
 } from '@repo/design-system/ui/block-model-arena-options';
-import {
-  BlockModelArenaMessage as Message,
-  blockModelArenaEmit,
-  blockModelArenaProps,
-  blockModelArenaSpec,
-  blockModelArenaState,
-  blockModelArenaView,
-} from '@repo/design-system/ui/block-model-arena-state';
+import * as BlockModelArenaState from '@repo/design-system/ui/block-model-arena-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
 import { field } from '@repo/design-system/ui/web/field';
@@ -30,11 +23,11 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 
 const fillOf = (slot: number) => `var(--data-${slot}-fill)`;
 
-const Control = Html.component(blockModelArenaSpec).make({
-  ...blockModelArenaState,
+const Control = Html.component(BlockModelArenaState.blockModelArenaSpec).make({
+  ...BlockModelArenaState.blockModelArenaState,
   view: (h, model) => {
     const { props } = h;
-    const v = blockModelArenaView(props, model);
+    const v = BlockModelArenaState.blockModelArenaView(props, model);
     const { l, live, phase } = v;
     const { round } = props;
 
@@ -59,7 +52,7 @@ const Control = Html.component(blockModelArenaSpec).make({
       };
       return h.section
         .key(`card-${letter}`)
-        .attr('aria-label', fill(l.answer, { side: letter }))
+        .attr('aria-label', BlockAnalytics.fill(l.answer, { side: letter }))
         .attr('aria-busy', answer?.status === 'thinking' ? 'true' : undefined)
         .class(css(web.answerCard, won && web.answerCardWon))
         .children(
@@ -90,7 +83,7 @@ const Control = Html.component(blockModelArenaSpec).make({
         disabled: !v.canVote && !loading,
         loading,
         loadingLabel: l.voting,
-        onPress: Message.Voted({ vote }),
+        onPress: BlockModelArenaState.BlockModelArenaMessage.Voted({ vote }),
       }).key(`vote-${vote}`);
     };
 
@@ -144,7 +137,7 @@ const Control = Html.component(blockModelArenaSpec).make({
       statusBody(h, {
         status: props.status,
         errorMessage: props.errorMessage,
-        retry: props.canRetry ? Message.Retried() : undefined,
+        retry: props.canRetry ? BlockModelArenaState.BlockModelArenaMessage.Retried() : undefined,
         empty: props.empty,
         isEmpty: props.standings.length === 0,
         labels: l,
@@ -156,7 +149,8 @@ const Control = Html.component(blockModelArenaSpec).make({
         switchControl(h, {
           key: 'arena-hide',
           checked: model.hide,
-          onCheckedChange: (hide) => Message.HideChanged({ hide }),
+          onCheckedChange: (hide) =>
+            BlockModelArenaState.BlockModelArenaMessage.HideChanged({ hide }),
         }),
       ),
     );
@@ -164,7 +158,7 @@ const Control = Html.component(blockModelArenaSpec).make({
     const main = h.div.class(css(web.main)).children(
       h.form
         .class(css(web.form))
-        .on('submit', Message.Ran(), { preventDefault: true })
+        .on('submit', BlockModelArenaState.BlockModelArenaMessage.Ran(), { preventDefault: true })
         .children(
           field(h, {
             label: l.prompt,
@@ -176,14 +170,18 @@ const Control = Html.component(blockModelArenaSpec).make({
                 readonly: live ? '' : undefined,
               })
               .value(model.prompt)
-              .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value })),
+              .on('input', ({ value }: { readonly value: string }) =>
+                BlockModelArenaState.BlockModelArenaMessage.Typed({ value }),
+              ),
           }),
           button(h, {
             variant: 'primary',
             icon: live ? Square : Play,
             label: live ? l.stop : l.run,
             disabled: !live && model.prompt.trim() === '',
-            onPress: live ? Message.Stopped() : Message.Ran(),
+            onPress: live
+              ? BlockModelArenaState.BlockModelArenaMessage.Stopped()
+              : BlockModelArenaState.BlockModelArenaMessage.Ran(),
           })
             .key('arena-run')
             .attr('title', live ? l.stopHint : undefined),
@@ -210,7 +208,7 @@ const Control = Html.component(blockModelArenaSpec).make({
                     live && blockChrome.disabled,
                   ),
                 )
-                .on('click', Message.Preset({ index: i }))
+                .on('click', BlockModelArenaState.BlockModelArenaMessage.Preset({ index: i }))
                 .children(p.label),
             ),
           ),
@@ -221,7 +219,7 @@ const Control = Html.component(blockModelArenaSpec).make({
           icon: RotateCcw,
           label: l.runAgain,
           disabled: round === null || live,
-          onPress: Message.Ran(),
+          onPress: BlockModelArenaState.BlockModelArenaMessage.Ran(),
         }).key('arena-again'),
         props.vote === null
           ? h.div
@@ -235,7 +233,7 @@ const Control = Html.component(blockModelArenaSpec).make({
           : button(h, {
               variant: 'secondary',
               label: l.nextRound,
-              onPress: Message.NextRound(),
+              onPress: BlockModelArenaState.BlockModelArenaMessage.NextRound(),
             }).key('arena-next'),
       ),
       h.p.class(css(web.verdict)).children(v.verdict),
@@ -249,7 +247,9 @@ const Control = Html.component(blockModelArenaSpec).make({
       .on(
         'keydown',
         ({ key }: { readonly key: string }) =>
-          key === 'Escape' && live ? Message.Stopped() : undefined,
+          key === 'Escape' && live
+            ? BlockModelArenaState.BlockModelArenaMessage.Stopped()
+            : undefined,
         { preventDefault: false },
       )
       .children(h.div.class(css(web.shell)).children(aside, main));
@@ -264,7 +264,7 @@ const Control = Html.component(blockModelArenaSpec).make({
 export function blockModelArena<M>(h: Html.H<M>, options: BlockModelArenaOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockModelArenaProps(options),
-    onEmit: blockModelArenaEmit(options),
+    props: BlockModelArenaState.blockModelArenaProps(options),
+    onEmit: BlockModelArenaState.blockModelArenaEmit(options),
   });
 }

@@ -1,11 +1,4 @@
-import {
-  RangeDemoMessage,
-  rangeGallerySpec,
-  rangeGalleryState,
-  rangeSamples,
-  ratingSamples,
-  detentSamples,
-} from '@repo/application/ui/gallery-ranges';
+import * as GalleryRanges from '@repo/application/ui/gallery-ranges';
 import { range } from '@repo/design-system/ui/styles/range';
 import { button } from '@repo/design-system/ui/web/button';
 import { sliderDetents } from '@repo/design-system/ui/web/ix-slider-detents';
@@ -15,8 +8,8 @@ import { slider } from '@repo/design-system/ui/web/slider';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
-const Demo = Html.component(rangeGallerySpec).make({
-  ...rangeGalleryState,
+const Demo = Html.component(GalleryRanges.rangeGallerySpec).make({
+  ...GalleryRanges.rangeGalleryState,
   view: (h, m) => {
     const root = h.div.class(
       stylex.props(
@@ -33,8 +26,9 @@ const Demo = Html.component(rangeGallerySpec).make({
     const summary = (text: string) =>
       h.p.class(stylex.props(range.summary).className).children(text);
     const views = {
-      rating: () => root.children(ratingSamples(m).map((o) => rating(h, o))),
-      'ix-slider-detents': () => root.children(detentSamples(m).map((o) => sliderDetents(h, o))),
+      rating: () => root.children(GalleryRanges.ratingSamples(m).map((o) => rating(h, o))),
+      'ix-slider-detents': () =>
+        root.children(GalleryRanges.detentSamples(m).map((o) => sliderDetents(h, o))),
       progress: () =>
         root.children(
           progress(h, { value: m.progress, label: 'Progress' }),
@@ -44,18 +38,18 @@ const Demo = Html.component(rangeGallerySpec).make({
               label: 'Advance',
               size: 'sm',
               variant: 'outline',
-              onPress: RangeDemoMessage.Advance(),
+              onPress: GalleryRanges.RangeDemoMessage.Advance(),
             }),
             button(h, {
               label: 'Reset',
               size: 'sm',
               variant: 'ghost',
-              onPress: RangeDemoMessage.Reset(),
+              onPress: GalleryRanges.RangeDemoMessage.Reset(),
             }),
           ),
         ),
       slider: () => {
-        const samples = rangeSamples(m);
+        const samples = GalleryRanges.rangeSamples(m);
         return root.children(
           ...samples.before.map((o) => slider(h, o)),
           column.children(slider(h, samples.controlled), summary(`Value: ${m.values[0]}`)),

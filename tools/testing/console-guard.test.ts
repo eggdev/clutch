@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { allowConsole, consoleMessage } from '@tools/testing/console-guard';
+import * as ConsoleGuard from '@tools/testing/console-guard';
 
 const guard = path.resolve(import.meta.dir, 'console-guard.ts');
 
@@ -63,7 +63,7 @@ test('an unexpected error or warning fails its test, and an exact allowlist entr
 });
 
 test('the guard runs in this suite too', () => {
-  allowConsole('warn', 'Error: from the repository suite');
+  ConsoleGuard.allowConsole('warn', 'Error: from the repository suite');
   console.warn(new Error('from the repository suite'));
-  expect(consoleMessage(['a %s', 'b', new RangeError('c')])).toBe('a b RangeError: c');
+  expect(ConsoleGuard.consoleMessage(['a %s', 'b', new RangeError('c')])).toBe('a b RangeError: c');
 });

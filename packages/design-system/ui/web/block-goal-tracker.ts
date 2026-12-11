@@ -1,23 +1,9 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import type { Hue } from '@repo/design-system/ui/block-colors';
-import {
-  GOAL_QUARTERS,
-  GOAL_STATUS,
-  GOAL_STATUSES,
-  GOAL_TONE_HUE,
-  fmtGoalValue,
-  goalBarHue,
-  goalKrPct,
-  parseGoalDraft,
-} from '@repo/design-system/ui/block-goal-tracker-data';
+import * as BlockGoalTrackerData from '@repo/design-system/ui/block-goal-tracker-data';
 import type { GoalKeyResult, GoalObjective } from '@repo/design-system/ui/block-goal-tracker-data';
 import type { BlockGoalTrackerOptions } from '@repo/design-system/ui/block-goal-tracker-options';
-import {
-  BlockGoalTrackerMessage as Message,
-  blockGoalTrackerSpec,
-  blockGoalTrackerState,
-  blockGoalTrackerView,
-} from '@repo/design-system/ui/block-goal-tracker-state';
+import * as BlockGoalTrackerState from '@repo/design-system/ui/block-goal-tracker-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
@@ -34,10 +20,11 @@ import { ChevronLeft, ChevronRight } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockGoalTrackerSpec).make({
-  ...blockGoalTrackerState,
+const Control = Html.component(BlockGoalTrackerState.blockGoalTrackerSpec).make({
+  ...BlockGoalTrackerState.blockGoalTrackerState,
   view: (h, model) => {
-    const { quarter, current, valueOf, objPct, statusOf, overall } = blockGoalTrackerView(model);
+    const { quarter, current, valueOf, objPct, statusOf, overall } =
+      BlockGoalTrackerState.blockGoalTrackerView(model);
 
     const bar = (pct: number, label: string, hue: Hue) =>
       h.div
@@ -52,7 +39,7 @@ const Control = Html.component(blockGoalTrackerSpec).make({
         .children(
           h.div
             .class(css(web.barFill))
-            .style({ width: `${pct}%`, backgroundColor: hueColors[hue].fill }),
+            .style({ width: `${pct}%`, backgroundColor: BlockColors.hueColors[hue].fill }),
         );
 
     const checkInForm = (kr: GoalKeyResult) => {
@@ -60,21 +47,25 @@ const Control = Html.component(blockGoalTrackerSpec).make({
       if (d === null) {
         return '';
       }
-      const parsed = parseGoalDraft(d.value);
-      const now = goalKrPct(kr, valueOf(kr));
-      const next = parsed === null ? now : goalKrPct(kr, parsed);
+      const parsed = BlockGoalTrackerData.parseGoalDraft(d.value);
+      const now = BlockGoalTrackerData.goalKrPct(kr, valueOf(kr));
+      const next = parsed === null ? now : BlockGoalTrackerData.goalKrPct(kr, parsed);
       return h.form
         .key(`form-${kr.id}`)
         .attr('aria-label', `Check in on ${kr.label}`)
         .class(css(web.form))
-        .on('submit', Message.Saved(), { preventDefault: true })
+        .on('submit', BlockGoalTrackerState.BlockGoalTrackerMessage.Saved(), {
+          preventDefault: true,
+        })
         .children(
           h.div.class(css(web.formRow)).children(
             h.div.class(css(web.field)).children(
               h.label
                 .attr('for', `ci-value-${kr.id}`)
                 .class(css(web.fieldLabel))
-                .children(`New value, target ${fmtGoalValue(kr.target)}${kr.unit}`),
+                .children(
+                  `New value, target ${BlockGoalTrackerData.fmtGoalValue(kr.target)}${kr.unit}`,
+                ),
               input(h, { className: css(web.valueInput) })
                 .attrs({
                   id: `ci-value-${kr.id}`,
@@ -84,7 +75,7 @@ const Control = Html.component(blockGoalTrackerSpec).make({
                 })
                 .value(d.value)
                 .on('input', ({ value }: { readonly value: string }) =>
-                  Message.EditedValue({ value }),
+                  BlockGoalTrackerState.BlockGoalTrackerMessage.EditedValue({ value }),
                 ),
             ),
             toggleGroup(h, {
@@ -94,12 +85,16 @@ const Control = Html.component(blockGoalTrackerSpec).make({
               onValueChange: (v) =>
                 v === '' || globalThis.Array.isArray(v)
                   ? undefined
-                  : Message.PickedStatus({ status: v }),
+                  : BlockGoalTrackerState.BlockGoalTrackerMessage.PickedStatus({ status: v }),
               attrs: { 'aria-label': 'Status' },
               view: (g) =>
                 g
                   .root()
-                  .children(GOAL_STATUSES.map((s) => g.item(s).children(GOAL_STATUS[s].label))),
+                  .children(
+                    BlockGoalTrackerData.GOAL_STATUSES.map((s) =>
+                      g.item(s).children(BlockGoalTrackerData.GOAL_STATUS[s].label),
+                    ),
+                  ),
             }),
           ),
           h.div.class(css(web.field)).children(
@@ -114,7 +109,7 @@ const Control = Html.component(blockGoalTrackerSpec).make({
               })
               .value(d.note)
               .on('input', ({ value }: { readonly value: string }) =>
-                Message.EditedNote({ value }),
+                BlockGoalTrackerState.BlockGoalTrackerMessage.EditedNote({ value }),
               ),
           ),
           h.div.class(css(web.formActions)).children(
@@ -126,10 +121,13 @@ const Control = Html.component(blockGoalTrackerSpec).make({
                 h.span.class(css(web.formPreviewStrong)).children(`${Math.round(next)}%`),
               ),
             h.div.class(css(web.btnGroup)).children(
-              button(h, { variant: 'ghost', onPress: Message.Cancelled() }).children('Cancel'),
+              button(h, {
+                variant: 'ghost',
+                onPress: BlockGoalTrackerState.BlockGoalTrackerMessage.Cancelled(),
+              }).children('Cancel'),
               button(h, {
                 disabled: parsed === null,
-                onPress: Message.Saved(),
+                onPress: BlockGoalTrackerState.BlockGoalTrackerMessage.Saved(),
               })
                 .attr('type', 'submit')
                 .children('Save check-in'),
@@ -150,12 +148,16 @@ const Control = Html.component(blockGoalTrackerSpec).make({
             h.span.class(css(web.krLabel)).children(kr.label),
             h.span
               .class(css(web.krMeta, blockChromeWeb.tabular))
-              .children(`${fmtGoalValue(value)}${kr.unit} of ${fmtGoalValue(kr.target)}${kr.unit}`),
+              .children(
+                `${BlockGoalTrackerData.fmtGoalValue(value)}${kr.unit} of ${BlockGoalTrackerData.fmtGoalValue(kr.target)}${kr.unit}`,
+              ),
             current && !editing
               ? button(h, {
                   variant: 'outline',
                   size: 'sm',
-                  onPress: Message.OpenedCheckIn({ id: kr.id }),
+                  onPress: BlockGoalTrackerState.BlockGoalTrackerMessage.OpenedCheckIn({
+                    id: kr.id,
+                  }),
                 }).children(
                   'Check in',
                   h.span.class(css(blockChromeWeb.srOnly)).children(` on ${kr.label}`),
@@ -164,7 +166,11 @@ const Control = Html.component(blockGoalTrackerSpec).make({
           ),
           editing
             ? checkInForm(kr)
-            : bar(goalKrPct(kr, value), `${kr.label} progress`, goalBarHue(kr.id, obj.hue)),
+            : bar(
+                BlockGoalTrackerData.goalKrPct(kr, value),
+                `${kr.label} progress`,
+                BlockGoalTrackerData.goalBarHue(kr.id, obj.hue),
+              ),
           note !== undefined && !editing
             ? h.p.class(css(web.krNote)).children(`Last check-in: ${note}`)
             : '',
@@ -174,8 +180,9 @@ const Control = Html.component(blockGoalTrackerSpec).make({
     const objective = (o: GoalObjective, index: number, total: number) => {
       const open = model.open.includes(o.id);
       const status = statusOf(o);
-      const toneHue = GOAL_TONE_HUE[GOAL_STATUS[status].tone];
-      const ownerColor = hueColors[o.hue];
+      const toneHue =
+        BlockGoalTrackerData.GOAL_TONE_HUE[BlockGoalTrackerData.GOAL_STATUS[status].tone];
+      const ownerColor = BlockColors.hueColors[o.hue];
       return h.li
         .key(o.id)
         .class(css(web.objItem, index === total - 1 && web.objItemLast))
@@ -188,7 +195,10 @@ const Control = Html.component(blockGoalTrackerSpec).make({
                 'aria-controls': `goal-${o.id}`,
               })
               .class(css(web.objBtn, blockChromeWeb.hoverFill))
-              .on('click', Message.ToggledObjective({ id: o.id }))
+              .on(
+                'click',
+                BlockGoalTrackerState.BlockGoalTrackerMessage.ToggledObjective({ id: o.id }),
+              )
               .children(
                 h.span.class(css(web.objTop)).children(
                   h.span
@@ -200,21 +210,28 @@ const Control = Html.component(blockGoalTrackerSpec).make({
                     .class(css(web.initials))
                     .style({
                       borderColor: ownerColor.fill,
-                      backgroundColor: withAlpha(ownerColor.fill, 0.2),
+                      backgroundColor: BlockColors.withAlpha(ownerColor.fill, 0.2),
                     })
                     .children(o.initials),
                   h.span
                     .class(css(web.chip))
                     .style({
-                      backgroundColor: withAlpha(hueColors[toneHue].fill, 0.15),
-                      color: hueColors[toneHue].ink,
+                      backgroundColor: BlockColors.withAlpha(
+                        BlockColors.hueColors[toneHue].fill,
+                        0.15,
+                      ),
+                      color: BlockColors.hueColors[toneHue].ink,
                     })
-                    .children(GOAL_STATUS[status].label),
+                    .children(BlockGoalTrackerData.GOAL_STATUS[status].label),
                 ),
                 h.span
                   .class(css(web.objBarRow))
                   .children(
-                    bar(objPct(o), `${o.title} progress`, goalBarHue(o.id, o.hue)),
+                    bar(
+                      objPct(o),
+                      `${o.title} progress`,
+                      BlockGoalTrackerData.goalBarHue(o.id, o.hue),
+                    ),
                     h.span
                       .class(css(web.objPct, blockChromeWeb.tabular))
                       .children(
@@ -263,7 +280,7 @@ const Control = Html.component(blockGoalTrackerSpec).make({
                 variant: 'ghost',
                 size: 'icon-sm',
                 disabled: model.quarter === 0,
-                onPress: Message.Stepped({ delta: -1 }),
+                onPress: BlockGoalTrackerState.BlockGoalTrackerMessage.Stepped({ delta: -1 }),
               })
                 .attr('aria-label', 'Previous quarter')
                 .children(icon(h, { icon: ChevronLeft, size: 16 })),
@@ -274,8 +291,8 @@ const Control = Html.component(blockGoalTrackerSpec).make({
               button(h, {
                 variant: 'ghost',
                 size: 'icon-sm',
-                disabled: model.quarter === GOAL_QUARTERS.length - 1,
-                onPress: Message.Stepped({ delta: 1 }),
+                disabled: model.quarter === BlockGoalTrackerData.GOAL_QUARTERS.length - 1,
+                onPress: BlockGoalTrackerState.BlockGoalTrackerMessage.Stepped({ delta: 1 }),
               })
                 .attr('aria-label', 'Next quarter')
                 .children(icon(h, { icon: ChevronRight, size: 16 })),
@@ -287,18 +304,18 @@ const Control = Html.component(blockGoalTrackerSpec).make({
           .attr('aria-label', `Objectives for ${quarter.label}`)
           .class(css(web.listReset))
           .children(quarter.objectives.map((o, i) => objective(o, i, quarter.objectives.length))),
-        h.div
-          .class(css(web.footer))
-          .children(
-            h.span
-              .class(css(web.footerHint))
-              .children(
-                current
-                  ? 'Next check-in Monday, Nov 16'
-                  : `${quarter.objectives.length} objectives`,
-              ),
-            current ? button(h, { onPress: Message.OpenedNextCheckIn() }).children('Check in') : '',
-          ),
+        h.div.class(css(web.footer)).children(
+          h.span
+            .class(css(web.footerHint))
+            .children(
+              current ? 'Next check-in Monday, Nov 16' : `${quarter.objectives.length} objectives`,
+            ),
+          current
+            ? button(h, {
+                onPress: BlockGoalTrackerState.BlockGoalTrackerMessage.OpenedNextCheckIn(),
+              }).children('Check in')
+            : '',
+        ),
       );
   },
 });

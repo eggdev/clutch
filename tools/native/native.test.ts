@@ -2,9 +2,9 @@ import { expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { nativeBuild, recordName } from '@tools/native/build';
+import * as Build from '@tools/native/build';
 import type { Fingerprint, FingerprintTool } from '@tools/native/build';
-import { installedOn, poolHost } from '@tools/native/device-host';
+import * as DeviceHost from '@tools/native/device-host';
 import { inRepo } from '@tools/testing/in-repo';
 
 const mobile = { 'apps/mobile/package.json': JSON.stringify({ dependencies: { expo: '55.0.0' } }) };
@@ -13,7 +13,7 @@ const print = (hash: string, file = 'ios/Podfile'): Fingerprint => ({
   sources: [{ id: file, filePath: file }],
 });
 const recorded = (fingerprint: Fingerprint) => ({
-  [`apps/mobile/${recordName}`]: JSON.stringify({ ios: fingerprint }),
+  [`apps/mobile/${Build.recordName}`]: JSON.stringify({ ios: fingerprint }),
 });
 
 /** A promise of `value`, for a fake that answers at once. */
@@ -29,7 +29,7 @@ const opened = { AGENT_DEVICE: bound };
 /** A pool host on a fake bound command, and a fake build. Each keeps its calls in `calls`. */
 function fakes(env: NodeJS.ProcessEnv = opened) {
   const calls: string[] = [];
-  const host = poolHost({
+  const host = DeviceHost.poolHost({
     env,
     exists: (file) => file === bound,
     run: (_, args) => {
@@ -48,16 +48,21 @@ function fakes(env: NodeJS.ProcessEnv = opened) {
 function runBuild(files: Record<string, string>, args: string[], options = {}) {
   return inRepo(files, async (root) => {
     const lines: string[] = [];
-    const exitCode = await nativeBuild({
+    const exitCode = await Build.nativeBuild({
       root,
       args,
       log: (line) => lines.push(line),
       ...options,
     });
-    const file = path.join(root, 'apps/mobile', recordName);
+    const file = path.join(root, 'apps/mobile', Build.recordName);
     const record = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : null;
-    const host = poolHost({ env: opened, exists: () => true });
-    return { exitCode, log: lines.join('\n'), record, installed: installedOn(root, host) };
+    const host = DeviceHost.poolHost({ env: opened, exists: () => true });
+    return {
+      exitCode,
+      log: lines.join('\n'),
+      record,
+      installed: DeviceHost.installedOn(root, host),
+    };
   });
 }
 
@@ -93,7 +98,7 @@ test('a changed fingerprint finds the build, and writes the new record', async (
   expect(result.exitCode).toBe(0);
   expect(calls).toEqual(['build mobile b']);
   expect(result.log).toContain('app.json');
-  expect(result.log).toContain(`Commit apps/mobile/${recordName}`);
+  expect(result.log).toContain(`Commit apps/mobile/${Build.recordName}`);
   expect(result.log).toContain('The ios build of fingerprint b is at tmp/native/b/App.app.');
   expect(result.record.ios.hash).toBe('b');
   expect(result.installed).toBeNull();

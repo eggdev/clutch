@@ -1,4 +1,4 @@
-import { withBollingerBands } from '@repo/design-system/ui/advanced-line-overlay-options';
+import * as AdvancedLineOverlayOptions from '@repo/design-system/ui/advanced-line-overlay-options';
 
 /** Dark Linear chart palette with WCAG AA contrast on dark surfaces. */
 export const overlayPalette = {
@@ -74,7 +74,7 @@ const bandRows = (scale: number, phase: number) =>
 export const lineBandDatasets = [bandRows(1, 0), bandRows(2.4, 1.2)] as const;
 
 const bollingerRows = (scale: number, phase: number) =>
-  withBollingerBands(
+  AdvancedLineOverlayOptions.withBollingerBands(
     globalThis.Array.from({ length: 48 }, (_, i) => ({
       date: new Date(2025, 0, 1 + i),
       price:

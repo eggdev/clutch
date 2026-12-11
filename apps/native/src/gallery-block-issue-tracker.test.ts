@@ -2,7 +2,7 @@ import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { sampleIssues } from '@repo/design-system/fixtures/issue-tracker';
 import { blockIssueTracker } from '@repo/design-system/ui/native/block-issue-tracker';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { TestClock } from 'effect/testing';
 import { UiSchema } from 'effect/ui';
@@ -13,7 +13,7 @@ import { galleryBlockIssueTracker } from '@/src/gallery-block-issue-tracker';
 
 const Inner = Native.component({
   name: 'NativeIssueTrackerInner',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -29,7 +29,7 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
 });
 
 const labelled = (label: string) =>
@@ -99,7 +99,7 @@ test('native issue tracker shows loading, an error that retries, and empty', () 
 
 const FailedInner = Native.component({
   name: 'NativeIssueTrackerFailedInner',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ retries: Schema.Number }),
   message: UiSchema.TaggedEnum({ Retried: {} }),
 }).make({
@@ -125,7 +125,7 @@ const Failed = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => FailedInner(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => FailedInner(h, {}) }),
 });
 
 test('native issue tracker names a load error with no message and retries it', () =>
@@ -140,7 +140,7 @@ test('native issue tracker names a load error with no message and retries it', (
 
 const OfflineInner = Native.component({
   name: 'NativeIssueTrackerOfflineInner',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -162,7 +162,7 @@ const Offline = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => OfflineInner(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => OfflineInner(h, {}) }),
 });
 
 test('native issue tracker with no retry names another next step', () =>

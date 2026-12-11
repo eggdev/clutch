@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { parseReview } from '@/review-format';
+import * as ReviewFormat from '@/review-format';
 
 class ReviewFailureError extends Error {
   override name = 'ReviewFailureError';
@@ -222,7 +222,7 @@ export async function runAgent(options: {
       }
       await reviewLog(options.logFile, 'Agent review CLI completed');
       try {
-        return parseReview(out);
+        return ReviewFormat.parseReview(out);
       } catch {
         throw new ReviewFailureError('Agent review returned malformed JSON or invalid findings');
       }

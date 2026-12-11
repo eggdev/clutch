@@ -2,31 +2,27 @@ import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import { thinkingTrace as thinkingTraceStyles } from '@repo/design-system/ui/native/styles/thinking-trace';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type {
   ThinkingTraceItemOptions,
   ThinkingTraceOptions,
   TraceRow,
 } from '@repo/design-system/ui/thinking-trace-options';
-import {
-  diffText,
-  ThinkingTraceMessage,
-  thinkingTraceProps,
-  thinkingTraceSpec,
-  thinkingTraceState,
-  traceView,
-} from '@repo/design-system/ui/thinking-trace-state';
+import * as ThinkingTraceState from '@repo/design-system/ui/thinking-trace-state';
 import { Check, ChevronDown, ChevronUp, Globe, Search, Sparkles } from 'lucide';
 
 type NativeInput<M, R> = string | Native.NoTextInput<M, R>;
 
-const Control = Native.component({ ...thinkingTraceSpec, reads: nativeThemeReads }).make({
-  ...thinkingTraceState,
+const Control = Native.component({
+  ...ThinkingTraceState.thinkingTraceSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...ThinkingTraceState.thinkingTraceState,
   view: (h, model) => {
     const s = thinkingTraceStyles(h.reads.theme);
     const { fg, fgMuted } = h.reads.theme;
-    const view = traceView(model, h.props);
+    const view = ThinkingTraceState.traceView(model, h.props);
     const { variant, className } = h.props;
     const glyph = (icon: typeof Check, size = 14, color = fgMuted) =>
       uiIcon(h, { icon, size, color });
@@ -46,8 +42,8 @@ const Control = Native.component({ ...thinkingTraceSpec, reads: nativeThemeReads
             .key('diff')
             .style(s.diff.view)
             .children(
-              h.text.style(s.added.text).children(diffText('+', row.add)),
-              h.text.style(s.removed.text).children(diffText('-', row.del)),
+              h.text.style(s.added.text).children(ThinkingTraceState.diffText('+', row.add)),
+              h.text.style(s.removed.text).children(ThinkingTraceState.diffText('-', row.del)),
             ),
     ];
     const rowView = (row: TraceRow) => {
@@ -60,7 +56,7 @@ const Control = Native.component({ ...thinkingTraceSpec, reads: nativeThemeReads
       if (variant === 'Coding') {
         const selected = view.selectedTool === row.primary;
         return Pressable(h, {
-          onPress: ThinkingTraceMessage.ToolPicked({ primary: row.primary }),
+          onPress: ThinkingTraceState.ThinkingTraceMessage.ToolPicked({ primary: row.primary }),
           props: { pressedStyle: { backgroundColor: h.reads.theme.press } },
         })
           .key(row.primary)
@@ -80,7 +76,7 @@ const Control = Native.component({ ...thinkingTraceSpec, reads: nativeThemeReads
     };
     const root = h.view.style(s.root.view);
     return (className ? root.prop('className', className) : root).children(
-      Pressable(h, { onPress: ThinkingTraceMessage.Toggled(), props: {} })
+      Pressable(h, { onPress: ThinkingTraceState.ThinkingTraceMessage.Toggled(), props: {} })
         .style(s.trigger.view)
         .prop('accessible', true)
         .prop('accessibilityRole', 'button')
@@ -128,7 +124,7 @@ const Control = Native.component({ ...thinkingTraceSpec, reads: nativeThemeReads
 export function thinkingTrace<M>(h: ThemedH<M>, options: ThinkingTraceOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: thinkingTraceProps(options),
+    props: ThinkingTraceState.thinkingTraceProps(options),
   });
 }
 

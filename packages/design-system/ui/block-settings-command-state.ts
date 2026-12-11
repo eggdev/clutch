@@ -1,4 +1,4 @@
-import { COMMAND_SETTINGS } from '@repo/design-system/ui/block-settings-command-data';
+import * as BlockSettingsCommandData from '@repo/design-system/ui/block-settings-command-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -27,7 +27,9 @@ const Message = BlockSettingsCommandMessage;
 
 const state = {
   init: definition.init(() => ({
-    values: Object.fromEntries(COMMAND_SETTINGS.map((s) => [s.id, s.initial])),
+    values: Object.fromEntries(
+      BlockSettingsCommandData.COMMAND_SETTINGS.map((s) => [s.id, s.initial]),
+    ),
     open: false,
     section: 'general',
     nonce: 0,
@@ -39,7 +41,8 @@ const state = {
     Jumped: ($, { target }) => {
       const section = target.startsWith('section:')
         ? target.slice(8)
-        : (COMMAND_SETTINGS.find((s) => s.id === target)?.section ?? $.model.section);
+        : (BlockSettingsCommandData.COMMAND_SETTINGS.find((s) => s.id === target)?.section ??
+          $.model.section);
       return $.evolve({ section, target, nonce: $.model.nonce + 1, open: false });
     },
     Spied: ($, { section }) => $.evolve({ section }),

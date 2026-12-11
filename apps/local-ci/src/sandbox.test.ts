@@ -3,8 +3,8 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { checkout, ensureCommit } from '@/sandbox';
-import { sandboxOptions, stickyCaches, stickyRoot } from '@/sandbox-options';
+import * as Sandbox from '@/sandbox';
+import * as SandboxOptions from '@/sandbox-options';
 
 const git = async (...args: string[]) => {
   const run = Bun.spawn(['git', ...args], { stdout: 'pipe', stderr: 'pipe' });
@@ -50,12 +50,12 @@ test('a commit missing from the mirror is fetched before checkout, and a fetch f
       fetched += 1;
       await git('-C', mirror, 'fetch', '--quiet', source, sha);
     };
-    await ensureCommit(mirror, sha, refresh);
-    await ensureCommit(mirror, sha, refresh);
+    await Sandbox.ensureCommit(mirror, sha, refresh);
+    await Sandbox.ensureCommit(mirror, sha, refresh);
     expect(fetched).toBe(1);
     await expect(git('-C', mirror, 'rev-parse', sha)).resolves.toBe(sha);
     await expect(
-      ensureCommit(mirror, 'f'.repeat(40), () => Promise.reject(new Error('offline'))),
+      Sandbox.ensureCommit(mirror, 'f'.repeat(40), () => Promise.reject(new Error('offline'))),
     ).rejects.toThrow('offline');
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -63,7 +63,7 @@ test('a commit missing from the mirror is fetched before checkout, and a fetch f
 });
 
 test('non-Docker jobs skip DinD and mount per-repo sticky caches with cache_mode semantics', () => {
-  const direct = sandboxOptions({
+  const direct = SandboxOptions.sandboxOptions({
     repo: 'eggdev/clutch',
     event: 'pull_request',
     needsDocker: false,
@@ -76,13 +76,13 @@ test('non-Docker jobs skip DinD and mount per-repo sticky caches with cache_mode
   expect(direct.mounts).not.toContain('--privileged');
   expect(direct.setupScript).not.toContain('dockerd');
   expect(direct.setupScript).toContain('stat -c %u');
-  expect(direct.hostDirs).toHaveLength(stickyCaches.length);
-  expect(direct.hostDirs[0]).toStartWith(stickyRoot('eggdev/clutch', '/tmp/lci'));
+  expect(direct.hostDirs).toHaveLength(SandboxOptions.stickyCaches.length);
+  expect(direct.hostDirs[0]).toStartWith(SandboxOptions.stickyRoot('eggdev/clutch', '/tmp/lci'));
   expect(direct.envs).toContain('BUN_INSTALL_CACHE_DIR=/home/runner/.bun/install/cache');
   expect(direct.envs).toContain('NX_CACHE_DIRECTORY=/home/runner/.cache/nx');
   expect(direct.envs).toContain('CLUTCH_PROOF_CACHE_DIR=/home/runner/.cache/proofs');
 
-  const remoteNx = sandboxOptions({
+  const remoteNx = SandboxOptions.sandboxOptions({
     repo: 'eggdev/clutch',
     event: 'pull_request',
     needsDocker: false,
@@ -94,7 +94,7 @@ test('non-Docker jobs skip DinD and mount per-repo sticky caches with cache_mode
   expect(remoteNx.envs).toContain('NX_SELF_HOSTED_REMOTE_CACHE_SERVER=http://nx-cache:4190');
   expect(remoteNx.envs).toContain('NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN=tok-xyz');
 
-  const roPr = sandboxOptions({
+  const roPr = SandboxOptions.sandboxOptions({
     repo: 'eggdev/clutch',
     event: 'pull_request',
     needsDocker: false,
@@ -104,7 +104,7 @@ test('non-Docker jobs skip DinD and mount per-repo sticky caches with cache_mode
   expect(roPr.mounts.some((arg) => arg.includes(',readonly'))).toBe(true);
   expect(roPr.setupScript).toContain('/home/runner/.sticky-ro/bun');
 
-  const dind = sandboxOptions({
+  const dind = SandboxOptions.sandboxOptions({
     repo: 'eggdev/clutch',
     event: 'push',
     needsDocker: true,
@@ -140,7 +140,7 @@ test('a checkout of the mirror keeps a loose ref, so a copy without empty folder
     await git('clone', '--mirror', '--quiet', origin, mirror);
     await git('-C', mirror, 'pack-refs', '--all');
     const sha = await git('-C', origin, 'rev-parse', 'HEAD');
-    await checkout(mirror, source, 'eggdev/clutch', sha);
+    await Sandbox.checkout(mirror, source, 'eggdev/clutch', sha);
     expect(await git('-C', source, 'rev-parse', 'HEAD')).toBe(sha);
     expect(await git('-C', source, 'remote', 'get-url', 'origin')).toBe(
       'https://github.com/eggdev/clutch.git',

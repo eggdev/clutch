@@ -1,23 +1,13 @@
 import type { BlockSemanticZoomOptions } from '@repo/design-system/ui/block-semantic-zoom-options';
-import {
-  BlockSemanticZoomMessage as Message,
-  blockSemanticZoomEmit,
-  blockSemanticZoomProps,
-  blockSemanticZoomSpec,
-  blockSemanticZoomState,
-  blockSemanticZoomView,
-} from '@repo/design-system/ui/block-semantic-zoom-state';
-import { WORLD_H, WORLD_W, mapPercent } from '@repo/design-system/ui/block-semantic-zoom-world';
+import * as BlockSemanticZoomState from '@repo/design-system/ui/block-semantic-zoom-state';
+import * as BlockSemanticZoomWorld from '@repo/design-system/ui/block-semantic-zoom-world';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { SemanticZoomCamera } from '@repo/design-system/ui/web/internal/block-semantic-zoom-camera';
-import { setSemanticWorld } from '@repo/design-system/ui/web/internal/block-semantic-zoom-registry';
-import {
-  renderSemanticZoomSvgNodes,
-  svgAttrs,
-} from '@repo/design-system/ui/web/internal/block-semantic-zoom-svg';
+import * as BlockSemanticZoomRegistry from '@repo/design-system/ui/web/internal/block-semantic-zoom-registry';
+import * as BlockSemanticZoomSvg from '@repo/design-system/ui/web/internal/block-semantic-zoom-svg';
 import { blockSemanticZoomWeb as web } from '@repo/design-system/ui/web/internal/block-semantic-zoom.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
@@ -27,27 +17,28 @@ import { ChevronRight, Minus, Play, Plus, Square } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockSemanticZoomSpec).make({
-  ...blockSemanticZoomState,
+const Control = Html.component(BlockSemanticZoomState.blockSemanticZoomSpec).make({
+  ...BlockSemanticZoomState.blockSemanticZoomState,
   view: (h, model) => {
     const p = h.props;
-    const v = blockSemanticZoomView(p);
+    const v = BlockSemanticZoomState.blockSemanticZoomView(p);
     const { labels: words } = v;
     const w = v.world;
     const TITLE = h.id('semantic-zoom-title');
     const STATUS = h.id('semantic-zoom-status');
     const worldId = h.id('semantic-zoom-world');
-    setSemanticWorld(worldId, w);
+    BlockSemanticZoomRegistry.setSemanticWorld(worldId, w);
     const info = v.describe(model.selected);
     const crumbs = w.pathTo(model.focus);
-    const { teamEls, projectEls, taskEls } = renderSemanticZoomSvgNodes(
+    const { teamEls, projectEls, taskEls } = BlockSemanticZoomSvg.renderSemanticZoomSvgNodes(
       h,
       w,
       model.selected,
       v.rightText,
     );
 
-    const crumbEls: View.Content<typeof Message.Type>[] = [];
+    const crumbEls: View.Content<typeof BlockSemanticZoomState.BlockSemanticZoomMessage.Type>[] =
+      [];
     for (const [i, n] of crumbs.entries()) {
       const last = i === crumbs.length - 1;
       if (i > 0) {
@@ -76,16 +67,18 @@ const Control = Html.component(blockSemanticZoomSpec).make({
               last && web.crumbBtnLast,
             ),
           )
-          .on('click', Message.FlyInto({ id: n.id }))
+          .on('click', BlockSemanticZoomState.BlockSemanticZoomMessage.FlyInto({ id: n.id }))
           .children(n.name),
       );
     }
 
-    const outline = (id: string): View.Content<typeof Message.Type> => {
+    const outline = (
+      id: string,
+    ): View.Content<typeof BlockSemanticZoomState.BlockSemanticZoomMessage.Type> => {
       const n = w.mapNode(id);
       let label = n.name;
       if (n.kind === 'team') {
-        label = `${n.name}, ${mapPercent(n)}% done`;
+        label = `${n.name}, ${BlockSemanticZoomWorld.mapPercent(n)}% done`;
       } else if (n.kind === 'task' && n.task) {
         label = `${n.name}, ${n.task.status}`;
       }
@@ -120,7 +113,9 @@ const Control = Html.component(blockSemanticZoomSpec).make({
           statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
-            retry: p.canRetry ? Message.Retried() : undefined,
+            retry: p.canRetry
+              ? BlockSemanticZoomState.BlockSemanticZoomMessage.Retried()
+              : undefined,
             empty: p.empty,
             isEmpty: v.isEmpty,
             labels: words,
@@ -154,7 +149,7 @@ const Control = Html.component(blockSemanticZoomSpec).make({
                 blockChromeWeb.hoverFill,
               ),
             )
-            .on('click', Message.ToggleTour())
+            .on('click', BlockSemanticZoomState.BlockSemanticZoomMessage.ToggleTour())
             .children(
               icon(h, { icon: model.touring ? Square : Play, size: 14 }),
               model.touring ? words.stopTour : words.tour,
@@ -178,15 +173,20 @@ const Control = Html.component(blockSemanticZoomSpec).make({
               .class(css(web.mapApp))
               .children(
                 h.svg
-                  .attrs(svgAttrs({ viewBox: `0 0 ${WORLD_W} ${WORLD_H}`, 'aria-hidden': 'true' }))
+                  .attrs(
+                    BlockSemanticZoomSvg.svgAttrs({
+                      viewBox: `0 0 ${BlockSemanticZoomWorld.WORLD_W} ${BlockSemanticZoomWorld.WORLD_H}`,
+                      'aria-hidden': 'true',
+                    }),
+                  )
                   .class(css(web.mapSvg))
                   .children(
                     h.rect.attrs(
-                      svgAttrs({
+                      BlockSemanticZoomSvg.svgAttrs({
                         x: 0,
                         y: 0,
-                        width: WORLD_W,
-                        height: WORLD_H,
+                        width: BlockSemanticZoomWorld.WORLD_W,
+                        height: BlockSemanticZoomWorld.WORLD_H,
                         rx: 14,
                         fill: 'var(--press)',
                         'fill-opacity': 0.5,
@@ -307,7 +307,7 @@ const Control = Html.component(blockSemanticZoomSpec).make({
 export function blockSemanticZoom<M>(h: Html.H<M>, options: BlockSemanticZoomOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockSemanticZoomProps(options),
-    onEmit: blockSemanticZoomEmit(options),
+    props: BlockSemanticZoomState.blockSemanticZoomProps(options),
+    onEmit: BlockSemanticZoomState.blockSemanticZoomEmit(options),
   });
 }

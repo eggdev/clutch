@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import type { Issue } from '@/issues/parse';
-import { renderTracker } from '@/issues/render';
+import * as Render from '@/issues/render';
 
 const issue = (id: string, fields: Partial<Issue> = {}): Issue => ({
   id,
@@ -16,7 +16,7 @@ const issue = (id: string, fields: Partial<Issue> = {}): Issue => ({
 });
 
 test('the tracker counts each phase and lists each issue in its phase', () => {
-  const markdown = renderTracker([
+  const markdown = Render.renderTracker([
     issue('CL-001', { status: 'done', pr: 'https://github.com/o/r/pull/1' }),
     issue('CL-002', { title: 'Use a | pipe', dependsOn: ['CL-001'] }),
     issue('CL-901', { phase: 'later', owner: 'brendan' }),

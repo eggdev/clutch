@@ -1,6 +1,6 @@
-import { GANTT_TOTAL_DAYS } from '@repo/design-system/ui/block-gantt-timeline-data';
+import * as BlockGanttTimelineData from '@repo/design-system/ui/block-gantt-timeline-data';
 import type { GanttDragMode } from '@repo/design-system/ui/block-gantt-timeline-data';
-import { BlockGanttTimelineMessage as Message } from '@repo/design-system/ui/block-gantt-timeline-state';
+import * as BlockGanttTimelineState from '@repo/design-system/ui/block-gantt-timeline-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
 
@@ -12,7 +12,7 @@ export const ganttTimelineGestures = Mount.makeStream(
   'BlockGanttTimelineGestures',
   { args: { on: Schema.String } },
   (node: unknown, _first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) =>
+    Stream.callback<typeof BlockGanttTimelineState.BlockGanttTimelineMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -20,7 +20,8 @@ export const ganttTimelineGestures = Mount.makeStream(
         const abort = new AbortController();
         const listen = { signal: abort.signal };
         let drag: { readonly x: number; readonly pointerId: number } | null = null;
-        const pxPerDay = () => Math.max(1, node.getBoundingClientRect().width) / GANTT_TOTAL_DAYS;
+        const pxPerDay = () =>
+          Math.max(1, node.getBoundingClientRect().width) / BlockGanttTimelineData.GANTT_TOTAL_DAYS;
 
         const down = (event: PointerEvent) => {
           if (event.button !== 0 || !(event.target instanceof Element)) {
@@ -39,28 +40,35 @@ export const ganttTimelineGestures = Mount.makeStream(
           const mode: GanttDragMode = handle === 'start' || handle === 'end' ? handle : 'move';
           drag = { x: event.clientX, pointerId: event.pointerId };
           node.setPointerCapture(event.pointerId);
-          Queue.offerUnsafe(queue, Message.DragStarted({ id: barId, mode }));
+          Queue.offerUnsafe(
+            queue,
+            BlockGanttTimelineState.BlockGanttTimelineMessage.DragStarted({ id: barId, mode }),
+          );
         };
 
         const move = (event: PointerEvent) => {
           if (drag !== null) {
             Queue.offerUnsafe(
               queue,
-              Message.DragMoved({ days: (event.clientX - drag.x) / pxPerDay() }),
+              BlockGanttTimelineState.BlockGanttTimelineMessage.DragMoved({
+                days: (event.clientX - drag.x) / pxPerDay(),
+              }),
             );
           }
         };
 
-        const finish = (message: typeof Message.Type) => (event: PointerEvent) => {
-          if (drag === null) {
-            return;
-          }
-          if (node.hasPointerCapture(event.pointerId)) {
-            node.releasePointerCapture(event.pointerId);
-          }
-          drag = null;
-          Queue.offerUnsafe(queue, message);
-        };
+        const finish =
+          (message: typeof BlockGanttTimelineState.BlockGanttTimelineMessage.Type) =>
+          (event: PointerEvent) => {
+            if (drag === null) {
+              return;
+            }
+            if (node.hasPointerCapture(event.pointerId)) {
+              node.releasePointerCapture(event.pointerId);
+            }
+            drag = null;
+            Queue.offerUnsafe(queue, message);
+          };
 
         const onKey = (event: KeyboardEvent) => {
           if (!(event.target instanceof HTMLElement)) {
@@ -68,7 +76,10 @@ export const ganttTimelineGestures = Mount.makeStream(
           }
           if (event.key === 'Escape' && drag !== null) {
             drag = null;
-            Queue.offerUnsafe(queue, Message.DragCancelled());
+            Queue.offerUnsafe(
+              queue,
+              BlockGanttTimelineState.BlockGanttTimelineMessage.DragCancelled(),
+            );
             return;
           }
           if ((event.key !== 'ArrowUp' && event.key !== 'ArrowDown') || event.altKey) {
@@ -88,15 +99,26 @@ export const ganttTimelineGestures = Mount.makeStream(
 
         node.addEventListener('pointerdown', down, listen);
         node.addEventListener('pointermove', move, listen);
-        node.addEventListener('pointerup', finish(Message.DragEnded()), listen);
-        node.addEventListener('pointercancel', finish(Message.DragCancelled()), listen);
+        node.addEventListener(
+          'pointerup',
+          finish(BlockGanttTimelineState.BlockGanttTimelineMessage.DragEnded()),
+          listen,
+        );
+        node.addEventListener(
+          'pointercancel',
+          finish(BlockGanttTimelineState.BlockGanttTimelineMessage.DragCancelled()),
+          listen,
+        );
         node.addEventListener('keydown', onKey, listen);
         node.addEventListener(
           'focusin',
           (event: FocusEvent) => {
             const id = focusIdOf(event);
             if (id !== undefined) {
-              Queue.offerUnsafe(queue, Message.Focused({ id }));
+              Queue.offerUnsafe(
+                queue,
+                BlockGanttTimelineState.BlockGanttTimelineMessage.Focused({ id }),
+              );
             }
           },
           listen,

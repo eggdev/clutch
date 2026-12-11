@@ -1,35 +1,29 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { SUGGESTIONS } from '@repo/design-system/ui/block-ai-composer-data';
+import * as BlockAiComposerData from '@repo/design-system/ui/block-ai-composer-data';
 import type { BlockAiComposerOptions } from '@repo/design-system/ui/block-ai-composer-options';
-import {
-  ComposerMessage as Message,
-  composerSpec,
-  composerState,
-  composerView,
-} from '@repo/design-system/ui/block-ai-composer-state';
-import { SUCCESS } from '@repo/design-system/ui/block-reply-data';
+import * as BlockAiComposerState from '@repo/design-system/ui/block-ai-composer-state';
+import * as BlockReplyData from '@repo/design-system/ui/block-reply-data';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { replyPanel } from '@repo/design-system/ui/native/internal/block-ai-composer-reply';
-import {
-  chips,
-  listbox,
-  toolbar,
-} from '@repo/design-system/ui/native/internal/block-ai-composer-toolbar';
+import * as BlockAiComposerToolbar from '@repo/design-system/ui/native/internal/block-ai-composer-toolbar';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
 import { blockAiComposer as blockAiComposerStyles } from '@repo/design-system/ui/native/styles/block-ai-composer';
 import { textarea } from '@repo/design-system/ui/native/textarea';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Sparkles } from 'lucide';
 
-const Control = Native.component({ ...composerSpec, reads: nativeThemeReads }).make({
-  ...composerState,
+const Control = Native.component({
+  ...BlockAiComposerState.composerSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockAiComposerState.composerState,
   view: (h, model) => {
     const kit = agentKit(h.reads.theme);
     const s = blockAiComposerStyles(h.reads.theme);
-    const v = composerView(model);
+    const v = BlockAiComposerState.composerView(model);
     const { busy, menuOpen } = v;
     return h.view
       .prop('accessibilityLabel', 'Prompt box')
@@ -38,7 +32,7 @@ const Control = Native.component({ ...composerSpec, reads: nativeThemeReads }).m
         h.view
           .style(s.title.view)
           .children(
-            icon(h, { icon: Sparkles, size: 20, color: nativeColor(SUCCESS) }),
+            icon(h, { icon: Sparkles, size: 20, color: nativeColor(BlockReplyData.SUCCESS) }),
             h.text
               .prop('accessibilityRole', 'header')
               .style(s.title.text)
@@ -53,12 +47,14 @@ const Control = Native.component({ ...composerSpec, reads: nativeThemeReads }).m
             .prop('submitBehavior', 'submit')
             .value(model.draft)
             .on('input', ({ value }: { readonly value: string }) =>
-              Message.Typed({ value, caret: value.length }),
+              BlockAiComposerState.ComposerMessage.Typed({ value, caret: value.length }),
             )
-            .on('submit', () => Message.Submitted()),
-          chips(h, model),
-          toolbar(h, model, busy),
-          menuOpen && v.token !== null && listbox(h, model, v.token.kind, v.items),
+            .on('submit', () => BlockAiComposerState.ComposerMessage.Submitted()),
+          BlockAiComposerToolbar.chips(h, model),
+          BlockAiComposerToolbar.toolbar(h, model, busy),
+          menuOpen &&
+            v.token !== null &&
+            BlockAiComposerToolbar.listbox(h, model, v.token.kind, v.items),
         ),
         model.phase !== 'idle' && replyPanel(h, model, v),
         model.phase === 'idle' &&
@@ -67,9 +63,9 @@ const Control = Native.component({ ...composerSpec, reads: nativeThemeReads }).m
             .prop('accessibilityLabel', 'Suggestions')
             .style(s.suggestions.view)
             .children(
-              SUGGESTIONS.map((text) =>
+              BlockAiComposerData.SUGGESTIONS.map((text) =>
                 Pressable(h, {
-                  onPress: Message.Suggested({ text }),
+                  onPress: BlockAiComposerState.ComposerMessage.Suggested({ text }),
                   props: { pressedStyle: { opacity: 0.8 } },
                 })
                   .key(`suggest-${text}`)

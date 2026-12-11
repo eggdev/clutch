@@ -1,25 +1,12 @@
 import * as Native from '@effect/ui-native/Native';
-import { RISK } from '@repo/design-system/ui/block-agent-approvals-data';
+import * as BlockAgentApprovalsData from '@repo/design-system/ui/block-agent-approvals-data';
 import type { Request } from '@repo/design-system/ui/block-agent-approvals-data';
 import type { BlockAgentApprovalsOptions } from '@repo/design-system/ui/block-agent-approvals-options';
-import {
-  BlockAgentApprovalsMessage as Message,
-  blockAgentApprovalsSpec,
-  blockAgentApprovalsState,
-  blockAgentApprovalsView,
-} from '@repo/design-system/ui/block-agent-approvals-state';
-import { menuItem, menuLabel } from '@repo/design-system/ui/menu-nodes';
+import * as BlockAgentApprovalsState from '@repo/design-system/ui/block-agent-approvals-state';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
 import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
 import { icon } from '@repo/design-system/ui/native/icon';
-import {
-  answeredList,
-  footer,
-  footerLine,
-  queueList,
-  rulesList,
-  rulesToggle,
-  touch,
-} from '@repo/design-system/ui/native/internal/block-approvals-parts';
+import * as BlockApprovalsParts from '@repo/design-system/ui/native/internal/block-approvals-parts';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import {
   blockAgentApprovals as blockAgentApprovalsStyles,
@@ -27,12 +14,15 @@ import {
 } from '@repo/design-system/ui/native/styles/block-agent-approvals';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { textField } from '@repo/design-system/ui/native/styles/text-field';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, CircleCheck, Pencil, Sparkles, SquareTerminal } from 'lucide';
 
-const Control = Native.component({ ...blockAgentApprovalsSpec, reads: nativeThemeReads }).make({
-  ...blockAgentApprovalsState,
+const Control = Native.component({
+  ...BlockAgentApprovalsState.blockAgentApprovalsSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockAgentApprovalsState.blockAgentApprovalsState,
   view: (h, model) => {
     const { theme } = h.reads;
     const own = blockAgentApprovalsStyles(theme);
@@ -45,7 +35,8 @@ const Control = Native.component({ ...blockAgentApprovalsSpec, reads: nativeThem
     };
     const chrome = blockChrome(theme);
     const field = textField(theme);
-    const { current, others, busy, editedValue } = blockAgentApprovalsView(model);
+    const { current, others, busy, editedValue } =
+      BlockAgentApprovalsState.blockAgentApprovalsView(model);
     const look = (kind: 'ghostOnFg' | 'outline' | 'primary', rounded = false) => ({
       view: {
         ...chrome.button.view,
@@ -57,7 +48,7 @@ const Control = Native.component({ ...blockAgentApprovalsSpec, reads: nativeThem
     });
 
     const detail = (r: Request) => {
-      const risk = RISK[r.risk];
+      const risk = BlockAgentApprovalsData.RISK[r.risk];
       const deny = look('ghostOnFg');
       const approve = look('primary');
       return h.view
@@ -132,10 +123,18 @@ const Control = Native.component({ ...blockAgentApprovalsSpec, reads: nativeThem
                               ...s.input.text,
                             })
                             .on('input', ({ value: typed }: { readonly value: string }) =>
-                              Message.Typed({ value: typed }),
+                              BlockAgentApprovalsState.BlockAgentApprovalsMessage.Typed({
+                                value: typed,
+                              }),
                             )
-                            .on('submit', Message.Commit())
-                            .on('blur', Message.Commit()),
+                            .on(
+                              'submit',
+                              BlockAgentApprovalsState.BlockAgentApprovalsMessage.Commit(),
+                            )
+                            .on(
+                              'blur',
+                              BlockAgentApprovalsState.BlockAgentApprovalsMessage.Commit(),
+                            ),
                         )
                       : h.view.style(s.argValue.view).children(
                           h.text
@@ -146,7 +145,14 @@ const Control = Native.component({ ...blockAgentApprovalsSpec, reads: nativeThem
                             })
                             .children(value),
                           a.editable &&
-                            touch(h, Message.Edit({ key, value }), `Edit ${a.label.toLowerCase()}`)
+                            BlockApprovalsParts.touch(
+                              h,
+                              BlockAgentApprovalsState.BlockAgentApprovalsMessage.Edit({
+                                key,
+                                value,
+                              }),
+                              `Edit ${a.label.toLowerCase()}`,
+                            )
                               .style({
                                 ...s.smallButton.view,
                                 minWidth: 44,
@@ -161,7 +167,11 @@ const Control = Native.component({ ...blockAgentApprovalsSpec, reads: nativeThem
               }),
             ),
           h.view.style(s.actions.view).children(
-            touch(h, Message.Answer({ decision: 'denied' }), 'Deny')
+            BlockApprovalsParts.touch(
+              h,
+              BlockAgentApprovalsState.BlockAgentApprovalsMessage.Answer({ decision: 'denied' }),
+              'Deny',
+            )
               .key('deny')
               .style(deny.view)
               .children(h.text.style(deny.text).children('Deny')),
@@ -170,18 +180,36 @@ const Control = Native.component({ ...blockAgentApprovalsSpec, reads: nativeThem
                 key: 'approvals-always',
                 trigger: { label: 'Always allow', variant: 'outline' },
                 nodes: [
-                  menuLabel({}, `Approve and stop asking about ${r.tool}`),
-                  menuItem(
-                    { value: 'agent', onSelect: () => Message.Always({ scope: 'agent' }) },
+                  MenuNodes.menuLabel({}, `Approve and stop asking about ${r.tool}`),
+                  MenuNodes.menuItem(
+                    {
+                      value: 'agent',
+                      onSelect: () =>
+                        BlockAgentApprovalsState.BlockAgentApprovalsMessage.Always({
+                          scope: 'agent',
+                        }),
+                    },
                     `For ${r.agent}`,
                   ),
-                  menuItem(
-                    { value: 'all', onSelect: () => Message.Always({ scope: 'all' }) },
+                  MenuNodes.menuItem(
+                    {
+                      value: 'all',
+                      onSelect: () =>
+                        BlockAgentApprovalsState.BlockAgentApprovalsMessage.Always({
+                          scope: 'all',
+                        }),
+                    },
                     'For every agent',
                   ),
                 ],
               }),
-              touch(h, Message.Answer({ decision: 'approved' }), 'Approve')
+              BlockApprovalsParts.touch(
+                h,
+                BlockAgentApprovalsState.BlockAgentApprovalsMessage.Answer({
+                  decision: 'approved',
+                }),
+                'Approve',
+              )
                 .key('approve')
                 .style(approve.view)
                 .children(
@@ -207,7 +235,7 @@ const Control = Native.component({ ...blockAgentApprovalsSpec, reads: nativeThem
           .children('Every request has an answer. Undo one below to see it again.'),
       );
 
-    const line = footerLine(busy, model.note);
+    const line = BlockApprovalsParts.footerLine(busy, model.note);
     return h.view
       .key('agent-approvals')
       .style(chrome.card.view)
@@ -224,13 +252,13 @@ const Control = Native.component({ ...blockAgentApprovalsSpec, reads: nativeThem
                   .children('Approvals'),
                 h.text.style(s.sub.text).children(`${model.order.length} waiting for a decision`),
               ),
-            rulesToggle(h, model.rules.length, model.rulesOpen),
+            BlockApprovalsParts.rulesToggle(h, model.rules.length, model.rulesOpen),
           ),
-        model.rulesOpen && rulesList(h, model.rules),
+        model.rulesOpen && BlockApprovalsParts.rulesList(h, model.rules),
         current === undefined ? empty : detail(current),
-        others.length !== 0 && queueList(h, others),
-        model.answered.length !== 0 && answeredList(h, model.answered),
-        line !== '' && footer(h, line),
+        others.length !== 0 && BlockApprovalsParts.queueList(h, others),
+        model.answered.length !== 0 && BlockApprovalsParts.answeredList(h, model.answered),
+        line !== '' && BlockApprovalsParts.footer(h, line),
       );
   },
 });

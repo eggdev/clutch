@@ -1,25 +1,18 @@
 import { LayoutAnimation, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxPollResultsOptions } from '@repo/design-system/ui/ix-poll-results-options';
-import {
-  initialIxPollResultsModel,
-  ixPollAnnouncement,
-  ixPollResultsEvents,
-  ixPollResultsMessage,
-  ixPollResultsSpec,
-  ixPollRows,
-} from '@repo/design-system/ui/ix-poll-results-state';
+import * as IxPollResultsState from '@repo/design-system/ui/ix-poll-results-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { ixPollResults as ixPollResultsStyles } from '@repo/design-system/ui/native/styles/ix-poll-results';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check } from 'lucide';
 
 const IxPollResultsControl = Native.component({
-  ...ixPollResultsSpec,
-  reads: nativeThemeReads,
+  ...IxPollResultsState.ixPollResultsSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
-  init: ($) => initialIxPollResultsModel($.props),
+  init: ($) => IxPollResultsState.initialIxPollResultsModel($.props),
   update: {
     Pressed: ($, { id }) => {
       const controlled = $.props.value !== undefined;
@@ -28,22 +21,22 @@ const IxPollResultsControl = Native.component({
         return $.model;
       }
       const next = (controlled ? $ : $.evolve({ internal: id })).emit(
-        ixPollResultsEvents.Voted({ id }),
+        IxPollResultsState.ixPollResultsEvents.Voted({ id }),
       );
       return $.reads.theme.reducedMotion ? next : next.viewTransition([LayoutAnimation.spring]);
     },
   },
   parts: (p, model) => {
     const chosen = p.props.value === undefined ? model.internal : p.props.value;
-    const poll = ixPollRows(p.props.options, chosen);
+    const poll = IxPollResultsState.ixPollRows(p.props.options, chosen);
     return {
       poll,
-      announcement: ixPollAnnouncement(poll.rows, poll.total, poll.revealed),
+      announcement: IxPollResultsState.ixPollAnnouncement(poll.rows, poll.total, poll.revealed),
       option: p.part('view', (view, id: string, label: string, revealed: boolean, mine: boolean) =>
         Pressable(
           { view },
           {
-            onPress: ixPollResultsMessage.Pressed({ id }),
+            onPress: IxPollResultsState.ixPollResultsMessage.Pressed({ id }),
             props: { pressedStyle: { opacity: 0.9 } },
           },
         )

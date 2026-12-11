@@ -1,22 +1,12 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  defaultAgentChatPlaceholder,
-  defaultAgentChatSuggestions,
-  defaultAgentChatTabs,
-} from '@repo/design-system/ui/agent-chat-options';
+import * as UiAgentChatOptions from '@repo/design-system/ui/agent-chat-options';
 import type { AgentChatOptions } from '@repo/design-system/ui/agent-chat-options';
-import {
-  AgentChatMessage,
-  agentChatSpec,
-  agentChatState,
-  canSend,
-  isBusy,
-} from '@repo/design-system/ui/agent-chat-state';
+import * as AgentChatState from '@repo/design-system/ui/agent-chat-state';
 import type { ChatEntry } from '@repo/design-system/ui/agent-chat-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { agentChat as styles } from '@repo/design-system/ui/native/styles/agent-chat';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowUp, Clock, Ellipsis, Plus } from 'lucide';
 
@@ -58,15 +48,18 @@ const renderEntry = <M>(
     );
 };
 
-const Control = Native.component({ ...agentChatSpec, reads: nativeThemeReads }).make({
-  ...agentChatState,
+const Control = Native.component({
+  ...AgentChatState.agentChatSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...AgentChatState.agentChatState,
   view: (h, model) => {
     const { theme } = h.reads;
     const s = styles(theme);
     const { tabs, placeholder, suggestions, className } = h.props;
     const { tab, draft, phase, thread } = model;
-    const busy = isBusy(phase);
-    const ready = canSend(model);
+    const busy = AgentChatState.isBusy(phase);
+    const ready = AgentChatState.canSend(model);
     const lastIndex = thread.length - 1;
     const root = h.view.style(s.root.view);
     return (className ? root.prop('className', className) : root).children(
@@ -75,7 +68,7 @@ const Control = Native.component({ ...agentChatSpec, reads: nativeThemeReads }).
           tabs.map((label, index) => {
             const active = tab === index;
             return Pressable(h, {
-              onPress: AgentChatMessage.TabSelected({ index }),
+              onPress: AgentChatState.AgentChatMessage.TabSelected({ index }),
               props: { pressedStyle: { backgroundColor: theme.press } },
             })
               .key(`${label}-${index}`)
@@ -115,7 +108,7 @@ const Control = Native.component({ ...agentChatSpec, reads: nativeThemeReads }).
         h.view.style(s.suggestions.view).children(
           suggestions.map((text) =>
             Pressable(h, {
-              onPress: AgentChatMessage.Suggested({ text }),
+              onPress: AgentChatState.AgentChatMessage.Suggested({ text }),
               props: { disabled: busy, pressedStyle: { backgroundColor: theme.press } },
             })
               .key(text)
@@ -136,7 +129,7 @@ const Control = Native.component({ ...agentChatSpec, reads: nativeThemeReads }).
             .prop('accessibilityLabel', 'Chat prompt')
             .style({ ...s.input.view, ...s.input.text })
             .on('input', ({ value }: { readonly value: string }) =>
-              AgentChatMessage.Typed({ value }),
+              AgentChatState.AgentChatMessage.Typed({ value }),
             ),
           h.view.style(s.composerFooter.view).children(
             h.text
@@ -144,7 +137,7 @@ const Control = Native.component({ ...agentChatSpec, reads: nativeThemeReads }).
               .style(s.statusText.text)
               .children(busy ? 'Working on reply\u2026' : ''),
             Pressable(h, {
-              onPress: AgentChatMessage.Submitted(),
+              onPress: AgentChatState.AgentChatMessage.Submitted(),
               props: { disabled: !ready, pressedStyle: { opacity: 0.85 } },
             })
               .prop('accessible', true)
@@ -175,9 +168,9 @@ export function agentChat<M>(h: ThemedH<M>, options: AgentChatOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
-      tabs: options.tabs ?? defaultAgentChatTabs,
-      placeholder: options.placeholder ?? defaultAgentChatPlaceholder,
-      suggestions: options.suggestions ?? defaultAgentChatSuggestions,
+      tabs: options.tabs ?? UiAgentChatOptions.defaultAgentChatTabs,
+      placeholder: options.placeholder ?? UiAgentChatOptions.defaultAgentChatPlaceholder,
+      suggestions: options.suggestions ?? UiAgentChatOptions.defaultAgentChatSuggestions,
       pace: options.pace ?? 1,
       ...(options.className === undefined ? {} : { className: options.className }),
     },

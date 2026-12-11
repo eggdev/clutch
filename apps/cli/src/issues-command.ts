@@ -2,16 +2,16 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { intakeOf } from '@/clutch-config/intake';
+import * as Intake from '@/clutch-config/intake';
 import { loadClutchConfig } from '@/clutch-config/load';
 import { commandResult } from '@/command-result';
-import { formatFile, formatText } from '@/format';
-import { repositoryRoot } from '@/git';
-import { newIssue } from '@/issues/new';
+import * as Format from '@/format';
+import * as Git from '@/git';
+import * as New from '@/issues/new';
 import { nextIssue } from '@/issues/next';
-import { frontmatter, ownerPattern, readIssues, statuses } from '@/issues/parse';
+import * as Parse from '@/issues/parse';
 import type { Issue, IssueError } from '@/issues/parse';
-import { renderTracker, trackerFile } from '@/issues/render';
+import * as Render from '@/issues/render';
 
 const usage =
   'Usage: clutch issues [--write | --check [--fresh]] [--json]\n       clutch issues next [--stack] [--json]\n       clutch issues set <id> <status> [--pr URL] [--owner NAME]\n       clutch issues new --phase P --title TEXT [--depends CL-NNN,...] [--owner NAME] [--range CL-NNN..CL-NNN] [--json]';
@@ -22,12 +22,12 @@ function describe(error: IssueError) {
 
 /** The tracker as `clutch issues --write` writes it. */
 function tracker(root: string, issues: Issue[]) {
-  return formatText(root, trackerFile, `${renderTracker(issues)}\n`);
+  return Format.formatText(root, Render.trackerFile, `${Render.renderTracker(issues)}\n`);
 }
 
 async function readTracker(root: string) {
   try {
-    return await readFile(path.join(root, trackerFile), 'utf-8');
+    return await readFile(path.join(root, Render.trackerFile), 'utf-8');
   } catch {
     return '';
   }
@@ -35,7 +35,7 @@ async function readTracker(root: string) {
 
 /** Replaces the value of each top-level `key:` line in the frontmatter of `text`. */
 function setFields(text: string, values: globalThis.Record<string, string>) {
-  const block = frontmatter(text);
+  const block = Parse.frontmatter(text);
   if (!block) {
     throw new Error('The issue file has no frontmatter.');
   }
@@ -57,10 +57,10 @@ async function setIssue(
   if (!issue) {
     throw new Error(`No issue ${id} in .clutch/issues.`);
   }
-  if (status === undefined || !(statuses as ReadonlyArray<string>).includes(status)) {
-    throw new Error(`Status must be one of ${statuses.join(', ')}.`);
+  if (status === undefined || !(Parse.statuses as ReadonlyArray<string>).includes(status)) {
+    throw new Error(`Status must be one of ${Parse.statuses.join(', ')}.`);
   }
-  if (options.owner !== undefined && !ownerPattern.test(options.owner)) {
+  if (options.owner !== undefined && !Parse.ownerPattern.test(options.owner)) {
     throw new Error(`Owner must be agent, brendan or an agent name. Got ${options.owner}.`);
   }
   const values: globalThis.Record<string, string> = { status };
@@ -72,7 +72,7 @@ async function setIssue(
   }
   const file = path.join(root, issue.file);
   await writeFile(file, setFields(await readFile(file, 'utf-8'), values));
-  await formatFile(root, issue.file);
+  await Format.formatFile(root, issue.file);
 }
 
 function printList(issues: Issue[]) {
@@ -95,7 +95,9 @@ async function checkTracker(root: string, issues: Issue[], fresh: boolean) {
   }
   const current = (await readTracker(root)) === (await tracker(root, issues));
   if (!current) {
-    console.error(`${trackerFile} is stale. Run: mise exec -- bun run clutch issues --write`);
+    console.error(
+      `${Render.trackerFile} is stale. Run: mise exec -- bun run clutch issues --write`,
+    );
   }
   return current ? 0 : 2;
 }
@@ -106,7 +108,7 @@ async function readyStates(root: string) {
   if (loaded.kind === 'invalid') {
     throw new Error('clutch.yaml is not valid. Run `clutch doctor --check` to see why.');
   }
-  return intakeOf(loaded.kind === 'loaded' ? loaded.config : undefined).tracker;
+  return Intake.intakeOf(loaded.kind === 'loaded' ? loaded.config : undefined).tracker;
 }
 
 async function run(args: string[], cwd: string): Promise<number> {
@@ -128,8 +130,8 @@ async function run(args: string[], cwd: string): Promise<number> {
     },
   });
   const [action, ...rest] = positionals;
-  const root = await repositoryRoot(cwd);
-  const { issues, errors } = await readIssues(root);
+  const root = await Git.repositoryRoot(cwd);
+  const { issues, errors } = await Parse.readIssues(root);
   if (errors.length > 0) {
     if (values.json) {
       console.log(JSON.stringify({ schemaVersion: 1, issues, errors }));
@@ -152,8 +154,8 @@ async function run(args: string[], cwd: string): Promise<number> {
     return issue ? 0 : 1;
   }
   if (action === 'new' && rest.length === 0) {
-    const created = await newIssue(root, values);
-    await formatFile(root, created.file);
+    const created = await New.newIssue(root, values);
+    await Format.formatFile(root, created.file);
     console.log(
       values.json
         ? JSON.stringify({ schemaVersion: 1, ...created })
@@ -174,7 +176,7 @@ async function run(args: string[], cwd: string): Promise<number> {
     return checkTracker(root, issues, values.fresh === true);
   }
   if (values.write) {
-    await writeFile(path.join(root, trackerFile), await tracker(root, issues));
+    await writeFile(path.join(root, Render.trackerFile), await tracker(root, issues));
   }
   if (values.json) {
     console.log(JSON.stringify({ schemaVersion: 1, issues, errors }));

@@ -1,28 +1,13 @@
-import { fill } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { Status } from '@repo/design-system/ui/block-colors';
 import type { BlockUptimeStatusOptions } from '@repo/design-system/ui/block-uptime-status-options';
-import {
-  BlockUptimeStatusMessage as Message,
-  blockUptimeStatusEmit,
-  blockUptimeStatusProps,
-  blockUptimeStatusSpec,
-  blockUptimeStatusState,
-  blockUptimeStatusView,
-} from '@repo/design-system/ui/block-uptime-status-state';
+import * as BlockUptimeStatusState from '@repo/design-system/ui/block-uptime-status-state';
 import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  uptimeBarTrack,
-  uptimeFocusOn,
-} from '@repo/design-system/ui/web/internal/block-uptime-status-mount';
-import {
-  renderIncidentsPane,
-  renderResponsePane,
-  statusMark,
-  tipTransform,
-} from '@repo/design-system/ui/web/internal/block-uptime-status-parts';
+import * as BlockUptimeStatusMount from '@repo/design-system/ui/web/internal/block-uptime-status-mount';
+import * as BlockUptimeStatusParts from '@repo/design-system/ui/web/internal/block-uptime-status-parts';
 import { blockUptimeStatusWeb as web } from '@repo/design-system/ui/web/internal/block-uptime-status.stylex';
 import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
@@ -36,11 +21,11 @@ const STRIP_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Enter', '
 const BAR_STYLE = { good: web.barGood, watch: web.barWatch, risk: web.barRisk } as const;
 const BAR_FILL = { good: web.barFillGood, watch: web.barFillWatch, risk: web.barFillRisk } as const;
 
-const Control = Html.component(blockUptimeStatusSpec).make({
-  ...blockUptimeStatusState,
+const Control = Html.component(BlockUptimeStatusState.blockUptimeStatusSpec).make({
+  ...BlockUptimeStatusState.blockUptimeStatusState,
   view: (h, model) => {
     const p = h.props;
-    const v = blockUptimeStatusView(p, model);
+    const v = BlockUptimeStatusState.blockUptimeStatusView(p, model);
     const { d } = v;
     const { labels } = d;
     const titleId = h.id('uptime-status-title');
@@ -89,17 +74,20 @@ const Control = Html.component(blockUptimeStatusSpec).make({
           role: 'application',
           tabindex: '0',
           'aria-roledescription': labels.stripRole,
-          'aria-label': fill(labels.stripHelp, {
+          'aria-label': BlockAnalytics.fill(labels.stripHelp, {
             service: d.serviceByIndex(i).name,
             days: String(d.days),
           }),
         })
         .class(css(web.strip))
-        .on('focus', Message.StripFocused({ service: i }))
-        .on('blur', Message.StripBlurred())
+        .on('focus', BlockUptimeStatusState.BlockUptimeStatusMessage.StripFocused({ service: i }))
+        .on('blur', BlockUptimeStatusState.BlockUptimeStatusMessage.StripBlurred())
         .on(
           'keydown',
-          ({ key }) => (STRIP_KEYS.has(key) ? Message.StripKey({ service: i, key }) : undefined),
+          ({ key }) =>
+            STRIP_KEYS.has(key)
+              ? BlockUptimeStatusState.BlockUptimeStatusMessage.StripKey({ service: i, key })
+              : undefined,
           { preventDefault: true },
         )
         .children(
@@ -113,14 +101,14 @@ const Control = Html.component(blockUptimeStatusSpec).make({
                 width: '208px',
                 left: `${leftPct}%`,
                 top: '-4px',
-                transform: tipTransform(leftPct),
+                transform: BlockUptimeStatusParts.tipTransform(leftPct),
               })
               .children(
                 h.p.class(css(web.tipSmall)).children(d.longDay(d.dayDate(barDay))),
                 h.p
                   .class(css(web.tipMain))
                   .children(
-                    statusMark(h, tipStatus, 14),
+                    BlockUptimeStatusParts.statusMark(h, tipStatus, 14),
                     found === undefined
                       ? d.statusLabel[tipStatus]
                       : `${d.statusLabel[tipStatus]}, ${d.minutes(found.minutes)}`,
@@ -147,11 +135,14 @@ const Control = Html.component(blockUptimeStatusSpec).make({
               tabindex: checked ? '0' : '-1',
             })
             .class(css(web.radioBtn))
-            .onMount(uptimeFocusOn({ seq: checked ? model.moved : 0 }))
-            .on('click', Message.Selected({ index: i }))
+            .onMount(BlockUptimeStatusMount.uptimeFocusOn({ seq: checked ? model.moved : 0 }))
+            .on('click', BlockUptimeStatusState.BlockUptimeStatusMessage.Selected({ index: i }))
             .on(
               'keydown',
-              ({ key }) => (RADIO_KEYS.has(key) ? Message.RadioKey({ key }) : undefined),
+              ({ key }) =>
+                RADIO_KEYS.has(key)
+                  ? BlockUptimeStatusState.BlockUptimeStatusMessage.RadioKey({ key })
+                  : undefined,
               { preventDefault: true },
             )
             .children(
@@ -168,7 +159,7 @@ const Control = Html.component(blockUptimeStatusSpec).make({
               h.span
                 .key('status')
                 .class(css(web.statusCell))
-                .children(statusMark(h, status, 14), d.statusLabel[status]),
+                .children(BlockUptimeStatusParts.statusMark(h, status, 14), d.statusLabel[status]),
               h.span
                 .key('uptime')
                 .class(css(web.uptimeVal))
@@ -176,7 +167,9 @@ const Control = Html.component(blockUptimeStatusSpec).make({
                   rollingNumber(h, { key: `uptime-${i}`, text: d.uptimeText(uptimeOf(i)) }),
                   h.span
                     .class(css(blockChromeWeb.srOnly))
-                    .children(` ${fill(labels.uptimeOver, { days: d.count(d.days) })}`),
+                    .children(
+                      ` ${BlockAnalytics.fill(labels.uptimeOver, { days: d.count(d.days) })}`,
+                    ),
                 ),
             ),
           strip(i),
@@ -199,12 +192,12 @@ const Control = Html.component(blockUptimeStatusSpec).make({
       barService >= 0 && barDay >= 0 ? d.incidentOn(barService, barDay) : undefined;
     const barAnnouncement =
       barService >= 0 && barDay >= 0
-        ? `${d.serviceByIndex(barService).name}, ${d.longDay(d.dayDate(barDay))}: ${d.statusLabel[d.statusOn(barService, barDay)]}${activeBarIncident ? `, ${activeBarIncident.title}, ${fill(labels.minutesLong, { minutes: String(activeBarIncident.minutes) })}` : ''}.`
+        ? `${d.serviceByIndex(barService).name}, ${d.longDay(d.dayDate(barDay))}: ${d.statusLabel[d.statusOn(barService, barDay)]}${activeBarIncident ? `, ${activeBarIncident.title}, ${BlockAnalytics.fill(labels.minutesLong, { minutes: String(activeBarIncident.minutes) })}` : ''}.`
         : '';
 
     const header = h.header.class(css(web.header, analytics.header)).children(
       h.div.class(css(web.headerLead, analytics.headerLead)).children(
-        ok && statusMark(h, v.headStatus, 20, web.headerMark),
+        ok && BlockUptimeStatusParts.statusMark(h, v.headStatus, 20, web.headerMark),
         h.div.class(css(blockChrome.headerLead)).children(
           h.h2
             .attr('id', titleId)
@@ -224,7 +217,9 @@ const Control = Html.component(blockUptimeStatusSpec).make({
           statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
-            retry: p.canRetry ? Message.Retried() : undefined,
+            retry: p.canRetry
+              ? BlockUptimeStatusState.BlockUptimeStatusMessage.Retried()
+              : undefined,
             empty: p.empty,
             isEmpty: p.services.length === 0,
             labels,
@@ -246,7 +241,7 @@ const Control = Html.component(blockUptimeStatusSpec).make({
             h.div
               .key('rows')
               .attrs({ role: 'radiogroup', 'aria-label': labels.serviceChart })
-              .onMount(uptimeBarTrack({ on: '1' }))
+              .onMount(BlockUptimeStatusMount.uptimeBarTrack({ on: '1' }))
               .children(p.services.map((_, i) => row(i))),
             h.div
               .key('axis')
@@ -271,7 +266,7 @@ const Control = Html.component(blockUptimeStatusSpec).make({
           .key('lower')
           .class(css(web.lower))
           .children(
-            renderResponsePane(h, d, {
+            BlockUptimeStatusParts.renderResponsePane(h, d, {
               service,
               series,
               domainLow,
@@ -282,7 +277,7 @@ const Control = Html.component(blockUptimeStatusSpec).make({
               chartValue,
               chartWord,
             }),
-            renderIncidentsPane(h, d, {
+            BlockUptimeStatusParts.renderIncidentsPane(h, d, {
               listed,
               opened,
               selected,
@@ -307,7 +302,7 @@ const Control = Html.component(blockUptimeStatusSpec).make({
 export function blockUptimeStatus<M>(h: Html.H<M>, options: BlockUptimeStatusOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockUptimeStatusProps(options),
-    onEmit: blockUptimeStatusEmit(options),
+    props: BlockUptimeStatusState.blockUptimeStatusProps(options),
+    onEmit: BlockUptimeStatusState.blockUptimeStatusEmit(options),
   });
 }

@@ -1,17 +1,8 @@
-import {
-  chartDefs,
-  chartGradient,
-  chartPath,
-  chartSurface,
-} from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import { chartsFinance } from '@repo/design-system/ui/native/styles/charts-finance';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { SparklineChartOptions } from '@repo/design-system/ui/sparkline-chart-options';
-import {
-  sparklineIndexAt,
-  sparklinePointSummary,
-  sparklineScene,
-} from '@repo/design-system/ui/sparkline-chart-scene';
+import * as SparklineChartScene from '@repo/design-system/ui/sparkline-chart-scene';
 
 const fill = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
 const roundCap = 1;
@@ -39,7 +30,7 @@ function stepIndex(index: number | null, action: string, count: number): number 
 export function sparklineChart<M>(h: ThemedH<M>, options: SparklineChartOptions<M>) {
   const t = h.reads.theme;
   const s = chartsFinance(t);
-  const scene = sparklineScene(options, 0);
+  const scene = SparklineChartScene.sparklineScene(options, 0);
   const hoveredIndex = options.hoveredIndex ?? null;
   const active =
     hoveredIndex !== null && hoveredIndex >= 0 ? (scene.points[hoveredIndex] ?? null) : null;
@@ -55,7 +46,7 @@ export function sparklineChart<M>(h: ThemedH<M>, options: SparklineChartOptions<
         h.text.style(s.sparkValue.text).children(active ? String(active.value) : scene.latestLabel),
       ),
     h.view.style({ ...s.sparkPlot.view, height: scene.height }).children(
-      chartSurface
+      ChartSvg.chartSurface
         .key('svg')
         .style(fill)
         .prop('vbWidth', scene.width)
@@ -63,12 +54,12 @@ export function sparklineChart<M>(h: ThemedH<M>, options: SparklineChartOptions<
         .prop('bbWidth', '100%')
         .prop('bbHeight', '100%')
         .children(
-          chartDefs.children(
-            chartGradient(areaGrad, false, [
+          ChartSvg.chartDefs.children(
+            ChartSvg.chartGradient(areaGrad, false, [
               [0, scene.color, 0.35],
               [1, scene.color, 0],
             ]),
-            chartGradient(fadeGrad, true, [
+            ChartSvg.chartGradient(fadeGrad, true, [
               [0, scene.color, 0],
               [0.15, scene.color, 1],
               [0.85, scene.color, 1],
@@ -77,7 +68,7 @@ export function sparklineChart<M>(h: ThemedH<M>, options: SparklineChartOptions<
           ),
           ...(options.kind === 'bar'
             ? scene.points.map((pt) =>
-                chartPath
+                ChartSvg.chartPath
                   .key(`bar-${pt.index}`)
                   .prop('d', rectPath(pt.barX, pt.y, pt.barWidth, pt.barHeight))
                   .prop('fill', scene.color)
@@ -86,7 +77,7 @@ export function sparklineChart<M>(h: ThemedH<M>, options: SparklineChartOptions<
             : [
                 ...(options.kind === 'area' && scene.areaPath
                   ? [
-                      chartPath
+                      ChartSvg.chartPath
                         .key('area')
                         .prop('d', scene.areaPath)
                         .prop(
@@ -98,7 +89,7 @@ export function sparklineChart<M>(h: ThemedH<M>, options: SparklineChartOptions<
                   : []),
                 ...(scene.linePath
                   ? [
-                      chartPath
+                      ChartSvg.chartPath
                         .key('line')
                         .prop('d', scene.linePath)
                         .prop('fill', 'none')
@@ -110,7 +101,7 @@ export function sparklineChart<M>(h: ThemedH<M>, options: SparklineChartOptions<
               ]),
           ...(options.endDot && scene.endPoint
             ? [
-                chartPath
+                ChartSvg.chartPath
                   .key('end-dot')
                   .prop('d', circlePath(scene.endPoint.x, scene.endPoint.y, 3.5))
                   .prop('fill', scene.color),
@@ -118,14 +109,14 @@ export function sparklineChart<M>(h: ThemedH<M>, options: SparklineChartOptions<
             : []),
           ...(active
             ? [
-                chartPath
+                ChartSvg.chartPath
                   .key('crosshair')
                   .prop('d', `M${active.x.toFixed(1)},0 V${scene.height.toFixed(1)}`)
                   .prop('fill', 'none')
                   .prop('stroke', t.fgMuted)
                   .prop('strokeWidth', 1)
                   .prop('strokeDasharray', [2, 2]),
-                chartPath
+                ChartSvg.chartPath
                   .key('active-dot')
                   .prop('d', circlePath(active.x, active.y, 3.5))
                   .prop('fill', scene.color),
@@ -139,14 +130,14 @@ export function sparklineChart<M>(h: ThemedH<M>, options: SparklineChartOptions<
         .prop('accessibilityRole', 'adjustable')
         .prop('accessibilityLabel', options.title)
         .prop('accessibilityValue', {
-          text: active ? sparklinePointSummary(active) : scene.summary,
+          text: active ? SparklineChartScene.sparklinePointSummary(active) : scene.summary,
         })
         .prop('accessibilityActions', [{ name: 'increment' }, { name: 'decrement' }])
         .on('accessibilityAction', ({ actionName }) =>
           options.onHoverChange?.(stepIndex(hoveredIndex, actionName, scene.points.length)),
         )
         .on('pointerMove', ({ offsetX }) => {
-          const idx = sparklineIndexAt(scene, offsetX);
+          const idx = SparklineChartScene.sparklineIndexAt(scene, offsetX);
           return options.onHoverChange?.(idx >= 0 ? idx : null);
         })
         .on('pointerLeave', () => options.onHoverChange?.(null)),

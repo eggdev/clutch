@@ -1,27 +1,24 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { FileInputOptions } from '@repo/design-system/ui/file-input-options';
-import {
-  FileMessage,
-  fileInputSpec,
-  fileInputState,
-  fileSize,
-  maxSizeLabel,
-} from '@repo/design-system/ui/file-input-state';
+import * as FileInputState from '@repo/design-system/ui/file-input-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { fileInput as fileInputStyles } from '@repo/design-system/ui/native/styles/file-input';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { FileText, Upload, X } from 'lucide';
 
-const Control = Native.component({ ...fileInputSpec, reads: nativeThemeReads }).make({
-  ...fileInputState,
+const Control = Native.component({
+  ...FileInputState.fileInputSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...FileInputState.fileInputState,
   view: (h, model) => {
     const { accept, disabled, maxSize, className, attrs } = h.props;
     const styles = fileInputStyles(h.reads.theme);
     const muted = h.reads.theme.fgMuted;
     const zone = Pressable(h, {
-      onPress: FileMessage.Pressed(),
+      onPress: FileInputState.FileMessage.Pressed(),
       props: { disabled, pressedStyle: { opacity: 0.8 } },
     })
       .prop('accessible', true)
@@ -48,7 +45,7 @@ const Control = Native.component({ ...fileInputSpec, reads: nativeThemeReads }).
             maxSize !== undefined &&
               h.text
                 .style({ ...styles.hint.text, ...(disabled && styles.disabledText.text) })
-                .children(maxSizeLabel(maxSize)),
+                .children(FileInputState.maxSizeLabel(maxSize)),
           ),
       );
     return h.view
@@ -72,9 +69,9 @@ const Control = Native.component({ ...fileInputSpec, reads: nativeThemeReads }).
                     .style(styles.rowText.view)
                     .children(
                       h.text.prop('numberOfLines', 1).style(styles.name.text).children(file.name),
-                      h.text.style(styles.size.text).children(fileSize(file.size)),
+                      h.text.style(styles.size.text).children(FileInputState.fileSize(file.size)),
                     ),
-                  Pressable(h, { onPress: FileMessage.Removed({ index }) })
+                  Pressable(h, { onPress: FileInputState.FileMessage.Removed({ index }) })
                     .prop('accessible', true)
                     .prop('accessibilityRole', 'button')
                     .prop('accessibilityLabel', `Remove ${file.name}`)

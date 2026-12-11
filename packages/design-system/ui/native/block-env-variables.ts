@@ -1,56 +1,45 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  ENVS,
-  envDiffers,
-  envFirstValue,
-  envRelativeTime,
-} from '@repo/design-system/ui/block-env-variables-data';
+import * as BlockEnvVariablesData from '@repo/design-system/ui/block-env-variables-data';
 import type { EnvVariable } from '@repo/design-system/ui/block-env-variables-data';
 import type { BlockEnvVariablesOptions } from '@repo/design-system/ui/block-env-variables-options';
-import {
-  BlockEnvVariablesMessage as Message,
-  blockEnvVariablesSpec,
-  blockEnvVariablesState,
-  blockEnvVariablesView,
-} from '@repo/design-system/ui/block-env-variables-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockEnvVariablesState from '@repo/design-system/ui/block-env-variables-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
-import { checkbox } from '@repo/design-system/ui/native/checkbox';
+import * as NativeCheckbox from '@repo/design-system/ui/native/checkbox';
 import { copyButton } from '@repo/design-system/ui/native/copy-button';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { input } from '@repo/design-system/ui/native/input';
-import { pillTabs } from '@repo/design-system/ui/native/internal/agent-kit';
-import {
-  renderNativeEnvAddForm,
-  renderNativeEnvCompare,
-  renderNativeEnvImportForm,
-} from '@repo/design-system/ui/native/internal/block-env-variables-forms';
+import * as AgentKit from '@repo/design-system/ui/native/internal/agent-kit';
+import * as BlockEnvVariablesForms from '@repo/design-system/ui/native/internal/block-env-variables-forms';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Eye, EyeOff, Lock, Pencil, Plus, Search, Upload } from 'lucide';
 
-const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeReads }).make({
-  ...blockEnvVariablesState,
+const Control = Native.component({
+  ...BlockEnvVariablesState.blockEnvVariablesSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockEnvVariablesState.blockEnvVariablesState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const { shown } = blockEnvVariablesView(model);
+    const { shown } = BlockEnvVariablesState.blockEnvVariablesView(model);
 
     const bodyText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 14,
       lineHeight: 20,
       color: theme.fg,
     };
     const smallMuted = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 12,
       lineHeight: 16,
       color: theme.fgMuted,
     };
     const monoText = {
-      fontFamily: nativeMetrics.monoFamily,
+      fontFamily: NativeTokens.nativeMetrics.monoFamily,
       fontSize: 12,
       lineHeight: 16,
       color: theme.fgMuted,
@@ -63,7 +52,7 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
       if (v.sensitive) {
         displayValue = 'Write-only value';
       } else if (shownValue) {
-        displayValue = `${envFirstValue(v)}${envDiffers(v) ? '  (differs by environment)' : ''}`;
+        displayValue = `${BlockEnvVariablesData.envFirstValue(v)}${BlockEnvVariablesData.envDiffers(v) ? '  (differs by environment)' : ''}`;
       }
       return h.view
         .key(v.key)
@@ -81,7 +70,7 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
                 h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 6 }).children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.monoFamily,
+                      fontFamily: NativeTokens.nativeMetrics.monoFamily,
                       fontSize: 14,
                       fontWeight: '500',
                       color: theme.fg,
@@ -89,7 +78,9 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
                     .children(v.key),
                   v.sensitive && icon(h, { icon: Lock, size: 12, color: '#fbbf24' }),
                 ),
-                h.text.style(smallMuted).children(`${v.owner}, ${envRelativeTime(v.updated)}`),
+                h.text
+                  .style(smallMuted)
+                  .children(`${v.owner}, ${BlockEnvVariablesData.envRelativeTime(v.updated)}`),
               ),
               h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
                 !v.sensitive && [
@@ -97,7 +88,9 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
                     variant: 'ghost',
                     size: 'icon-sm',
                     accessibleName: `${shownValue ? 'Hide' : 'Reveal'} ${v.key}`,
-                    onPress: Message.Revealed({ key: v.key }),
+                    onPress: BlockEnvVariablesState.BlockEnvVariablesMessage.Revealed({
+                      key: v.key,
+                    }),
                   })
                     .key(`rev-${v.key}`)
                     .children(
@@ -105,7 +98,7 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
                     ),
                   copyButton(h, {
                     key: `env-copy-${v.key}`,
-                    value: envFirstValue(v),
+                    value: BlockEnvVariablesData.envFirstValue(v),
                     label: `Copy ${v.key}`,
                   }),
                 ],
@@ -113,7 +106,9 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
                   variant: 'ghost',
                   size: 'icon-sm',
                   accessibleName: `Edit ${v.key}`,
-                  onPress: Message.OpenedEdit({ key: v.key }),
+                  onPress: BlockEnvVariablesState.BlockEnvVariablesMessage.OpenedEdit({
+                    key: v.key,
+                  }),
                 })
                   .key(`edit-${v.key}`)
                   .children(icon(h, { icon: Pencil, size: 14, color: theme.fg })),
@@ -121,18 +116,22 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
             ),
           h.text.prop('numberOfLines', 1).style(monoText).children(displayValue),
           h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }).children(
-            ENVS.map((e) => {
+            BlockEnvVariablesData.ENVS.map((e) => {
               const on = v.values[e.id] !== undefined;
               return h.view
                 .key(`${v.key}-${e.id}`)
                 .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
                 .children(
-                  checkbox(h, {
+                  NativeCheckbox.checkbox(h, {
                     key: `env-vars-${v.key}-${e.id}`,
                     checked: on,
                     attrs: { 'aria-label': `${v.key} in ${e.label}` },
                     onCheckedChange: (next) =>
-                      Message.ToggledEnv({ key: v.key, env: e.id, on: next }),
+                      BlockEnvVariablesState.BlockEnvVariablesMessage.ToggledEnv({
+                        key: v.key,
+                        env: e.id,
+                        on: next,
+                      }),
                   }),
                   h.text
                     .style({ ...smallMuted, color: on ? theme.fg : theme.fgMuted })
@@ -154,17 +153,23 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
                 .prop('placeholder', v.sensitive ? 'Enter a new value' : '')
                 .prop(
                   'value',
-                  model.editValue === '' && !v.sensitive ? envFirstValue(v) : model.editValue,
+                  model.editValue === '' && !v.sensitive
+                    ? BlockEnvVariablesData.envFirstValue(v)
+                    : model.editValue,
                 )
                 .on('input', ({ value }: { readonly value: string }) =>
-                  Message.TypedEdit({ value }),
+                  BlockEnvVariablesState.BlockEnvVariablesMessage.TypedEdit({ value }),
                 ),
               h.view.style({ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }).children(
-                button(h, { variant: 'ghost', label: 'Cancel', onPress: Message.ClosedEdit() }),
+                button(h, {
+                  variant: 'ghost',
+                  label: 'Cancel',
+                  onPress: BlockEnvVariablesState.BlockEnvVariablesMessage.ClosedEdit(),
+                }),
                 button(h, {
                   label: 'Save',
                   disabled: v.sensitive && model.editValue === '',
-                  onPress: Message.SavedEdit(),
+                  onPress: BlockEnvVariablesState.BlockEnvVariablesMessage.SavedEdit(),
                 }),
               ),
             ),
@@ -173,7 +178,7 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
 
     const listBody =
       model.tab === 'compare'
-        ? renderNativeEnvCompare(h, model, shown)
+        ? BlockEnvVariablesForms.renderNativeEnvCompare(h, model, shown)
         : h.view.style({ paddingBottom: 8 }).children(...shown.map(variableRow));
 
     return h.view
@@ -197,7 +202,7 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
             h.view.style({ gap: 2 }).children(
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 16,
                   lineHeight: 24,
                   fontWeight: '600',
@@ -207,7 +212,7 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
               h.text
                 .style(smallMuted)
                 .children(
-                  `booking-api, ${model.vars.length} ${model.vars.length === 1 ? 'key' : 'keys'} in ${ENVS.length} environments`,
+                  `booking-api, ${model.vars.length} ${model.vars.length === 1 ? 'key' : 'keys'} in ${BlockEnvVariablesData.ENVS.length} environments`,
                 ),
             ),
             h.view.style({ flexDirection: 'row', gap: 8 }).children(
@@ -215,21 +220,21 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
                 variant: 'outline',
                 size: 'sm',
                 disabled: model.importing,
-                onPress: Message.OpenedImport(),
+                onPress: BlockEnvVariablesState.BlockEnvVariablesMessage.OpenedImport(),
               })
                 .prop('accessibilityLabel', 'Import .env')
                 .children(icon(h, { icon: Upload, size: 14, color: theme.fg }), 'Import .env'),
               button(h, {
                 size: 'sm',
                 disabled: model.adding,
-                onPress: Message.OpenedAdd(),
+                onPress: BlockEnvVariablesState.BlockEnvVariablesMessage.OpenedAdd(),
               })
                 .prop('accessibilityLabel', 'Add variable')
                 .children(icon(h, { icon: Plus, size: 14, color: theme.onAccent }), 'Add variable'),
             ),
           ),
-        model.adding && renderNativeEnvAddForm(h, model),
-        model.importing && renderNativeEnvImportForm(h, model),
+        model.adding && BlockEnvVariablesForms.renderNativeEnvAddForm(h, model),
+        model.importing && BlockEnvVariablesForms.renderNativeEnvImportForm(h, model),
         h.view
           .style({
             flexDirection: 'row',
@@ -250,11 +255,11 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
                     .prop('placeholder', 'Search keys')
                     .prop('value', model.query)
                     .on('input', ({ value }: { readonly value: string }) =>
-                      Message.Searched({ value }),
+                      BlockEnvVariablesState.BlockEnvVariablesMessage.Searched({ value }),
                     ),
                 ),
               ),
-            pillTabs(h, {
+            AgentKit.pillTabs(h, {
               key: 'env-vars-tab',
               label: 'View',
               value: model.tab,
@@ -262,7 +267,8 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
                 { value: 'variables', label: 'Variables' },
                 { value: 'compare', label: 'Compare' },
               ],
-              onChange: (value) => Message.PickedTab({ value }),
+              onChange: (value) =>
+                BlockEnvVariablesState.BlockEnvVariablesMessage.PickedTab({ value }),
             }),
           ),
         shown.length === 0

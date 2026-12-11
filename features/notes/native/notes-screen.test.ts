@@ -2,14 +2,14 @@ import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { NotesScreen } from '@features/notes/native/notes-screen';
 import { accessClient } from '@repo/access/runtime/client';
-import { nativeTokens } from '@repo/design-system/ui/native-tokens';
-import { NativeThemeProvider } from '@repo/design-system/ui/native/theme';
-import { noteRecord, renameNote } from '@repo/notes/contract/notes';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import * as Theme from '@repo/design-system/ui/native/theme';
+import * as Notes from '@repo/notes/contract/notes';
 import { notesClient } from '@repo/notes/runtime/client';
-import { clientOf } from '@repo/sync/contract/define';
-import { createPool } from '@repo/sync/runtime/pool';
-import { poolState, testStamps } from '@repo/sync/testing/pool-state';
-import { ClientSync } from '@repo/sync/ui/client';
+import * as Define from '@repo/sync/contract/define';
+import * as Pool from '@repo/sync/runtime/pool';
+import * as PoolState from '@repo/sync/testing/pool-state';
+import * as Client from '@repo/sync/ui/client';
 import { Effect, Layer, Schema } from 'effect';
 import { Route, Router } from 'effect/ui';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -35,18 +35,18 @@ const Root = Native.component({
   init: () => null,
   update: {},
   view: (h) =>
-    NativeThemeProvider(h, { view: () => NotesScreen(h, { props: { spaceId: 'general' } }) }),
+    Theme.NativeThemeProvider(h, { view: () => NotesScreen(h, { props: { spaceId: 'general' } }) }),
 });
 
 test('native controls create, read, edit and delete through the same pool', async () => {
-  const client = clientOf([accessClient, notesClient]);
-  const pool = createPool(
+  const client = Define.clientOf([accessClient, notesClient]);
+  const pool = Pool.createPool(
     client.commands,
     {
       records: client.contracts.flatMap((contract) => contract.records),
       commands: client.contracts.flatMap((contract) => contract.commands),
     },
-    { stamps: testStamps() },
+    { stamps: PoolState.testStamps() },
   );
   await Effect.runPromise(
     Effect.scoped(
@@ -59,34 +59,34 @@ test('native controls create, read, edit and delete through the same pool', asyn
         const title = field('Note title');
         yield* play.fire(title, 'input', { value: 'Renamed' });
         yield* play.fire(title, 'blur', {});
-        expect(pool.ids(noteRecord)).toHaveLength(1);
-        const id = pool.ids(noteRecord)[0];
+        expect(pool.ids(Notes.noteRecord)).toHaveLength(1);
+        const id = pool.ids(Notes.noteRecord)[0];
         if (id === undefined) {
           throw new Error('The note was not created.');
         }
-        expect(pool.get(noteRecord, id)?.title).toBe('Renamed');
+        expect(pool.get(Notes.noteRecord, id)?.title).toBe('Renamed');
 
         const editor = play.root.get(title);
-        pool.run(renameNote, { id, title: 'Remote pristine' });
+        pool.run(Notes.renameNote, { id, title: 'Remote pristine' });
         yield* TestHost.settle;
         expect(play.root.get(title).props?.['value']).toBe('Remote pristine');
         yield* play.fire(title, 'input', { value: 'Unsaved draft' });
-        pool.run(renameNote, { id, title: 'Remote dirty' });
+        pool.run(Notes.renameNote, { id, title: 'Remote dirty' });
         yield* TestHost.settle;
         expect(play.root.get(title)).toBe(editor);
         expect(play.root.get(title).props?.['value']).toBe('Unsaved draft');
         device.setColorScheme('dark');
         yield* TestHost.settle;
         const input = play.root.get(title);
-        expect(input.props?.['color']).toBe(nativeTokens.dark.fg);
-        const saved = pool.get(noteRecord, id);
+        expect(input.props?.['color']).toBe(NativeTokens.nativeTokens.dark.fg);
+        const saved = pool.get(Notes.noteRecord, id);
         yield* play.fire(field('Delete note Remote dirty'), 'press', {});
         yield* TestHost.settle;
-        expect(pool.get(noteRecord, id)).toBeUndefined();
+        expect(pool.get(Notes.noteRecord, id)).toBeUndefined();
         expect(play.root.all(title)).toHaveLength(0);
 
         pool.load(
-          poolState({
+          PoolState.poolState({
             lastSyncId: 2,
             tables: {
               Note: globalThis.Array.from({ length: 2000 }, (_, index) => ({
@@ -123,7 +123,7 @@ test('native controls create, read, edit and delete through the same pool', asyn
         Layer.mergeAll(
           TestHost.layer(),
           TestDevice.layer('ios'),
-          ClientSync.layer(pool),
+          Client.ClientSync.layer(pool),
           Router.memory({ routes, url: '/notes' }),
         ),
       ),

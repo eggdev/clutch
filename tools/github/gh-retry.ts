@@ -1,5 +1,5 @@
 import type { Clock } from '@tools/github/github';
-import { realClock } from '@tools/github/github';
+import * as Github from '@tools/github/github';
 import type { Result, Run } from '@tools/github/stack';
 
 /**
@@ -70,7 +70,7 @@ export function isRead(command: string[]) {
  * so it gets 3 tries at most, and the last failure is the result. A failure
  * that is not transient, or any write, returns at once.
  */
-export function withRetry(run: Run, clock: Clock = realClock, delays = retryDelays): Run {
+export function withRetry(run: Run, clock: Clock = Github.realClock, delays = retryDelays): Run {
   return async (command, options) => {
     let result = await run(command, options);
     if (!isRead(command)) {

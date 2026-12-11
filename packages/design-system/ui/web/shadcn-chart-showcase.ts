@@ -5,24 +5,15 @@ import type {
   ShowcaseCell,
   ShowcaseModel,
 } from '@repo/design-system/ui/shadcn-chart-showcase-options';
-import {
-  ShadcnShowcaseMessage,
-  shadcnShowcaseBehavior,
-  shadcnShowcaseSpec,
-} from '@repo/design-system/ui/shadcn-chart-showcase-options';
-import {
-  cellScene,
-  cellTooltip,
-  legendRows,
-  tooltipAnchor,
-} from '@repo/design-system/ui/shadcn-chart-showcase-scene';
+import * as UiShadcnChartShowcaseOptions from '@repo/design-system/ui/shadcn-chart-showcase-options';
+import * as ShadcnChartShowcaseScene from '@repo/design-system/ui/shadcn-chart-showcase-scene';
 import { chartsChrome as styles } from '@repo/design-system/ui/styles/charts-chrome';
 import { chromeMotion as motion } from '@repo/design-system/ui/web/internal/charts-chrome.stylex';
-import { legendGlyph, miniChart } from '@repo/design-system/ui/web/internal/mini-chart';
+import * as MiniChart from '@repo/design-system/ui/web/internal/mini-chart';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
-type Msg = typeof ShadcnShowcaseMessage.Type;
+type Msg = typeof UiShadcnChartShowcaseOptions.ShadcnShowcaseMessage.Type;
 type H = Html.H<Msg>;
 type Tip = MiniTooltip & { readonly compact: boolean; readonly separator: string };
 
@@ -37,7 +28,7 @@ function spoken(tip: Tip) {
 
 /** The tooltip over the inspected row: it opens toward the middle of the chart, so it stays inside. */
 function tooltip(h: H, scene: MiniScene, index: number, tip: Tip) {
-  const anchor = tooltipAnchor(scene, index);
+  const anchor = ShadcnChartShowcaseScene.tooltipAnchor(scene, index);
   const side = anchor.right ? { right: `${100 - anchor.left}%` } : { left: `${anchor.left}%` };
   return h.div
     .key('tooltip')
@@ -76,7 +67,7 @@ function tooltip(h: H, scene: MiniScene, index: number, tip: Tip) {
 
 /** The legend of a cell. An interactive one has a button per series: a click hides it, and hover or focus dims the rest. */
 function legend(h: H, cell: ShowcaseCell, model: ShowcaseModel) {
-  const rows = legendRows(cell, model);
+  const rows = ShadcnChartShowcaseScene.legendRows(cell, model);
   const config = cell.legend;
   if (config === undefined || rows.length === 0) {
     return null;
@@ -103,7 +94,7 @@ function legend(h: H, cell: ShowcaseCell, model: ShowcaseModel) {
           (faded || row.off) && styles.legendOff,
         );
         const content = [
-          legendGlyph(h, row.icon, row.color),
+          MiniChart.legendGlyph(h, row.icon, row.color),
           h.span.class(cx(styles.legendLabel, row.off && styles.legendOffText)).children(row.name),
         ];
         if (!interactive) {
@@ -117,25 +108,35 @@ function legend(h: H, cell: ShowcaseCell, model: ShowcaseModel) {
           .key(row.key)
           .class(look)
           .attrs({ type: 'button', 'aria-pressed': row.off ? 'false' : 'true' })
-          .on('click', ShadcnShowcaseMessage.Toggled({ key: row.key }))
-          .on('pointerenter', ShadcnShowcaseMessage.Highlighted({ key: row.key }))
-          .on('pointerleave', ShadcnShowcaseMessage.Highlighted({ key: '' }))
-          .on('focus', ShadcnShowcaseMessage.Highlighted({ key: row.key }))
-          .on('blur', ShadcnShowcaseMessage.Highlighted({ key: '' }))
+          .on('click', UiShadcnChartShowcaseOptions.ShadcnShowcaseMessage.Toggled({ key: row.key }))
+          .on(
+            'pointerenter',
+            UiShadcnChartShowcaseOptions.ShadcnShowcaseMessage.Highlighted({ key: row.key }),
+          )
+          .on(
+            'pointerleave',
+            UiShadcnChartShowcaseOptions.ShadcnShowcaseMessage.Highlighted({ key: '' }),
+          )
+          .on(
+            'focus',
+            UiShadcnChartShowcaseOptions.ShadcnShowcaseMessage.Highlighted({ key: row.key }),
+          )
+          .on('blur', UiShadcnChartShowcaseOptions.ShadcnShowcaseMessage.Highlighted({ key: '' }))
           .children(...content);
       }),
     );
 }
 
 function card(h: H, cell: ShowcaseCell, model: ShowcaseModel) {
-  const scene = cellScene(cell, model);
-  const tip = cellTooltip(cell, model);
+  const scene = ShadcnChartShowcaseScene.cellScene(cell, model);
+  const tip = ShadcnChartShowcaseScene.cellTooltip(cell, model);
   const inspected = model.cell === cell.id ? model.index : -1;
-  const chart = miniChart(h, {
+  const chart = MiniChart.miniChart(h, {
     scene,
     hovered: inspected,
-    inspect: (index) => ShadcnShowcaseMessage.Inspected({ cell: cell.id, index }),
-    clear: () => ShadcnShowcaseMessage.Cleared(),
+    inspect: (index) =>
+      UiShadcnChartShowcaseOptions.ShadcnShowcaseMessage.Inspected({ cell: cell.id, index }),
+    clear: () => UiShadcnChartShowcaseOptions.ShadcnShowcaseMessage.Cleared(),
     announce: tip ? spoken(tip) : '',
     overlay: tip ? [tooltip(h, scene, inspected, tip)] : [],
   });
@@ -154,8 +155,8 @@ function card(h: H, cell: ShowcaseCell, model: ShowcaseModel) {
     );
 }
 
-const Showcase = Html.component(shadcnShowcaseSpec).make({
-  ...shadcnShowcaseBehavior,
+const Showcase = Html.component(UiShadcnChartShowcaseOptions.shadcnShowcaseSpec).make({
+  ...UiShadcnChartShowcaseOptions.shadcnShowcaseBehavior,
   view: (h, model) =>
     h.div
       .class(cx(styles.grid))

@@ -1,11 +1,4 @@
-import {
-  FORECAST,
-  MAX_PCT,
-  MIN_PCT,
-  ROWS,
-  SPENT,
-  clamp,
-} from '@repo/design-system/ui/block-spend-alert-data';
+import * as BlockSpendAlertData from '@repo/design-system/ui/block-spend-alert-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -39,9 +32,22 @@ const state = {
   update: definition.update({
     EditedBudget: ($, { value }) =>
       $.evolve({ budget: value.replaceAll(/[^0-9]/gu, '').slice(0, 6) }),
-    MovedAlert: ($, { pct }) => $.evolve({ alertPct: clamp(pct, MIN_PCT, MAX_PCT) }),
+    MovedAlert: ($, { pct }) =>
+      $.evolve({
+        alertPct: BlockSpendAlertData.clamp(
+          pct,
+          BlockSpendAlertData.MIN_PCT,
+          BlockSpendAlertData.MAX_PCT,
+        ),
+      }),
     NudgedAlert: ($, { delta }) =>
-      $.evolve({ alertPct: clamp($.model.alertPct + delta, MIN_PCT, MAX_PCT) }),
+      $.evolve({
+        alertPct: BlockSpendAlertData.clamp(
+          $.model.alertPct + delta,
+          BlockSpendAlertData.MIN_PCT,
+          BlockSpendAlertData.MAX_PCT,
+        ),
+      }),
     ToggledRow: ($, { id, on }) => {
       if (on) {
         return $.model.on.includes(id) ? $.model : $.evolve({ on: [...$.model.on, id] });
@@ -68,10 +74,10 @@ function statusFor(budget: number): {
   readonly label: string;
   readonly variant: 'error' | 'warning-light' | 'success-light';
 } {
-  if (SPENT >= budget) {
+  if (BlockSpendAlertData.SPENT >= budget) {
     return { label: 'Over budget', variant: 'error' };
   }
-  return FORECAST > budget
+  return BlockSpendAlertData.FORECAST > budget
     ? { label: 'Alert likely', variant: 'warning-light' }
     : { label: 'On track', variant: 'success-light' };
 }
@@ -79,10 +85,10 @@ function statusFor(budget: number): {
 export function blockSpendAlertView(model: Model) {
   const budget = Math.max(1, Math.trunc(Number(model.budget)) || 0);
   const alertAmount = Math.round((budget * model.alertPct) / 100);
-  const barMax = Math.max(FORECAST, budget, SPENT);
+  const barMax = Math.max(BlockSpendAlertData.FORECAST, budget, BlockSpendAlertData.SPENT);
   const at = (dollars: number) => (dollars / barMax) * 100;
   const status = statusFor(budget);
-  const channels = ROWS.flatMap((r) =>
+  const channels = BlockSpendAlertData.ROWS.flatMap((r) =>
     r.short !== undefined && model.on.includes(r.id) ? [r.short] : [],
   );
   return { budget, alertAmount, barMax, at, status, channels };

@@ -1,5 +1,5 @@
-import { ciLogin } from '@tools/github/auto-merge-checks';
-import { must } from '@tools/github/github';
+import * as AutoMergeChecks from '@tools/github/auto-merge-checks';
+import * as Github from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 
 /**
@@ -109,7 +109,7 @@ export async function issueComments(
   number: string,
   repo = '{owner}/{repo}',
 ): Promise<IssueComment[]> {
-  const out = await must(run, [
+  const out = await Github.must(run, [
     'gh',
     'api',
     '--paginate',
@@ -132,7 +132,7 @@ export const reviewsIn = (comments: ReadonlyArray<IssueComment>, login: string) 
 
 /** Every agent review comment on PR `number` from the local CI login, oldest first. */
 export async function agentReviews(run: Run, number: string, repo = '{owner}/{repo}') {
-  return reviewsIn(await issueComments(run, number, repo), await ciLogin(run));
+  return reviewsIn(await issueComments(run, number, repo), await AutoMergeChecks.ciLogin(run));
 }
 
 /** The latest review of `head`, or undefined. A review of an older head is not this head's. */
@@ -144,7 +144,7 @@ const statusLine = /^(\d+) blocking findings; (\S+)$/u;
 
 /** The latest `agent-review` commit status from `login` on `head`, or undefined. */
 async function latestStatus(run: Run, repo: string, head: string, login: string) {
-  const out = await must(run, [
+  const out = await Github.must(run, [
     'gh',
     'api',
     '--paginate',
@@ -196,7 +196,7 @@ export async function trustedReview(
   run: Run,
   where: { repo: string; head: string; comments: ReadonlyArray<IssueComment> },
 ): Promise<Trusted> {
-  const login = await ciLogin(run);
+  const login = await AutoMergeChecks.ciLogin(run);
   const short = where.head.slice(0, 7);
   const review = reviewOf(reviewsIn(where.comments, login), where.head);
   if (review?.malformed) {

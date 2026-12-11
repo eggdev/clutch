@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -13,7 +13,7 @@ const sample = (name: string, pick: 'command' | 'command-search') => {
     name: `${name}Samples`,
     model: Schema.Null,
     message: Schema.Never,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
   }).make({ init: () => null, update: {}, view: (h) => galleryCommand(h)[pick]() });
   return Native.component({
     name: `${name}Root`,
@@ -22,7 +22,7 @@ const sample = (name: string, pick: 'command' | 'command-search') => {
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Samples(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Samples(h, {}) }),
   });
 };
 const Command = sample('Command', 'command');

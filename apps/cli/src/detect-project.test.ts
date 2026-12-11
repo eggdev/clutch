@@ -2,11 +2,11 @@ import { expect, test } from 'bun:test';
 import path from 'node:path';
 
 import { detectProject } from '@/detect-project';
-import { gitOrThrow as git } from '@/git';
-import { gitRepo } from '@/testing/git-repo';
+import * as Git from '@/git';
+import * as GitRepo from '@/testing/git-repo';
 
 test('an npm repo with commits is an existing project', async () => {
-  await using repo = await gitRepo(
+  await using repo = await GitRepo.gitRepo(
     { 'package.json': '{"name": "shop"}', 'src/index.ts': 'export {};\n' },
     { name: 'shop-web' },
   );
@@ -19,22 +19,22 @@ test('an npm repo with commits is an existing project', async () => {
 });
 
 test('the default branch comes from the remote, not from the branch the user has checked out', async () => {
-  await using upstream = await gitRepo({ 'package.json': '{}' });
-  await git(upstream.root, 'branch', '--move', 'main', 'trunk');
-  await git(upstream.parent, 'clone', '--quiet', upstream.root, 'clone');
+  await using upstream = await GitRepo.gitRepo({ 'package.json': '{}' });
+  await Git.gitOrThrow(upstream.root, 'branch', '--move', 'main', 'trunk');
+  await Git.gitOrThrow(upstream.parent, 'clone', '--quiet', upstream.root, 'clone');
   const clone = path.join(upstream.parent, 'clone');
-  await git(clone, 'switch', '--quiet', '--create', 'feat/rebuild');
+  await Git.gitOrThrow(clone, 'switch', '--quiet', '--create', 'feat/rebuild');
   expect(await detectProject(clone)).toMatchObject({ defaultBranch: 'trunk' });
 });
 
 test('without a remote, main is the default branch when it exists', async () => {
-  await using repo = await gitRepo({ 'package.json': '{}' });
-  await git(repo.root, 'switch', '--quiet', '--create', 'feat/rebuild');
+  await using repo = await GitRepo.gitRepo({ 'package.json': '{}' });
+  await Git.gitOrThrow(repo.root, 'switch', '--quiet', '--create', 'feat/rebuild');
   expect(await detectProject(repo.root)).toMatchObject({ defaultBranch: 'main' });
 });
 
 test('a folder that is not a git repo is refused', async () => {
-  await using folder = await gitRepo({ 'package.json': '{}' }, { git: false });
+  await using folder = await GitRepo.gitRepo({ 'package.json': '{}' }, { git: false });
   expect(await detectProject(folder.root)).toEqual({
     kind: 'refused',
     reason: `${folder.root} is not a git repository. Run \`git init\` and commit, then run this again.`,
@@ -42,7 +42,10 @@ test('a folder that is not a git repo is refused', async () => {
 });
 
 test('a repo with uncommitted changes is refused, and the reason names the files', async () => {
-  await using repo = await gitRepo({ 'package.json': '{}', 'src/index.ts': 'export {};\n' });
+  await using repo = await GitRepo.gitRepo({
+    'package.json': '{}',
+    'src/index.ts': 'export {};\n',
+  });
   await repo.write({ 'src/index.ts': 'export const changed = 1;\n', 'notes.md': 'draft\n' });
   expect(await detectProject(repo.root)).toEqual({
     kind: 'refused',
@@ -55,7 +58,7 @@ test('a repo with uncommitted changes is refused, and the reason names the files
 });
 
 test('a repo with no package.json is refused, because the template needs a JavaScript workspace', async () => {
-  await using repo = await gitRepo({
+  await using repo = await GitRepo.gitRepo({
     'go.mod': 'module example.com/api\n',
     'main.go': 'package main\n',
   });
@@ -66,7 +69,7 @@ test('a repo with no package.json is refused, because the template needs a JavaS
 });
 
 test('a TypeScript app next to a Python service is an existing project', async () => {
-  await using repo = await gitRepo({
+  await using repo = await GitRepo.gitRepo({
     'web/package.json': '{"name": "web"}',
     'web/src/main.ts': 'export {};\n',
     'api/pyproject.toml': '[project]\nname = "api"\n',

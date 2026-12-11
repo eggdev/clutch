@@ -1,6 +1,6 @@
 import type { ContextMenuOptions } from '@repo/design-system/ui/menu-options';
 import { contextMenu as contextMenuStyles } from '@repo/design-system/ui/styles/context-menu';
-import { contextFamily } from '@repo/design-system/ui/web/internal/menu-family';
+import * as MenuFamily from '@repo/design-system/ui/web/internal/menu-family';
 import { renderMenu } from '@repo/design-system/ui/web/internal/menu-view';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -30,6 +30,6 @@ export function contextMenu<M>(h: Html.H<M>, options: ContextMenuOptions<M, Trig
         trigger.attr('tabindex', '-1').class(stylex.props(contextMenuStyles.area).className),
       ),
     triggerKind: 'context',
-    family: contextFamily,
+    family: MenuFamily.contextFamily,
   });
 }

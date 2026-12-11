@@ -1,19 +1,8 @@
-import { groupedInteger } from '@repo/design-system/ui/advanced-cartesian/format';
-import {
-  candlestickDemoDatasets,
-  candlestickDemoLegend,
-} from '@repo/design-system/ui/candlestick-chart-options';
-import {
-  composedDemoBars,
-  composedDemoData,
-  composedDemoLegend,
-  composedDemoLines,
-} from '@repo/design-system/ui/composed-chart-options';
-import {
-  liveLineWindows,
-  makeLiveLineSeries,
-} from '@repo/design-system/ui/live-line-chart-options';
-import { sparklineDemoDatasets } from '@repo/design-system/ui/sparkline-chart-options';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
+import * as CandlestickChartOptions from '@repo/design-system/ui/candlestick-chart-options';
+import * as ComposedChartOptions from '@repo/design-system/ui/composed-chart-options';
+import * as LiveLineChartOptions from '@repo/design-system/ui/live-line-chart-options';
+import * as SparklineChartOptions from '@repo/design-system/ui/sparkline-chart-options';
 import { statFlowDemoDatasets } from '@repo/design-system/ui/stat-flow-chart-options';
 import { chartsFinance as financeStyles } from '@repo/design-system/ui/styles/charts-finance';
 import { color, font, space } from '@repo/design-system/ui/tokens.stylex';
@@ -75,7 +64,7 @@ function financeLegend<M>(
           .attrs({
             role: 'listitem',
             tabindex: '0',
-            'aria-label': `${item.label}: ${groupedInteger(item.value)}`,
+            'aria-label': `${item.label}: ${Format.groupedInteger(item.value)}`,
           })
           .on('pointerenter', () => onHover(index))
           .on('pointerleave', () => onHover(null))
@@ -88,7 +77,7 @@ function financeLegend<M>(
             h.span.class(stylex.props(financeStyles.legendLabel).className).children(item.label),
             h.span
               .class(stylex.props(financeStyles.legendValue).className)
-              .children(groupedInteger(item.value)),
+              .children(Format.groupedInteger(item.value)),
           ),
       ),
     );
@@ -149,11 +138,13 @@ const CandlestickDemo = Html.component({
       candlestickChart(h, {
         title: 'Daily OHLC price action',
         data:
-          model.key === 'shuffle' ? candlestickDemoDatasets.shuffle : candlestickDemoDatasets.base,
+          model.key === 'shuffle'
+            ? CandlestickChartOptions.candlestickDemoDatasets.shuffle
+            : CandlestickChartOptions.candlestickDemoDatasets.base,
         revealSignature: String(model.replay),
         legendHoveredIndex: model.hovered,
       }),
-      financeLegend(h, candlestickDemoLegend, model.hovered, (index) =>
+      financeLegend(h, CandlestickChartOptions.candlestickDemoLegend, model.hovered, (index) =>
         SelectHoverMsg.Hovered({ index }),
       ),
     ),
@@ -188,15 +179,15 @@ const ComposedDemo = Html.component({
       ),
       composedChart(h, {
         title: 'Desktop, mobile, and trend traffic',
-        data: composedDemoData,
-        bars: composedDemoBars,
-        lines: composedDemoLines,
+        data: ComposedChartOptions.composedDemoData,
+        bars: ComposedChartOptions.composedDemoBars,
+        lines: ComposedChartOptions.composedDemoLines,
         stacked: model.key === 'stacked',
         stackGap: 2,
         revealSignature: String(model.replay),
         legendHoveredIndex: model.hovered,
       }),
-      financeLegend(h, composedDemoLegend, model.hovered, (index) =>
+      financeLegend(h, ComposedChartOptions.composedDemoLegend, model.hovered, (index) =>
         SelectHoverMsg.Hovered({ index }),
       ),
     ),
@@ -228,7 +219,7 @@ const LiveLineDemo = Html.component({
     WindowChanged: ($, { seconds }) => $.evolve({ windowSeconds: seconds }),
   },
   view: (h, model) => {
-    const data = makeLiveLineSeries(model.ticks, model.spikes);
+    const data = LiveLineChartOptions.makeLiveLineSeries(model.ticks, model.spikes);
     return h.div.class(stylex.props(layout.root).className).children(
       h.div.class(stylex.props(layout.controls).className).children(
         button(h, { size: 'sm', variant: 'outline', label: 'Tick', onPress: LiveMsg.Tick() }).key(
@@ -243,7 +234,7 @@ const LiveLineDemo = Html.component({
           label: model.paused ? 'Resume' : 'Pause',
           onPress: LiveMsg.Toggled(),
         }).key('toggle'),
-        ...liveLineWindows.map((seconds) =>
+        ...LiveLineChartOptions.liveLineWindows.map((seconds) =>
           button(h, {
             size: 'sm',
             variant: model.windowSeconds === seconds ? 'primary' : 'outline',
@@ -284,7 +275,9 @@ const SparklineDemo = Html.component({
   },
   view: (h, model) => {
     const data =
-      model.key === 'shuffle' ? sparklineDemoDatasets.shuffle : sparklineDemoDatasets.base;
+      model.key === 'shuffle'
+        ? SparklineChartOptions.sparklineDemoDatasets.shuffle
+        : SparklineChartOptions.sparklineDemoDatasets.base;
     const active = model.hovered === null ? null : (data[model.hovered] ?? null);
     return h.div.class(stylex.props(layout.root).className).children(
       modeButtons(

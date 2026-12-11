@@ -1,15 +1,6 @@
 import { thinkingIndicator as thinkingIndicatorStyles } from '@repo/design-system/ui/styles/thinking-indicator';
 import type { ThinkingIndicatorOptions } from '@repo/design-system/ui/thinking-indicator-options';
-import {
-  defaultIntervalMs,
-  defaultWords,
-  indicatorCirclePath,
-  IndicatorMessage,
-  IndicatorModel,
-  indicatorSubscriptions,
-  widestWord,
-  wordAt,
-} from '@repo/design-system/ui/thinking-indicator-state';
+import * as ThinkingIndicatorState from '@repo/design-system/ui/thinking-indicator-state';
 import { motion } from '@repo/design-system/ui/web/internal/thinking-motion.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
@@ -22,14 +13,14 @@ const Control = Html.component({
     intervalMs: Schema.Number,
     className: Schema.optional(Schema.String),
   }),
-  model: IndicatorModel,
-  message: IndicatorMessage,
+  model: ThinkingIndicatorState.IndicatorModel,
+  message: ThinkingIndicatorState.IndicatorMessage,
 }).make({
   init: () => ({ ticks: 0 }),
   update: {
     Ticked: ($, { from }) => (from === $.model.ticks ? $.evolve({ ticks: from + 1 }) : $.model),
   },
-  subscriptions: ({ model, props }) => indicatorSubscriptions(model, props),
+  subscriptions: ({ model, props }) => ThinkingIndicatorState.indicatorSubscriptions(model, props),
   view: (h, model) =>
     h.div
       .class(stylex.props(thinkingIndicatorStyles.root).className, h.props.className)
@@ -48,12 +39,12 @@ const Control = Html.component({
             'stroke-linejoin': 'round',
           })
           .class(stylex.props(thinkingIndicatorStyles.icon, motion.pulse).className)
-          .children(h.path.attr('d', indicatorCirclePath)),
+          .children(h.path.attr('d', ThinkingIndicatorState.indicatorCirclePath)),
         h.span.class(stylex.props(motion.wordTrack).className).children(
           h.span
             .attr('aria-hidden', 'true')
             .class(stylex.props(thinkingIndicatorStyles.label, motion.wordSpacer).className)
-            .children(widestWord(h.props.words)),
+            .children(ThinkingIndicatorState.widestWord(h.props.words)),
           h.span
             .key(`word-${model.ticks}`)
             .class(
@@ -63,7 +54,7 @@ const Control = Html.component({
                 model.ticks > 0 && motion.wordEnter,
               ).className,
             )
-            .children(wordAt(h.props.words, model.ticks)),
+            .children(ThinkingIndicatorState.wordAt(h.props.words, model.ticks)),
         ),
       ),
 });
@@ -73,8 +64,8 @@ export const thinkingIndicator = <M>(h: Html.H<M>, options: ThinkingIndicatorOpt
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
-      words: options.words?.length ? options.words : defaultWords,
-      intervalMs: options.intervalMs ?? defaultIntervalMs,
+      words: options.words?.length ? options.words : ThinkingIndicatorState.defaultWords,
+      intervalMs: options.intervalMs ?? ThinkingIndicatorState.defaultIntervalMs,
       ...(options.className === undefined ? {} : { className: options.className }),
     },
   });

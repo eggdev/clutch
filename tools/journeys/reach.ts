@@ -2,8 +2,8 @@ import { appendFileSync, existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { nativeApps } from '@tools/apps';
-import { declaresAppId } from '@tools/native/build';
+import * as Apps from '@tools/apps';
+import * as Build from '@tools/native/build';
 
 /**
  * The reach rule: the platforms that a change reaches, so the journeys of
@@ -39,7 +39,7 @@ function manifest(root: string, folder: string) {
 
 /** The folders that a change to reaches native: native apps, shared runtime packages, and the features a native app uses. */
 export function nativeFolders(root: string): string[] {
-  const apps = nativeApps(root);
+  const apps = Apps.nativeApps(root);
   const packagesDir = path.join(root, 'packages');
   const packages = existsSync(packagesDir)
     ? readdirSync(packagesDir)
@@ -75,11 +75,11 @@ export function reachOf(root: string, files: ReadonlyArray<string>): Reach {
 export type Outputs = { native: boolean; ios: boolean; android: boolean };
 
 export function outputsOf(root: string, reach: Reach): Outputs {
-  const native = reach.native && nativeApps(root).length > 0;
+  const native = reach.native && Apps.nativeApps(root).length > 0;
   return {
     native,
-    ios: native && declaresAppId(root, 'ios'),
-    android: native && declaresAppId(root, 'android'),
+    ios: native && Build.declaresAppId(root, 'ios'),
+    android: native && Build.declaresAppId(root, 'android'),
   };
 }
 
@@ -147,7 +147,7 @@ async function main(args: string[], root = process.cwd()) {
     return 2;
   }
   const outputs = outputsOf(root, reach);
-  console.log(summaryOf(reach, outputs, nativeApps(root).length > 0).join('\n'));
+  console.log(summaryOf(reach, outputs, Apps.nativeApps(root).length > 0).join('\n'));
   if (process.env['GITHUB_OUTPUT']) {
     appendFileSync(
       process.env['GITHUB_OUTPUT'],

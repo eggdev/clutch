@@ -1,13 +1,8 @@
 import type { CommandNode, CommandParts } from '@repo/design-system/ui/command-options';
 import type { CommandConfig, CommandStore } from '@repo/design-system/ui/command-state';
-import {
-  commandMessage,
-  commandPass,
-  commandSpec,
-  commandState,
-} from '@repo/design-system/ui/command-state';
+import * as CommandState from '@repo/design-system/ui/command-state';
 import type { Tree } from '@repo/design-system/ui/command-tree';
-import { isCommandNode } from '@repo/design-system/ui/command-tree';
+import * as CommandTree from '@repo/design-system/ui/command-tree';
 import { command as styles } from '@repo/design-system/ui/styles/command';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { commandReveal } from '@repo/design-system/ui/web/internal/command-reveal';
@@ -18,12 +13,12 @@ import { Html } from 'effect/ui/html';
 import { Search } from 'lucide';
 
 type RootArgs = {
-  readonly key: (payload: Html.KeyPayload) => typeof commandMessage.Type | undefined;
+  readonly key: (payload: Html.KeyPayload) => typeof CommandState.commandMessage.Type | undefined;
   readonly value: string;
   readonly search: string;
 };
-export const Control = Html.component(commandSpec).make({
-  ...commandState,
+export const Control = Html.component(CommandState.commandSpec).make({
+  ...CommandState.commandState,
   parts: (p, model) => ({
     search: model.search,
     value: p.props.value ?? model.value,
@@ -35,14 +30,16 @@ export const Control = Html.component(commandSpec).make({
         .onMount(commandReveal({ value: args.value, search: args.search })),
     ),
     input: p.part('input', (b, compute: (search: string) => ReadonlyArray<string>) =>
-      b.on('input', ({ value }) => commandMessage.Searched({ search: value, dom: compute(value) })),
+      b.on('input', ({ value }) =>
+        CommandState.commandMessage.Searched({ search: value, dom: compute(value) }),
+      ),
     ),
     item: p.part('div', (b, value: string, disabled: boolean) =>
       disabled
         ? b
         : b
-            .on('pointermove', commandMessage.Highlighted({ value }))
-            .on('click', commandMessage.Chosen({ value })),
+            .on('pointermove', CommandState.commandMessage.Highlighted({ value }))
+            .on('click', CommandState.commandMessage.Chosen({ value })),
     ),
   }),
 });
@@ -75,7 +72,7 @@ export function commandPart<M>(
   dialog: boolean,
 ) {
   return (known: Tree | undefined) => {
-    const pass = commandPass<M, WebChild<M>>(storeOf(parts), config, known);
+    const pass = CommandState.commandPass<M, WebChild<M>>(storeOf(parts), config, known);
     const { layout } = pass;
     const selected = layout?.selectedValue ?? '';
     const renderGroup = (
@@ -211,7 +208,9 @@ export function commandPart<M>(
           ),
         ),
       list: (options = {}, ...children) => {
-        const own = children.filter((child): child is WebNode<M> => isCommandNode(child));
+        const own = children.filter((child): child is WebNode<M> =>
+          CommandTree.isCommandNode(child),
+        );
         pass.listed(own);
         return h.div
           .class(stylex.props(styles.list).className, options.className)
@@ -223,7 +222,7 @@ export function commandPart<M>(
             'aria-activedescendant': layout?.selectedId,
           })
           .children(
-            ...children.filter((child): child is WebChild<M> => !isCommandNode(child)),
+            ...children.filter((child): child is WebChild<M> => !CommandTree.isCommandNode(child)),
             ...renderNodes(own),
           );
       },

@@ -2,10 +2,10 @@ import type { SliderDetentsOptions } from '@repo/design-system/ui/choice-options
 import { slider } from '@repo/design-system/ui/native/slider';
 import { range } from '@repo/design-system/ui/native/styles/range';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { detentDetails } from '@repo/design-system/ui/range-state';
+import * as RangeState from '@repo/design-system/ui/range-state';
 
 export function sliderDetents<M>(h: ThemedH<M>, o: SliderDetentsOptions<M>) {
-  const details = detentDetails(o);
+  const details = RangeState.detentDetails(o);
   const styles = range(h.reads.theme);
   return h.view.style(styles.detents.view).children(
     h.view

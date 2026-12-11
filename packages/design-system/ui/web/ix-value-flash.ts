@@ -2,13 +2,7 @@ import type {
   IxFlashDirection,
   IxValueFlashOptions,
 } from '@repo/design-system/ui/ix-value-flash-options';
-import {
-  flashStateLabel,
-  ixValueFlashInit,
-  ixValueFlashProps,
-  ixValueFlashSpec,
-  ixValueFlashSubscriptions,
-} from '@repo/design-system/ui/ix-value-flash-state';
+import * as IxValueFlashState from '@repo/design-system/ui/ix-value-flash-state';
 import { ixValueFlash as ixValueFlashStyles } from '@repo/design-system/ui/styles/ix-value-flash';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixProgressWeb } from '@repo/design-system/ui/web/internal/ix-progress.stylex';
@@ -26,8 +20,8 @@ function flashGlyph<M>(h: Html.H<M>, direction: IxFlashDirection | null) {
   return null;
 }
 
-const IxValueFlashControl = Html.component(ixValueFlashSpec).make({
-  init: ($) => ixValueFlashInit($.props),
+const IxValueFlashControl = Html.component(IxValueFlashState.ixValueFlashSpec).make({
+  init: ($) => IxValueFlashState.ixValueFlashInit($.props),
   update: {
     Observed: ($, { value, direction }) =>
       direction === null
@@ -43,11 +37,11 @@ const IxValueFlashControl = Html.component(ixValueFlashSpec).make({
     Announced: ($, { token }) =>
       $.model.settled === token ? $.model : $.evolve({ settled: token }),
   },
-  subscriptions: ({ model, props }) => ixValueFlashSubscriptions(model, props),
+  subscriptions: ({ model, props }) => IxValueFlashState.ixValueFlashSubscriptions(model, props),
   view: (h, model) => {
     const { text, label, className } = h.props;
     const { direction, flashing, changeId, settled } = model;
-    const state = flashStateLabel(flashing, direction);
+    const state = IxValueFlashState.flashStateLabel(flashing, direction);
     const activeUp = state === 'up';
     const activeDown = state === 'down';
     let rollStyle = null;
@@ -115,6 +109,6 @@ export function ixValueFlash<M>(h: Html.H<M>, options: IxValueFlashOptions) {
   const uid = h.id('ix-value-flash', options.key);
   return IxValueFlashControl(h, {
     key: options.key,
-    props: ixValueFlashProps(uid, options),
+    props: IxValueFlashState.ixValueFlashProps(uid, options),
   });
 }

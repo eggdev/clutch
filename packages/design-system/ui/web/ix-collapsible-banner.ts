@@ -1,14 +1,6 @@
-import { disclosureChevron } from '@repo/design-system/ui/disclosure-state';
+import * as DisclosureState from '@repo/design-system/ui/disclosure-state';
 import type { IxCollapsibleBannerOptions } from '@repo/design-system/ui/ix-collapsible-banner-options';
-import {
-  currentIxBannerState,
-  ixBannerCloseIcon,
-  ixBannerNoticeIcon,
-  ixCollapsibleBannerEvents,
-  ixCollapsibleBannerMessage,
-  ixCollapsibleBannerSpec,
-  nextIxBannerToggleState,
-} from '@repo/design-system/ui/ix-collapsible-banner-state';
+import * as IxCollapsibleBannerState from '@repo/design-system/ui/ix-collapsible-banner-state';
 import { ixCollapsibleBanner as ixCollapsibleBannerStyles } from '@repo/design-system/ui/styles/ix-collapsible-banner';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixDisclosureWeb } from '@repo/design-system/ui/web/internal/ix-disclosure.stylex';
@@ -22,7 +14,7 @@ const escapeFold = Mount.makeStream(
   'IxBannerEscapeFold',
   { args: { open: Schema.Boolean } },
   (node: unknown, args, changes) =>
-    Stream.callback<typeof ixCollapsibleBannerMessage.Type>((queue) =>
+    Stream.callback<typeof IxCollapsibleBannerState.ixCollapsibleBannerMessage.Type>((queue) =>
       Effect.acquireRelease(
         Effect.gen(function* () {
           if (!(node instanceof HTMLElement)) {
@@ -34,7 +26,7 @@ const escapeFold = Mount.makeStream(
               return;
             }
             event.stopPropagation();
-            Queue.offerUnsafe(queue, ixCollapsibleBannerMessage.Folded());
+            Queue.offerUnsafe(queue, IxCollapsibleBannerState.ixCollapsibleBannerMessage.Folded());
           };
           node.addEventListener('keydown', onKeyDown);
           yield* Effect.forkScoped(
@@ -51,38 +43,40 @@ const escapeFold = Mount.makeStream(
     ),
 );
 
-const IxBannerControl = Html.component(ixCollapsibleBannerSpec).make({
+const IxBannerControl = Html.component(IxCollapsibleBannerState.ixCollapsibleBannerSpec).make({
   init: ($) => ({ internal: $.props.defaultState }),
   update: {
     Toggled: ($) => {
-      const current = currentIxBannerState($.props, $.model);
-      const next = nextIxBannerToggleState(current);
+      const current = IxCollapsibleBannerState.currentIxBannerState($.props, $.model);
+      const next = IxCollapsibleBannerState.nextIxBannerToggleState(current);
       return ($.props.state === undefined ? $.evolve({ internal: next }) : $).emit(
-        ixCollapsibleBannerEvents.StateChanged({ state: next }),
+        IxCollapsibleBannerState.ixCollapsibleBannerEvents.StateChanged({ state: next }),
       );
     },
     Folded: ($) =>
       ($.props.state === undefined ? $.evolve({ internal: 'folded' as const }) : $).emit(
-        ixCollapsibleBannerEvents.StateChanged({ state: 'folded' }),
+        IxCollapsibleBannerState.ixCollapsibleBannerEvents.StateChanged({ state: 'folded' }),
       ),
     Dismissed: ($) =>
       ($.props.state === undefined ? $.evolve({ internal: 'dismissed' as const }) : $)
-        .emit(ixCollapsibleBannerEvents.StateChanged({ state: 'dismissed' }))
-        .emit(ixCollapsibleBannerEvents.Dismissed()),
+        .emit(
+          IxCollapsibleBannerState.ixCollapsibleBannerEvents.StateChanged({ state: 'dismissed' }),
+        )
+        .emit(IxCollapsibleBannerState.ixCollapsibleBannerEvents.Dismissed()),
   },
   parts: (p, model) => {
-    const state = currentIxBannerState(p.props, model);
+    const state = IxCollapsibleBannerState.currentIxBannerState(p.props, model);
     return {
       state,
       titleId: p.id('title'),
       bodyId: p.id('body'),
       toggle: p.part('button', (button) =>
         button
-          .on('click', ixCollapsibleBannerMessage.Toggled())
+          .on('click', IxCollapsibleBannerState.ixCollapsibleBannerMessage.Toggled())
           .onMount(escapeFold({ open: state === 'open' })),
       ),
       dismiss: p.part('button', (button) =>
-        button.on('click', ixCollapsibleBannerMessage.Dismissed()),
+        button.on('click', IxCollapsibleBannerState.ixCollapsibleBannerMessage.Dismissed()),
       ),
     };
   },
@@ -144,7 +138,11 @@ export function ixCollapsibleBanner<M, R = never>(
                       .class(stylex.props(ixCollapsibleBannerStyles.iconBadge).className)
                       .children(
                         options.icon ??
-                          icon(h, { icon: ixBannerNoticeIcon, size: 15, strokeWidth: 1.75 }),
+                          icon(h, {
+                            icon: IxCollapsibleBannerState.ixBannerNoticeIcon,
+                            size: 15,
+                            strokeWidth: 1.75,
+                          }),
                       ),
                     hasBody
                       ? parts
@@ -176,7 +174,7 @@ export function ixCollapsibleBanner<M, R = never>(
                               )
                               .children(
                                 icon(h, {
-                                  icon: disclosureChevron,
+                                  icon: DisclosureState.disclosureChevron,
                                   size: 14,
                                   strokeWidth: 1.75,
                                 }),
@@ -197,7 +195,11 @@ export function ixCollapsibleBanner<M, R = never>(
                             ),
                         )
                         .children(
-                          icon(h, { icon: ixBannerCloseIcon, size: 13, strokeWidth: 1.75 }),
+                          icon(h, {
+                            icon: IxCollapsibleBannerState.ixBannerCloseIcon,
+                            size: 13,
+                            strokeWidth: 1.75,
+                          }),
                         ),
                   ),
                   hasBody &&

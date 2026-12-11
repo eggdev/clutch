@@ -1,5 +1,5 @@
 import type { RadioGroupOptions } from '@repo/design-system/ui/choice-options';
-import { radioProps } from '@repo/design-system/ui/choice-state';
+import * as ChoiceState from '@repo/design-system/ui/choice-state';
 import { ChoiceControl } from '@repo/design-system/ui/native/internal/choice-control';
 import type { ChoiceView } from '@repo/design-system/ui/native/internal/choice-control';
 import { groupCaption } from '@repo/design-system/ui/native/internal/group-caption';
@@ -22,7 +22,7 @@ export function radioGroup<M, R = never>(
   const caption = groupCaption(h, options.key, options);
   const group = ChoiceControl(h, {
     key: options.key,
-    props: radioProps(options),
+    props: ChoiceState.radioProps(options),
     onEmit: {
       Changed: ({ values }) =>
         values[0] === undefined ? undefined : options.onValueChange?.(values[0]),

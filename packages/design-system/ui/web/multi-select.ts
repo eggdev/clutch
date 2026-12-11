@@ -1,9 +1,4 @@
-import {
-  multiSelectBindings,
-  multiSelectMessage,
-  multiSelectSpec,
-  multiSelectState,
-} from '@repo/design-system/ui/multi-select-state';
+import * as MultiSelectState from '@repo/design-system/ui/multi-select-state';
 import type { MultiSelectOptions } from '@repo/design-system/ui/select-options';
 import { selectInput as s } from '@repo/design-system/ui/styles/select-input';
 import { icon } from '@repo/design-system/ui/web/icon';
@@ -14,7 +9,7 @@ import { Html } from 'effect/ui/html';
 import { Check, ChevronDown, X } from 'lucide';
 
 const dismiss = Mount.makeStream('MultiSelectDismiss', { args: {} }, (root: unknown) =>
-  Stream.callback<typeof multiSelectMessage.Type>((queue) =>
+  Stream.callback<typeof MultiSelectState.multiSelectMessage.Type>((queue) =>
     Effect.gen(function* () {
       if (!(root instanceof HTMLElement)) {
         return;
@@ -22,14 +17,14 @@ const dismiss = Mount.makeStream('MultiSelectDismiss', { args: {} }, (root: unkn
       const trigger = root.querySelector<HTMLButtonElement>('[role="combobox"]');
       const outside = (e: Event) => {
         if (e.target instanceof Node && !root.contains(e.target)) {
-          Queue.offerUnsafe(queue, multiSelectMessage.Close());
+          Queue.offerUnsafe(queue, MultiSelectState.multiSelectMessage.Close());
         }
       };
       const key = (e: KeyboardEvent) => {
         const list = root.querySelector('[role="listbox"]');
         if (list && e.key === 'Escape') {
           e.preventDefault();
-          Queue.offerUnsafe(queue, multiSelectMessage.Close());
+          Queue.offerUnsafe(queue, MultiSelectState.multiSelectMessage.Close());
           trigger?.focus();
           return;
         }
@@ -82,8 +77,8 @@ const dismiss = Mount.makeStream('MultiSelectDismiss', { args: {} }, (root: unkn
   ),
 );
 
-const Control = Html.component(multiSelectSpec).make({
-  ...multiSelectState,
+const Control = Html.component(MultiSelectState.multiSelectSpec).make({
+  ...MultiSelectState.multiSelectState,
   view: (h, model) => {
     const { options, value, placeholder, disabled, className } = h.props;
     const listId = h.id('options');
@@ -103,7 +98,7 @@ const Control = Html.component(multiSelectSpec).make({
                 h.button
                   .attrs({ type: 'button', 'aria-label': `Remove ${o.label}` })
                   .class(stylex.props(s.chipButton).className)
-                  .on('click', multiSelectMessage.Remove({ value: o.value }))
+                  .on('click', MultiSelectState.multiSelectMessage.Remove({ value: o.value }))
                   .children(icon(h, { icon: X, size: 12, className: 'lucide-x' })),
             ),
         )
@@ -137,7 +132,7 @@ const Control = Html.component(multiSelectSpec).make({
               })
               .disabled(disabled)
               .class(stylex.props(s.multiTrigger).className)
-              .on('click', multiSelectMessage[model.open ? 'Close' : 'Open']()),
+              .on('click', MultiSelectState.multiSelectMessage[model.open ? 'Close' : 'Open']()),
             h.span.class(stylex.props(s.chipList, s.multiContents).className).children(chips),
             h.span
               .class(stylex.props(s.multiContents, model.open && s.chevronUp).className)
@@ -167,7 +162,7 @@ const Control = Html.component(multiSelectSpec).make({
                     stylex.props(s.item, s.multiItem, !checked && s.muted, o.disabled && s.dim)
                       .className,
                   )
-                  .on('click', multiSelectMessage.Toggle({ value: o.value }))
+                  .on('click', MultiSelectState.multiSelectMessage.Toggle({ value: o.value }))
                   .children(
                     h.span
                       .class(stylex.props(s.markBox, checked && s.marked).className)
@@ -181,5 +176,5 @@ const Control = Html.component(multiSelectSpec).make({
 });
 
 export function multiSelect<M>(h: Html.H<M>, options: MultiSelectOptions<M>) {
-  return Control(h, multiSelectBindings(options));
+  return Control(h, MultiSelectState.multiSelectBindings(options));
 }

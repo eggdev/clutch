@@ -1,5 +1,5 @@
 import type { Scene } from '@repo/design-system/ui/block-terrain-scene';
-import { rgba } from '@repo/design-system/ui/block-terrain-scene';
+import * as BlockTerrainScene from '@repo/design-system/ui/block-terrain-scene';
 
 export type TerrainInk = {
   readonly fg: string;
@@ -25,7 +25,7 @@ export function paintTerrain(g: CanvasRenderingContext2D, scene: Scene, ink: Ter
   g.lineJoin = 'round';
   for (const face of scene.faces) {
     trace(g, face.poly);
-    g.fillStyle = rgba(face.color);
+    g.fillStyle = BlockTerrainScene.rgba(face.color);
     g.fill();
   }
   g.strokeStyle = ink.fg;

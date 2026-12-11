@@ -1,5 +1,5 @@
 import type { DatePickerOptions } from '@repo/design-system/ui/calendar-options';
-import { formatLongDate } from '@repo/design-system/ui/date-picker-state';
+import * as DatePickerState from '@repo/design-system/ui/date-picker-state';
 import { datePicker as styles } from '@repo/design-system/ui/styles/date-picker';
 import { button } from '@repo/design-system/ui/web/button';
 import { calendar } from '@repo/design-system/ui/web/calendar';
@@ -47,7 +47,7 @@ export function datePicker<M>(h: Html.H<M>, options: DatePickerOptions<M>) {
               size: 16,
               className: stylex.props(styles.icon).className,
             }),
-            value === undefined ? placeholder : formatLongDate(value, locale),
+            value === undefined ? placeholder : DatePickerState.formatLongDate(value, locale),
           ),
         p.content()?.children(
           calendar(h, {

@@ -1,5 +1,5 @@
 import type { AdvancedPieCenterOptions } from '@repo/design-system/ui/chart-options';
-import { pieCenterMetrics } from '@repo/design-system/ui/pie-geometry';
+import * as PieGeometry from '@repo/design-system/ui/pie-geometry';
 import { color } from '@repo/design-system/ui/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -36,7 +36,7 @@ const styles = stylex.create({
 
 /** The value and label inside a donut hole, sized from the hole as the source's container units size them. */
 export function advancedPieCenter<M>(h: Html.H<M>, options: AdvancedPieCenterOptions) {
-  const metrics = pieCenterMetrics(options.innerRadius);
+  const metrics = PieGeometry.pieCenterMetrics(options.innerRadius);
   const box = h.div
     .class(stylex.props(styles.box, options.variant !== 'stacked' && styles.stat).className)
     .style({ width: `${metrics.box}px`, height: `${metrics.box}px` });

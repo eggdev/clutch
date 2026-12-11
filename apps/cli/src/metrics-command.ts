@@ -4,13 +4,13 @@ import { parseArgs } from 'node:util';
 import { loadClutchConfig } from '@/clutch-config/load';
 import type { ClutchConfig } from '@/clutch-config/schema';
 import { commandResult } from '@/command-result';
-import { originRepo, runGh } from '@/doctor/remote';
+import * as Remote from '@/doctor/remote';
 import type { Gh } from '@/doctor/remote';
-import { git } from '@/git';
-import { readIssues } from '@/issues/parse';
-import { verdictOwner } from '@/metrics/owner';
-import { metricsReport, renderMetrics, renderVerdicts, verdictReport } from '@/metrics/report';
-import { configuredBranchPrefix } from '@/worktree/branch-prefix';
+import * as Git from '@/git';
+import * as Parse from '@/issues/parse';
+import * as Owner from '@/metrics/owner';
+import * as Report from '@/metrics/report';
+import * as BranchPrefix from '@/worktree/branch-prefix';
 
 /** `14d`, or a number of days. */
 function windowDays(since: string) {
@@ -24,7 +24,7 @@ function windowDays(since: string) {
 /** The checkout's issues, or nothing for a repository without `.clutch/issues`. */
 async function localIssues(root: string) {
   try {
-    const { issues } = await readIssues(root);
+    const { issues } = await Parse.readIssues(root);
     return issues;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
@@ -37,7 +37,7 @@ async function localIssues(root: string) {
 /** Local source and reporting settings apply only to the checkout's own repository. */
 async function localSettings(root: string, local: boolean, config: ClutchConfig | undefined) {
   const issues = local ? await localIssues(root) : undefined;
-  const branchPrefix = configuredBranchPrefix(config);
+  const branchPrefix = BranchPrefix.configuredBranchPrefix(config);
   return {
     ...(issues === undefined ? {} : { issues }),
     ...(branchPrefix === undefined ? {} : { branchPrefix }),
@@ -58,9 +58,9 @@ async function run(args: string[], cwd: string, gh: Gh) {
     },
   });
   const folder = path.resolve(cwd, values.root ?? '.');
-  const top = await git(folder, 'rev-parse', '--show-toplevel');
+  const top = await Git.git(folder, 'rev-parse', '--show-toplevel');
   const root = top.ok ? top.out : folder;
-  const origin = await originRepo(root);
+  const origin = await Remote.originRepo(root);
   const repo = values.repo ?? origin;
   if (!repo) {
     throw new Error('No GitHub origin remote. Pass --repo OWNER/NAME.');
@@ -70,13 +70,13 @@ async function run(args: string[], cwd: string, gh: Gh) {
   const loaded = local ? await loadClutchConfig(root) : undefined;
   const config = loaded?.kind === 'loaded' ? loaded.config : undefined;
   const days = windowDays(values.since);
-  const owner = await verdictOwner(root, values.owner);
+  const owner = await Owner.verdictOwner(root, values.owner);
   if (values.verdicts) {
-    const verdicts = await verdictReport({ gh, repo, days, now: new Date(), owner });
-    console.log(values.json ? JSON.stringify(verdicts) : renderVerdicts(verdicts));
+    const verdicts = await Report.verdictReport({ gh, repo, days, now: new Date(), owner });
+    console.log(values.json ? JSON.stringify(verdicts) : Report.renderVerdicts(verdicts));
     return 0;
   }
-  const report = await metricsReport({
+  const report = await Report.metricsReport({
     gh,
     repo,
     days,
@@ -84,11 +84,15 @@ async function run(args: string[], cwd: string, gh: Gh) {
     owner,
     ...(await localSettings(root, local, config)),
   });
-  console.log(values.json ? JSON.stringify(report) : renderMetrics(report));
+  console.log(values.json ? JSON.stringify(report) : Report.renderMetrics(report));
   return 0;
 }
 
 /** `clutch metrics`: flow numbers for a repository, from `gh api` GET requests. */
-export function metricsCommand(args: string[], cwd: string, gh: Gh = runGh): Promise<number> {
+export function metricsCommand(
+  args: string[],
+  cwd: string,
+  gh: Gh = Remote.runGh,
+): Promise<number> {
   return commandResult(() => run(args, cwd, gh), args.includes('--json'));
 }

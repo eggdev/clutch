@@ -1,16 +1,9 @@
 import { Pressable } from '@effect/ui-native/kit';
-import {
-  KB_STAGE_COLORS,
-  KB_SUGGESTIONS,
-  KB_TONE_COLORS,
-  kbMetaOf,
-  kbPlural,
-  kbSearch,
-} from '@repo/design-system/ui/block-knowledge-base-data';
+import * as BlockKnowledgeBaseData from '@repo/design-system/ui/block-knowledge-base-data';
 import type { KbHit, KbSource } from '@repo/design-system/ui/block-knowledge-base-data';
-import { BlockKnowledgeBaseMessage as Message } from '@repo/design-system/ui/block-knowledge-base-state';
+import * as BlockKnowledgeBaseState from '@repo/design-system/ui/block-knowledge-base-state';
 import type { BlockKnowledgeBaseModel } from '@repo/design-system/ui/block-knowledge-base-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon } from '@repo/design-system/ui/native/icon';
@@ -34,7 +27,7 @@ import {
   X,
 } from 'lucide';
 
-type KbH = ThemedH<typeof Message.Type>;
+type KbH = ThemedH<typeof BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Type>;
 
 function nativeSourceRight(h: KbH, theme: NativePalette, s: KbSource) {
   return Match.value(s.state).pipe(
@@ -42,7 +35,7 @@ function nativeSourceRight(h: KbH, theme: NativePalette, s: KbSource) {
       button(h, {
         variant: 'ghost',
         size: 'icon-sm',
-        onPress: Message.Remove({ id: s.id }),
+        onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Remove({ id: s.id }),
       })
         .key(`remove-${s.id}`)
         .prop('accessibilityLabel', `Remove ${s.name} from the knowledge base`)
@@ -52,7 +45,7 @@ function nativeSourceRight(h: KbH, theme: NativePalette, s: KbSource) {
       button(h, {
         variant: 'outline',
         size: 'sm',
-        onPress: Message.Retry({ id: s.id }),
+        onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Retry({ id: s.id }),
       })
         .key(`retry-${s.id}`)
         .prop('accessibilityLabel', `Retry indexing ${s.name}`)
@@ -62,7 +55,7 @@ function nativeSourceRight(h: KbH, theme: NativePalette, s: KbSource) {
       button(h, {
         variant: 'outline',
         size: 'sm',
-        onPress: Message.Resume({ id: s.id }),
+        onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Resume({ id: s.id }),
       })
         .key(`resume-${s.id}`)
         .prop('accessibilityLabel', `Resume indexing ${s.name}`)
@@ -73,7 +66,7 @@ function nativeSourceRight(h: KbH, theme: NativePalette, s: KbSource) {
         button(h, {
           variant: 'ghost',
           size: 'icon-sm',
-          onPress: Message.Pause({ id: s.id }),
+          onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Pause({ id: s.id }),
         })
           .key(`pause-${s.id}`)
           .prop('accessibilityLabel', `Pause indexing ${s.name}`)
@@ -88,7 +81,7 @@ function nativeSourceRight(h: KbH, theme: NativePalette, s: KbSource) {
 }
 
 export function nativeKbSourcesTab(h: KbH, theme: NativePalette, model: BlockKnowledgeBaseModel) {
-  const sp = nativeMetrics.spacing;
+  const sp = NativeTokens.nativeMetrics.spacing;
 
   const addWebForm = h.view
     .key('web-form')
@@ -105,7 +98,7 @@ export function nativeKbSourcesTab(h: KbH, theme: NativePalette, model: BlockKno
     .children(
       h.text
         .style({
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: 14,
           fontWeight: '600',
           color: theme.fg,
@@ -115,19 +108,28 @@ export function nativeKbSourcesTab(h: KbH, theme: NativePalette, model: BlockKno
         .prop('accessibilityLabel', 'Web address')
         .prop('placeholder', 'help.fernhill.app/rooms')
         .value(model.url)
-        .on('input', ({ value }) => Message.Url({ value })),
+        .on('input', ({ value }) =>
+          BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Url({ value }),
+        ),
       model.urlError !== '' &&
         h.text
-          .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.warningFg })
+          .style({
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
+            fontSize: 13,
+            color: theme.warningFg,
+          })
           .children(model.urlError),
-      h.view
-        .style({ flexDirection: 'row', justifyContent: 'flex-end', gap: sp * 2 })
-        .children(
-          button(h, { variant: 'ghost', size: 'sm', onPress: Message.AddWebClose() }).children(
-            'Cancel',
-          ),
-          button(h, { size: 'sm', onPress: Message.AddWeb() }).children('Add page'),
-        ),
+      h.view.style({ flexDirection: 'row', justifyContent: 'flex-end', gap: sp * 2 }).children(
+        button(h, {
+          variant: 'ghost',
+          size: 'sm',
+          onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.AddWebClose(),
+        }).children('Cancel'),
+        button(h, {
+          size: 'sm',
+          onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.AddWeb(),
+        }).children('Add page'),
+      ),
     );
 
   const undoBar =
@@ -150,9 +152,17 @@ export function nativeKbSourcesTab(h: KbH, theme: NativePalette, model: BlockKno
           })
           .children(
             h.text
-              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.fgMuted })
+              .style({
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: 13,
+                color: theme.fgMuted,
+              })
               .children(`Removed ${model.removed.source.name}.`),
-            button(h, { variant: 'ghost', size: 'sm', onPress: Message.Undo() })
+            button(h, {
+              variant: 'ghost',
+              size: 'sm',
+              onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Undo(),
+            })
               .prop('accessibilityLabel', 'Undo')
               .children('Undo'),
           );
@@ -189,7 +199,7 @@ export function nativeKbSourcesTab(h: KbH, theme: NativePalette, model: BlockKno
             h.view.style({ flex: 1, minWidth: 0, gap: 2 }).children(
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 14,
                   fontWeight: '500',
                   color: theme.fg,
@@ -197,18 +207,18 @@ export function nativeKbSourcesTab(h: KbH, theme: NativePalette, model: BlockKno
                 .children(s.name),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 12,
                   color: s.state === 'failed' ? theme.warningFg : theme.fgMuted,
                 })
-                .children(kbMetaOf(s)),
+                .children(BlockKnowledgeBaseData.kbMetaOf(s)),
               h.view.style({ flexDirection: 'row', gap: 3, marginTop: 4 }).children(
-                ...KB_STAGE_COLORS.map((barColor, i) => {
+                ...BlockKnowledgeBaseData.KB_STAGE_COLORS.map((barColor, i) => {
                   const fill = Math.max(0, Math.min(1, (s.progress - i * 25) / 25));
                   return h.view.key(`stage-${s.id}-${i}`).style({
                     height: 4,
                     width: Math.max(2, Math.round(fill * 28)),
-                    borderRadius: nativeMetrics.radiusPill,
+                    borderRadius: NativeTokens.nativeMetrics.radiusPill,
                     backgroundColor: nativeColor(barColor),
                     opacity: s.state === 'paused' ? 0.5 : 1,
                   });
@@ -228,8 +238,11 @@ export function nativeKbTestTab(
   model: BlockKnowledgeBaseModel,
   searchableCount: number,
 ) {
-  const sp = nativeMetrics.spacing;
-  const hits = model.asked === '' ? [] : kbSearch(model.asked, model.sources, model.uploaded);
+  const sp = NativeTokens.nativeMetrics.spacing;
+  const hits =
+    model.asked === ''
+      ? []
+      : BlockKnowledgeBaseData.kbSearch(model.asked, model.sources, model.uploaded);
   const ordered = hits
     .toSorted(
       (a, b) => (model.applied ? b.reranked - a.reranked : b.base - a.base) || a.index - b.index,
@@ -258,7 +271,7 @@ export function nativeKbTestTab(
             h.text
               .style({
                 flex: 1,
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 13,
                 fontWeight: '500',
                 color: theme.fg,
@@ -267,7 +280,7 @@ export function nativeKbTestTab(
                 `${i + 1}. ${x.source.name}${x.passage.where === 'File' ? ', whole file' : `, ${x.passage.where}`}`,
               ),
             Pressable(h, {
-              onPress: Message.Collapse({ key: x.index }),
+              onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Collapse({ key: x.index }),
             })
               .style({ padding: 4 })
               .prop(
@@ -283,7 +296,7 @@ export function nativeKbTestTab(
             .style({
               flex: 1,
               height: 4,
-              borderRadius: nativeMetrics.radiusPill,
+              borderRadius: NativeTokens.nativeMetrics.radiusPill,
               backgroundColor: theme.press,
               overflow: 'hidden',
             })
@@ -291,7 +304,7 @@ export function nativeKbTestTab(
               h.view.style({
                 height: '100%',
                 width: `${Math.round(score * 100)}%`,
-                backgroundColor: nativeColor(KB_TONE_COLORS[x.source.tone]),
+                backgroundColor: nativeColor(BlockKnowledgeBaseData.KB_TONE_COLORS[x.source.tone]),
               }),
             ),
           rollingNumber(h, {
@@ -301,7 +314,11 @@ export function nativeKbTestTab(
         ),
         open &&
           h.text
-            .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.fgMuted })
+            .style({
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
+              fontSize: 13,
+              color: theme.fgMuted,
+            })
             .children(x.passage.text),
       );
   };
@@ -310,11 +327,19 @@ export function nativeKbTestTab(
     if (model.asked === '') {
       return h.view.style({ gap: sp * 2 }).children(
         h.text
-          .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.fgMuted })
+          .style({
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
+            fontSize: 13,
+            color: theme.fgMuted,
+          })
           .children('Ask what a patient or a colleague might ask. Try one of these:'),
         h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 2 }).children(
-          ...KB_SUGGESTIONS.map((q) =>
-            button(h, { variant: 'outline', size: 'sm', onPress: Message.Ask({ value: q }) })
+          ...BlockKnowledgeBaseData.KB_SUGGESTIONS.map((q) =>
+            button(h, {
+              variant: 'outline',
+              size: 'sm',
+              onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Ask({ value: q }),
+            })
               .key(`suggest-${q}`)
               .children(q),
           ),
@@ -323,8 +348,12 @@ export function nativeKbTestTab(
     }
     if (searching) {
       return h.text
-        .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.fgMuted })
-        .children(`Searching ${kbPlural(searchableCount, 'source')}`);
+        .style({
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
+          fontSize: 13,
+          color: theme.fgMuted,
+        })
+        .children(`Searching ${BlockKnowledgeBaseData.kbPlural(searchableCount, 'source')}`);
     }
     return h.view.style({ gap: sp * 3 }).children(
       h.view
@@ -338,7 +367,7 @@ export function nativeKbTestTab(
           h.text
             .style({
               flex: 1,
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 13,
               color: theme.fgMuted,
             })
@@ -351,7 +380,8 @@ export function nativeKbTestTab(
             key: 'kb-rerank',
             label: 'Rerank results',
             checked: model.rerank,
-            onCheckedChange: (on) => Message.Rerank({ on }),
+            onCheckedChange: (on) =>
+              BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Rerank({ on }),
           }),
         ),
       ...ordered.map(resultCard),
@@ -368,14 +398,20 @@ export function nativeKbTestTab(
           .prop('placeholder', 'Ask a question about the clinic')
           .value(model.query)
           .style({ flex: 1 })
-          .on('input', ({ value }) => Message.Query({ value })),
+          .on('input', ({ value }) =>
+            BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Query({ value }),
+          ),
         searching
-          ? button(h, { variant: 'outline', size: 'sm', onPress: Message.Cancel() }).children(
-              'Cancel',
-            )
+          ? button(h, {
+              variant: 'outline',
+              size: 'sm',
+              onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Cancel(),
+            }).children('Cancel')
           : button(h, {
               size: 'sm',
-              onPress: Message.Ask({ value: model.query }),
+              onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Ask({
+                value: model.query,
+              }),
             }).children(icon(h, { icon: Search, size: 14, color: theme.onAccent }), 'Search'),
       ),
       renderResults(),

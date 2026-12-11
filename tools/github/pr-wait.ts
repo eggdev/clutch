@@ -1,8 +1,8 @@
-import { must } from '@tools/github/github';
+import * as Github from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
 import type { ReviewGateMode } from '@tools/github/review-gate';
 import type { Run } from '@tools/github/stack';
-import { checkOf, gateChecks, prStatus } from '@tools/github/status';
+import * as Status from '@tools/github/status';
 import type { PrStatus, Rollup } from '@tools/github/status';
 
 /**
@@ -55,7 +55,7 @@ async function lightRead(
   required: ReadonlyArray<string>,
   reviewGate: ReviewGateMode,
 ) {
-  const out = await must(run, [
+  const out = await Github.must(run, [
     'gh',
     'api',
     'graphql',
@@ -70,7 +70,7 @@ async function lightRead(
   ]);
   const pr = (JSON.parse(out) as Light).data.repository.pullRequest;
   const rollup = pr.commits.nodes[0]?.commit.statusCheckRollup?.contexts.nodes ?? [];
-  const { gate } = gateChecks(rollup.map(checkOf), required, reviewGate);
+  const { gate } = Status.gateChecks(rollup.map(Status.checkOf), required, reviewGate);
   return {
     head: pr.headRefOid,
     headRef: pr.headRefName,
@@ -101,12 +101,12 @@ export async function waitForChecks(
   options: { timeout: number; local?: { branch: string; sha: string } },
 ): Promise<{ status: PrStatus; code: number }> {
   const end = clock.now() + options.timeout;
-  let status = await prStatus(run, number);
+  let status = await Status.prStatus(run, number);
   let waiting = status.counts.pending > 0 || behindOf(status, options.local);
   let pause = firstPause;
   while (waiting) {
     if (clock.now() >= end) {
-      return { status: await prStatus(run, number), code: 2 };
+      return { status: await Status.prStatus(run, number), code: 2 };
     }
     await clock.sleep(Math.min(pause, end - clock.now()));
     pause = Math.min(pause * 2, lastPause);
@@ -117,7 +117,7 @@ export async function waitForChecks(
       status.agentReview.gate ?? 'enforce',
     );
     if (!light.pending && !behindOf(light, options.local)) {
-      status = await prStatus(run, number);
+      status = await Status.prStatus(run, number);
       waiting = status.counts.pending > 0 || behindOf(status, options.local);
     }
   }

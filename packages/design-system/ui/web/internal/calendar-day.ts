@@ -1,6 +1,6 @@
 import type { CalendarStyle, DayModifiers } from '@repo/design-system/ui/calendar-options';
 import type { CalendarMessage, CalendarSettings } from '@repo/design-system/ui/calendar-state';
-import { calendarMessage, isNavKey } from '@repo/design-system/ui/calendar-state';
+import * as CalendarState from '@repo/design-system/ui/calendar-state';
 import type { CalendarView, DayView } from '@repo/design-system/ui/calendar-view-model';
 import { calendar as styles } from '@repo/design-system/ui/styles/calendar';
 import type {
@@ -9,7 +9,7 @@ import type {
   DayPickerContext,
   PartHandlers,
 } from '@repo/design-system/ui/web/internal/calendar-parts';
-import { shadcnComponents } from '@repo/design-system/ui/web/internal/calendar-parts';
+import * as CalendarParts from '@repo/design-system/ui/web/internal/calendar-parts';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
@@ -75,16 +75,16 @@ function dayHandlers(
 ): PartHandlers {
   const flags = { ...modifiers };
   return {
-    click: calendarMessage.ClickedDay({
+    click: CalendarState.calendarMessage.ClickedDay({
       key,
       disabled: modifiers['disabled'] === true,
       modifiers: flags,
     }),
-    focus: calendarMessage.FocusedDay({ key, modifiers: flags }),
-    blur: calendarMessage.BlurredDay({ key, modifiers: flags }),
+    focus: CalendarState.calendarMessage.FocusedDay({ key, modifiers: flags }),
+    blur: CalendarState.calendarMessage.BlurredDay({ key, modifiers: flags }),
     keydown: (event) =>
-      isNavKey(event.key) || settings.onDayKeyDown !== undefined
-        ? calendarMessage.PressedKey({
+      CalendarState.isNavKey(event.key) || settings.onDayKeyDown !== undefined
+        ? CalendarState.calendarMessage.PressedKey({
             key: event.key,
             shift: event.shift,
             day: key,
@@ -94,11 +94,11 @@ function dayHandlers(
     pointerenter:
       settings.onDayMouseEnter === undefined
         ? undefined
-        : calendarMessage.EnteredDay({ key, modifiers: flags }),
+        : CalendarState.calendarMessage.EnteredDay({ key, modifiers: flags }),
     pointerleave:
       settings.onDayMouseLeave === undefined
         ? undefined
-        : calendarMessage.LeftDay({ key, modifiers: flags }),
+        : CalendarState.calendarMessage.LeftDay({ key, modifiers: flags }),
   };
 }
 
@@ -181,7 +181,7 @@ export function dayCell(
     !hidden &&
     view.interactive &&
     modifiers['selected'] === true &&
-    dp.components.DayButton === shadcnComponents.DayButton;
+    dp.components.DayButton === CalendarParts.shadcnComponents.DayButton;
   const { key } = day.day;
   return dp.components.Day(
     h,

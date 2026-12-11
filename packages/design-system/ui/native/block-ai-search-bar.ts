@@ -1,45 +1,34 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { toneColors } from '@repo/design-system/ui/agent-kit';
-import {
-  BADGE,
-  KINDS,
-  plainAnswer,
-  splitMatch,
-  textOf as entryText,
-} from '@repo/design-system/ui/block-ai-search-bar-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAiSearchBarData from '@repo/design-system/ui/block-ai-search-bar-data';
 import type { Entry } from '@repo/design-system/ui/block-ai-search-bar-data';
 import type { BlockAiSearchBarOptions } from '@repo/design-system/ui/block-ai-search-bar-options';
-import {
-  SearchMessage as Message,
-  searchSpec,
-  searchState,
-  searchView,
-} from '@repo/design-system/ui/block-ai-search-bar-state';
+import * as BlockAiSearchBarState from '@repo/design-system/ui/block-ai-search-bar-state';
 import { copyButton } from '@repo/design-system/ui/native/copy-button';
 import { icon } from '@repo/design-system/ui/native/icon';
-import { caret, iconButton, stopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
+import * as InternalAgentKit from '@repo/design-system/ui/native/internal/agent-kit';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
 import { blockAiSearchBar as blockAiSearchBarStyles } from '@repo/design-system/ui/native/styles/block-ai-search-bar';
 import { textField } from '@repo/design-system/ui/native/styles/text-field';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Match } from 'effect';
 import type { View as Ui } from 'effect/ui';
 import { Clock, Search, Sparkles, X } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
-type View = ReturnType<typeof searchView>;
-type Body = (Ui.Content<typeof Message.Type, never> | string)[];
+type H = ThemedH<typeof BlockAiSearchBarState.SearchMessage.Type>;
+type View = ReturnType<typeof BlockAiSearchBarState.searchView>;
+type Body = (Ui.Content<typeof BlockAiSearchBarState.SearchMessage.Type, never> | string)[];
 
 const textOf = (s: { readonly view: object; readonly text: object }) => ({ ...s.view, ...s.text });
 
 /** A row that is a press target with its own spoken label. */
 const pressRow = (h: H, i: number, e: Entry, label: string, active: boolean) => {
   const s = blockAiSearchBarStyles(h.reads.theme);
-  return Pressable(h, { onPress: Message.Chose({ index: i }) })
-    .key(`row-${i}-${e.type}-${entryText(e)}`)
+  return Pressable(h, { onPress: BlockAiSearchBarState.SearchMessage.Chose({ index: i }) })
+    .key(`row-${i}-${e.type}-${BlockAiSearchBarData.textOf(e)}`)
     .prop('accessible', true)
     .prop('accessibilityRole', 'button')
     .prop('accessibilityLabel', label)
@@ -53,14 +42,14 @@ const pressRow = (h: H, i: number, e: Entry, label: string, active: boolean) => 
 
 /** The title with the part the query matched on a wash. */
 const title = (h: H, text: string, query: string) => {
-  const { before, match, after } = splitMatch(text, query);
+  const { before, match, after } = BlockAiSearchBarData.splitMatch(text, query);
   return match === ''
     ? [text]
     : [
         before,
         h.text
           .style({
-            backgroundColor: nativeColor(`${toneColors.amber.solid}33`),
+            backgroundColor: nativeColor(`${AgentKit.toneColors.amber.solid}33`),
             color: h.reads.theme.fg,
           })
           .children(match),
@@ -73,7 +62,7 @@ const rowFor = (h: H, e: Entry, i: number, active: boolean, query: string) => {
   const { theme } = h.reads;
   return Match.value(e).pipe(
     Match.discriminator('type')('record', (entry) => {
-      const badge = BADGE[entry.record.kind];
+      const badge = BlockAiSearchBarData.BADGE[entry.record.kind];
       return pressRow(
         h,
         i,
@@ -154,7 +143,7 @@ const list = (h: H, v: View, active: number) => {
   if (ask !== undefined) {
     out.push(h.view.key('ask-wrap').style(s.askWrap.view).children(at(ask, 0)));
   }
-  for (const kind of KINDS) {
+  for (const kind of BlockAiSearchBarData.KINDS) {
     const inKind = v.entries
       .map((e, i) => ({ e, i }))
       .filter(({ e }) => e.type === 'record' && e.record.kind === kind);
@@ -192,7 +181,7 @@ const answerText = (h: H, v: View) => {
     }
   }
   if (v.running && v.shown.length > 0) {
-    body.push(caret(h));
+    body.push(InternalAgentKit.caret(h));
   }
   return h.text
     .prop('accessibilityLiveRegion', 'polite')
@@ -217,25 +206,25 @@ const answerCard = (h: H, v: View, answer: string) => {
           answerText(h, v),
           h.view.style(s.answerActions.view).children(
             v.running
-              ? iconButton(h, {
+              ? InternalAgentKit.iconButton(h, {
                   variant: 'ghost',
                   px: 8,
                   label: 'Stop the answer',
-                  onPress: Message.Stopped(),
+                  onPress: BlockAiSearchBarState.SearchMessage.Stopped(),
                 })
                   .key('stop')
-                  .children(stopGlyph(h, theme.fg))
+                  .children(InternalAgentKit.stopGlyph(h, theme.fg))
               : copyButton(h, {
                   key: 'copy-answer',
-                  value: plainAnswer(v.pieces),
+                  value: BlockAiSearchBarData.plainAnswer(v.pieces),
                   label: 'Copy the answer',
                   variant: 'plain',
                 }),
-            iconButton(h, {
+            InternalAgentKit.iconButton(h, {
               variant: 'ghost',
               px: 8,
               label: 'Dismiss the answer',
-              onPress: Message.Dismissed(),
+              onPress: BlockAiSearchBarState.SearchMessage.Dismissed(),
             })
               .key('dismiss')
               .children(icon(h, { icon: X, size: 14, color: theme.fgMuted })),
@@ -243,13 +232,16 @@ const answerCard = (h: H, v: View, answer: string) => {
         );
 };
 
-const Control = Native.component({ ...searchSpec, reads: nativeThemeReads }).make({
-  ...searchState,
+const Control = Native.component({
+  ...BlockAiSearchBarState.searchSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockAiSearchBarState.searchState,
   view: (h, model) => {
     const s = blockAiSearchBarStyles(h.reads.theme);
     const tf = textField(h.reads.theme);
     const kit = agentKit(h.reads.theme);
-    const v = searchView(model, true);
+    const v = BlockAiSearchBarState.searchView(model, true);
     const { theme } = h.reads;
     return h.view
       .prop('accessibilityLabel', 'Search with answers')
@@ -266,14 +258,16 @@ const Control = Native.component({ ...searchSpec, reads: nativeThemeReads }).mak
             .prop('autoCapitalize', 'none')
             .value(v.query)
             .style({ ...tf.field.view, ...tf.field.text, ...s.field.view, ...s.field.text })
-            .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value }))
-            .on('submit', () => Message.Entered()),
+            .on('input', ({ value }: { readonly value: string }) =>
+              BlockAiSearchBarState.SearchMessage.Typed({ value }),
+            )
+            .on('submit', () => BlockAiSearchBarState.SearchMessage.Entered()),
           v.searching &&
-            iconButton(h, {
+            InternalAgentKit.iconButton(h, {
               variant: 'ghost',
               px: 8,
               label: 'Clear the search',
-              onPress: Message.Cleared(),
+              onPress: BlockAiSearchBarState.SearchMessage.Cleared(),
             })
               .key('clear')
               .children(icon(h, { icon: X, size: 14, color: theme.fgMuted })),

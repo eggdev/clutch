@@ -1,10 +1,7 @@
 import { Pressable } from '@effect/ui-native/kit';
-import {
-  BlockWebhookTesterMessage as Message,
-  blockWebhookTesterView,
-} from '@repo/design-system/ui/block-webhook-tester-state';
+import * as BlockWebhookTesterState from '@repo/design-system/ui/block-webhook-tester-state';
 import type { BlockWebhookTesterModel } from '@repo/design-system/ui/block-webhook-tester-state';
-import { formatClock } from '@repo/design-system/ui/block-webhooks-data';
+import * as BlockWebhooksData from '@repo/design-system/ui/block-webhooks-data';
 import { copyButton } from '@repo/design-system/ui/native/copy-button';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
@@ -16,13 +13,14 @@ import { tabs } from '@repo/design-system/ui/native/tabs';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleCheck, CircleX, LoaderCircle, RotateCw } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockWebhookTesterState.BlockWebhookTesterMessage.Type>;
 
 export function renderTesterResult(h: H, model: BlockWebhookTesterModel) {
   const { theme } = h.reads;
   const p = blockWebhookTesterPanels(theme);
   const over = blockWebhookTesterPanelsNative(theme);
-  const { busy, copyResultText, copyResultLabel } = blockWebhookTesterView(model);
+  const { busy, copyResultText, copyResultLabel } =
+    BlockWebhookTesterState.blockWebhookTesterView(model);
   const { answer } = model;
 
   return h.view.style(p.resultSection.view).children(
@@ -30,7 +28,8 @@ export function renderTesterResult(h: H, model: BlockWebhookTesterModel) {
       key: 'webhook-tester-tabs',
       variant: 'underline',
       value: model.tab,
-      onValueChange: (value) => Message.PickedTab({ value }),
+      onValueChange: (value) =>
+        BlockWebhookTesterState.BlockWebhookTesterMessage.PickedTab({ value }),
       tabs: ['body', 'headers', 'request'],
       view: (t) =>
         t.root().children(
@@ -120,7 +119,7 @@ export function renderTesterDeliveries(h: H, model: BlockWebhookTesterModel) {
   const p = blockWebhookTesterPanels(theme);
   const over = blockWebhookTesterPanelsNative(theme);
   const chrome = blockChrome(theme);
-  const { failed } = blockWebhookTesterView(model);
+  const { failed } = BlockWebhookTesterState.blockWebhookTesterView(model);
 
   return h.view
     .prop('accessibilityLabel', 'Recent deliveries')
@@ -156,7 +155,7 @@ export function renderTesterDeliveries(h: H, model: BlockWebhookTesterModel) {
               h.text.prop('numberOfLines', 1).style(p.deliveryEvent.text).children(d.event),
               h.text
                 .style({ ...p.deliveryMeta.text, fontVariant: ['tabular-nums'] })
-                .children(formatClock(d.at, true)),
+                .children(BlockWebhooksData.formatClock(d.at, true)),
               h.text
                 .style({ ...p.deliveryMeta.text, fontVariant: ['tabular-nums'] })
                 .children(`${d.ms} ms`),
@@ -164,7 +163,9 @@ export function renderTesterDeliveries(h: H, model: BlockWebhookTesterModel) {
                 (d.retrying
                   ? h.view
                   : Pressable(h, {
-                      onPress: Message.Retried({ id: d.id }),
+                      onPress: BlockWebhookTesterState.BlockWebhookTesterMessage.Retried({
+                        id: d.id,
+                      }),
                       props: { pressedStyle: { opacity: 0.7 } },
                     })
                 )
@@ -174,7 +175,7 @@ export function renderTesterDeliveries(h: H, model: BlockWebhookTesterModel) {
                     'accessibilityLabel',
                     d.retrying
                       ? `Retrying ${d.event}`
-                      : `Retry ${d.event} from ${formatClock(d.at, true)}`,
+                      : `Retry ${d.event} from ${BlockWebhooksData.formatClock(d.at, true)}`,
                   )
                   .prop('accessibilityState', { disabled: d.retrying, busy: d.retrying })
                   .style({

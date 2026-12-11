@@ -1,15 +1,10 @@
 import { expect, test } from 'bun:test';
 
-import { leanToward, restingLean } from '@repo/design-system/ui/magnetic-drop-zone-state';
-import { nativeTokens } from '@repo/design-system/ui/native-tokens';
-import { studioKitRouteNames, studioPalette } from '@repo/design-system/ui/studio-charts-options';
+import * as MagneticDropZoneState from '@repo/design-system/ui/magnetic-drop-zone-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import * as StudioChartsOptions from '@repo/design-system/ui/studio-charts-options';
 import type { StudioKitRouteName } from '@repo/design-system/ui/studio-charts-options';
-import {
-  donutScene,
-  memberScene,
-  paymentsScene,
-  sliceAt,
-} from '@repo/design-system/ui/studio-charts-scene';
+import * as StudioChartsScene from '@repo/design-system/ui/studio-charts-scene';
 import { Effect, Layer, Schema } from 'effect';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay, TestFiles } from 'effect/ui/html/testing';
@@ -72,7 +67,7 @@ test('web renders every studio kit route with its title and dot-matrix SVG', asy
     'studio-payments-chart': 'Payments',
     'studio-plan-donut': 'Members by plan',
   } as const;
-  for (const name of studioKitRouteNames) {
+  for (const name of StudioChartsOptions.studioKitRouteNames) {
     await run(name, (play) =>
       Effect.sync(() => {
         expect(play.root.text()).toContain(titles[name]);
@@ -204,24 +199,29 @@ test('web plan donut lights a plan on hover, keeps it on press and switches rang
   ));
 
 test('the studio palette and text keep their contrast against the dark surface', () => {
-  const { surface } = nativeTokens.dark;
-  for (const color of studioPalette) {
+  const { surface } = NativeTokens.nativeTokens.dark;
+  for (const color of StudioChartsOptions.studioPalette) {
     expect(wcagContrast(color, surface)).toBeGreaterThanOrEqual(4.5);
   }
-  expect(wcagContrast(nativeTokens.dark.fgMuted, surface)).toBeGreaterThanOrEqual(4.5);
-  expect(wcagContrast(nativeTokens.dark.fg, surface)).toBeGreaterThanOrEqual(7);
-  expect(wcagContrast(nativeTokens.dark.errorFg, surface)).toBeGreaterThanOrEqual(4.5);
-  expect(wcagContrast(nativeTokens.dark.trendUp, surface)).toBeGreaterThanOrEqual(4.5);
+  expect(wcagContrast(NativeTokens.nativeTokens.dark.fgMuted, surface)).toBeGreaterThanOrEqual(4.5);
+  expect(wcagContrast(NativeTokens.nativeTokens.dark.fg, surface)).toBeGreaterThanOrEqual(7);
+  expect(wcagContrast(NativeTokens.nativeTokens.dark.errorFg, surface)).toBeGreaterThanOrEqual(4.5);
+  expect(wcagContrast(NativeTokens.nativeTokens.dark.trendUp, surface)).toBeGreaterThanOrEqual(4.5);
 });
 
 test('chart scenes keep every mark inside the plot and the lean stops past its reach', () => {
-  const member = memberScene({ daily: memberDaily, endDate: '2025-07-14', days: 30, hover: 4 });
+  const member = StudioChartsScene.memberScene({
+    daily: memberDaily,
+    endDate: '2025-07-14',
+    days: 30,
+    hover: 4,
+  });
   expect(member.ticks.every((tick) => tick.y >= 0 && tick.y <= member.innerHeight)).toBe(true);
   expect(member.hover?.index).toBe(4);
   expect(member.dots.every((tier) => tier.d.length > 0)).toBe(true);
 
   const [range] = paymentRanges;
-  const payments = paymentsScene({
+  const payments = StudioChartsScene.paymentsScene({
     range: range ?? { value: '', label: '', caption: '', context: '', change: 0, branches: [] },
     methods: [
       { label: 'Cash', color: '#7c86f2' },
@@ -241,7 +241,7 @@ test('chart scenes keep every mark inside the plot and the lean stops past its r
     expect(seg.dim).toBe(seg.method !== 1);
   }
 
-  const donut = donutScene({
+  const donut = StudioChartsScene.donutScene({
     range: {
       value: 'w',
       label: 'W',
@@ -255,11 +255,17 @@ test('chart scenes keep every mark inside the plot and the lean stops past its r
   });
   expect(donut.slices.map((slice) => slice.share)).toEqual([75, 25]);
   expect(donut.slices.map((slice) => slice.dim)).toEqual([true, false]);
-  expect(sliceAt(0.5, 0.1, [3, 1])).toBe(0);
-  expect(sliceAt(0.1, 0.5, [3, 1])).toBe(1);
-  expect(sliceAt(0.5, 0.5, [3, 1])).toBe(-1);
+  expect(StudioChartsScene.sliceAt(0.5, 0.1, [3, 1])).toBe(0);
+  expect(StudioChartsScene.sliceAt(0.1, 0.5, [3, 1])).toBe(1);
+  expect(StudioChartsScene.sliceAt(0.5, 0.5, [3, 1])).toBe(-1);
 
-  expect(leanToward(172, 128, 344, 256)).toEqual({ x: 0, y: 0, scale: 1.018 });
-  expect(leanToward(300, 200, 344, 256).scale).toBeGreaterThan(1);
-  expect(leanToward(2000, 2000, 344, 256)).toEqual(restingLean);
+  expect(MagneticDropZoneState.leanToward(172, 128, 344, 256)).toEqual({
+    x: 0,
+    y: 0,
+    scale: 1.018,
+  });
+  expect(MagneticDropZoneState.leanToward(300, 200, 344, 256).scale).toBeGreaterThan(1);
+  expect(MagneticDropZoneState.leanToward(2000, 2000, 344, 256)).toEqual(
+    MagneticDropZoneState.restingLean,
+  );
 });

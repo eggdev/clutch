@@ -1,8 +1,8 @@
-import { blockUnits, runUnits, totalUnits, words } from '@repo/design-system/ui/block-reply-data';
+import * as BlockReplyData from '@repo/design-system/ui/block-reply-data';
 import type { Block, Run, Source } from '@repo/design-system/ui/block-reply-data';
 import { blockReply as styles } from '@repo/design-system/ui/styles/block-reply';
-import { caret as uiCaret, css } from '@repo/design-system/ui/web/internal/agent-kit';
-import { copyAction } from '@repo/design-system/ui/web/internal/block-reply-parts';
+import * as AgentKit from '@repo/design-system/ui/web/internal/agent-kit';
+import * as BlockReplyParts from '@repo/design-system/ui/web/internal/block-reply-parts';
 import { blockReplyWeb as web } from '@repo/design-system/ui/web/internal/block-reply.stylex';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
@@ -28,7 +28,7 @@ const cite = <M>(h: Html.H<M>, n: number, o: RenderOptions<M>, key: string) => {
     .key(key)
     .attr('type', 'button')
     .attr('aria-label', src === undefined ? `Source ${n}` : `Source ${n}: ${src.title}`)
-    .class(css(styles.cite, web.citeButton));
+    .class(AgentKit.css(styles.cite, web.citeButton));
   return o.onCite === undefined
     ? node.children(String(n))
     : node.on('click', o.onCite(n)).children(String(n));
@@ -56,7 +56,7 @@ const runs = <M>(
       break;
     }
     if (typeof run === 'string') {
-      for (const word of words(run)) {
+      for (const word of BlockReplyData.words(run)) {
         if (used >= n) {
           break;
         }
@@ -70,7 +70,7 @@ const runs = <M>(
     out.push(
       'cite' in run
         ? cite(h, run.cite, o, `${base}-c${i}`)
-        : h.code.key(`${base}-k${i}`).class(css(styles.code, web.code)).children(run.code),
+        : h.code.key(`${base}-k${i}`).class(AgentKit.css(styles.code, web.code)).children(run.code),
     );
   }
   flush();
@@ -90,7 +90,7 @@ const orderedList = <M>(
   let used = 0;
   const items: View.Input<M>[] = [];
   for (const [ii, item] of block.items.entries()) {
-    const units = runUnits(item);
+    const units = BlockReplyData.runUnits(item);
     const shown = Math.max(0, Math.min(units, n - used));
     used += units;
     if (shown === 0) {
@@ -100,13 +100,16 @@ const orderedList = <M>(
     items.push(
       h.li
         .key(`${key}-i${ii}`)
-        .class(css(styles.item, web.decimalItem, web.marker))
-        .children(...runs(h, item, shown, o, `${key}-i${ii}`), ...(lastItem ? [uiCaret(h)] : [])),
+        .class(AgentKit.css(styles.item, web.decimalItem, web.marker))
+        .children(
+          ...runs(h, item, shown, o, `${key}-i${ii}`),
+          ...(lastItem ? [AgentKit.caret(h)] : []),
+        ),
     );
   }
   return h.ol
     .key(key)
-    .class(css(styles.ol, web.decimal))
+    .class(AgentKit.css(styles.ol, web.decimal))
     .children(...items);
 };
 
@@ -120,12 +123,12 @@ const codeBlock = <M>(
 ) =>
   h.div
     .key(key)
-    .class(css(styles.codeBlock))
+    .class(AgentKit.css(styles.codeBlock))
     .children(
-      h.div.class(css(styles.codeHead)).children(
-        h.span.class(css(styles.codeLabel)).children(block.label),
+      h.div.class(AgentKit.css(styles.codeHead)).children(
+        h.span.class(AgentKit.css(styles.codeLabel)).children(block.label),
         o.onCopy !== undefined &&
-          copyAction(h, {
+          BlockReplyParts.copyAction(h, {
             key: `${key}-copy`,
             label: `Copy ${block.label.toLowerCase()}`,
             copied: o.copied === `${key}-copy`,
@@ -134,10 +137,10 @@ const codeBlock = <M>(
           }),
       ),
       h.pre
-        .class(css(styles.codePre, web.scrollX))
+        .class(AgentKit.css(styles.codePre, web.scrollX))
         .children(
           h.code.children(block.lines.slice(0, n).join('\n')),
-          ...(o.caret === true && last ? [uiCaret(h)] : []),
+          ...(o.caret === true && last ? [AgentKit.caret(h)] : []),
         ),
     );
 
@@ -152,9 +155,9 @@ export const renderBlocks = <M>(
 ) => {
   let before = 0;
   const out: View.Input<M>[] = [];
-  const total = totalUnits(blocks);
+  const total = BlockReplyData.totalUnits(blocks);
   for (const [bi, block] of blocks.entries()) {
-    const size = blockUnits(block);
+    const size = BlockReplyData.blockUnits(block);
     const n = Math.max(0, Math.min(size, o.count - before));
     before += size;
     if (n === 0) {
@@ -163,11 +166,11 @@ export const renderBlocks = <M>(
     const key = `${o.key}-b${bi}`;
     const last = o.count < total && before >= o.count;
     if (block.kind === 'p') {
-      const caret = o.caret === true && last ? [uiCaret(h)] : [];
+      const caret = o.caret === true && last ? [AgentKit.caret(h)] : [];
       out.push(
         h.p
           .key(key)
-          .class(css(styles.p))
+          .class(AgentKit.css(styles.p))
           .children(...runs(h, block.runs, n, o, key), ...caret),
       );
     } else if (block.kind === 'ol') {

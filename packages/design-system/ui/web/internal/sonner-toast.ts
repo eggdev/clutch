@@ -1,5 +1,5 @@
 import type { SonnerFrame, SonnerShift } from '@repo/design-system/ui/sonner-geometry';
-import { sonnerCross, sonnerMark } from '@repo/design-system/ui/sonner-icons';
+import * as UiSonnerIcons from '@repo/design-system/ui/sonner-icons';
 import type {
   SonnerActionEvent,
   SonnerButton,
@@ -9,17 +9,17 @@ import type {
 } from '@repo/design-system/ui/sonner-options';
 import { toastFrame } from '@repo/design-system/ui/sonner-scene';
 import type { SonnerScene } from '@repo/design-system/ui/sonner-scene';
-import { SonnerMessage } from '@repo/design-system/ui/sonner-state';
+import * as SonnerState from '@repo/design-system/ui/sonner-state';
 import type { SonnerEntry } from '@repo/design-system/ui/sonner-state';
 import { sonner } from '@repo/design-system/ui/styles/sonner';
 import { sonnerWeb } from '@repo/design-system/ui/web/internal/sonner-motion.stylex';
-import { sonnerToastMount } from '@repo/design-system/ui/web/internal/sonner-mounts';
+import * as SonnerMounts from '@repo/design-system/ui/web/internal/sonner-mounts';
 import * as stylex from '@stylexjs/stylex';
 import { Match } from 'effect';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 
-type Message = typeof SonnerMessage.Type;
+type Message = typeof SonnerState.SonnerMessage.Type;
 type SonnerHost = Html.H<Message>;
 type Content = View.Children<Message, never>[number];
 
@@ -112,7 +112,7 @@ function spinner(h: SonnerHost, visible: boolean, icon: SonnerStored | undefined
 }
 
 function typeMark(h: SonnerHost, type: SonnerType | undefined, fade: boolean): Content {
-  const mark = sonnerMark(type);
+  const mark = UiSonnerIcons.sonnerMark(type);
   if (mark === undefined) {
     return null;
   }
@@ -143,7 +143,9 @@ function cross(h: SonnerHost): Content {
       'stroke-linejoin': 'round',
       'aria-hidden': 'true',
     })
-    .children(sonnerCross.map(([x1, y1, x2, y2]) => h.line.attrs({ x1, y1, x2, y2 })));
+    .children(
+      UiSonnerIcons.sonnerCross.map(([x1, y1, x2, y2]) => h.line.attrs({ x1, y1, x2, y2 })),
+    );
 }
 
 /** The inline style of a toast: the frame's transform, opacity and height, and how they tween. */
@@ -199,7 +201,9 @@ function closeButton({ h, scene, entry, frame, styled, dismissible }: Part) {
     .class(
       stylex.props(sonner.close, sonnerWeb.closeButton, hide && sonnerWeb.childHidden).className,
     )
-    .on('click', () => (dismissible ? SonnerMessage.PressedClose({ id: toast.id }) : undefined))
+    .on('click', () =>
+      dismissible ? SonnerState.SonnerMessage.PressedClose({ id: toast.id }) : undefined,
+    )
     .children(mark === undefined ? cross(h) : drawn(h, mark));
 }
 
@@ -271,7 +275,7 @@ function cancelBlock({ h, entry, child, dismissible }: Part) {
       if (dismissible) {
         cancel.onClick?.(actionEvent());
       }
-      return dismissible ? SonnerMessage.Closed({ id, reason: 'quiet' }) : undefined;
+      return dismissible ? SonnerState.SonnerMessage.Closed({ id, reason: 'quiet' }) : undefined;
     })
     .children(cancel.label);
 }
@@ -289,7 +293,9 @@ function actionBlock({ h, entry, child }: Part) {
     .on('click', () => {
       const event = actionEvent();
       action.onClick?.(event);
-      return event.defaultPrevented ? undefined : SonnerMessage.Closed({ id, reason: 'quiet' });
+      return event.defaultPrevented
+        ? undefined
+        : SonnerState.SonnerMessage.Closed({ id, reason: 'quiet' });
     })
     .children(action.label);
 }
@@ -352,7 +358,7 @@ export function sonnerToast(h: SonnerHost, scene: SonnerScene, entry: SonnerEntr
     )
     .style({ zIndex: String(scene.length - index), ...frameStyle(entry, frame) })
     .onMount(
-      sonnerToastMount({
+      SonnerMounts.sonnerToastMount({
         id: toast.id,
         mounted: entry.mounted,
         rev: entry.rev,

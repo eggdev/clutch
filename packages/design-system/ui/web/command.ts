@@ -6,10 +6,10 @@ import type {
   CommandShortcutOptions,
 } from '@repo/design-system/ui/command-options';
 import type { CommandConfig } from '@repo/design-system/ui/command-state';
-import { commandChildren, commandMessage } from '@repo/design-system/ui/command-state';
+import * as CommandState from '@repo/design-system/ui/command-state';
 import { command as styles } from '@repo/design-system/ui/styles/command';
-import { dialog as uiDialog } from '@repo/design-system/ui/web/dialog';
-import { Control, commandPart } from '@repo/design-system/ui/web/internal/command-parts';
+import * as WebDialog from '@repo/design-system/ui/web/dialog';
+import * as CommandParts from '@repo/design-system/ui/web/internal/command-parts';
 import type { WebChild, WebCommandParts } from '@repo/design-system/ui/web/internal/command-parts';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import * as stylex from '@stylexjs/stylex';
@@ -24,8 +24,12 @@ function messageOf(move: CommandMove | undefined, selected: string) {
     return move;
   }
   return Match.value(move).pipe(
-    Match.discriminator('kind')('choose', () => commandMessage.Chosen({ value: selected })),
-    Match.discriminator('kind')('highlight', ({ value }) => commandMessage.Highlighted({ value })),
+    Match.discriminator('kind')('choose', () =>
+      CommandState.commandMessage.Chosen({ value: selected }),
+    ),
+    Match.discriminator('kind')('highlight', ({ value }) =>
+      CommandState.commandMessage.Highlighted({ value }),
+    ),
     Match.exhaustive,
   );
 }
@@ -43,7 +47,7 @@ function renderCommand<M>(
   };
   const loop = options.loop === true;
   const vim = options.vimBindings !== false;
-  return Control(h, {
+  return CommandParts.Control(h, {
     key: options.key,
     props: { value: options.value, defaultValue: options.defaultValue },
     onEmit: {
@@ -51,8 +55,8 @@ function renderCommand<M>(
       Selected: ({ value }) => selects.get(value)?.(value),
     },
     view: (parts) => {
-      const { children, layout } = commandChildren(
-        commandPart<M>(h, parts, config, dialog),
+      const { children, layout } = CommandState.commandChildren(
+        CommandParts.commandPart<M>(h, parts, config, dialog),
         options.view,
       );
       const selected = layout?.selectedValue ?? '';
@@ -125,7 +129,7 @@ export function commandDialog<M>(
   options: CommandDialogOptions<M, WebCommandParts<M>, View.Content<M>, WebChild<M>>,
 ) {
   const { key, open, defaultOpen, onOpenChange, ...commandOptions } = options;
-  return uiDialog(h, {
+  return WebDialog.dialog(h, {
     ...(key === undefined ? {} : { key }),
     ...(open === undefined ? {} : { open }),
     ...(defaultOpen === undefined ? {} : { defaultOpen }),

@@ -1,4 +1,4 @@
-import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockStatusLabels, BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 import type { BlockRangeOption } from '@repo/design-system/ui/block-range-picker-options';
 
@@ -48,7 +48,7 @@ export type BlockKpiDrilldownLabels = BlockStatusLabels & {
 };
 
 export const kpiDrilldownLabels: BlockKpiDrilldownLabels = {
-  ...blockStatusLabels,
+  ...BlockAnalytics.blockStatusLabels,
   range: 'Range',
   showBefore: 'Show period before',
   close: 'Close',

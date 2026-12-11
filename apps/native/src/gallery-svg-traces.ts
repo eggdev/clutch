@@ -3,7 +3,7 @@ import { animatedSignature } from '@repo/design-system/ui/native/animated-signat
 import { appleHello } from '@repo/design-system/ui/native/apple-hello';
 import { button } from '@repo/design-system/ui/native/button';
 import { logoTraceLoader } from '@repo/design-system/ui/native/logo-trace-loader';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -24,7 +24,7 @@ const ReplayMessage = UiSchema.TaggedEnum({ Replayed: {} });
 
 const SignatureDemo = Native.component({
   name: 'GalleryAnimatedSignatureDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ replay: Schema.Number }),
   message: ReplayMessage,
 }).make({
@@ -46,7 +46,7 @@ const SignatureDemo = Native.component({
 
 const HelloDemo = Native.component({
   name: 'GalleryAppleHelloDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ replay: Schema.Number }),
   message: ReplayMessage,
 }).make({
@@ -70,7 +70,7 @@ const LoaderMessage = UiSchema.TaggedEnum({ Finished: {}, Replayed: {} });
 
 const LoaderDemo = Native.component({
   name: 'GalleryLogoTraceLoaderDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ loading: Schema.Boolean }),
   message: LoaderMessage,
 }).make({

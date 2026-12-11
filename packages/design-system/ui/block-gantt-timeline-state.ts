@@ -1,29 +1,18 @@
-import {
-  GANTT_GROUPS,
-  GANTT_MIN_DAYS,
-  GANTT_TOTAL_DAYS,
-  GanttDragMode,
-  GanttTask,
-  GanttZoom,
-  INITIAL_GANTT_TASKS,
-  ganttClamp,
-  ganttPlaced,
-  ganttSameTasks,
-  ganttSnapped,
-  ganttTaskRange,
-  ganttTicksFor,
-  ganttWeighted,
-} from '@repo/design-system/ui/block-gantt-timeline-data';
+import * as BlockGanttTimelineData from '@repo/design-system/ui/block-gantt-timeline-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
 export const BlockGanttTimelineModel = Schema.Struct({
-  tasks: Schema.Array(GanttTask),
-  past: Schema.Array(Schema.Array(GanttTask)),
-  zoom: GanttZoom,
+  tasks: Schema.Array(BlockGanttTimelineData.GanttTask),
+  past: Schema.Array(Schema.Array(BlockGanttTimelineData.GanttTask)),
+  zoom: BlockGanttTimelineData.GanttZoom,
   collapsed: Schema.Array(Schema.String),
   drag: Schema.NullOr(
-    Schema.Struct({ id: Schema.String, mode: GanttDragMode, days: Schema.Number }),
+    Schema.Struct({
+      id: Schema.String,
+      mode: BlockGanttTimelineData.GanttDragMode,
+      days: Schema.Number,
+    }),
   ),
   active: Schema.String,
   announce: Schema.String,
@@ -32,10 +21,10 @@ export const BlockGanttTimelineModel = Schema.Struct({
 export type BlockGanttTimelineModel = typeof BlockGanttTimelineModel.Type;
 
 export const BlockGanttTimelineMessage = UiSchema.TaggedEnum({
-  Zoomed: { zoom: GanttZoom },
+  Zoomed: { zoom: BlockGanttTimelineData.GanttZoom },
   Toggled: { group: Schema.String },
   Focused: { id: Schema.String },
-  DragStarted: { id: Schema.String, mode: GanttDragMode },
+  DragStarted: { id: Schema.String, mode: BlockGanttTimelineData.GanttDragMode },
   DragMoved: { days: Schema.Number },
   DragEnded: {},
   DragCancelled: {},
@@ -56,7 +45,7 @@ export const blockGanttTimelineSpec = {
 const definition = Component.define(blockGanttTimelineSpec);
 
 function withTask(
-  tasks: ReadonlyArray<GanttTask>,
+  tasks: ReadonlyArray<BlockGanttTimelineData.GanttTask>,
   id: string,
   next: { readonly start: number; readonly dur: number },
 ) {
@@ -65,7 +54,7 @@ function withTask(
 
 function settled(
   model: BlockGanttTimelineModel,
-  tasks: ReadonlyArray<GanttTask>,
+  tasks: ReadonlyArray<BlockGanttTimelineData.GanttTask>,
   id: string,
 ): Partial<BlockGanttTimelineModel> {
   const t = tasks.find((x) => x.id === id);
@@ -73,13 +62,14 @@ function settled(
     tasks,
     past: [...model.past, model.tasks],
     drag: null,
-    announce: t === undefined ? '' : `${t.name} now runs ${ganttTaskRange(t)}.`,
+    announce:
+      t === undefined ? '' : `${t.name} now runs ${BlockGanttTimelineData.ganttTaskRange(t)}.`,
   };
 }
 
 const blockGanttTimelineStateRaw = {
   init: definition.init((): BlockGanttTimelineModel => ({
-    tasks: INITIAL_GANTT_TASKS,
+    tasks: BlockGanttTimelineData.INITIAL_GANTT_TASKS,
     past: [],
     zoom: 'week',
     collapsed: [],
@@ -106,7 +96,9 @@ const blockGanttTimelineStateRaw = {
       if (drag === null || task === undefined) {
         return $.model;
       }
-      const next = ganttSnapped(ganttPlaced(drag, task));
+      const next = BlockGanttTimelineData.ganttSnapped(
+        BlockGanttTimelineData.ganttPlaced(drag, task),
+      );
       if (next.start === task.start && next.dur === task.dur) {
         return $.evolve({ drag: null });
       }
@@ -118,8 +110,16 @@ const blockGanttTimelineStateRaw = {
       if (task === undefined) {
         return $.model;
       }
-      const nextDur = ganttClamp(task.dur + dur, GANTT_MIN_DAYS, GANTT_TOTAL_DAYS - task.start);
-      const nextStart = ganttClamp(task.start + start, 0, GANTT_TOTAL_DAYS - nextDur);
+      const nextDur = BlockGanttTimelineData.ganttClamp(
+        task.dur + dur,
+        BlockGanttTimelineData.GANTT_MIN_DAYS,
+        BlockGanttTimelineData.GANTT_TOTAL_DAYS - task.start,
+      );
+      const nextStart = BlockGanttTimelineData.ganttClamp(
+        task.start + start,
+        0,
+        BlockGanttTimelineData.GANTT_TOTAL_DAYS - nextDur,
+      );
       if (nextStart === task.start && nextDur === task.dur) {
         return $.model;
       }
@@ -140,10 +140,13 @@ const blockGanttTimelineStateRaw = {
       });
     },
     Reset: ($) =>
-      ganttSameTasks($.model.tasks, INITIAL_GANTT_TASKS)
+      BlockGanttTimelineData.ganttSameTasks(
+        $.model.tasks,
+        BlockGanttTimelineData.INITIAL_GANTT_TASKS,
+      )
         ? $.model
         : $.evolve({
-            tasks: INITIAL_GANTT_TASKS,
+            tasks: BlockGanttTimelineData.INITIAL_GANTT_TASKS,
             past: [...$.model.past, $.model.tasks],
             drag: null,
             announce: 'Timeline reset.',
@@ -153,22 +156,25 @@ const blockGanttTimelineStateRaw = {
 };
 
 export type GanttRow =
-  | { readonly kind: 'group'; readonly group: (typeof GANTT_GROUPS)[number] }
-  | { readonly kind: 'task'; readonly task: GanttTask };
+  | { readonly kind: 'group'; readonly group: (typeof BlockGanttTimelineData.GANTT_GROUPS)[number] }
+  | { readonly kind: 'task'; readonly task: BlockGanttTimelineData.GanttTask };
 
 export function blockGanttTimelineView(model: BlockGanttTimelineModel) {
   const hidden = (group: string) => model.collapsed.includes(group);
-  const at = (t: GanttTask) => ganttPlaced(model.drag, t);
+  const at = (t: BlockGanttTimelineData.GanttTask) =>
+    BlockGanttTimelineData.ganttPlaced(model.drag, t);
   const byId = new Map(model.tasks.map((t) => [t.id, t]));
 
-  const rows: ReadonlyArray<GanttRow> = GANTT_GROUPS.flatMap((g): GanttRow[] => [
-    { kind: 'group', group: g },
-    ...(hidden(g.id)
-      ? []
-      : model.tasks
-          .filter((t) => t.group === g.id)
-          .map((task): GanttRow => ({ kind: 'task', task }))),
-  ]);
+  const rows: ReadonlyArray<GanttRow> = BlockGanttTimelineData.GANTT_GROUPS.flatMap(
+    (g): GanttRow[] => [
+      { kind: 'group', group: g },
+      ...(hidden(g.id)
+        ? []
+        : model.tasks
+            .filter((t) => t.group === g.id)
+            .map((task): GanttRow => ({ kind: 'task', task }))),
+    ],
+  );
 
   const rowOf = new Map<string, number>();
   for (const [i, r] of rows.entries()) {
@@ -177,9 +183,12 @@ export function blockGanttTimelineView(model: BlockGanttTimelineModel) {
     }
   }
 
-  const overall = Math.round(ganttWeighted(model.tasks));
-  const ticks = ganttTicksFor(model.zoom);
-  const canReset = !ganttSameTasks(model.tasks, INITIAL_GANTT_TASKS);
+  const overall = Math.round(BlockGanttTimelineData.ganttWeighted(model.tasks));
+  const ticks = BlockGanttTimelineData.ganttTicksFor(model.zoom);
+  const canReset = !BlockGanttTimelineData.ganttSameTasks(
+    model.tasks,
+    BlockGanttTimelineData.INITIAL_GANTT_TASKS,
+  );
 
   return { hidden, at, byId, rows, rowOf, overall, ticks, canReset };
 }

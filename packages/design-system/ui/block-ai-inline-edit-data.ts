@@ -1,4 +1,4 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 
 export type Paras = ReadonlyArray<ReadonlyArray<string>>;
 
@@ -86,11 +86,11 @@ export const styleOfInstruction = (typed: string): number => {
 
 /** Tailwind's blue 500, which the hue table has no entry for, and the data colors of the edit marks. */
 export const MARK = {
-  selected: withAlpha('oklch(62.3% 0.214 259.815)', 0.3),
+  selected: BlockColors.withAlpha('oklch(62.3% 0.214 259.815)', 0.3),
   head: 'oklch(70.7% 0.165 254.624)',
-  struck: withAlpha('oklch(75% 0.183 55.934)', 0.8),
-  added: withAlpha(hueColors.green.fill, 0.2),
-  addedInk: hueColors.green.ink,
+  struck: BlockColors.withAlpha('oklch(75% 0.183 55.934)', 0.8),
+  added: BlockColors.withAlpha(BlockColors.hueColors.green.fill, 0.2),
+  addedInk: BlockColors.hueColors.green.ink,
   done: 'oklch(79.2% 0.209 151.711)',
-  sky: hueColors.sky,
+  sky: BlockColors.hueColors.sky,
 };

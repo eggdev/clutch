@@ -1,8 +1,8 @@
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
-import { simulatorTools } from '@tools/agent-hooks/simulator-tools';
-import { codeownersFile, expectedCodeowners } from '@tools/codeowners';
+import * as SimulatorTools from '@tools/agent-hooks/simulator-tools';
+import * as Codeowners from '@tools/codeowners';
 
 /**
  * Claude Code and Codex run the same agent hooks. Each tool has its own
@@ -57,7 +57,7 @@ function simulatorProblems(config: Config): string[] {
   if (matchers.length === 0) {
     return [];
   }
-  return Object.values(simulatorTools)
+  return Object.values(SimulatorTools.simulatorTools)
     .filter((tool) => !matchers.some((matcher) => matcher.test(tool)))
     .map(
       (tool) =>
@@ -66,18 +66,18 @@ function simulatorProblems(config: Config): string[] {
 }
 
 async function codeownerProblems(root: string): Promise<string[]> {
-  if (!existsSync(path.join(root, codeownersFile))) {
-    return [`${codeownersFile}: the file is missing. Restore it from Clutch.`];
+  if (!existsSync(path.join(root, Codeowners.codeownersFile))) {
+    return [`${Codeowners.codeownersFile}: the file is missing. Restore it from Clutch.`];
   }
-  const expected = expectedCodeowners(root);
+  const expected = Codeowners.expectedCodeowners(root);
   if ('problem' in expected) {
     return [expected.problem];
   }
-  const actual = await Bun.file(path.join(root, codeownersFile)).text();
+  const actual = await Bun.file(path.join(root, Codeowners.codeownersFile)).text();
   return actual === expected.text
     ? []
     : [
-        `${codeownersFile}: it does not match the one-way-door paths in .clutch/risk.yaml. Run: mise exec -- bun tools/codeowners.ts --write`,
+        `${Codeowners.codeownersFile}: it does not match the one-way-door paths in .clutch/risk.yaml. Run: mise exec -- bun tools/codeowners.ts --write`,
       ];
 }
 

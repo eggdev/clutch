@@ -1,4 +1,4 @@
-import { COUPONS, PLANS, computeOrder } from '@repo/design-system/ui/block-checkout-live-data';
+import * as BlockCheckoutLiveData from '@repo/design-system/ui/block-checkout-live-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -56,14 +56,14 @@ const blockCheckoutLiveStateRaw = {
   update: definition.update({
     PickedPeriod: ($, { period }) => $.evolve({ period }),
     PickedPlan: ($, { plan }) => {
-      const picked = PLANS.find((p) => p.id === plan);
+      const picked = BlockCheckoutLiveData.PLANS.find((p) => p.id === plan);
       if (picked === undefined) {
         return $.model;
       }
       return $.evolve({ plan, seats: Math.min($.model.seats, picked.maxSeats) });
     },
     ChangedSeats: ($, { seats }) => {
-      const plan = PLANS.find((p) => p.id === $.model.plan) ?? {
+      const plan = BlockCheckoutLiveData.PLANS.find((p) => p.id === $.model.plan) ?? {
         id: 'practice',
         name: 'Practice',
         monthly: 24,
@@ -82,7 +82,7 @@ const blockCheckoutLiveStateRaw = {
     EditedCoupon: ($, { value }) => $.evolve({ couponDraft: value, couponError: null }),
     AppliedCoupon: ($) => {
       const code = $.model.couponDraft.trim().toUpperCase();
-      if (COUPONS[code] === undefined) {
+      if (BlockCheckoutLiveData.COUPONS[code] === undefined) {
         return $.evolve({
           couponError:
             code === ''
@@ -105,7 +105,7 @@ const blockCheckoutLiveStateRaw = {
 export type BlockCheckoutLiveModel = typeof blockCheckoutLiveSpec.model.Type;
 
 export function blockCheckoutLiveView(model: BlockCheckoutLiveModel) {
-  return computeOrder({
+  return BlockCheckoutLiveData.computeOrder({
     period: model.period,
     plan: model.plan,
     seats: model.seats,

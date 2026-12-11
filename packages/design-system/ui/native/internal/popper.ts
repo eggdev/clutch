@@ -4,7 +4,7 @@ import { hoverCard } from '@repo/design-system/ui/native/styles/hover-card';
 import { popover } from '@repo/design-system/ui/native/styles/popover';
 import { tooltip } from '@repo/design-system/ui/native/styles/tooltip';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type {
   PopoverOpenOptions,
   PopupContentOptions,
@@ -12,12 +12,15 @@ import type {
   TooltipContentOptions,
   TooltipOpenState,
 } from '@repo/design-system/ui/popover-options';
-import { popperMessage, popperSpec, popperState } from '@repo/design-system/ui/popover-state';
+import * as PopoverState from '@repo/design-system/ui/popover-state';
 import type { PopperKind } from '@repo/design-system/ui/popover-state';
 import type { View } from 'effect/ui';
 
-const Control = Native.component({ ...popperSpec, reads: nativeThemeReads }).make({
-  ...popperState,
+const Control = Native.component({
+  ...PopoverState.popperSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...PopoverState.popperState,
   parts: (p, model) => ({
     open: p.props.open ?? model.open,
     /** The trigger opens on a press, or on a long press where a pointer would only hover. */
@@ -25,19 +28,21 @@ const Control = Native.component({ ...popperSpec, reads: nativeThemeReads }).mak
       Pressable(
         { view },
         long
-          ? { onLongPress: popperMessage.SetOpen({ open: true }) }
-          : { onPress: popperMessage.SetOpen({ open: true }) },
+          ? { onLongPress: PopoverState.popperMessage.SetOpen({ open: true }) }
+          : { onPress: PopoverState.popperMessage.SetOpen({ open: true }) },
       )
         .prop('accessible', true)
         .prop('accessibilityRole', 'button'),
     ),
     backdrop: p.part('view', (view) =>
-      Pressable({ view }, { onPress: popperMessage.SetOpen({ open: false }) }).prop(
+      Pressable({ view }, { onPress: PopoverState.popperMessage.SetOpen({ open: false }) }).prop(
         'accessible',
         false,
       ),
     ),
-    portal: p.part((builder) => builder.on('requestClose', popperMessage.SetOpen({ open: false }))),
+    portal: p.part((builder) =>
+      builder.on('requestClose', PopoverState.popperMessage.SetOpen({ open: false })),
+    ),
   }),
 });
 

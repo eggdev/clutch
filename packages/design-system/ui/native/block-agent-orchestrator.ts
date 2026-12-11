@@ -1,17 +1,7 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { fmt, plural, toneColors, usd } from '@repo/design-system/ui/agent-kit';
-import {
-  GOAL,
-  LEAD_RATE,
-  SUMMARY_WORDS,
-  WORKERS,
-  WORKER_RATE,
-  isLive,
-  leadStatus,
-  stepWord,
-  workerView,
-} from '@repo/design-system/ui/block-agent-orchestrator-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAgentOrchestratorData from '@repo/design-system/ui/block-agent-orchestrator-data';
 import type {
   StepState,
   Work,
@@ -19,18 +9,14 @@ import type {
 } from '@repo/design-system/ui/block-agent-orchestrator-data';
 import { defaultOrchestratorBeatMs } from '@repo/design-system/ui/block-agent-orchestrator-options';
 import type { AgentOrchestratorOptions } from '@repo/design-system/ui/block-agent-orchestrator-options';
-import {
-  OrchestratorMessage as Message,
-  orchestratorSpec,
-  orchestratorState,
-} from '@repo/design-system/ui/block-agent-orchestrator-state';
+import * as BlockAgentOrchestratorState from '@repo/design-system/ui/block-agent-orchestrator-state';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon } from '@repo/design-system/ui/native/icon';
-import { pillTabs, stopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
+import * as InternalAgentKit from '@repo/design-system/ui/native/internal/agent-kit';
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
 import { blockAgentOrchestrator } from '@repo/design-system/ui/native/styles/block-agent-orchestrator';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, ChevronDown, LoaderCircle, Play, RotateCw, Sparkles } from 'lucide';
 
@@ -56,21 +42,26 @@ const stepMark = <M>(
     : h.view.style(ring);
 };
 
-const Control = Native.component({ ...orchestratorSpec, reads: nativeThemeReads }).make({
-  ...orchestratorState,
+const Control = Native.component({
+  ...BlockAgentOrchestratorState.orchestratorSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockAgentOrchestratorState.orchestratorState,
   view: (h, model) => {
     const { theme } = h.reads;
     const kit = agentKit(theme);
     const s = blockAgentOrchestrator(theme);
     const { phase, works, t } = model;
-    const running = isLive(phase);
+    const running = BlockAgentOrchestratorData.isLive(phase);
     const planRows =
-      phase === 'planning' ? Math.min(WORKERS.length, Math.round(t * 1.25)) : WORKERS.length;
+      phase === 'planning'
+        ? Math.min(BlockAgentOrchestratorData.WORKERS.length, Math.round(t * 1.25))
+        : BlockAgentOrchestratorData.WORKERS.length;
     const text = (style: Parameters<typeof h.text.style>[0], content: string) =>
       h.text.style(style).children(content);
 
     const status = () => {
-      const label = leadStatus(phase, works, t);
+      const label = BlockAgentOrchestratorData.leadStatus(phase, works, t);
       const color = phase === 'done' ? theme.fg : theme.fgMuted;
       const spinner = phase === 'merging' ? LoaderCircle : RotateCw;
       const live = running ? icon(h, { icon: spinner, size: 16, color: theme.fgMuted }) : null;
@@ -86,16 +77,16 @@ const Control = Native.component({ ...orchestratorSpec, reads: nativeThemeReads 
       if (st === undefined) {
         return null;
       }
-      const tone = toneColors[def.tone];
+      const tone = AgentKit.toneColors[def.tone];
       const open = model.open.includes(i);
-      const view = workerView(def, st);
+      const view = BlockAgentOrchestratorData.workerView(def, st);
       const waiting = st.state === 'waiting';
       return h.view
         .key(`worker-${i}`)
         .style({ ...s.card.view, ...(i > 0 && s.workerGap.view) })
         .children(
           Pressable(h, {
-            onPress: Message.Toggle({ index: i }),
+            onPress: BlockAgentOrchestratorState.OrchestratorMessage.Toggle({ index: i }),
             props: { pressedStyle: { opacity: 0.85 } },
           })
             .prop('accessible', true)
@@ -122,12 +113,13 @@ const Control = Native.component({ ...orchestratorSpec, reads: nativeThemeReads 
                 h.view.style({ flexDirection: 'row', gap: 4, marginTop: 2 }).children(
                   text(s.sub.text, 'Larch 2 mini'),
                   text(s.sub.text, '·'),
-                  rollingNumber(h, { key: `w${i}-tok`, text: `${fmt(st.tokens)} tokens` }).style(
-                    s.sub.text,
-                  ),
+                  rollingNumber(h, {
+                    key: `w${i}-tok`,
+                    text: `${AgentKit.fmt(st.tokens)} tokens`,
+                  }).style(s.sub.text),
                   rollingNumber(h, {
                     key: `w${i}-cost`,
-                    text: usd(st.tokens * WORKER_RATE),
+                    text: AgentKit.usd(st.tokens * BlockAgentOrchestratorData.WORKER_RATE),
                   }).style(s.sub.text),
                 ),
               ),
@@ -152,7 +144,7 @@ const Control = Native.component({ ...orchestratorSpec, reads: nativeThemeReads 
                       stepMark(h, state, tone.solid, theme.fgMuted, s.stepRing.view),
                       text(
                         { ...s.step.text, ...(state === 'next' && s.stepNext.text) },
-                        `${label}, ${stepWord[state]}`,
+                        `${label}, ${BlockAgentOrchestratorData.stepWord[state]}`,
                       ),
                     );
                 }),
@@ -168,33 +160,38 @@ const Control = Native.component({ ...orchestratorSpec, reads: nativeThemeReads 
           h.view
             .style(kit.headerText.view)
             .children(
-              text(kit.title.text, GOAL),
+              text(kit.title.text, BlockAgentOrchestratorData.GOAL),
               text(
                 kit.sub.text,
-                `${plural(WORKERS.length, 'sub-task')}, up to ${model.limit} ${model.limit === 1 ? 'worker' : 'workers'} at once`,
+                `${AgentKit.plural(BlockAgentOrchestratorData.WORKERS.length, 'sub-task')}, up to ${model.limit} ${model.limit === 1 ? 'worker' : 'workers'} at once`,
               ),
             ),
           h.view.style(s.controls.view).children(
             h.view.style(s.limit.view).children(
               text(s.limitLabel.text, 'Workers'),
-              pillTabs(h, {
+              InternalAgentKit.pillTabs(h, {
                 key: 'orchestrator-workers',
                 label: 'Workers at once',
                 value: String(model.limit),
                 tabs: [1, 2, 3, 4].map((n) => ({ value: String(n), label: String(n) })),
-                onChange: (v) => Message.Limit({ value: Number(v) }),
+                onChange: (v) =>
+                  BlockAgentOrchestratorState.OrchestratorMessage.Limit({ value: Number(v) }),
                 square: true,
                 disabled: running,
               }),
             ),
             running
-              ? button(h, { variant: 'outline', onPress: Message.Stop(), label: 'Stop' })
+              ? button(h, {
+                  variant: 'outline',
+                  onPress: BlockAgentOrchestratorState.OrchestratorMessage.Stop(),
+                  label: 'Stop',
+                })
                   .key('action')
                   .prop('accessibilityHint', 'Stops the run')
-                  .children(stopGlyph(h, theme.fg))
+                  .children(InternalAgentKit.stopGlyph(h, theme.fg))
               : button(h, {
                   variant: 'primary',
-                  onPress: Message.Start(),
+                  onPress: BlockAgentOrchestratorState.OrchestratorMessage.Start(),
                   label: phase === 'idle' ? 'Run' : 'Run again',
                 })
                   .key('action')
@@ -219,8 +216,11 @@ const Control = Native.component({ ...orchestratorSpec, reads: nativeThemeReads 
                 .style(s.meters.view)
                 .children(
                   text(s.meter.text, `${t}s`),
-                  text(s.meter.text, `${fmt(model.leadTokens)} tokens`),
-                  text(s.meter.text, usd(model.leadTokens * LEAD_RATE)),
+                  text(s.meter.text, `${AgentKit.fmt(model.leadTokens)} tokens`),
+                  text(
+                    s.meter.text,
+                    AgentKit.usd(model.leadTokens * BlockAgentOrchestratorData.LEAD_RATE),
+                  ),
                 ),
             ),
           phase === 'idle'
@@ -232,7 +232,7 @@ const Control = Native.component({ ...orchestratorSpec, reads: nativeThemeReads 
                 .prop('accessibilityLabel', 'Plan')
                 .style(s.plan.view)
                 .children(
-                  WORKERS.slice(0, planRows).map((w, i) =>
+                  BlockAgentOrchestratorData.WORKERS.slice(0, planRows).map((w, i) =>
                     h.view
                       .key(`plan-${i}`)
                       .style(s.planRow.view)
@@ -242,18 +242,22 @@ const Control = Native.component({ ...orchestratorSpec, reads: nativeThemeReads 
                           width: 8,
                           height: 8,
                           borderRadius: 4,
-                          backgroundColor: toneColors[w.tone].solid,
+                          backgroundColor: AgentKit.toneColors[w.tone].solid,
                         }),
                         text({ ...s.planRow.text, flexShrink: 1 }, w.name),
                         works[i]?.state === 'done' &&
-                          icon(h, { icon: Check, size: 14, color: toneColors[w.tone].solid }),
+                          icon(h, {
+                            icon: Check,
+                            size: 14,
+                            color: AgentKit.toneColors[w.tone].solid,
+                          }),
                       ),
                   ),
                 ),
           h.view
             .prop('accessibilityLabel', 'Workers')
             .style(s.workers.view)
-            .children(WORKERS.map(workerRow)),
+            .children(BlockAgentOrchestratorData.WORKERS.map(workerRow)),
           (phase === 'merging' || phase === 'done') &&
             h.view
               .prop('accessibilityLabel', 'Merged summary')
@@ -267,7 +271,7 @@ const Control = Native.component({ ...orchestratorSpec, reads: nativeThemeReads 
                   ),
                 text(
                   s.summaryText.text,
-                  SUMMARY_WORDS.slice(0, model.words).join('') ||
+                  BlockAgentOrchestratorData.SUMMARY_WORDS.slice(0, model.words).join('') ||
                     'Every worker is done. The lead is merging the results.',
                 ),
               ),

@@ -2,7 +2,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
 
-import { must } from '@tools/github/github';
+import * as Github from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 import { Option } from 'effect';
 
@@ -309,9 +309,9 @@ export async function recordBody(
   options: { number: string; bodyFile: string; reason?: string },
 ) {
   const view = ['gh', 'pr', 'view', options.number, '--json', 'baseRefName,headRefName'];
-  const pr = JSON.parse(await must(run, view)) as Record<string, string>;
+  const pr = JSON.parse(await Github.must(run, view)) as Record<string, string>;
   // The record describes the local branch, so it must be the PR's head.
-  if (pr['headRefName'] !== (await must(run, ['git', 'branch', '--show-current']))) {
+  if (pr['headRefName'] !== (await Github.must(run, ['git', 'branch', '--show-current']))) {
     throw new Error(
       `Switch to ${pr['headRefName']}, the branch of PR ${options.number}, to set its body.`,
     );

@@ -1,5 +1,5 @@
-import { botKind, revertedPr } from '@tools/github/bot-rule';
-import { defaultBranchPrefix } from '@tools/github/branch-prefix';
+import * as BotRule from '@tools/github/bot-rule';
+import * as BranchPrefix from '@tools/github/branch-prefix';
 import { Option } from 'effect';
 
 /**
@@ -103,10 +103,10 @@ export type Facts = {
  */
 export function isAgentPr(
   pr: Pick<Pr, 'headRefName' | 'author'>,
-  branchPrefix = defaultBranchPrefix,
+  branchPrefix = BranchPrefix.defaultBranchPrefix,
 ) {
   return (
-    botKind(pr.headRefName) === null &&
+    BotRule.botKind(pr.headRefName) === null &&
     (pr.headRefName.startsWith(branchPrefix) ||
       maintenanceBranches.some((prefix) => pr.headRefName.startsWith(prefix)) ||
       pr.author.is_bot)
@@ -120,8 +120,12 @@ export function isAgentPr(
  * PR. Either still passes its bot rule. That proof is only as strong as the
  * login's own credentials.
  */
-export function kindProblem(pr: Pr, trusted?: string, branchPrefix = defaultBranchPrefix) {
-  const bot = botKind(pr.headRefName);
+export function kindProblem(
+  pr: Pr,
+  trusted?: string,
+  branchPrefix = BranchPrefix.defaultBranchPrefix,
+) {
+  const bot = BotRule.botKind(pr.headRefName);
   const byTrusted = trusted !== undefined && pr.author.login === trusted;
   if (
     byTrusted &&
@@ -147,7 +151,7 @@ export async function revertProblems(
   tier: string,
   wasAutoMerged: (pr: string) => Promise<boolean>,
 ) {
-  const reverted = revertedPr(headRefName);
+  const reverted = BotRule.revertedPr(headRefName);
   if (!reverted) {
     return ['The branch does not name the reverted pull request.'];
   }
@@ -220,7 +224,7 @@ export function blockers(facts: Facts, step: Step): string[] {
     }
   }
   // A revert is how a red main turns green, so the red main does not hold it.
-  if (botKind(pr.headRefName) !== 'revert') {
+  if (BotRule.botKind(pr.headRefName) !== 'revert') {
     for (const name of mainRed) {
       reasons.push(
         `The check ${name} is red on ${defaultBranch}. Nothing merges until it is green.`,

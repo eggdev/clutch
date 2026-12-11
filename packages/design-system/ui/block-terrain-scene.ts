@@ -1,4 +1,4 @@
-import { isOpenAt } from '@repo/design-system/ui/block-activity-terrain-data';
+import * as BlockActivityTerrainData from '@repo/design-system/ui/block-activity-terrain-data';
 import type { OpenHours } from '@repo/design-system/ui/block-activity-terrain-data';
 import { converter, parse } from 'culori';
 
@@ -120,7 +120,7 @@ function cellsOf(input: SceneInput, stops: ReadonlyArray<RGB>): ReadonlyArray<Ce
   const out: Cell[] = [];
   for (const [day, row] of input.counts.entries()) {
     for (const [hour, value] of row.entries()) {
-      if (isOpenAt(input.open, day, hour)) {
+      if (BlockActivityTerrainData.isOpenAt(input.open, day, hour)) {
         const n = value / input.max;
         out.push({ day, hour, n, color: ramp(stops, n ** 0.8) });
       }

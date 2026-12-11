@@ -2,7 +2,7 @@ import { color, leading, space, text, weight } from '@repo/design-system/ui/toke
 import { button } from '@repo/design-system/ui/web/button';
 import { ixDropdown } from '@repo/design-system/ui/web/ix-dropdown';
 import { ixPopover } from '@repo/design-system/ui/web/ix-popover';
-import { ixTooltip, ixTooltipGroup } from '@repo/design-system/ui/web/ix-tooltip-group';
+import * as IxTooltipGroup from '@repo/design-system/ui/web/ix-tooltip-group';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -61,7 +61,7 @@ const TooltipGroupDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.stack).className).children(
-      ixTooltipGroup(h, {
+      IxTooltipGroup.ixTooltipGroup(h, {
         key: 'group',
         onWarmChange: (warm) => TooltipDemoMessage.WarmChanged({ warm }),
         children: (tip) =>
@@ -89,7 +89,7 @@ const TooltipGroupDemo = Html.component({
           ),
       }),
       h.p.class(stylex.props(layout.muted).className).children(`warm ${model.warm}`),
-      ixTooltip(h, {
+      IxTooltipGroup.ixTooltip(h, {
         key: 'solo',
         label: 'Below the trigger',
         side: 'bottom',

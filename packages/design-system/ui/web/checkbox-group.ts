@@ -1,4 +1,4 @@
-import { checkboxContent, checkboxSelection } from '@repo/design-system/ui/checkbox-group';
+import * as CheckboxGroup from '@repo/design-system/ui/checkbox-group';
 import type { CheckboxGroupOptions } from '@repo/design-system/ui/choice-options';
 import { checks } from '@repo/design-system/ui/styles/checkbox';
 import { groupCaption } from '@repo/design-system/ui/web/internal/group-caption';
@@ -18,7 +18,7 @@ export function checkboxGroup<M, R = never>(h: Html.H<M>, options: CheckboxGroup
     .children(
       options.options.map((option, i) => {
         const selected = options.value.includes(option.value);
-        const description = checkboxContent(option.description);
+        const description = CheckboxGroup.checkboxContent(option.description);
         const inputId = h.id(`${options.key}-${option.value}`);
         return h.label
           .key(option.value)
@@ -65,12 +65,12 @@ export function checkboxGroup<M, R = never>(h: Html.H<M>, options: CheckboxGroup
               .class(stylex.props(checks.input).className)
               .checked(selected)
               .disabled(option.disabled === true)
-              .on('change', () => checkboxSelection(options, option)),
+              .on('change', () => CheckboxGroup.checkboxSelection(options, option)),
             h.span.class(stylex.props(checks.lifted, checks.copy).className).children(
               h.span
                 .id(`${inputId}-label`)
                 .class(stylex.props(checks.label, option.disabled && checks.disabledText).className)
-                .children(checkboxContent(option.label)),
+                .children(CheckboxGroup.checkboxContent(option.label)),
               Boolean(description.length) &&
                 h.span
                   .id(`${inputId}-description`)

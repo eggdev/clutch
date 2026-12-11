@@ -1,4 +1,4 @@
-import { BlockSupportWidgetMessage as Message } from '@repo/design-system/ui/block-support-widget-state';
+import * as BlockSupportWidgetState from '@repo/design-system/ui/block-support-widget-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
 
@@ -79,7 +79,7 @@ export const enterToSend = Mount.makeStream(
   'BlockSupportWidgetEnterToSend',
   { args: { enabled: Schema.Boolean } },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) =>
+    Stream.callback<typeof BlockSupportWidgetState.BlockSupportWidgetMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -100,7 +100,10 @@ export const enterToSend = Mount.makeStream(
             }
             event.preventDefault();
             if (enabled) {
-              Queue.offerUnsafe(queue, Message.ChatSent());
+              Queue.offerUnsafe(
+                queue,
+                BlockSupportWidgetState.BlockSupportWidgetMessage.ChatSent(),
+              );
             }
           },
           { signal: abort.signal },

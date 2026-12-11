@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { chmodSync, readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
-import { runRecordPath } from '@tools/dev-run';
+import * as DevRun from '@tools/dev-run';
 import { inRepo } from '@tools/testing/in-repo';
 
 const launcher = path.join(import.meta.dirname, 'dev.ts');
@@ -126,7 +126,7 @@ function record(root: string): {
   pid: number;
   children: number[];
 } {
-  return JSON.parse(readFileSync(runRecordPath(root), 'utf-8'));
+  return JSON.parse(readFileSync(DevRun.runRecordPath(root), 'utf-8'));
 }
 
 test('partial restart keeps both runners servers; stop clears all and preserves another checkout', async () => {

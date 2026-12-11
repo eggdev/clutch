@@ -1,18 +1,14 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  apiKeyCopySpec,
-  apiKeyCopyState,
-  apiKeyCopyView,
-} from '@repo/design-system/ui/block-api-keys-copy';
-import { DANGER_INK, PILL } from '@repo/design-system/ui/block-api-keys-data';
+import * as BlockApiKeysCopy from '@repo/design-system/ui/block-api-keys-copy';
+import * as BlockApiKeysData from '@repo/design-system/ui/block-api-keys-data';
 import type { PillTone } from '@repo/design-system/ui/block-api-keys-data';
-import { CopyMessage } from '@repo/design-system/ui/copy-state';
+import * as CopyState from '@repo/design-system/ui/copy-state';
 import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockApiKeys } from '@repo/design-system/ui/native/styles/block-api-keys';
 import { blockApiKeysForm } from '@repo/design-system/ui/native/styles/block-api-keys-form';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, CircleX, Copy } from 'lucide';
 
@@ -20,32 +16,35 @@ import { Check, CircleX, Copy } from 'lucide';
 export const statusPill = <M>(h: ThemedH<M>, tone: PillTone) =>
   h.view.style({
     ...blockApiKeys(h.reads.theme).pill.view,
-    backgroundColor: nativeColor(PILL[tone].bg),
+    backgroundColor: nativeColor(BlockApiKeysData.PILL[tone].bg),
   });
 
 /** The text of a status pill. */
 export const pillText = <M>(h: ThemedH<M>, tone: PillTone) =>
   h.text.style({
     ...blockApiKeys(h.reads.theme).pill.text,
-    color: nativeColor(PILL[tone].ink),
+    color: nativeColor(BlockApiKeysData.PILL[tone].ink),
   });
 
-const Copier = Native.component({ ...apiKeyCopySpec, reads: nativeThemeReads }).make({
-  ...apiKeyCopyState,
+const Copier = Native.component({
+  ...BlockApiKeysCopy.apiKeyCopySpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockApiKeysCopy.apiKeyCopyState,
   view: (h, model) => {
     const f = blockApiKeysForm(h.reads.theme);
-    const view = apiKeyCopyView(model, h.props.label);
+    const view = BlockApiKeysCopy.apiKeyCopyView(model, h.props.label);
     let ink = h.reads.theme.fgMuted;
     let icon = Copy;
     if (view.copied) {
-      ink = nativeColor(PILL.success.ink);
+      ink = nativeColor(BlockApiKeysData.PILL.success.ink);
       icon = Check;
     } else if (view.failed) {
-      ink = nativeColor(DANGER_INK);
+      ink = nativeColor(BlockApiKeysData.DANGER_INK);
       icon = CircleX;
     }
     return Pressable(h, {
-      onPress: CopyMessage.Pressed(),
+      onPress: CopyState.CopyMessage.Pressed(),
       props: { hitSlop: 8, pressedStyle: { opacity: 0.7 } },
     })
       .prop('accessible', true)

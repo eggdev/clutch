@@ -1,21 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 
 import type { BarChartOptions } from '@repo/design-system/ui/cartesian-chart-options';
-import {
-  barScene,
-  barTooltip,
-  fitText,
-  locateBar,
-  spacedTicks,
-  stepBar,
-} from '@repo/design-system/ui/cartesian-scene';
-import {
-  BAR_DRAW_MS,
-  barChartProps,
-  chartSummary,
-  niceCeiling,
-  valueDomain,
-} from '@repo/design-system/ui/cartesian-state';
+import * as CartesianScene from '@repo/design-system/ui/cartesian-scene';
+import * as CartesianState from '@repo/design-system/ui/cartesian-state';
 
 const months = [
   { month: 'Jan', desktop: 186, mobile: 80, change: 186 },
@@ -37,28 +24,28 @@ const model = {
   x: 0,
   y: 0,
   widths: {},
-  elapsed: BAR_DRAW_MS,
+  elapsed: CartesianState.BAR_DRAW_MS,
   hover: -1,
   tip: { width: 0, height: 0 },
 };
 const scene = (options: Partial<BarChartOptions<string>>, at = model) =>
-  barScene(barChartProps({ ...base, ...options }, false), at);
+  CartesianScene.barScene(CartesianState.barChartProps({ ...base, ...options }, false), at);
 
 describe('the value scale', () => {
   test('rounds the top up to a step of 5% of its order', () => {
-    expect(niceCeiling(143)).toBe(160);
-    expect(niceCeiling(305)).toBe(320);
-    expect(niceCeiling(0)).toBe(0);
-    expect(niceCeiling(0.004)).toBeCloseTo(0.004);
+    expect(CartesianState.niceCeiling(143)).toBe(160);
+    expect(CartesianState.niceCeiling(305)).toBe(320);
+    expect(CartesianState.niceCeiling(0)).toBe(0);
+    expect(CartesianState.niceCeiling(0.004)).toBeCloseTo(0.004);
   });
   test('mirrors below zero, keeps an all-negative scale under it, and takes a fixed top', () => {
-    expect(valueDomain([186, -207])).toEqual({ lo: -220, hi: 220 });
-    expect(valueDomain([-40, -10])).toEqual({ lo: -40, hi: 0 });
-    expect(valueDomain([10], 50)).toEqual({ lo: 0, hi: 50 });
-    expect(valueDomain([])).toEqual({ lo: 0, hi: 1 });
+    expect(CartesianState.valueDomain([186, -207])).toEqual({ lo: -220, hi: 220 });
+    expect(CartesianState.valueDomain([-40, -10])).toEqual({ lo: -40, hi: 0 });
+    expect(CartesianState.valueDomain([10], 50)).toEqual({ lo: 0, hi: 50 });
+    expect(CartesianState.valueDomain([])).toEqual({ lo: 0, hi: 1 });
   });
   test('a stacked scale reaches the tallest pile', () => {
-    expect(barChartProps({ ...base, variant: 'stacked' }, false).hi).toBe(600);
+    expect(CartesianState.barChartProps({ ...base, variant: 'stacked' }, false).hi).toBe(600);
   });
 });
 
@@ -101,7 +88,7 @@ describe('bars', () => {
   test('the draw-in grows bars from zero unless motion is reduced', () => {
     const start = { ...model, elapsed: 0 };
     expect(scene({}, start).bars[0]?.height).toBe(0);
-    const still = barScene(barChartProps(base, true), start);
+    const still = CartesianScene.barScene(CartesianState.barChartProps(base, true), start);
     expect(still.bars[0]?.height).toBeGreaterThan(0);
   });
 });
@@ -125,16 +112,16 @@ describe('text and gaps', () => {
       { month: 'Feb' },
       { month: 'Mar', desktop: 'n/a' },
     ];
-    const props = barChartProps({ ...base, data, series: [desktopSeries] }, false);
+    const props = CartesianState.barChartProps({ ...base, data, series: [desktopSeries] }, false);
     expect(props.rows.map((r) => r.values[0])).toEqual([186, null, null]);
-    expect(barScene(props, model).bars).toHaveLength(1);
+    expect(CartesianScene.barScene(props, model).bars).toHaveLength(1);
   });
   test('a long category name is cut to its gutter, which stays under 40% of the width', () => {
     const data = [{ month: 'A very long category name for a phone', desktop: 4 }];
     const s = scene({ data, orientation: 'horizontal', series: [desktopSeries] });
     expect(s.box.left).toBeLessThanOrEqual(model.width * 0.4 + 12);
     expect(s.texts[0]?.text.endsWith('…')).toBe(true);
-    expect(fitText('Short', 100, measure)).toBe('Short');
+    expect(CartesianScene.fitText('Short', 100, measure)).toBe('Short');
   });
   test('a value label past the right gutter is cut to fit', () => {
     const data = [{ month: 'Jan', desktop: 186 }];
@@ -172,7 +159,7 @@ describe('text and gaps', () => {
     );
   });
   test('ticks past either edge or over the one before are dropped', () => {
-    const kept = spacedTicks(
+    const kept = CartesianScene.spacedTicks(
       [tick(5, 'Left'), tick(50, 'Mid'), tick(60, 'Near'), tick(98, 'Edge')],
       measure,
       100,
@@ -180,28 +167,32 @@ describe('text and gaps', () => {
     expect(kept.map((t) => t.text)).toEqual(['Mid']);
   });
   test('the summary reads one category in the singular and no series without "of"', () => {
-    const one = barChartProps({ ...base, data: [months[0] ?? {}] }, false);
-    expect(chartSummary(one, 'Bar chart')).toBe('Bar chart of Desktop, Mobile: 1 category, Jan.');
-    expect(chartSummary({ ...one, series: [] }, 'Bar chart')).toBe('Bar chart: 1 category, Jan.');
+    const one = CartesianState.barChartProps({ ...base, data: [months[0] ?? {}] }, false);
+    expect(CartesianState.chartSummary(one, 'Bar chart')).toBe(
+      'Bar chart of Desktop, Mobile: 1 category, Jan.',
+    );
+    expect(CartesianState.chartSummary({ ...one, series: [] }, 'Bar chart')).toBe(
+      'Bar chart: 1 category, Jan.',
+    );
   });
 });
 
 describe('hover', () => {
   test('a point finds its category and the plot edge finds none', () => {
-    const props = barChartProps(base, false);
-    expect(locateBar(props, model, 4 + 250, 100)).toBe(1);
-    expect(locateBar(props, model, 1, 100)).toBe(-1);
+    const props = CartesianState.barChartProps(base, false);
+    expect(CartesianScene.locateBar(props, model, 4 + 250, 100)).toBe(1);
+    expect(CartesianScene.locateBar(props, model, 1, 100)).toBe(-1);
   });
   test('the keys step through the categories and stop at the ends', () => {
     const s = scene({});
-    expect(stepBar(s, 3, 1).index).toBe(0);
-    expect(stepBar({ ...s, hover: 2 }, 3, 1).index).toBe(2);
+    expect(CartesianScene.stepBar(s, 3, 1).index).toBe(0);
+    expect(CartesianScene.stepBar({ ...s, hover: 2 }, 3, 1).index).toBe(2);
   });
   test('the caller controls the hovered category', () => {
     const s = scene({ hoveredIndex: 2 });
     expect(s.focus?.heading).toBe('Mar');
     expect(s.cursor?.x).toBe(s.box.left + 2 * s.band);
-    expect(barTooltip(s, { width: 140, height: 80 })?.right).toBe(true);
+    expect(CartesianScene.barTooltip(s, { width: 140, height: 80 })?.right).toBe(true);
     expect(scene({ hoveredIndex: null }).focus).toBeUndefined();
   });
 });
@@ -209,30 +200,33 @@ describe('the tooltip', () => {
   test('sits 10px past the hovered band centre and flips at the plot edges', () => {
     const at = { width: 140, height: 80 };
     const first = scene({ hoveredIndex: 0 });
-    expect(barTooltip(first, at)).toMatchObject({
+    expect(CartesianScene.barTooltip(first, at)).toMatchObject({
       x: first.box.left + first.band / 2,
       right: false,
     });
     const last = scene({ hoveredIndex: 2 });
-    expect(barTooltip(last, at)?.right).toBe(true);
+    expect(CartesianScene.barTooltip(last, at)?.right).toBe(true);
     // Once drawn, the measured box decides the flip, not the estimate.
-    const measured = barScene(barChartProps({ ...base, hoveredIndex: 1 }, false), {
-      ...model,
-      y: 280,
-      tip: { width: 10, height: 10 },
-    });
-    expect(barTooltip(measured, at)).toMatchObject({ right: false, bottom: false });
-    expect(barTooltip(scene({}), at)).toBeUndefined();
+    const measured = CartesianScene.barScene(
+      CartesianState.barChartProps({ ...base, hoveredIndex: 1 }, false),
+      {
+        ...model,
+        y: 280,
+        tip: { width: 10, height: 10 },
+      },
+    );
+    expect(CartesianScene.barTooltip(measured, at)).toMatchObject({ right: false, bottom: false });
+    expect(CartesianScene.barTooltip(scene({}), at)).toBeUndefined();
   });
   test('a horizontal chart follows the pointer along the bars', () => {
-    const s = barScene(
-      barChartProps({ ...base, orientation: 'horizontal', hoveredIndex: 1 }, false),
+    const s = CartesianScene.barScene(
+      CartesianState.barChartProps({ ...base, orientation: 'horizontal', hoveredIndex: 1 }, false),
       {
         ...model,
         x: 200,
       },
     );
-    expect(barTooltip(s, { width: 140, height: 80 })).toMatchObject({
+    expect(CartesianScene.barTooltip(s, { width: 140, height: 80 })).toMatchObject({
       x: 200,
       y: s.box.top + 1.5 * s.band,
     });

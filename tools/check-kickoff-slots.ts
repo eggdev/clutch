@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { blankFences, listDocs, maskInlineCode, readDoc } from '@tools/docs-files';
+import * as DocsFiles from '@tools/docs-files';
 import { Option } from 'effect';
 import { parse } from 'yaml';
 
@@ -26,8 +26,8 @@ export type Slot = { file: string; line: number; text: string };
 
 export function findSlots(file: string, content: string): Slot[] {
   const slots: Slot[] = [];
-  for (const [index, line] of blankFences(content).split('\n').entries()) {
-    const match = slot.exec(maskInlineCode(line));
+  for (const [index, line] of DocsFiles.blankFences(content).split('\n').entries()) {
+    const match = slot.exec(DocsFiles.maskInlineCode(line));
     if (match) {
       slots.push({
         file,
@@ -48,8 +48,8 @@ export async function checkKickoffSlots(
   root: string,
 ): Promise<{ pending: boolean; slots: Slot[] }> {
   const slots: Slot[] = [];
-  for (const file of await listDocs(root)) {
-    slots.push(...findSlots(file, await readDoc(root, file)));
+  for (const file of await DocsFiles.listDocs(root)) {
+    slots.push(...findSlots(file, await DocsFiles.readDoc(root, file)));
   }
   return { pending: existsSync(path.join(root, 'KICKOFF.md')), slots };
 }
@@ -101,7 +101,7 @@ export async function deferSlots(root: string, id: string, files: string[] = [])
     (s) => !deferredTo(s.text) && (files.length === 0 || files.includes(s.file)),
   );
   for (const file of new Set(open.map((s) => s.file))) {
-    const content = await readDoc(root, file);
+    const content = await DocsFiles.readDoc(root, file);
     const lines = content.split('\n');
     for (const s of open.filter((item) => item.file === file)) {
       lines[s.line - 1] = (lines[s.line - 1] ?? '').replace(

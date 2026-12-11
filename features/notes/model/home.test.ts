@@ -1,29 +1,24 @@
 import { expect, test } from 'bun:test';
 
-import { OpenNotes } from '@features/notes/gate';
-import {
-  HomeMessage,
-  notesHomeDefinition,
-  notesHomeLogic,
-  notesSpaceId,
-} from '@features/notes/model/home';
-import { generalSpaceId } from '@repo/access/contract/access';
+import * as Gate from '@features/notes/gate';
+import * as ModelHome from '@features/notes/model/home';
+import * as Access from '@repo/access/contract/access';
 import { AppRoute } from '@repo/application/ui/routes';
-import { createPool } from '@repo/sync/runtime/pool';
-import { ClientSync } from '@repo/sync/ui/client';
+import * as Pool from '@repo/sync/runtime/pool';
+import * as Client from '@repo/sync/ui/client';
 import { Deferred, Effect, Layer } from 'effect';
 import { Component, Router } from 'effect/ui';
 import { TestHost } from 'effect/ui/testing';
 
-const Home = Component.define(notesHomeDefinition)
+const Home = Component.define(ModelHome.notesHomeDefinition)
   .make({
-    ...notesHomeLogic,
+    ...ModelHome.notesHomeLogic,
     view: (h) => h.el('span').children('Home'),
   })
-  .pipe(Component.provide(OpenNotes.layer));
+  .pipe(Component.provide(Gate.OpenNotes.layer));
 
 test('the shared Home opens General through the loading gate before navigating', async () => {
-  const pool = createPool([], { records: [], commands: [] });
+  const pool = Pool.createPool([], { records: [], commands: [] });
   await Effect.runPromise(
     Effect.scoped(
       Effect.gen(function* () {
@@ -34,21 +29,21 @@ test('the shared Home opens General through the loading gate before navigating',
         yield* Effect.addFinalizer(() => Effect.sync(detach));
         const router = yield* Router.Router;
         const home = yield* TestHost.mount(Home, {});
-        home.send(HomeMessage.ClickedOpenNotes());
+        home.send(ModelHome.HomeMessage.ClickedOpenNotes());
         yield* TestHost.settle;
-        expect(yield* Deferred.await(requested)).toBe(`space:${generalSpaceId}`);
+        expect(yield* Deferred.await(requested)).toBe(`space:${Access.generalSpaceId}`);
         expect(router.location().route).toEqual(AppRoute.Home());
-        pool.applyGroups([`space:${generalSpaceId}`], []);
+        pool.applyGroups([`space:${Access.generalSpaceId}`], []);
         yield* TestHost.settle;
         expect(router.location().route).toEqual(
-          AppRoute.Notes({ search: { space: generalSpaceId } }),
+          AppRoute.Notes({ search: { space: Access.generalSpaceId } }),
         );
       }),
     ).pipe(
       Effect.provide(
         Layer.mergeAll(
           TestHost.layer(),
-          ClientSync.layer(pool),
+          Client.ClientSync.layer(pool),
           Router.memory({ routes: AppRoute, url: '/' }),
         ),
       ),
@@ -57,7 +52,7 @@ test('the shared Home opens General through the loading gate before navigating',
 });
 
 test('route space resolution preserves explicit spaces and defaults missing or empty ones', () => {
-  expect(notesSpaceId()).toBe(generalSpaceId);
-  expect(notesSpaceId('')).toBe(generalSpaceId);
-  expect(notesSpaceId('design & planning/?')).toBe('design & planning/?');
+  expect(ModelHome.notesSpaceId()).toBe(Access.generalSpaceId);
+  expect(ModelHome.notesSpaceId('')).toBe(Access.generalSpaceId);
+  expect(ModelHome.notesSpaceId('design & planning/?')).toBe('design & planning/?');
 });

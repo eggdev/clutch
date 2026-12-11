@@ -1,9 +1,9 @@
 import type { Contract } from '@repo/sync/contract/define';
-import { manifestOf } from '@repo/sync/contract/manifest';
-import { claimJobs, failJob, finishJob, insertJob } from '@repo/sync/repo/jobs';
+import * as Manifest from '@repo/sync/contract/manifest';
+import * as Jobs from '@repo/sync/repo/jobs';
 import type { JobRow } from '@repo/sync/repo/schema';
 import { Database } from '@repo/sync/service/database';
-import { EventLog } from '@repo/sync/service/event-log';
+import * as ServiceEventLog from '@repo/sync/service/event-log';
 import type { JobContext, JobSchedule, RunnableJob } from '@repo/sync/service/jobs';
 import { Cause, Clock, Duration, Effect, Layer } from 'effect';
 
@@ -19,7 +19,7 @@ export function retryWait(attempts: number) {
   return Math.min(1000 * 2 ** attempts, Duration.toMillis(longestWait));
 }
 
-function contextOf(job: JobRow, log: EventLog['Service']): JobContext {
+function contextOf(job: JobRow, log: ServiceEventLog.EventLog['Service']): JobContext {
   return {
     jobId: job.id,
     organizationId: job.organizationId,
@@ -40,9 +40,9 @@ export function runDueJobs<R>(jobs: ReadonlyArray<RunnableJob<R>>, limit = 20) {
   const byName = new Map(jobs.map((job) => [job.name, job]));
   return Effect.gen(function* () {
     const db = yield* Database;
-    const log = yield* EventLog;
+    const log = yield* ServiceEventLog.EventLog;
     const now = yield* Clock.currentTimeMillis;
-    const claimed = yield* claimJobs(
+    const claimed = yield* Jobs.claimJobs(
       db,
       new Date(now),
       new Date(now + Duration.toMillis(lockFor)),
@@ -55,13 +55,13 @@ export function runDueJobs<R>(jobs: ReadonlyArray<RunnableJob<R>>, limit = 20) {
         : undefined;
       const at = yield* Clock.currentTimeMillis;
       if (outcome?._tag === 'Success') {
-        yield* finishJob(db, row.id, new Date(at));
+        yield* Jobs.finishJob(db, row.id, new Date(at));
       } else {
         const error = outcome
           ? Cause.pretty(outcome.cause)
           : `This server has no job named ${row.name}.`;
         const last = row.attempts + 1 >= maxAttempts;
-        yield* failJob(
+        yield* Jobs.failJob(
           db,
           row,
           error,
@@ -81,7 +81,7 @@ export function askForScheduledJobs<R>(schedules: ReadonlyArray<JobSchedule<R>>)
     const now = yield* Clock.currentTimeMillis;
     for (const schedule of schedules) {
       const slot = Math.floor(now / Duration.toMillis(schedule.every));
-      yield* insertJob(
+      yield* Jobs.insertJob(
         db,
         {
           id: `schedule:${schedule.name}:${slot}`,
@@ -111,7 +111,9 @@ export function JobRunner<R>(
 ) {
   const all = [...jobs, ...schedules.map((schedule) => schedule.job)];
   const runnable = new Set(all.map((job) => job.name));
-  const unrun = manifestOf(contracts).jobs.filter((declared) => !runnable.has(declared.name));
+  const unrun = Manifest.manifestOf(contracts).jobs.filter(
+    (declared) => !runnable.has(declared.name),
+  );
   const running = askForScheduledJobs(schedules).pipe(
     Effect.andThen(runDueJobs(all)),
     Effect.catchCause((cause) => Effect.logError('A job runner tick failed', cause)),

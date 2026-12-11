@@ -1,4 +1,4 @@
-import { PanelMessage as Message } from '@repo/design-system/ui/block-ai-side-panel-state';
+import * as BlockAiSidePanelState from '@repo/design-system/ui/block-ai-side-panel-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
 
@@ -7,7 +7,7 @@ export const selectionWatcher = Mount.makeStream(
   'BlockAiSidePanelSelection',
   { args: {} },
   (node: unknown, _first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) =>
+    Stream.callback<typeof BlockAiSidePanelState.PanelMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -22,10 +22,12 @@ export const selectionWatcher = Mount.makeStream(
           if (!sel.isCollapsed && inside && node.contains(sel.focusNode)) {
             Queue.offerUnsafe(
               queue,
-              Message.Selected({ text: sel.toString().replaceAll(/\s+/gu, ' ').trim() }),
+              BlockAiSidePanelState.PanelMessage.Selected({
+                text: sel.toString().replaceAll(/\s+/gu, ' ').trim(),
+              }),
             );
           } else if (sel.isCollapsed && inside) {
-            Queue.offerUnsafe(queue, Message.Selected({ text: '' }));
+            Queue.offerUnsafe(queue, BlockAiSidePanelState.PanelMessage.Selected({ text: '' }));
           }
         };
         document.addEventListener('selectionchange', onChange, { signal: abort.signal });

@@ -1,21 +1,15 @@
-import { notesHref, OpenNotes } from '@features/notes/gate';
-import {
-  HomeMessage,
-  notesHomeDefinition,
-  notesHomeLogic,
-  notesHomeTagline,
-  notesSpaceId,
-} from '@features/notes/model/home';
+import * as Gate from '@features/notes/gate';
+import * as ModelHome from '@features/notes/model/home';
 import { landingPage } from '@features/notes/model/landing-page';
-import { alert } from '@repo/design-system/ui/web/alert';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
 import { badge } from '@repo/design-system/ui/web/badge';
 import { button as uiButton } from '@repo/design-system/ui/web/button';
-import { card } from '@repo/design-system/ui/web/card';
+import * as WebCard from '@repo/design-system/ui/web/card';
 import { screen } from '@repo/design-system/ui/web/screen';
 import { sectionHeader } from '@repo/design-system/ui/web/section-header';
 import { separator } from '@repo/design-system/ui/web/separator';
 import { skeleton } from '@repo/design-system/ui/web/skeleton';
-import { h1, lead } from '@repo/design-system/ui/web/typography';
+import * as Typography from '@repo/design-system/ui/web/typography';
 import { AsyncResult } from 'effect/reactivity';
 import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -39,23 +33,28 @@ const foundations = [
 
 /** A plain click opens notes through the gate, which loads the space first; a modified click opens a tab. */
 const openNotesOnPlainClick = ({ button, ctrl, meta, shift, alt }: Html.PointerPayload) =>
-  button === 0 && !ctrl && !meta && !shift && !alt ? HomeMessage.ClickedOpenNotes() : undefined;
+  button === 0 && !ctrl && !meta && !shift && !alt
+    ? ModelHome.HomeMessage.ClickedOpenNotes()
+    : undefined;
 
-export const Home = Html.component(notesHomeDefinition)
+export const Home = Html.component(ModelHome.notesHomeDefinition)
   .make({
-    ...notesHomeLogic,
+    ...ModelHome.notesHomeLogic,
     view: (h) =>
       screen(h).children(
         h.section.class('flex flex-col items-start gap-5 pt-2').children(
           badge(h, { label: 'Local-first workspace', variant: 'secondary', size: 'sm', dot: true }),
           h.div
             .class('flex max-w-xl flex-col gap-2')
-            .children(h1(h).children(landing.title), lead(h).children(notesHomeTagline)),
+            .children(
+              Typography.h1(h).children(landing.title),
+              Typography.lead(h).children(ModelHome.notesHomeTagline),
+            ),
           uiButton(h, {
             label: landing.action,
             variant: 'primary',
             element: h.a
-              .attr('href', notesHref(notesSpaceId()))
+              .attr('href', Gate.notesHref(ModelHome.notesSpaceId()))
               .on('click', openNotesOnPlainClick, { preventDefault: true }),
           }),
         ),
@@ -66,7 +65,7 @@ export const Home = Html.component(notesHomeDefinition)
           .children(
             h.div.class('grid grid-cols-1 gap-4 @md:grid-cols-3').children(
               foundations.map((item) =>
-                card(h, { size: 'sm' })
+                WebCard.card(h, { size: 'sm' })
                   .key(item.title)
                   .children(
                     sectionHeader(h, { title: item.title, description: item.detail, size: 'sm' }),
@@ -76,7 +75,7 @@ export const Home = Html.component(notesHomeDefinition)
           ),
       ),
   })
-  .pipe(Component.provide(OpenNotes.layer));
+  .pipe(Component.provide(Gate.OpenNotes.layer));
 
 const NotesScreen = Component.lazy('NotesScreen', async () => {
   const feature = await import('@features/notes/web/notes-screen');
@@ -107,12 +106,12 @@ const notesLoading = <M>(h: Html.H<M>) =>
 /** The notes of a space. The screen's code loads on the first visit. */
 export const notesPage = <M>(h: Html.H<M>, space: string | undefined) =>
   NotesScreen(h, {
-    key: notesSpaceId(space),
-    props: { spaceId: notesSpaceId(space) },
+    key: ModelHome.notesSpaceId(space),
+    props: { spaceId: ModelHome.notesSpaceId(space) },
     fallback: (result) =>
       AsyncResult.isFailure(result)
         ? screen(h).children(
-            alert(h, {
+            WebAlert.alert(h, {
               variant: 'destructive',
               title: 'Could not load notes',
               description: 'Reload the app to try again.',

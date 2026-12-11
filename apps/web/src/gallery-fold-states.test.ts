@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { dialogSampleCopy as copy } from '@repo/application/ui/gallery-dialog';
+import * as GalleryDialog from '@repo/application/ui/gallery-dialog';
 import { button as uiButton } from '@repo/design-system/ui/web/button';
 import { Effect, Schema } from 'effect';
 import type { Scope } from 'effect';
@@ -43,21 +43,43 @@ test('a whole dialog of size sm focuses Cancel first and confirms with a destruc
         page('DialogStatesTest', (h) => galleryOverlays(h).dialog()),
         {},
       );
-      yield* play.click(button(copy.deleteTrigger));
-      const dialog = play.root.get(HtmlLocator.role('dialog', { name: copy.deleteTitle }));
-      expect(Locator.textOf(dialog)).toContain(copy.deleteText);
-      const cancel = Locator.get(dialog, HtmlLocator.role('button', { name: copy.cancel }));
+      yield* play.click(button(GalleryDialog.dialogSampleCopy.deleteTrigger));
+      const dialog = play.root.get(
+        HtmlLocator.role('dialog', { name: GalleryDialog.dialogSampleCopy.deleteTitle }),
+      );
+      expect(Locator.textOf(dialog)).toContain(GalleryDialog.dialogSampleCopy.deleteText);
+      const cancel = Locator.get(
+        dialog,
+        HtmlLocator.role('button', { name: GalleryDialog.dialogSampleCopy.cancel }),
+      );
       expect(cancel.attrs?.['autofocus']).toBeDefined();
-      yield* play.click(Locator.inside(HtmlLocator.role('dialog'), button(copy.deleteTrigger)));
+      yield* play.click(
+        Locator.inside(
+          HtmlLocator.role('dialog'),
+          button(GalleryDialog.dialogSampleCopy.deleteTrigger),
+        ),
+      );
       // The delete is pending: the confirm is busy, and nothing closes the dialog until the answer.
-      const pending = play.root.get(HtmlLocator.role('dialog', { name: copy.deleteTitle }));
-      expect(Locator.get(pending, button(copy.cancel)).attrs?.['disabled']).toBeDefined();
-      expect(Locator.get(pending, button(copy.deleteTrigger)).attrs?.['aria-busy']).toBe('true');
+      const pending = play.root.get(
+        HtmlLocator.role('dialog', { name: GalleryDialog.dialogSampleCopy.deleteTitle }),
+      );
+      expect(
+        Locator.get(pending, button(GalleryDialog.dialogSampleCopy.cancel)).attrs?.['disabled'],
+      ).toBeDefined();
+      expect(
+        Locator.get(pending, button(GalleryDialog.dialogSampleCopy.deleteTrigger)).attrs?.[
+          'aria-busy'
+        ],
+      ).toBe('true');
       yield* play.click(Locator.attr('data-dialog-backdrop'));
-      yield* play.expect(HtmlLocator.role('dialog', { name: copy.deleteTitle })).toExist();
-      yield* play.click(button(copy.answer));
-      yield* play.expect(HtmlLocator.role('dialog', { name: copy.deleteTitle })).toBeAbsent();
-      expect(play.root.text()).toContain(copy.deleted);
+      yield* play
+        .expect(HtmlLocator.role('dialog', { name: GalleryDialog.dialogSampleCopy.deleteTitle }))
+        .toExist();
+      yield* play.click(button(GalleryDialog.dialogSampleCopy.answer));
+      yield* play
+        .expect(HtmlLocator.role('dialog', { name: GalleryDialog.dialogSampleCopy.deleteTitle }))
+        .toBeAbsent();
+      expect(play.root.text()).toContain(GalleryDialog.dialogSampleCopy.deleted);
     }),
   ));
 
@@ -68,13 +90,17 @@ test('a dialog that is not dismissible ignores the backdrop and closes from its 
         page('DialogFooterTest', (h) => galleryOverlays(h).dialog()),
         {},
       );
-      yield* play.click(button(copy.renameTrigger));
+      yield* play.click(button(GalleryDialog.dialogSampleCopy.renameTrigger));
       yield* play.click(Locator.attr('data-dialog-backdrop'));
-      yield* play.expect(HtmlLocator.role('dialog', { name: copy.renameTitle })).toExist();
+      yield* play
+        .expect(HtmlLocator.role('dialog', { name: GalleryDialog.dialogSampleCopy.renameTitle }))
+        .toExist();
       yield* play.expect(button('Close')).toBeAbsent();
-      yield* play.click(button(copy.save));
-      yield* play.expect(HtmlLocator.role('dialog', { name: copy.renameTitle })).toBeAbsent();
-      expect(play.root.text()).toContain(copy.saved);
+      yield* play.click(button(GalleryDialog.dialogSampleCopy.save));
+      yield* play
+        .expect(HtmlLocator.role('dialog', { name: GalleryDialog.dialogSampleCopy.renameTitle }))
+        .toBeAbsent();
+      expect(play.root.text()).toContain(GalleryDialog.dialogSampleCopy.saved);
     }),
   ));
 

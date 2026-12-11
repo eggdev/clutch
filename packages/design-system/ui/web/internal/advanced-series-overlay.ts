@@ -1,11 +1,11 @@
-import { advancedSeriesMargin } from '@repo/design-system/ui/advanced-cartesian/scene';
+import * as Scene from '@repo/design-system/ui/advanced-cartesian/scene';
 import type {
   AdvancedSeriesHover,
   AdvancedSeriesScene,
 } from '@repo/design-system/ui/advanced-cartesian/scene';
 import type { AdvancedSeriesMessage } from '@repo/design-system/ui/advanced-series-state';
 import { advancedSeries as styles } from '@repo/design-system/ui/styles/advanced-series';
-import { measureSeriesBox } from '@repo/design-system/ui/web/internal/advanced-series-mount';
+import * as AdvancedSeriesMount from '@repo/design-system/ui/web/internal/advanced-series-mount';
 import { seriesMotion } from '@repo/design-system/ui/web/internal/advanced-series.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -13,7 +13,7 @@ import type { Html } from 'effect/ui/html';
 type H = Html.H<typeof AdvancedSeriesMessage.Type>;
 type Segments = AdvancedSeriesScene['months'];
 
-const margin = advancedSeriesMargin;
+const margin = Scene.advancedSeriesMargin;
 /** The y labels' clip reaches 12px past the plot, so the top and bottom labels are not cut. */
 const labelBleed = 12;
 /** The date pill's rows are 24px tall. */
@@ -137,7 +137,7 @@ function box(h: H, hover: AdvancedSeriesHover) {
     .key(flipped ? 'box-left' : 'box-right')
     .class(stylex.props(styles.box, seriesMotion.boxFollow).className)
     .style({ top: `${hover.box.top}px`, ...side })
-    .onMount(measureSeriesBox({ flipped }))
+    .onMount(AdvancedSeriesMount.measureSeriesBox({ flipped }))
     .children(
       h.div
         .class(

@@ -1,12 +1,6 @@
 import { defaultApprovalQuestions } from '@repo/design-system/ui/approval-card-options';
 import type { ApprovalCardOptions } from '@repo/design-system/ui/approval-card-options';
-import {
-  ApprovalMessage,
-  approvalCardSpec,
-  approvalCardState,
-  hasAnswer,
-  toNumberedAnswers,
-} from '@repo/design-system/ui/approval-card-state';
+import * as ApprovalCardState from '@repo/design-system/ui/approval-card-state';
 import { approvalCard as approvalCardStyles } from '@repo/design-system/ui/styles/approval-card';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -14,15 +8,15 @@ import { Html } from 'effect/ui/html';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className ?? '';
 
-const Control = Html.component(approvalCardSpec).make({
-  ...approvalCardState,
+const Control = Html.component(ApprovalCardState.approvalCardSpec).make({
+  ...ApprovalCardState.approvalCardState,
   view: (h, model) => {
     const { questions, className } = h.props;
     const { qi, answers, custom, sent } = model;
     const question = questions[qi];
     const last = qi === questions.length - 1;
     const selected = answers[String(qi)] ?? [];
-    const answered = hasAnswer(model, qi);
+    const answered = ApprovalCardState.hasAnswer(model, qi);
     const s = approvalCardStyles;
     const body =
       question === undefined
@@ -45,7 +39,7 @@ const Control = Html.component(approvalCardSpec).make({
                       .attr('role', question.type === 'radio' ? 'radio' : 'checkbox')
                       .attr('aria-checked', on ? 'true' : 'false')
                       .class(css(s.option))
-                      .on('click', ApprovalMessage.Picked({ index: i }))
+                      .on('click', ApprovalCardState.ApprovalMessage.Picked({ index: i }))
                       .children(
                         h.span
                           .attr('aria-hidden', 'true')
@@ -73,7 +67,9 @@ const Control = Html.component(approvalCardSpec).make({
                         .attr('placeholder', 'Type something')
                         .attr('aria-label', 'Custom answer')
                         .class(css(s.customInput))
-                        .on('input', ({ value }) => ApprovalMessage.CustomTyped({ value })),
+                        .on('input', ({ value }) =>
+                          ApprovalCardState.ApprovalMessage.CustomTyped({ value }),
+                        ),
                     ),
                 ),
             );
@@ -87,7 +83,7 @@ const Control = Html.component(approvalCardSpec).make({
         h.button
           .attr('type', 'button')
           .class(css(s.restart))
-          .on('click', ApprovalMessage.Restarted())
+          .on('click', ApprovalCardState.ApprovalMessage.Restarted())
           .children('Start over'),
       );
     return h.div.class(css(s.root), className).children(
@@ -99,7 +95,7 @@ const Control = Html.component(approvalCardSpec).make({
             .attr('aria-label', 'Previous')
             .disabled(qi === 0 || sent)
             .class(css(s.step, (qi === 0 || sent) && s.disabled))
-            .on('click', ApprovalMessage.Stepped({ delta: -1 }))
+            .on('click', ApprovalCardState.ApprovalMessage.Stepped({ delta: -1 }))
             .children('\u2039'),
           h.span.class(css(s.dots)).children(
             questions.map((_, i) =>
@@ -110,7 +106,7 @@ const Control = Html.component(approvalCardSpec).make({
                 .attr('aria-current', i === qi && !sent ? 'step' : undefined)
                 .disabled(sent)
                 .class(css(s.dotHit))
-                .on('click', ApprovalMessage.Went({ to: i }))
+                .on('click', ApprovalCardState.ApprovalMessage.Went({ to: i }))
                 .children(
                   h.span.class(
                     css(s.dot, (sent || i < qi) && s.dotDone, i === qi && !sent && s.dotCurrent),
@@ -123,7 +119,7 @@ const Control = Html.component(approvalCardSpec).make({
             .attr('aria-label', 'Next')
             .disabled(last || sent)
             .class(css(s.step, (last || sent) && s.disabled))
-            .on('click', ApprovalMessage.Stepped({ delta: 1 }))
+            .on('click', ApprovalCardState.ApprovalMessage.Stepped({ delta: 1 }))
             .children('\u203A'),
         ),
         !sent &&
@@ -133,7 +129,7 @@ const Control = Html.component(approvalCardSpec).make({
             .attr('aria-label', last ? 'Send answers' : 'Next question')
             .disabled(!answered)
             .class(css(s.send, !answered && s.sendOff))
-            .on('click', ApprovalMessage.SendPressed())
+            .on('click', ApprovalCardState.ApprovalMessage.SendPressed())
             .children('\u2191'),
       ),
     );
@@ -153,7 +149,7 @@ export function approvalCard<M>(h: Html.H<M>, options: ApprovalCardOptions<M> = 
       ...(options.className === undefined ? {} : { className: options.className }),
     },
     onEmit: {
-      Submitted: ({ answers }) => options.onSubmit?.(toNumberedAnswers(answers)),
+      Submitted: ({ answers }) => options.onSubmit?.(ApprovalCardState.toNumberedAnswers(answers)),
     },
   });
 }

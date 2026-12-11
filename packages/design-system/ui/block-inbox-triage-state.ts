@@ -1,10 +1,5 @@
-import { hues } from '@repo/design-system/ui/block-colors';
-import {
-  INBOX_EMPTY,
-  INBOX_FOLDERS,
-  INBOX_THREADS,
-  visibleThreads,
-} from '@repo/design-system/ui/block-inbox-triage-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockInboxTriageData from '@repo/design-system/ui/block-inbox-triage-data';
 import type { InboxFolder, InboxThread } from '@repo/design-system/ui/block-inbox-triage-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
@@ -12,7 +7,7 @@ import { Component, UiSchema } from 'effect/ui';
 export const ThreadSchema = Schema.Struct({
   id: Schema.String,
   who: Schema.String,
-  hue: Schema.Literals(hues),
+  hue: Schema.Literals(BlockColors.hues),
   subject: Schema.String,
   body: Schema.String,
   day: Schema.Number,
@@ -70,7 +65,12 @@ function moveThread(
   id: string,
   to: InboxFolder,
 ): BlockInboxTriageModel {
-  const list = visibleThreads(model.threads, model.folder, model.unreadOnly, model.open);
+  const list = BlockInboxTriageData.visibleThreads(
+    model.threads,
+    model.folder,
+    model.unreadOnly,
+    model.open,
+  );
   const target = id === '' ? (list.find((t) => t.id === model.selected) ?? list[0])?.id : id;
   const thread = model.threads.find((t) => t.id === target);
   if (thread === undefined || thread.folder === to) {
@@ -96,7 +96,7 @@ function moveThread(
 
 const state = {
   init: definition.init(() => ({
-    threads: [...INBOX_THREADS],
+    threads: [...BlockInboxTriageData.INBOX_THREADS],
     folder: 'inbox',
     unreadOnly: false,
     selected: 'm1',
@@ -113,7 +113,7 @@ const state = {
     Selected: ($, { id }) => $.evolve({ selected: id }),
     Moved: ($, { delta, edge }) => {
       const m = $.model;
-      const list = visibleThreads(m.threads, m.folder, m.unreadOnly, m.open);
+      const list = BlockInboxTriageData.visibleThreads(m.threads, m.folder, m.unreadOnly, m.open);
       if (list.length === 0) {
         return $.model;
       }
@@ -174,13 +174,16 @@ const state = {
     },
     Folder: ($, { id, delta }) => {
       const m = $.model;
-      const at = INBOX_FOLDERS.findIndex((f) => f.id === m.folder);
-      const nextFolder = INBOX_FOLDERS[Math.min(INBOX_FOLDERS.length - 1, Math.max(0, at + delta))];
+      const at = BlockInboxTriageData.INBOX_FOLDERS.findIndex((f) => f.id === m.folder);
+      const nextFolder =
+        BlockInboxTriageData.INBOX_FOLDERS[
+          Math.min(BlockInboxTriageData.INBOX_FOLDERS.length - 1, Math.max(0, at + delta))
+        ];
       const next = id === '' ? (nextFolder?.id ?? 'inbox') : id;
       if (next === m.folder) {
         return $.model;
       }
-      const first = visibleThreads(m.threads, next, m.unreadOnly, '')[0];
+      const first = BlockInboxTriageData.visibleThreads(m.threads, next, m.unreadOnly, '')[0];
       return $.evolve({
         folder: next,
         open: '',
@@ -207,7 +210,7 @@ const blockInboxTriageStateRaw = {
 };
 
 export function blockInboxTriageView(model: BlockInboxTriageModel) {
-  const list: ReadonlyArray<InboxThread> = visibleThreads(
+  const list: ReadonlyArray<InboxThread> = BlockInboxTriageData.visibleThreads(
     model.threads,
     model.folder,
     model.unreadOnly,
@@ -222,7 +225,7 @@ export function blockInboxTriageView(model: BlockInboxTriageModel) {
   const [emptyTitle, emptyText] =
     model.unreadOnly && model.folder === 'inbox' && model.threads.some((t) => t.folder === 'inbox')
       ? (['No unread messages', 'Turn off Unread only to see the rest.'] as const)
-      : INBOX_EMPTY[folderKey];
+      : BlockInboxTriageData.INBOX_EMPTY[folderKey];
 
   return { list, active, unread, count, emptyTitle, emptyText };
 }

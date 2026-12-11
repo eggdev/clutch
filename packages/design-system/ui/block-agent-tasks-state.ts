@@ -1,15 +1,5 @@
-import { beatSubscription } from '@repo/design-system/ui/agent-kit';
-import {
-  BRANCHES,
-  INITIAL,
-  MODELS,
-  OP_BEATS,
-  READY_AT,
-  REPOS,
-  capitalised,
-  isBusy,
-  makeTask,
-} from '@repo/design-system/ui/block-agent-tasks-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAgentTasksData from '@repo/design-system/ui/block-agent-tasks-data';
 import type { Task } from '@repo/design-system/ui/block-agent-tasks-data';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -87,16 +77,18 @@ const tick = (t: Task): Task => {
   if (t.state !== 'running') {
     return t;
   }
-  return t.age + 1 >= READY_AT ? { ...t, age: READY_AT, state: 'ready' } : { ...t, age: t.age + 1 };
+  return t.age + 1 >= BlockAgentTasksData.READY_AT
+    ? { ...t, age: BlockAgentTasksData.READY_AT, state: 'ready' }
+    : { ...t, age: t.age + 1 };
 };
 
 export const tasksState = {
   init: (): TasksModel => ({
-    tasks: INITIAL,
+    tasks: BlockAgentTasksData.INITIAL,
     draft: '',
-    repo: REPOS[0],
-    branch: BRANCHES[0],
-    model: MODELS[0],
+    repo: BlockAgentTasksData.REPOS[0],
+    branch: BlockAgentTasksData.BRANCHES[0],
+    model: BlockAgentTasksData.MODELS[0],
     filter: 'all',
     open: [],
     nextId: 4,
@@ -115,9 +107,9 @@ export const tasksState = {
         if (title === '') {
           return model;
         }
-        const created = makeTask(
+        const created = BlockAgentTasksData.makeTask(
           model.nextId,
-          capitalised(title),
+          BlockAgentTasksData.capitalised(title),
           model.repo,
           model.branch,
           model.model,
@@ -151,7 +143,7 @@ export const tasksState = {
         $.evolve({
           tasks: change(model, id, (t): Task =>
             t.state === 'ready' && t.op === ''
-              ? { ...t, op: 'opening', left: OP_BEATS, pr: model.nextPr }
+              ? { ...t, op: 'opening', left: BlockAgentTasksData.OP_BEATS, pr: model.nextPr }
               : t,
           ),
           nextPr: model.nextPr + 1,
@@ -160,7 +152,9 @@ export const tasksState = {
       Merge: ({ id }) =>
         $.evolve({
           tasks: change(model, id, (t): Task =>
-            t.state === 'pr' && t.op === '' ? { ...t, op: 'merging', left: OP_BEATS } : t,
+            t.state === 'pr' && t.op === ''
+              ? { ...t, op: 'merging', left: BlockAgentTasksData.OP_BEATS }
+              : t,
           ),
           run: model.run + 1,
         }),
@@ -174,9 +168,9 @@ export const tasksState = {
     readonly model: TasksModel;
     readonly props: { readonly beatMs: number };
   }) => [
-    beatSubscription(
+    AgentKit.beatSubscription(
       'agent-tasks-beat',
-      isBusy(model.tasks),
+      BlockAgentTasksData.isBusy(model.tasks),
       [model.run, model.beat],
       props.beatMs,
       TasksMessage.Beat(),

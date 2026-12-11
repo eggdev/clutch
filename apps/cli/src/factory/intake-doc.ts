@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { intakeOf } from '@/clutch-config/intake';
+import * as ClutchConfigIntake from '@/clutch-config/intake';
 import type { Intake } from '@/clutch-config/intake';
 import type { ClutchConfig } from '@/clutch-config/schema';
 import type { Problem } from '@/factory/tree';
@@ -89,7 +89,7 @@ export async function checkIntakeDoc(project: string, config: ClutchConfig | und
     }
     return problems;
   }
-  const intake = intakeOf(config);
+  const intake = ClutchConfigIntake.intakeOf(config);
   for (const [key, label] of Object.entries(lines) as [Key, string][]) {
     const named = section[key];
     if (named === undefined) {

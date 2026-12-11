@@ -1,16 +1,16 @@
-import { megaMenuMessage } from '@repo/design-system/ui/mega-menu-state';
-import { drive, rest } from '@repo/design-system/ui/web/internal/mega-menu-driver';
-import { springSpec } from '@repo/design-system/ui/web/internal/mega-menu-spring';
+import * as MegaMenuState from '@repo/design-system/ui/mega-menu-state';
+import * as MegaMenuDriver from '@repo/design-system/ui/web/internal/mega-menu-driver';
+import * as MegaMenuSpring from '@repo/design-system/ui/web/internal/mega-menu-spring';
 import { behaviorOf } from '@repo/design-system/ui/web/internal/navigation-behavior';
 import { Schema } from 'effect';
 
-const mega = behaviorOf<typeof megaMenuMessage.Type>();
+const mega = behaviorOf<typeof MegaMenuState.megaMenuMessage.Type>();
 
 /** The source's springs and offsets. */
-const panelSpring = springSpec(500, 35);
-const layerSpring = springSpec(300, 30);
-const columnSpring = springSpec(400, 30);
-const chevronSpring = springSpec(500, 30);
+const panelSpring = MegaMenuSpring.springSpec(500, 35);
+const layerSpring = MegaMenuSpring.springSpec(300, 30);
+const columnSpring = MegaMenuSpring.springSpec(400, 30);
+const chevronSpring = MegaMenuSpring.springSpec(500, 30);
 const exit = { kind: 'tween', seconds: 0.15 } as const;
 const panelOffsetY = -8;
 export const contentOffsetX = 40;
@@ -29,9 +29,9 @@ export const megaMenuPanel = mega(
   'DesignSystemMegaMenuPanel',
   { closing: Schema.Boolean },
   ({ args, node, send }) => {
-    const panel = drive(node, panelHidden);
+    const panel = MegaMenuDriver.drive(node, panelHidden);
     let { closing } = args;
-    panel.to(closing ? panelHidden : rest, closing ? exit : panelSpring);
+    panel.to(closing ? panelHidden : MegaMenuDriver.rest, closing ? exit : panelSpring);
     const cleanup = () => panel.stop();
     cleanup.update = (next: typeof args) => {
       if (next.closing === closing) {
@@ -39,9 +39,9 @@ export const megaMenuPanel = mega(
       }
       ({ closing } = next);
       if (closing) {
-        panel.to(panelHidden, exit, 0, () => send(megaMenuMessage.PanelGone()));
+        panel.to(panelHidden, exit, 0, () => send(MegaMenuState.megaMenuMessage.PanelGone()));
       } else {
-        panel.to(rest, panelSpring);
+        panel.to(MegaMenuDriver.rest, panelSpring);
       }
     };
     return cleanup;
@@ -63,19 +63,19 @@ export const megaMenuLayer = mega(
     entered: Schema.Number,
   },
   ({ args, node, send }) => {
-    const layer = drive(node, { opacity: 0, x: args.entered * contentOffsetX });
+    const layer = MegaMenuDriver.drive(node, { opacity: 0, x: args.entered * contentOffsetX });
     let { present } = args;
-    layer.to(rest, layerSpring);
+    layer.to(MegaMenuDriver.rest, layerSpring);
     const cleanup = () => layer.stop();
     cleanup.update = (next: typeof args) => {
       if (present && !next.present) {
         present = false;
         layer.to({ opacity: 0, x: -next.direction * contentOffsetX }, layerSpring, 0, () =>
-          send(megaMenuMessage.LayerExited({ id: next.id })),
+          send(MegaMenuState.megaMenuMessage.LayerExited({ id: next.id })),
         );
       } else if (!present && next.present) {
         present = true;
-        layer.to(rest, layerSpring);
+        layer.to(MegaMenuDriver.rest, layerSpring);
       }
     };
     return cleanup;
@@ -88,8 +88,8 @@ export const megaMenuColumn = mega(
   'DesignSystemMegaMenuColumn',
   { index: Schema.Number, rise: Schema.Number },
   ({ args, node }) => {
-    const column = drive(node, { opacity: 0, y: args.rise });
-    column.to(rest, columnSpring, args.index * stagger);
+    const column = MegaMenuDriver.drive(node, { opacity: 0, y: args.rise });
+    column.to(MegaMenuDriver.rest, columnSpring, args.index * stagger);
     return () => column.stop();
   },
   { restart: false },
@@ -100,7 +100,7 @@ export const megaMenuChevron = mega(
   'DesignSystemMegaMenuChevron',
   { open: Schema.Boolean },
   ({ args, node }) => {
-    const chevron = drive(node, { rotate: args.open ? flip : 0 });
+    const chevron = MegaMenuDriver.drive(node, { rotate: args.open ? flip : 0 });
     const cleanup = () => chevron.stop();
     cleanup.update = (next: typeof args) => {
       chevron.to({ rotate: next.open ? flip : 0 }, chevronSpring);
@@ -128,7 +128,7 @@ export const megaMenuIndicator = mega(
       return (trigger?.offsetLeft ?? 0) + inset;
     };
     let { active } = args;
-    const pill = drive(node, { x: place(active) });
+    const pill = MegaMenuDriver.drive(node, { x: place(active) });
     const observer = new ResizeObserver(() => pill.jump({ x: place(active) }));
     if (node.parentElement !== null) {
       observer.observe(node.parentElement);

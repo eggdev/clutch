@@ -1,28 +1,25 @@
 import { Modal, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  comboboxBindings,
-  comboboxMessage,
-  comboboxSpec,
-  comboboxState,
-  comboboxValue,
-} from '@repo/design-system/ui/combobox-state';
+import * as ComboboxState from '@repo/design-system/ui/combobox-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { combobox as command } from '@repo/design-system/ui/native/styles/combobox';
 import { field } from '@repo/design-system/ui/native/styles/field';
 import { selectInput as comboboxStyles } from '@repo/design-system/ui/native/styles/select-input';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ComboboxOptions } from '@repo/design-system/ui/select-options';
 import { CircleAlert } from 'lucide';
 
-const Control = Native.component({ ...comboboxSpec, reads: nativeThemeReads }).make({
-  ...comboboxState,
+const Control = Native.component({
+  ...ComboboxState.comboboxSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...ComboboxState.comboboxState,
   view: (h, model) => {
     const { options, placeholder, searchPlaceholder, emptyText, label, error } = h.props;
     const disabled = h.props.disabled === true;
     const f = field(h.reads.theme);
-    const current = comboboxValue(h.props, model);
+    const current = ComboboxState.comboboxValue(h.props, model);
     const s = comboboxStyles(h.reads.theme);
     const popup = command(h.reads.theme);
     const selected = options.find((o) => o.value === current)?.label;
@@ -36,7 +33,9 @@ const Control = Native.component({ ...comboboxSpec, reads: nativeThemeReads }).m
         .style({ ...f.label.text, ...(error !== undefined && f.error.text) })
         .children(label),
       Pressable(h, {
-        onPress: disabled ? undefined : comboboxMessage[model.open ? 'Close' : 'Open'](),
+        onPress: disabled
+          ? undefined
+          : ComboboxState.comboboxMessage[model.open ? 'Close' : 'Open'](),
         props: { disabled },
       })
         .prop('accessible', true)
@@ -72,7 +71,7 @@ const Control = Native.component({ ...comboboxSpec, reads: nativeThemeReads }).m
         h.view
           .forward((node) =>
             Modal(h, {
-              onRequestClose: comboboxMessage.Close(),
+              onRequestClose: ComboboxState.comboboxMessage.Close(),
               animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
               transparent: true,
             }).children(node),
@@ -80,7 +79,7 @@ const Control = Native.component({ ...comboboxSpec, reads: nativeThemeReads }).m
           .prop('accessibilityViewIsModal', true)
           .style(s.modalBackdrop.view)
           .children(
-            Pressable(h, { onPress: comboboxMessage.Close() })
+            Pressable(h, { onPress: ComboboxState.comboboxMessage.Close() })
               .prop('accessible', false)
               .style(s.backdrop.view),
             h.view.style(s.popup.view).children(
@@ -90,11 +89,15 @@ const Control = Native.component({ ...comboboxSpec, reads: nativeThemeReads }).m
                 .prop('accessibilityLabel', searchPlaceholder)
                 .style({ ...s.search.view, ...popup.search.text })
                 .value(model.query)
-                .on('input', ({ value }: { value: string }) => comboboxMessage.Query({ value })),
+                .on('input', ({ value }: { value: string }) =>
+                  ComboboxState.comboboxMessage.Query({ value }),
+                ),
               h.scroll.style(s.list.view).children(
                 filtered.length
                   ? filtered.map((o) =>
-                      Pressable(h, { onPress: comboboxMessage.Pick({ value: o.value }) })
+                      Pressable(h, {
+                        onPress: ComboboxState.comboboxMessage.Pick({ value: o.value }),
+                      })
                         .key(o.value)
                         .prop('accessible', true)
                         .prop('accessibilityRole', 'button')
@@ -109,7 +112,7 @@ const Control = Native.component({ ...comboboxSpec, reads: nativeThemeReads }).m
                     )
                   : h.text.style(s.empty.text).children(emptyText),
               ),
-              Pressable(h, { onPress: comboboxMessage.Close() })
+              Pressable(h, { onPress: ComboboxState.comboboxMessage.Close() })
                 .prop('accessibilityRole', 'button')
                 .prop('accessibilityLabel', h.props.cancelLabel)
                 .style(s.cancel.view)
@@ -120,5 +123,5 @@ const Control = Native.component({ ...comboboxSpec, reads: nativeThemeReads }).m
   },
 });
 export function combobox<M>(h: ThemedH<M>, options: ComboboxOptions<M>) {
-  return Control(h, comboboxBindings(options));
+  return Control(h, ComboboxState.comboboxBindings(options));
 }

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import { findNote, insertNote, toRecord, toRow, updateTitle } from '@repo/notes/repo/notes';
-import { NotesDatabaseTest } from '@repo/notes/testing/notes';
+import * as Notes from '@repo/notes/repo/notes';
+import * as TestingNotes from '@repo/notes/testing/notes';
 import { Database } from '@repo/sync/service/database';
 import { skipWrites } from '@repo/sync/testing/skip-writes';
 import { Effect } from 'effect';
@@ -18,11 +18,11 @@ test('a row written to Postgres reads back as the same record, only in its organ
   const [mine, theirs] = await Effect.runPromise(
     Effect.gen(function* () {
       const db = yield* Database;
-      yield* insertNote(db, toRow(note, 'org-a'));
-      return [yield* findNote(db, 'org-a', 'n1'), yield* findNote(db, 'org-b', 'n1')];
-    }).pipe(Effect.provide(NotesDatabaseTest())),
+      yield* Notes.insertNote(db, Notes.toRow(note, 'org-a'));
+      return [yield* Notes.findNote(db, 'org-a', 'n1'), yield* Notes.findNote(db, 'org-b', 'n1')];
+    }).pipe(Effect.provide(TestingNotes.NotesDatabaseTest())),
   );
-  expect(mine && toRecord(mine)).toEqual(note);
+  expect(mine && Notes.toRecord(mine)).toEqual(note);
   expect(theirs).toBeUndefined();
 });
 
@@ -31,12 +31,15 @@ test('a rename returns the row that the database holds', async () => {
   const [renamed, stored] = await Effect.runPromise(
     Effect.gen(function* () {
       const db = yield* Database;
-      const row = yield* insertNote(db, toRow(note, 'org-a'));
-      return [yield* updateTitle(db, row, 'Second', at), yield* findNote(db, 'org-a', 'n1')];
-    }).pipe(Effect.provide(NotesDatabaseTest())),
+      const row = yield* Notes.insertNote(db, Notes.toRow(note, 'org-a'));
+      return [
+        yield* Notes.updateTitle(db, row, 'Second', at),
+        yield* Notes.findNote(db, 'org-a', 'n1'),
+      ];
+    }).pipe(Effect.provide(TestingNotes.NotesDatabaseTest())),
   );
   expect(renamed).toEqual(stored);
-  expect(renamed && toRecord(renamed)).toMatchObject({
+  expect(renamed && Notes.toRecord(renamed)).toMatchObject({
     title: 'Second',
     updatedAt: at.toISOString(),
   });
@@ -46,13 +49,16 @@ test('a write that stores no note fails, and never returns its input as stored',
   const failures = await Effect.runPromise(
     Effect.gen(function* () {
       const db = yield* Database;
-      const missing = yield* updateTitle(db, toRow(note, 'org-a'), 'Second', new Date()).pipe(
-        Effect.flip,
-      );
+      const missing = yield* Notes.updateTitle(
+        db,
+        Notes.toRow(note, 'org-a'),
+        'Second',
+        new Date(),
+      ).pipe(Effect.flip);
       yield* skipWrites(db, 'notes');
-      const skipped = yield* insertNote(db, toRow(note, 'org-a')).pipe(Effect.flip);
+      const skipped = yield* Notes.insertNote(db, Notes.toRow(note, 'org-a')).pipe(Effect.flip);
       return [missing, skipped];
-    }).pipe(Effect.provide(NotesDatabaseTest())),
+    }).pipe(Effect.provide(TestingNotes.NotesDatabaseTest())),
   );
   expect(failures).toMatchObject([
     { _tag: 'RowNotStored', table: 'notes' },

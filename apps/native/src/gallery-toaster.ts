@@ -1,11 +1,11 @@
 import * as Native from '@effect/ui-native/Native';
-import { simulatedUpload, toastToneCopy } from '@repo/application/ui/gallery-toast-tones';
+import * as GalleryToastTones from '@repo/application/ui/gallery-toast-tones';
 import { button } from '@repo/design-system/ui/native/button';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { toaster } from '@repo/design-system/ui/native/toaster';
 import type { ToasterHost, ToasterParts } from '@repo/design-system/ui/native/toaster';
-import { dismissToast, toast } from '@repo/design-system/ui/toast-store';
+import * as ToastStore from '@repo/design-system/ui/toast-store';
 import { Effect, Schema } from 'effect';
 import { Command, Component, UiSchema } from 'effect/ui';
 
@@ -29,25 +29,25 @@ const LONG = 30_000;
 /** Each button raises one toast, as the original demo does. */
 const raiseByKind: globalThis.Record<Kind, () => unknown> = {
   show: () =>
-    toast({
+    ToastStore.toast({
       title: 'Scheduled: Catch up',
       description: 'Friday, February 10, 2023 at 5:57 PM',
     }),
   destructive: () =>
-    toast({
+    ToastStore.toast({
       variant: 'destructive',
       title: 'Uh oh! Something went wrong.',
       description: 'There was a problem with your request.',
     }),
   action: () =>
-    toast({
+    ToastStore.toast({
       title: 'Undo available',
       description: 'Your changes were saved.',
       action: { altText: 'Undo the change', label: 'Undo' },
     }),
-  title: () => toast({ title: 'Title only' }),
+  title: () => ToastStore.toast({ title: 'Title only' }),
   rich: () =>
-    toast<ToasterHost, ToasterParts>({
+    ToastStore.toast<ToasterHost, ToasterParts>({
       title: (h) =>
         h.text
           .style({ color: h.reads.theme.fg, fontSize: 14, fontWeight: '700' })
@@ -58,7 +58,7 @@ const raiseByKind: globalThis.Record<Kind, () => unknown> = {
           .children('Deployed v2.4.1 to production'),
     }),
   view: () =>
-    toast<ToasterHost, ToasterParts>({
+    ToastStore.toast<ToasterHost, ToasterParts>({
       title: 'File shared',
       description: 'Anyone with the link can view it.',
       action: (h, t) =>
@@ -68,21 +68,21 @@ const raiseByKind: globalThis.Record<Kind, () => unknown> = {
           .children(h.text.style({ color: h.reads.theme.onAccent, fontSize: 14 }).children('Open')),
     }),
   background: () =>
-    toast({
+    ToastStore.toast({
       title: 'Background toast',
       description: 'Announced politely.',
       type: 'background',
       duration: LONG,
     }),
-  success: () => toast.success(toastToneCopy.saved),
-  error: () => toast.error(toastToneCopy.failed),
+  success: () => ToastStore.toast.success(GalleryToastTones.toastToneCopy.saved),
+  error: () => ToastStore.toast.error(GalleryToastTones.toastToneCopy.failed),
   promise: () =>
-    toast.promise(simulatedUpload(), {
-      loading: toastToneCopy.uploading,
-      success: toastToneCopy.uploaded,
-      error: toastToneCopy.refused,
+    ToastStore.toast.promise(GalleryToastTones.simulatedUpload(), {
+      loading: GalleryToastTones.toastToneCopy.uploading,
+      success: GalleryToastTones.toastToneCopy.uploaded,
+      error: GalleryToastTones.toastToneCopy.refused,
     }),
-  dismiss: () => dismissToast(),
+  dismiss: () => ToastStore.dismissToast(),
 };
 
 const raise = (kind: Kind) => raiseByKind[kind]();
@@ -106,7 +106,7 @@ const labels: ReadonlyArray<readonly [Kind, string]> = [
 
 const Demo = Native.component({
   name: 'ToastGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Message,
 }).make({

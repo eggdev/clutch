@@ -1,15 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 
-import { radialChartNames, radialDemos } from '@repo/design-system/ui/radial-chart';
-import {
-  radialChartGeometry,
-  radialHover,
-  radialKeyStep,
-  radialSummary,
-  radialTooltip,
-  radialTooltipSpot,
-} from '@repo/design-system/ui/radial-chart-geometry';
-import { angleWithin, sectorPath } from '@repo/design-system/ui/radial-sector';
+import * as RadialChart from '@repo/design-system/ui/radial-chart';
+import * as RadialChartGeometry from '@repo/design-system/ui/radial-chart-geometry';
+import * as RadialSector from '@repo/design-system/ui/radial-sector';
 
 const numbers = (path: string | undefined) =>
   (path ?? '').match(/-?\d+(?:\.\d+)?(?:e-?\d+)?/gu)?.map(Number) ?? [];
@@ -22,8 +15,8 @@ const close = (path: string | undefined, golden: string) => {
   }
 };
 /** [inner, outer, start, end] of every bar of one series, rounded to a thousandth. */
-const bars = (name: (typeof radialChartNames)[number], item = 0) =>
-  radialChartGeometry(name).items[item]?.bars.map((bar) =>
+const bars = (name: (typeof RadialChart.radialChartNames)[number], item = 0) =>
+  RadialChartGeometry.radialChartGeometry(name).items[item]?.bars.map((bar) =>
     [bar.innerRadius, bar.outerRadius, bar.startAngle, bar.endAngle].map(
       (n) => Math.round(n * 1000) / 1000,
     ),
@@ -34,15 +27,15 @@ const at = (pageX: number, pageY: number) => [pageX - 395, pageY - 115] as const
 describe('radial chart geometry', () => {
   test('exports every radial variant through a typed demo factory', () => {
     const called: string[] = [];
-    const demos = radialDemos((name) => {
+    const demos = RadialChart.radialDemos((name) => {
       called.push(name);
       return name;
     });
-    expect(Object.keys(demos)).toEqual([...radialChartNames]);
-    for (const name of radialChartNames) {
+    expect(Object.keys(demos)).toEqual([...RadialChart.radialChartNames]);
+    for (const name of RadialChart.radialChartNames) {
       expect(demos[name]()).toBe(name);
     }
-    expect(called).toEqual([...radialChartNames]);
+    expect(called).toEqual([...RadialChart.radialChartNames]);
   });
 
   test('lays bars out as the source does: radius slots, then angles scaled to the peak', () => {
@@ -69,18 +62,18 @@ describe('radial chart geometry', () => {
   });
 
   test('draws the same shapes as the source, rounded corners included', () => {
-    const stacked = radialChartGeometry('chart-radial-stacked');
+    const stacked = RadialChartGeometry.radialChartGeometry('chart-radial-stacked');
     close(
       stacked.items[0]?.bars[0]?.path,
       'M 205.84553172563096,125 A5,5,0,0,0,210.83599664696618,119.69135802469135 A86,86,0,0,0,177.32186447218203,56.74736270183682 A5,5,0,0,0,170.1315105397572,57.92432067880502 L169.01283570257482,59.58692566911296 A5,5,0,0,0,170.1130422405697,66.34155286916834 A74,74,0,0,1,198.8516378474734,120.31645569620252 A5,5,0,0,0,203.8416133777081,125Z',
     );
     // A bar of 4px thickness rounds its corners to 2px, half of the thickness.
-    const text = radialChartGeometry('chart-radial-text');
+    const text = RadialChartGeometry.radialChartGeometry('chart-radial-text');
     close(
       text.items[0]?.bars[0]?.path,
       'M 204.97499609252884,125 A2,2,0,0,0,206.97437099484205,122.95 A82,82,0,1,0,95.03674401070145,201.32957022360185 A2,2,0,0,0,97.6469403739635,200.1519136755312 L97.6469403739635,200.1519136755312 A2,2,0,0,0,96.49836625408187,197.60617655415786 A78,78,0,1,1,202.9756211902156,123.05 A2,2,0,0,0,204.97499609252884,125Z',
     );
-    const plain = radialChartGeometry('chart-radial');
+    const plain = RadialChartGeometry.radialChartGeometry('chart-radial');
     close(
       plain.items[0]?.bars[1]?.path,
       'M 176.6,125 A 51.6,51.6,0, 1,0, 117.65655434509848,176.07478640105614 L 119.3643324043779,164.19692909848493 A 39.6,39.6,0, 1,1, 164.6,125 Z',
@@ -88,20 +81,27 @@ describe('radial chart geometry', () => {
     // The track spans the chart's angles, however short the bar is.
     expect(plain.items[0]?.bars[4]?.track).toContain('A 99.6,99.6,0,1,0');
     expect(
-      sectorPath({ cx: 0, cy: 0, innerRadius: 1, outerRadius: 2, startAngle: 5, endAngle: 5 }),
+      RadialSector.sectorPath({
+        cx: 0,
+        cy: 0,
+        innerRadius: 1,
+        outerRadius: 2,
+        startAngle: 5,
+        endAngle: 5,
+      }),
     ).toBeUndefined();
   });
 
   test('lays out the grid, the discs, the row names and the totals', () => {
-    const grid = radialChartGeometry('chart-radial-grid');
+    const grid = RadialChartGeometry.radialChartGeometry('chart-radial-grid');
     expect(grid.rings).toEqual([30, 44, 58, 72, 86]);
     expect(grid.spokes).toHaveLength(14);
     expect(grid.spokes[0]?.from.x).toBeCloseTo(155, 6);
     expect(grid.spokes[0]?.to.x).toBeCloseTo(225, 6);
     expect(grid.spokes[1]?.from.x).toBeCloseTo(151.92195286074076, 6);
-    expect(radialChartGeometry('chart-radial-shape').discs).toEqual([86, 74]);
-    expect(radialChartGeometry('chart-radial-text').discs).toEqual([90, 80]);
-    const label = radialChartGeometry('chart-radial-label');
+    expect(RadialChartGeometry.radialChartGeometry('chart-radial-shape').discs).toEqual([86, 74]);
+    expect(RadialChartGeometry.radialChartGeometry('chart-radial-text').discs).toEqual([90, 80]);
+    const label = RadialChartGeometry.radialChartGeometry('chart-radial-label');
     expect(label.labels.map((item) => item.text)).toEqual([
       'Chrome',
       'Safari',
@@ -112,88 +112,129 @@ describe('radial chart geometry', () => {
     expect(numbers(label.labels[0]?.path).slice(0, 2)).toEqual([
       127.57980998533068, 154.48736306351566,
     ]);
-    expect(radialChartGeometry('chart-radial-shape').center).toMatchObject({
+    expect(RadialChartGeometry.radialChartGeometry('chart-radial-shape').center).toMatchObject({
       value: '1,260',
       size: 'large',
     });
-    expect(radialChartGeometry('chart-radial-text').center?.value).toBe('200');
-    expect(radialChartGeometry('chart-radial-stacked').center).toMatchObject({
+    expect(RadialChartGeometry.radialChartGeometry('chart-radial-text').center?.value).toBe('200');
+    expect(RadialChartGeometry.radialChartGeometry('chart-radial-stacked').center).toMatchObject({
       value: '1,830',
       size: 'medium',
     });
-    expect(radialChartGeometry('chart-radial').center).toBeUndefined();
+    expect(RadialChartGeometry.radialChartGeometry('chart-radial').center).toBeUndefined();
   });
 
   test('inspects the row whose radius tick is nearest, as the source tooltip does', () => {
-    const scene = radialChartGeometry('chart-radial');
+    const scene = RadialChartGeometry.radialChartGeometry('chart-radial');
     // The midpoint (38) between the first two ticks splits the first row from the second.
-    expect(radialHover(scene, 125 + 37, 125).index).toBe(0);
-    expect(radialHover(scene, 125 + 39, 125).index).toBe(1);
-    expect(radialHover(scene, ...at(547, 213)).index).toBe(1);
-    const far = radialHover(scene, ...at(581, 179));
+    expect(RadialChartGeometry.radialHover(scene, 125 + 37, 125).index).toBe(0);
+    expect(RadialChartGeometry.radialHover(scene, 125 + 39, 125).index).toBe(1);
+    expect(RadialChartGeometry.radialHover(scene, ...at(547, 213)).index).toBe(1);
+    const far = RadialChartGeometry.radialHover(scene, ...at(581, 179));
     expect(far.index).toBe(4);
     // The anchor is at the tick's radius along the pointer's angle.
     expect(far.x).toBeCloseTo(191.468, 2);
     expect(far.y).toBeCloseTo(58.532, 2);
-    expect(radialHover(scene, 125 + 20, 125).index).toBe(-1);
-    expect(radialHover(scene, 125 + 111, 125).index).toBe(-1);
-    expect(radialHover(radialChartGeometry('chart-radial-shape'), 125 + 65, 125).index).toBe(-1);
+    expect(RadialChartGeometry.radialHover(scene, 125 + 20, 125).index).toBe(-1);
+    expect(RadialChartGeometry.radialHover(scene, 125 + 111, 125).index).toBe(-1);
+    expect(
+      RadialChartGeometry.radialHover(
+        RadialChartGeometry.radialChartGeometry('chart-radial-shape'),
+        125 + 65,
+        125,
+      ).index,
+    ).toBe(-1);
   });
 
   test('keeps the angles of the chart and the spare radius slot of a stacked chart', () => {
-    const scene = radialChartGeometry('chart-radial-stacked');
+    const scene = RadialChartGeometry.radialChartGeometry('chart-radial-stacked');
     expect(scene.ticks).toEqual([80, 95]);
     // The pointer must be on the upper half, and past the first tick's half it inspects nothing.
-    expect(radialHover(scene, 125, 125 - 85)).toMatchObject({ index: 0, x: 125, y: 45 });
-    expect(radialHover(scene, 125, 125 + 85).index).toBe(-1);
-    expect(radialHover(scene, ...at(587, 173)).index).toBe(-1);
-    expect(radialHover(scene, ...at(453, 173)).index).toBe(-1);
-    expect(angleWithin(350, -90, 380)).toBe(true);
-    expect(angleWithin(45, 0, 180)).toBe(true);
-    expect(angleWithin(200, 0, 180)).toBe(false);
+    expect(RadialChartGeometry.radialHover(scene, 125, 125 - 85)).toMatchObject({
+      index: 0,
+      x: 125,
+      y: 45,
+    });
+    expect(RadialChartGeometry.radialHover(scene, 125, 125 + 85).index).toBe(-1);
+    expect(RadialChartGeometry.radialHover(scene, ...at(587, 173)).index).toBe(-1);
+    expect(RadialChartGeometry.radialHover(scene, ...at(453, 173)).index).toBe(-1);
+    expect(RadialSector.angleWithin(350, -90, 380)).toBe(true);
+    expect(RadialSector.angleWithin(45, 0, 180)).toBe(true);
+    expect(RadialSector.angleWithin(200, 0, 180)).toBe(false);
   });
 
   test('says what the source tooltip says', () => {
-    const plain = radialChartGeometry('chart-radial');
-    expect(radialTooltip(plain, 1)).toEqual({
+    const plain = RadialChartGeometry.radialChartGeometry('chart-radial');
+    expect(RadialChartGeometry.radialTooltip(plain, 1)).toEqual({
       heading: '1',
       rows: [{ key: 'visitors', label: 'Visitors', color: '#fe9a00', value: '200' }],
     });
-    expect(radialTooltip(radialChartGeometry('chart-radial-simple'), 0)).toEqual({
+    expect(
+      RadialChartGeometry.radialTooltip(
+        RadialChartGeometry.radialChartGeometry('chart-radial-simple'),
+        0,
+      ),
+    ).toEqual({
       heading: undefined,
       rows: [{ key: 'visitors', label: 'Chrome', color: '#00a6f4', value: '275' }],
     });
-    expect(radialTooltip(radialChartGeometry('chart-radial-stacked'), 0)?.rows).toEqual([
+    expect(
+      RadialChartGeometry.radialTooltip(
+        RadialChartGeometry.radialChartGeometry('chart-radial-stacked'),
+        0,
+      )?.rows,
+    ).toEqual([
       { key: 'mobile', label: 'Mobile', color: '#fe9a00', value: '570' },
       { key: 'desktop', label: 'Desktop', color: '#00a6f4', value: '1,260' },
     ]);
-    expect(radialTooltip(radialChartGeometry('chart-radial-shape'), 0)).toBeUndefined();
-    expect(radialTooltip(plain, -1)).toBeUndefined();
+    expect(
+      RadialChartGeometry.radialTooltip(
+        RadialChartGeometry.radialChartGeometry('chart-radial-shape'),
+        0,
+      ),
+    ).toBeUndefined();
+    expect(RadialChartGeometry.radialTooltip(plain, -1)).toBeUndefined();
   });
 
   test('flips the tooltip to the left of an anchor near the edge, as the source does', () => {
-    const scene = radialChartGeometry('chart-radial');
-    const spot = radialTooltipSpot(scene, { x: 191.468, y: 58.532 }, { width: 108, height: 54 });
+    const scene = RadialChartGeometry.radialChartGeometry('chart-radial');
+    const spot = RadialChartGeometry.radialTooltipSpot(
+      scene,
+      { x: 191.468, y: 58.532 },
+      { width: 108, height: 54 },
+    );
     expect(spot.x).toBeCloseTo(73.468, 2);
     expect(spot.y).toBeCloseTo(68.532, 2);
-    expect(radialTooltipSpot(scene, { x: 20, y: 20 }, { width: 100, height: 50 })).toEqual({
+    expect(
+      RadialChartGeometry.radialTooltipSpot(scene, { x: 20, y: 20 }, { width: 100, height: 50 }),
+    ).toEqual({
       x: 30,
       y: 30,
     });
   });
 
   test('steps through the rows by arrow key and clears on Escape', () => {
-    const scene = radialChartGeometry('chart-radial-grid');
-    expect(radialKeyStep(scene, -1, 'ArrowRight')?.index).toBe(0);
-    expect(radialKeyStep(scene, 4, 'ArrowRight')?.index).toBe(0);
-    expect(radialKeyStep(scene, 0, 'ArrowLeft')?.index).toBe(4);
-    expect(radialKeyStep(scene, 2, 'Escape')).toEqual({ index: -1, x: 0, y: 0 });
-    expect(radialKeyStep(scene, 2, 'a')).toBeUndefined();
+    const scene = RadialChartGeometry.radialChartGeometry('chart-radial-grid');
+    expect(RadialChartGeometry.radialKeyStep(scene, -1, 'ArrowRight')?.index).toBe(0);
+    expect(RadialChartGeometry.radialKeyStep(scene, 4, 'ArrowRight')?.index).toBe(0);
+    expect(RadialChartGeometry.radialKeyStep(scene, 0, 'ArrowLeft')?.index).toBe(4);
+    expect(RadialChartGeometry.radialKeyStep(scene, 2, 'Escape')).toEqual({
+      index: -1,
+      x: 0,
+      y: 0,
+    });
+    expect(RadialChartGeometry.radialKeyStep(scene, 2, 'a')).toBeUndefined();
     expect(
-      radialKeyStep(radialChartGeometry('chart-radial-text'), -1, 'ArrowRight'),
+      RadialChartGeometry.radialKeyStep(
+        RadialChartGeometry.radialChartGeometry('chart-radial-text'),
+        -1,
+        'ArrowRight',
+      ),
     ).toBeUndefined();
-    expect(radialSummary(radialChartGeometry('chart-radial-stacked'))).toBe(
-      'January: Mobile 570, Desktop 1,260',
-    );
+    expect(
+      RadialChartGeometry.radialSummary(
+        RadialChartGeometry.radialChartGeometry('chart-radial-stacked'),
+      ),
+    ).toBe('January: Mobile 570, Desktop 1,260');
   });
 });

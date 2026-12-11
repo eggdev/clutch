@@ -1,25 +1,12 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
-import { isServerApp } from '@tools/apps';
-import { acquireLock } from '@tools/dev-lock';
-import {
-  isUp,
-  proxyIsRunning,
-  serveDiagnostics,
-  tailnetStatus,
-  verifyProxyCA,
-} from '@tools/dev-proxy';
+import * as Apps from '@tools/apps';
+import * as DevLock from '@tools/dev-lock';
+import * as DevProxy from '@tools/dev-proxy';
 import type { TailnetStatus } from '@tools/dev-proxy';
-import {
-  sweepRuns,
-  stopRun,
-  finishOwnedRun,
-  stopOwnedChild,
-  writeRunRecord,
-  finishRun,
-} from '@tools/dev-run';
-import { devicePortOf, deviceUrl } from '@tools/native/build-machine';
+import * as DevRun from '@tools/dev-run';
+import * as BuildMachine from '@tools/native/build-machine';
 
 /**
  * The one way to start the dev servers: `mise exec -- bun run dev`. Each app
@@ -81,7 +68,7 @@ export function devApps(root: string, only: ReadonlySet<string> | null = null): 
       if (only && !only.has(folder)) {
         return [];
       }
-      const server = isServerApp(manifest);
+      const server = Apps.isServerApp(manifest);
       return [
         {
           folder,
@@ -133,7 +120,7 @@ async function waitUntilUp(
       return false;
     }
     remember();
-    if (await isUp(url, health)) {
+    if (await DevProxy.isUp(url, health)) {
       return true;
     }
     await Bun.sleep(500);
@@ -187,11 +174,11 @@ async function prepareProxy(
   if (!firstUrl || status.every(({ up }) => up)) {
     return;
   }
-  const running = await proxyIsRunning(firstUrl);
+  const running = await DevProxy.proxyIsRunning(firstUrl);
   if (
     !running &&
     firstUrl.startsWith('http:') &&
-    (await proxyIsRunning(firstUrl.replace(/^http:/u, 'https:')))
+    (await DevProxy.proxyIsRunning(firstUrl.replace(/^http:/u, 'https:')))
   ) {
     throw new Error(
       'The running portless proxy uses HTTPS but the local state reports HTTP. Check PORTLESS_STATE_DIR.',
@@ -210,7 +197,7 @@ async function prepareProxy(
       'The shared portless proxy is using HTTP. Restart it with HTTPS when no other checkout needs it.',
     );
   }
-  await verifyProxyCA(urls.values().next().value ?? firstUrl);
+  await DevProxy.verifyProxyCA(urls.values().next().value ?? firstUrl);
 }
 
 function startApp(
@@ -231,7 +218,7 @@ function startApp(
   const origins = [
     ...apps.filter((other) => other.health === '/').map((other) => urls.get(other.name)),
     api,
-    ...(api ? [deviceUrl(api, devicePortOf())] : []),
+    ...(api ? [BuildMachine.deviceUrl(api, BuildMachine.devicePortOf())] : []),
     ...(process.env['SYNC_ORIGINS']?.split(',') ?? []),
   ].join(',');
   const links = pick(
@@ -266,7 +253,7 @@ async function startMissing(
 ) {
   let sharing: TailnetStatus | undefined;
   const apps = status.map(({ app }) => app);
-  const remember = () => writeRunRecord(root, children);
+  const remember = () => DevRun.writeRunRecord(root, children);
   for (const { app, up } of status) {
     if (stopped()) {
       return;
@@ -276,7 +263,7 @@ async function startMissing(
       continue;
     }
     if (!sharing) {
-      sharing = tailnetStatus(process.env['PORTLESS_TAILSCALE']);
+      sharing = DevProxy.tailnetStatus(process.env['PORTLESS_TAILSCALE']);
       if ('reason' in sharing) {
         console.log(`Local only: ${sharing.reason}.`);
       }
@@ -285,7 +272,7 @@ async function startMissing(
     for (;;) {
       const child = startApp(root, app, apps, urls, sharing);
       children.push(child);
-      const diagnostic = child.stderr ? serveDiagnostics(child.stderr) : undefined;
+      const diagnostic = child.stderr ? DevProxy.serveDiagnostics(child.stderr) : undefined;
       if (await waitUntilUp(url, app.health, child, remember)) {
         remember();
         log('started', app, sharedUrls(root));
@@ -308,10 +295,10 @@ async function startMissing(
 
 async function main(root: string, check: boolean): Promise<number> {
   if (process.argv.includes('--stop')) {
-    const release = await acquireLock(path.join(root, '.data/dev.lock'));
+    const release = await DevLock.acquireLock(path.join(root, '.data/dev.lock'));
     try {
       console.log(
-        (await stopRun(root))
+        (await DevRun.stopRun(root))
           ? 'Stopped the dev servers that this checkout started.'
           : 'No dev run in this checkout. Nothing to stop.',
       );
@@ -324,7 +311,10 @@ async function main(root: string, check: boolean): Promise<number> {
   const urls = new Map(apps.map((app) => [app.name, urlOf(root, app.name)]));
   const state = () =>
     Promise.all(
-      apps.map(async (app) => ({ app, up: await isUp(urls.get(app.name) ?? '', app.health) })),
+      apps.map(async (app) => ({
+        app,
+        up: await DevProxy.isUp(urls.get(app.name) ?? '', app.health),
+      })),
     );
   const log = (status: string, app: DevApp, shared: ReadonlyMap<string, string>) => {
     const local = urls.get(app.name) ?? '';
@@ -339,7 +329,7 @@ async function main(root: string, check: boolean): Promise<number> {
     }
     return now.every(({ up }) => up) ? 0 : 1;
   }
-  const release = await acquireLock(path.join(root, '.data/dev.lock'));
+  const release = await DevLock.acquireLock(path.join(root, '.data/dev.lock'));
   const children: Bun.Subprocess[] = [];
   // A stop signal reaches the servers that this run started, also while they start.
   let stopping: Promise<void> | undefined;
@@ -348,7 +338,7 @@ async function main(root: string, check: boolean): Promise<number> {
       // Serve updates replace a shared config. Let each supervisor exit before signaling the next.
       for (const child of children) {
         if (child.exitCode === null) {
-          await stopOwnedChild(child);
+          await DevRun.stopOwnedChild(child);
         }
       }
     })();
@@ -361,7 +351,7 @@ async function main(root: string, check: boolean): Promise<number> {
     await startMissing(root, await state(), urls, children, () => stopping !== undefined, log);
   } catch (error) {
     await stop();
-    finishOwnedRun(root, children);
+    DevRun.finishOwnedRun(root, children);
     throw error;
   } finally {
     release();
@@ -371,14 +361,14 @@ async function main(root: string, check: boolean): Promise<number> {
     return 0;
   }
   const codes = await Promise.all(children.map((child) => child.exited));
-  await finishRun(root, children);
+  await DevRun.finishRun(root, children);
   return codes.find((code) => code !== 0) ?? 0;
 }
 
 if (import.meta.main) {
   try {
     if (process.argv.includes('--sweep')) {
-      for (const removed of sweepRuns(process.cwd())) {
+      for (const removed of DevRun.sweepRuns(process.cwd())) {
         console.log(`Removed orphaned dev resources of ${removed}.`);
       }
     } else {

@@ -1,4 +1,4 @@
-import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockStatusLabels, BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 
 /** A moment worth stopping at: the playback pauses on it. */
@@ -31,7 +31,7 @@ export type BlockLineReplayLabels = BlockStatusLabels & {
 };
 
 export const lineReplayLabels: BlockLineReplayLabels = {
-  ...blockStatusLabels,
+  ...BlockAnalytics.blockStatusLabels,
   today: 'Today',
   typical: 'Typical',
   time: 'Time',

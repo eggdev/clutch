@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
@@ -13,7 +13,7 @@ const rootOf = (route: Route) => {
     name: `FormInputsSamples-${route}`,
     model: Schema.Null,
     message: Schema.Never,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
   }).make({ init: () => null, update: {}, view: (h) => galleryFormInputs(h)[route]() });
   return Native.component({
     name: `FormInputsRoot-${route}`,
@@ -22,7 +22,7 @@ const rootOf = (route: Route) => {
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Samples(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Samples(h, {}) }),
   });
 };
 const provide = Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios')));

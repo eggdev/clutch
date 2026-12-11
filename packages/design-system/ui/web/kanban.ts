@@ -1,19 +1,11 @@
 import type { KanbanLabels, KanbanOptions } from '@repo/design-system/ui/kanban-options';
 import { kanbanLabels } from '@repo/design-system/ui/kanban-options';
 import type { KanbanLayout } from '@repo/design-system/ui/kanban-state';
-import {
-  adjacentKanbanColumn,
-  applyKanbanLayout,
-  kanbanAnnouncementText,
-  kanbanLayout,
-  kanbanMessage,
-  kanbanSpec,
-  kanbanState,
-} from '@repo/design-system/ui/kanban-state';
+import * as KanbanState from '@repo/design-system/ui/kanban-state';
 import { fillLabel } from '@repo/design-system/ui/labels';
 import { kanban as kanbanStyles } from '@repo/design-system/ui/styles/kanban';
 import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
-import { dataError } from '@repo/design-system/ui/web/internal/data-state';
+import * as DataState from '@repo/design-system/ui/web/internal/data-state';
 import { kanbanDnd } from '@repo/design-system/ui/web/internal/kanban-dnd';
 import { kanbanWeb as web } from '@repo/design-system/ui/web/internal/kanban.stylex';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
@@ -27,8 +19,8 @@ import { ArrowLeft, ArrowRight, GripVertical } from 'lucide';
 type Style = false | null | undefined | stylex.StaticStyles;
 const css = (...parts: ReadonlyArray<Style>) => stylex.props(...parts).className;
 
-const KanbanControl = Html.component(kanbanSpec).make({
-  ...kanbanState,
+const KanbanControl = Html.component(KanbanState.kanbanSpec).make({
+  ...KanbanState.kanbanState,
   parts: (p, model) => ({
     grabbedId: model.grabbedId,
     draggingId: model.draggingId,
@@ -40,7 +32,7 @@ const KanbanControl = Html.component(kanbanSpec).make({
       el.onMount(kanbanDnd({ disabled: p.props.disabled, grabbedId: model.grabbedId })),
     ),
     moveButton: p.part('button', (btn, itemId: string, toColumnId: string) =>
-      btn.on('click', kanbanMessage.MoveCard({ itemId, toColumnId })),
+      btn.on('click', KanbanState.kanbanMessage.MoveCard({ itemId, toColumnId })),
     ),
   }),
 });
@@ -124,7 +116,7 @@ export function kanban<M, T, R = never>(
   const readOnly = options.onMove === undefined;
   const disabled = options.disabled === true || readOnly;
   const pending = options.pending ?? [];
-  const layout = kanbanLayout(options.columns, options.getItemId);
+  const layout = KanbanState.kanbanLayout(options.columns, options.getItemId);
   const names = new Map(
     options.columns.flatMap((column) =>
       column.items.map((item) => [options.getItemId(item), options.getItemLabel(item)] as const),
@@ -134,7 +126,7 @@ export function kanban<M, T, R = never>(
   // A held card shows where the keys put it; the drop saves it.
   const shown = (draft: KanbanLayout | null) => draft ?? layout;
   const columnsOf = (draft: KanbanLayout | null) =>
-    applyKanbanLayout(options.columns, shown(draft), options.getItemId);
+    KanbanState.applyKanbanLayout(options.columns, shown(draft), options.getItemId);
   const frame = h.div
     .attrs({ role: 'region', 'aria-label': options.label, 'data-slot': 'kanban' })
     .class(css(kanbanStyles.root), options.className);
@@ -144,7 +136,7 @@ export function kanban<M, T, R = never>(
   }
   if (options.status === 'error') {
     return frame.children(
-      dataError(h, {
+      DataState.dataError(h, {
         message: options.errorMessage ?? labels.error,
         retryLabel: labels.retry,
         onRetry: options.onRetry?.(),
@@ -157,7 +149,10 @@ export function kanban<M, T, R = never>(
     props: { columns: layout, disabled, pending },
     onEmit: {
       Moved: ({ columns, move }) =>
-        options.onMove?.(move, applyKanbanLayout(options.columns, columns, options.getItemId)),
+        options.onMove?.(
+          move,
+          KanbanState.applyKanbanLayout(options.columns, columns, options.getItemId),
+        ),
     },
     view: (parts) =>
       parts.root(frame).children(
@@ -168,8 +163,8 @@ export function kanban<M, T, R = never>(
             columnsOf(parts.draft).map((column) => {
               const columnDisabled = options.disabled === true || column.disabled === true;
               const columnLocked = columnDisabled || readOnly;
-              const before = adjacentKanbanColumn(layout, column.id, -1);
-              const after = adjacentKanbanColumn(layout, column.id, 1);
+              const before = KanbanState.adjacentKanbanColumn(layout, column.id, -1);
+              const after = KanbanState.adjacentKanbanColumn(layout, column.id, 1);
               const moveButton = (
                 itemId: string,
                 itemLabel: string,
@@ -288,7 +283,14 @@ export function kanban<M, T, R = never>(
         h.span
           .attrs({ role: 'status', 'aria-live': 'polite' })
           .class(css(a11y.hidden))
-          .children(kanbanAnnouncementText(parts.announcement, labels, shown(parts.draft), nameOf)),
+          .children(
+            KanbanState.kanbanAnnouncementText(
+              parts.announcement,
+              labels,
+              shown(parts.draft),
+              nameOf,
+            ),
+          ),
       ),
   });
 }

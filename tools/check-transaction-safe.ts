@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { isTestFile, readRegistry, registryFile } from '@tools/lint/import-policy.mjs';
+import * as ImportPolicyMjs from '@tools/lint/import-policy.mjs';
 import { Option } from 'effect';
 
 /**
@@ -29,11 +29,12 @@ function ownerOf(primitives: Primitive[], file: string): Primitive | undefined {
 }
 
 export async function checkTransactionSafe(root: string): Promise<string[]> {
-  const primitives: Primitive[] = readRegistry(root)?.primitives ?? [];
+  const primitives: Primitive[] = ImportPolicyMjs.readRegistry(root)?.primitives ?? [];
   const problems: string[] = [];
   const declared = new Set<string>();
   for await (const file of new Bun.Glob(sources).scan({ cwd: root })) {
-    const skip = /(?:^|\/)(?:node_modules|out-tsc|dist)\//u.test(file) || isTestFile(file);
+    const skip =
+      /(?:^|\/)(?:node_modules|out-tsc|dist)\//u.test(file) || ImportPolicyMjs.isTestFile(file);
     if (skip || file === markFile) {
       continue;
     }
@@ -47,7 +48,7 @@ export async function checkTransactionSafe(root: string): Promise<string[]> {
     );
     if (!marked.length) {
       problems.push(
-        `${file}: it uses the transaction-safe mark outside a Context.Service shape. Put the mark in the service shape, and list the service key in ${registryFile}.`,
+        `${file}: it uses the transaction-safe mark outside a Context.Service shape. Put the mark in the service shape, and list the service key in ${ImportPolicyMjs.registryFile}.`,
       );
     }
     for (const match of marked) {
@@ -55,7 +56,7 @@ export async function checkTransactionSafe(root: string): Promise<string[]> {
       declared.add(key);
       if (!granted.includes(key)) {
         problems.push(
-          `${file}: \`${key}\` marks itself transaction-safe, but ${registryFile} does not list it under \`transactionSafe\` of its package. Add it there for a person to review, or remove the mark and call the service from a job.`,
+          `${file}: \`${key}\` marks itself transaction-safe, but ${ImportPolicyMjs.registryFile} does not list it under \`transactionSafe\` of its package. Add it there for a person to review, or remove the mark and call the service from a job.`,
         );
       }
     }
@@ -63,7 +64,7 @@ export async function checkTransactionSafe(root: string): Promise<string[]> {
   for (const primitive of primitives) {
     for (const key of (primitive.transactionSafe ?? []).filter((item) => !declared.has(item))) {
       problems.push(
-        `${registryFile}: primitive \`${primitive.id}\` lists \`${key}\` as transaction-safe, but no service shape with that key has the mark. Delete the entry.`,
+        `${ImportPolicyMjs.registryFile}: primitive \`${primitive.id}\` lists \`${key}\` as transaction-safe, but no service shape with that key has the mark. Delete the entry.`,
       );
     }
   }

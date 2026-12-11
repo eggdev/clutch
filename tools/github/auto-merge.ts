@@ -1,28 +1,16 @@
-import { checkConclusions, ciLogin } from '@tools/github/auto-merge-checks';
-import { hasMarker, mergeJudged } from '@tools/github/auto-merge-enable';
-import {
-  blockers,
-  dryRunComment,
-  kindProblem,
-  lastStepOn,
-  marker,
-  modes,
-  nextStep,
-  noVerdictYet,
-  revertProblems,
-  steps,
-  verdictText,
-} from '@tools/github/auto-merge-rules';
+import * as AutoMergeChecks from '@tools/github/auto-merge-checks';
+import * as AutoMergeEnable from '@tools/github/auto-merge-enable';
+import * as AutoMergeRules from '@tools/github/auto-merge-rules';
 import type { Config, Facts, Mode, Pr, Step } from '@tools/github/auto-merge-rules';
-import { botKind, gardeningProblems, renovateProblems } from '@tools/github/bot-rule';
+import * as BotRule from '@tools/github/bot-rule';
 import type { ChangedFile } from '@tools/github/bot-rule';
-import { configuredBranchPrefix } from '@tools/github/branch-prefix';
-import { contractBreaks } from '@tools/github/contract-breaks';
-import { gh, must } from '@tools/github/github';
-import { requiredChecks } from '@tools/github/main-checks';
-import { majorChange } from '@tools/github/major-change';
-import { autoMerged } from '@tools/github/revert';
-import { parseSprig } from '@tools/github/sprig-config';
+import * as BranchPrefix from '@tools/github/branch-prefix';
+import * as ContractBreaks from '@tools/github/contract-breaks';
+import * as Github from '@tools/github/github';
+import * as MainChecks from '@tools/github/main-checks';
+import * as MajorChange from '@tools/github/major-change';
+import * as Revert from '@tools/github/revert';
+import * as SprigConfig from '@tools/github/sprig-config';
 import type { Run } from '@tools/github/stack';
 
 /**
@@ -63,16 +51,20 @@ function parseConfig(text: string | undefined): Config {
   };
   const mode = automerge.mode ?? 'off';
   const step = automerge.step ?? 'bots';
-  if (!(modes as ReadonlyArray<unknown>).includes(mode)) {
-    throw new Error(`clutch.yaml: automerge.mode must be one of ${modes.join(', ')}.`);
+  if (!(AutoMergeRules.modes as ReadonlyArray<unknown>).includes(mode)) {
+    throw new Error(
+      `clutch.yaml: automerge.mode must be one of ${AutoMergeRules.modes.join(', ')}.`,
+    );
   }
-  if (!(steps as ReadonlyArray<unknown>).includes(step)) {
-    throw new Error(`clutch.yaml: automerge.step must be one of ${steps.join(', ')}.`);
+  if (!(AutoMergeRules.steps as ReadonlyArray<unknown>).includes(step)) {
+    throw new Error(
+      `clutch.yaml: automerge.step must be one of ${AutoMergeRules.steps.join(', ')}.`,
+    );
   }
   const owner =
     typeof automerge.owner === 'string' && automerge.owner ? automerge.owner : undefined;
-  const branchPrefix = configuredBranchPrefix(config);
-  const { mainChecks } = parseSprig(text);
+  const branchPrefix = BranchPrefix.configuredBranchPrefix(config);
+  const { mainChecks } = SprigConfig.parseSprig(text);
   return {
     mode: mode as Mode,
     step: step as Step,
@@ -84,7 +76,7 @@ function parseConfig(text: string | undefined): Config {
 
 /** `automerge` in the default branch's clutch.yaml, after a fetch. */
 export async function trunkConfig(run: Run, trunk: string) {
-  await must(run, ['git', 'fetch', '--quiet', 'origin', trunk]);
+  await Github.must(run, ['git', 'fetch', '--quiet', 'origin', trunk]);
   return parseConfig(await onTrunk(run, trunk, 'clutch.yaml'));
 }
 
@@ -103,7 +95,7 @@ export async function ownerApproved(
   if (!owner) {
     return false;
   }
-  const out = await gh(
+  const out = await Github.gh(
     run,
     'api',
     '--paginate',
@@ -116,7 +108,7 @@ export async function ownerApproved(
 }
 
 async function riskTier(run: Run, defaultBranch: string, sha: string) {
-  const out = await must(run, [
+  const out = await Github.must(run, [
     'bun',
     'tools/clutch.ts',
     'risk',
@@ -149,7 +141,7 @@ function changedFile(line: string): ChangedFile {
 
 /** The changed files of a pull request, with their diffs. */
 export async function changedFiles(run: Run, repo: string, pr: string): Promise<ChangedFile[]> {
-  const out = await gh(
+  const out = await Github.gh(
     run,
     'api',
     '--paginate',
@@ -174,8 +166,8 @@ const red = new Set(['failure', 'error']);
 
 /** Each required check that is red on the latest commit of `branch`. A pending check is not red. */
 async function redOn(run: Run, repo: string, branch: string, names: string[], login: string) {
-  const sha = await gh(run, 'api', `repos/${repo}/commits/${branch}`, '--jq', '.sha');
-  const checks = await checkConclusions(run, repo, sha, names, login);
+  const sha = await Github.gh(run, 'api', `repos/${repo}/commits/${branch}`, '--jq', '.sha');
+  const checks = await AutoMergeChecks.checkConclusions(run, repo, sha, names, login);
   return names.filter((name) => checks[name] !== undefined && red.has(checks[name]));
 }
 
@@ -190,8 +182,16 @@ export async function judge(
   log: (line: string) => void = console.log,
 ): Promise<boolean> {
   const { mode, step } = config;
-  const repo = await gh(run, 'repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner');
-  const defaultBranch = await gh(
+  const repo = await Github.gh(
+    run,
+    'repo',
+    'view',
+    '--json',
+    'nameWithOwner',
+    '--jq',
+    '.nameWithOwner',
+  );
+  const defaultBranch = await Github.gh(
     run,
     'repo',
     'view',
@@ -201,7 +201,7 @@ export async function judge(
     '.defaultBranchRef.name',
   );
   const pr = JSON.parse(
-    await gh(
+    await Github.gh(
       run,
       'pr',
       'view',
@@ -214,30 +214,37 @@ export async function judge(
     log(`The head moved from ${target.head} to ${pr.headRefOid}. Judge the new head.`);
     return false;
   }
-  const login = await ciLogin(run);
-  const kind = kindProblem(pr, login, config.branchPrefix);
+  const login = await AutoMergeChecks.ciLogin(run);
+  const kind = AutoMergeRules.kindProblem(pr, login, config.branchPrefix);
   if (kind) {
     log(`Not judged: ${kind}`);
     return false;
   }
-  const bot = botKind(pr.headRefName);
-  const names = await requiredChecks(run, repo, defaultBranch);
+  const bot = BotRule.botKind(pr.headRefName);
+  const names = await MainChecks.requiredChecks(run, repo, defaultBranch);
   const tier = await riskTier(run, defaultBranch, pr.headRefOid);
   // Read once: the bot rule, the contract breaks and the major change judge the same files.
   const changed = await changedFiles(run, repo, target.pr);
   const approved = await ownerApproved(run, repo, target.pr, pr.headRefOid, config.owner);
   let botProblems: string[] = [];
   if (bot === 'renovate') {
-    botProblems = renovateProblems(changed);
+    botProblems = BotRule.renovateProblems(changed);
   } else if (bot === 'gardening') {
-    botProblems = gardeningProblems(changed, tier, await guardrails(run, defaultBranch), approved);
+    botProblems = BotRule.gardeningProblems(
+      changed,
+      tier,
+      await guardrails(run, defaultBranch),
+      approved,
+    );
   } else if (bot === 'revert') {
-    botProblems = await revertProblems(pr.headRefName, tier, (n) => autoMerged(run, repo, n));
+    botProblems = await AutoMergeRules.revertProblems(pr.headRefName, tier, (n) =>
+      Revert.autoMerged(run, repo, n),
+    );
   }
-  const checks = await checkConclusions(run, repo, pr.headRefOid, names, login);
+  const checks = await AutoMergeChecks.checkConclusions(run, repo, pr.headRefOid, names, login);
   // Loaded here because `pr status` imports this file, and a project's `pr` runs without TypeScript.
   const { weakerJourneys: weaker } = await import('@tools/github/weaker-journeys');
-  const native = await checkConclusions(
+  const native = await AutoMergeChecks.checkConclusions(
     run,
     repo,
     pr.headRefOid,
@@ -252,8 +259,8 @@ export async function judge(
     tier,
     checks,
     weakerJourneys: await weaker(run, defaultBranch, pr.headRefOid),
-    breaks: await contractBreaks(run, repo, changed, pr.headRefOid),
-    major: await majorChange(run, repo, target.pr, changed),
+    breaks: await ContractBreaks.contractBreaks(run, repo, changed, pr.headRefOid),
+    major: await MajorChange.majorChange(run, repo, target.pr, changed),
     botProblems,
     // A check that runs only after the merge, such as journeys, holds merges while it is red on main too.
     mainRed: await redOn(
@@ -266,11 +273,11 @@ export async function judge(
     ownerApproved: approved,
     ...(config.branchPrefix === undefined ? {} : { branchPrefix: config.branchPrefix }),
   };
-  const reasons = blockers(facts, step);
-  const verdict = verdictText(reasons, step, facts.ownerApproved);
+  const reasons = AutoMergeRules.blockers(facts, step);
+  const verdict = AutoMergeRules.verdictText(reasons, step, facts.ownerApproved);
   if (mode === 'on' && reasons.length === 0) {
     const judged = { number: target.pr, head: pr.headRefOid, branch: pr.headRefName };
-    await mergeJudged(run, repo, { ...judged, trunk: defaultBranch }, step, log);
+    await AutoMergeEnable.mergeJudged(run, repo, { ...judged, trunk: defaultBranch }, step, log);
     log(`${verdict}\nMerged.`);
     return true;
   }
@@ -278,22 +285,29 @@ export async function judge(
     log(verdict);
     return false;
   }
-  if (lastStepOn(mode, step)) {
+  if (AutoMergeRules.lastStepOn(mode, step)) {
     log(`${verdict}\nNo dry-run comment: the step ${step} is the last.`);
     return false;
   }
-  const calibrate = mode === 'on' ? nextStep(step) : step;
-  const graded = blockers(facts, calibrate);
-  const wait = noVerdictYet(facts);
+  const calibrate = mode === 'on' ? AutoMergeRules.nextStep(step) : step;
+  const graded = AutoMergeRules.blockers(facts, calibrate);
+  const wait = AutoMergeRules.noVerdictYet(facts);
   if (wait) {
     log(`${verdict}\nNo dry-run comment: ${wait}`);
     return false;
   }
-  if (await hasMarker(run, repo, target.pr, marker(pr.headRefOid))) {
+  if (await AutoMergeEnable.hasMarker(run, repo, target.pr, AutoMergeRules.marker(pr.headRefOid))) {
     log(`${verdict}\nThe dry-run comment for this head is already there.`);
     return false;
   }
-  await gh(run, 'pr', 'comment', target.pr, '--body', dryRunComment(facts, graded, calibrate));
+  await Github.gh(
+    run,
+    'pr',
+    'comment',
+    target.pr,
+    '--body',
+    AutoMergeRules.dryRunComment(facts, graded, calibrate),
+  );
   log(`${verdict}\nPosted the dry-run comment for the step ${calibrate}.`);
   return false;
 }

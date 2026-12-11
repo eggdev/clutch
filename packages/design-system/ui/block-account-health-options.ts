@@ -1,4 +1,4 @@
-import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockStatusLabels, BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 import type { Status } from '@repo/design-system/ui/block-colors';
 import type { BlockRangeOption } from '@repo/design-system/ui/block-range-picker-options';
@@ -51,7 +51,7 @@ export type BlockAccountHealthLabels = BlockStatusLabels & {
 };
 
 export const accountHealthLabels: BlockAccountHealthLabels = {
-  ...blockStatusLabels,
+  ...BlockAnalytics.blockStatusLabels,
   period: 'Trend period',
   ofHundred: 'of 100',
   scoreDown: 'Down {points} points over {period}.',

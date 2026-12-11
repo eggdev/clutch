@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { firstScreen } from '@tools/check-bundle';
+import * as CheckBundle from '@tools/check-bundle';
 
 /**
  * The build step after the web build of a client app: `bun
@@ -48,7 +48,7 @@ export function precacheList(files: ReadonlyArray<string>): string[] {
  * chunks that the first screen of the page already loads.
  */
 export function syncChunks(manifest: Manifest, html: string): string[] {
-  const first = new Set(firstScreen(html, manifest));
+  const first = new Set(CheckBundle.firstScreen(html, manifest));
   const found = new Set<string>();
   const visit = (key: string) => {
     const chunk = manifest[key];

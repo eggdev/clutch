@@ -1,36 +1,17 @@
 import * as Native from '@effect/ui-native/Native';
 import type { HeatmapChartOptions } from '@repo/design-system/ui/heatmap-chart-options';
-import {
-  heatmapBehavior,
-  heatmapMessages,
-  heatmapProps,
-  heatmapSpec,
-} from '@repo/design-system/ui/heatmap-chart-options';
-import {
-  heatmapCellAt,
-  heatmapCellVisual,
-  heatmapScene,
-  heatmapSummary,
-  roundRectPath,
-} from '@repo/design-system/ui/heatmap-chart-scene';
-import {
-  chartPath,
-  chartSurface,
-  chartText,
-  themePaint,
-} from '@repo/design-system/ui/native/internal/chart-svg';
-import {
-  chartTouchSurface,
-  locateChartTouch,
-} from '@repo/design-system/ui/native/internal/chart-touch';
+import * as UiHeatmapChartOptions from '@repo/design-system/ui/heatmap-chart-options';
+import * as HeatmapChartScene from '@repo/design-system/ui/heatmap-chart-scene';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartTouch from '@repo/design-system/ui/native/internal/chart-touch';
 import { chartsMatrix } from '@repo/design-system/ui/native/styles/charts-matrix';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
 const Message = UiSchema.TaggedEnum({
-  ...heatmapMessages,
+  ...UiHeatmapChartOptions.heatmapMessages,
   Touched: { x: Schema.Number, y: Schema.Number },
   Located: { x: Schema.Number, y: Schema.Number },
 });
@@ -50,36 +31,36 @@ function step(index: number, action: string, count: number) {
 function accessibilityValueText(
   status: 'ready' | 'loading',
   loadingLabel: string,
-  activeCell: ReturnType<typeof heatmapScene>['cells'][number] | null,
+  activeCell: ReturnType<typeof HeatmapChartScene.heatmapScene>['cells'][number] | null,
   totalCells: number,
 ): string {
   if (status === 'loading') {
     return loadingLabel;
   }
-  return activeCell ? heatmapSummary(activeCell) : `${totalCells} days`;
+  return activeCell ? HeatmapChartScene.heatmapSummary(activeCell) : `${totalCells} days`;
 }
 
 const Chart = Native.component({
-  ...heatmapSpec,
+  ...UiHeatmapChartOptions.heatmapSpec,
   message: Message,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
-  init: heatmapBehavior.init,
+  init: UiHeatmapChartOptions.heatmapBehavior.init,
   update: {
     Resized: ($, { width, height }) => (width > 0 ? $.evolve({ width, height }) : $.model),
     HoveredCell: ($, { index }) => $.evolve({ hoveredCell: index }),
     HoveredLevel: ($, { level }) => $.evolve({ hoveredLevel: level }),
-    Touched: ($, { x, y }) => $.run(locateChartTouch.make({ x, y })),
+    Touched: ($, { x, y }) => $.run(ChartTouch.locateChartTouch.make({ x, y })),
     Located: ($, { x, y }) => {
-      const scene = heatmapScene($.props, $.model.width);
-      const hit = heatmapCellAt(scene, x * scene.width, y * scene.height);
+      const scene = HeatmapChartScene.heatmapScene($.props, $.model.width);
+      const hit = HeatmapChartScene.heatmapCellAt(scene, x * scene.width, y * scene.height);
       return $.evolve({ hoveredCell: hit === $.model.hoveredCell ? -1 : hit });
     },
   },
   view: (h, model) => {
     const t = h.reads.theme;
     const s = chartsMatrix(t);
-    const scene = heatmapScene(h.props, model.width);
+    const scene = HeatmapChartScene.heatmapScene(h.props, model.width);
     const activeCell =
       scene.status === 'ready' && model.hoveredCell >= 0
         ? (scene.cells[model.hoveredCell] ?? null)
@@ -106,7 +87,7 @@ const Chart = Native.component({
           Message.Resized({ width: layout.width, height: layout.height }),
         )
         .children(
-          chartSurface
+          ChartSvg.chartSurface
             .key('heatmap-svg')
             .style(fill)
             .prop('minX', 0)
@@ -117,13 +98,13 @@ const Chart = Native.component({
             .prop('bbHeight', '100%')
             .children(
               ...scene.xTicks.map((tick) =>
-                chartText(tick.x, 12, tick.label, t.fgMuted, 'start', 10),
+                ChartSvg.chartText(tick.x, 12, tick.label, t.fgMuted, 'start', 10),
               ),
               ...scene.yTicks.map((tick) =>
-                chartText(0, tick.y + 3, tick.label, t.fgMuted, 'start', 10),
+                ChartSvg.chartText(0, tick.y + 3, tick.label, t.fgMuted, 'start', 10),
               ),
               ...scene.separators.flatMap((sep, idx) => [
-                chartPath
+                ChartSvg.chartPath
                   .key(`sep-${idx}`)
                   .prop('d', `M${sep.x},${sep.y1} V${sep.y2}`)
                   .prop('fill', 'none')
@@ -131,20 +112,31 @@ const Chart = Native.component({
                   .prop('strokeWidth', 1)
                   .prop('strokeDasharray', sep.dashed ? [3, 3] : []),
                 ...(sep.label
-                  ? [chartText(sep.x + 4, 12, sep.label, t.fgMuted, 'start', 10, '600')]
+                  ? [ChartSvg.chartText(sep.x + 4, 12, sep.label, t.fgMuted, 'start', 10, '600')]
                   : []),
               ]),
               ...scene.cells.map((cell) => {
-                const vis = heatmapCellVisual(scene, cell, model.hoveredCell, model.hoveredLevel);
+                const vis = HeatmapChartScene.heatmapCellVisual(
+                  scene,
+                  cell,
+                  model.hoveredCell,
+                  model.hoveredLevel,
+                );
                 const scaled = cell.size * vis.scale;
                 const delta = (scaled - cell.size) / 2;
-                return chartPath
+                return ChartSvg.chartPath
                   .key(`cell-${cell.index}`)
                   .prop(
                     'd',
-                    roundRectPath(cell.x - delta, cell.y - delta, scaled, scaled, cell.radius),
+                    HeatmapChartScene.roundRectPath(
+                      cell.x - delta,
+                      cell.y - delta,
+                      scaled,
+                      scaled,
+                      cell.radius,
+                    ),
                   )
-                  .prop('fill', themePaint(t, cell.color))
+                  .prop('fill', ChartSvg.themePaint(t, cell.color))
                   .prop('fillOpacity', vis.opacity)
                   .prop('stroke', vis.active ? t.fg : t.line)
                   .prop('strokeWidth', vis.active ? 1.2 : 0.5);
@@ -161,7 +153,7 @@ const Chart = Native.component({
                     h.view.style(s.tooltipName.view).children(
                       h.view.style({
                         ...s.tooltipDot.view,
-                        backgroundColor: themePaint(h.reads.theme, activeCell.color),
+                        backgroundColor: ChartSvg.themePaint(h.reads.theme, activeCell.color),
                       }),
                       h.text.style(s.tooltipLabel.text).children('Activity'),
                     ),
@@ -171,7 +163,7 @@ const Chart = Native.component({
               ),
           h.view
             .key('touch')
-            .ref(chartTouchSurface)
+            .ref(ChartTouch.chartTouchSurface)
             .style(fill)
             .prop('accessible', true)
             .prop('accessibilityRole', 'adjustable')
@@ -194,7 +186,9 @@ const Chart = Native.component({
                   }),
             )
             .on('pointerMove', ({ offsetX, offsetY }) =>
-              Message.HoveredCell({ index: heatmapCellAt(scene, offsetX, offsetY) }),
+              Message.HoveredCell({
+                index: HeatmapChartScene.heatmapCellAt(scene, offsetX, offsetY),
+              }),
             )
             .on('pointerLeave', Message.HoveredCell({ index: -1 })),
         ),
@@ -206,7 +200,7 @@ const Chart = Native.component({
               .key(`legend-${level}`)
               .style({
                 ...s.heatmapLegendSwatch.view,
-                backgroundColor: themePaint(h.reads.theme, swatch),
+                backgroundColor: ChartSvg.themePaint(h.reads.theme, swatch),
                 ...(model.hoveredLevel === level ? s.heatmapLegendActive.view : {}),
               })
               .prop('accessible', true)
@@ -230,5 +224,5 @@ const Chart = Native.component({
  * @public
  */
 export function heatmapChart<M>(h: ThemedH<M>, options: HeatmapChartOptions) {
-  return Chart(h, { key: options.title, props: heatmapProps(options) });
+  return Chart(h, { key: options.title, props: UiHeatmapChartOptions.heatmapProps(options) });
 }

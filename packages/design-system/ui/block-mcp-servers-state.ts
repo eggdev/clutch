@@ -1,14 +1,4 @@
-import {
-  INITIAL_MCP_SERVERS,
-  MCP_BEAT_MS,
-  MCP_BUDGET,
-  MCP_CONNECT_BEATS,
-  McpServerSchema,
-  NEW_MCP_TONES,
-  NEW_MCP_TOOLS,
-  mcpFitServer,
-  mcpUsedTokens,
-} from '@repo/design-system/ui/block-mcp-servers-data';
+import * as BlockMcpServersData from '@repo/design-system/ui/block-mcp-servers-data';
 import type { McpServer } from '@repo/design-system/ui/block-mcp-servers-data';
 import { Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
@@ -34,7 +24,7 @@ export const blockMcpServersSpec = {
   name: 'BlockMcpServers',
   props: Schema.Struct({ className: Schema.optional(Schema.String) }),
   model: Schema.Struct({
-    servers: Schema.Array(McpServerSchema),
+    servers: Schema.Array(BlockMcpServersData.McpServerSchema),
     open: Schema.Array(Schema.Number),
     run: Schema.Number,
     adding: Schema.Boolean,
@@ -53,7 +43,7 @@ const isConnecting = (servers: ReadonlyArray<McpServer>) =>
 
 const blockMcpServersStateRaw = {
   init: () => ({
-    servers: INITIAL_MCP_SERVERS,
+    servers: BlockMcpServersData.INITIAL_MCP_SERVERS,
     open: [1],
     run: 0,
     adding: false,
@@ -71,10 +61,10 @@ const blockMcpServersStateRaw = {
           return s;
         }
         const beats = s.beats + 1;
-        if (beats < MCP_CONNECT_BEATS) {
+        if (beats < BlockMcpServersData.MCP_CONNECT_BEATS) {
           return { ...s, beats };
         }
-        const done = mcpFitServer(
+        const done = BlockMcpServersData.mcpFitServer(
           { ...s, status: 'connected', prev: 'connected', beats: 0 },
           servers.filter((o) => o.id !== s.id),
         );
@@ -136,7 +126,11 @@ const blockMcpServersStateRaw = {
       if (server === undefined || tool === undefined) {
         return $.model;
       }
-      if (on && tool.tokens > MCP_BUDGET - mcpUsedTokens($.model.servers)) {
+      if (
+        on &&
+        tool.tokens >
+          BlockMcpServersData.MCP_BUDGET - BlockMcpServersData.mcpUsedTokens($.model.servers)
+      ) {
         return $.evolve({
           note: `Not enough context left for ${tool.name}. Switch another tool off first.`,
         });
@@ -166,7 +160,9 @@ const blockMcpServersStateRaw = {
     AddSubmit: ($) => {
       const id = $.model.nextId;
       const name = $.model.draft.trim() === '' ? 'New server' : $.model.draft.trim();
-      const tone = NEW_MCP_TONES[(id - 1) % NEW_MCP_TONES.length] ?? 'blue';
+      const tone =
+        BlockMcpServersData.NEW_MCP_TONES[(id - 1) % BlockMcpServersData.NEW_MCP_TONES.length] ??
+        'blue';
       const created: McpServer = {
         id,
         appId: `custom-${id}`,
@@ -176,7 +172,7 @@ const blockMcpServersStateRaw = {
         status: 'connecting',
         prev: 'off',
         beats: 0,
-        tools: NEW_MCP_TOOLS,
+        tools: BlockMcpServersData.NEW_MCP_TOOLS,
       };
       return $.evolve({
         servers: [...$.model.servers, created],
@@ -191,7 +187,7 @@ const blockMcpServersStateRaw = {
   subscriptions: definition.subscriptions(({ model }) => [
     isConnecting(model.servers) &&
       Subscription.make('block-mcp-servers-clock', model.run, () =>
-        Stream.tick(`${MCP_BEAT_MS} millis`).pipe(Stream.as(Message.Beat())),
+        Stream.tick(`${BlockMcpServersData.MCP_BEAT_MS} millis`).pipe(Stream.as(Message.Beat())),
       ),
   ]),
 };

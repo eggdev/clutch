@@ -1,8 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { otpSampleCode, otpSignInCopy } from '@repo/application/ui/gallery-input-otp';
-import { inputOTP } from '@repo/design-system/ui/native/input-otp';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as GalleryInputOtp from '@repo/application/ui/gallery-input-otp';
+import * as InputOtp from '@repo/design-system/ui/native/input-otp';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
@@ -13,7 +13,7 @@ const Samples = Native.component({
   name: 'InputOtpSamples',
   model: Schema.Null,
   message: Schema.Never,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({ init: () => null, update: {}, view: (h) => galleryInputOtp(h)['input-otp']() });
 const Root = Native.component({
   name: 'InputOtpRoot',
@@ -22,7 +22,7 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Samples(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Samples(h, {}) }),
 });
 
 type Node = ReturnType<typeof Locator.elements>[number];
@@ -44,7 +44,7 @@ type Field = (typeof fields)[number][0];
 /** The fields that start with a value: the locked code, and the code under check. */
 const filled: Partial<globalThis.Record<Field, string>> = {
   'Locked code': '12',
-  'Code under check': otpSampleCode,
+  'Code under check': GalleryInputOtp.otpSampleCode,
 };
 
 const field = (label: Field) =>
@@ -196,22 +196,22 @@ test('native input-otp names its input by the label, reads the hint and shows th
       const play = yield* Play.make(Root, {});
       yield* TestHost.settle;
       const input = () => Locator.get(play.root.container, field('Six-digit code')).props;
-      expect(input()?.['accessibilityHint']).toBe(otpSignInCopy.hint);
-      expect(texts(play, otpSignInCopy.label)).toHaveLength(1);
-      expect(texts(play, otpSignInCopy.hint)).toHaveLength(1);
+      expect(input()?.['accessibilityHint']).toBe(GalleryInputOtp.otpSignInCopy.hint);
+      expect(texts(play, GalleryInputOtp.otpSignInCopy.label)).toHaveLength(1);
+      expect(texts(play, GalleryInputOtp.otpSignInCopy.hint)).toHaveLength(1);
       yield* play.fire(field('Six-digit code'), 'input', { value: '111111' });
       yield* TestHost.settle;
-      expect(texts(play, otpSignInCopy.errorMessage)).toHaveLength(1);
-      expect(input()?.['accessibilityHint']).toBe(otpSignInCopy.errorMessage);
+      expect(texts(play, GalleryInputOtp.otpSignInCopy.errorMessage)).toHaveLength(1);
+      expect(input()?.['accessibilityHint']).toBe(GalleryInputOtp.otpSignInCopy.errorMessage);
       const red = slotsOf(play, 'Six-digit code').map((slot) => slot.props?.['borderColor']);
       expect(new Set(red).size).toBe(1);
       expect(red[0]).not.toBe(slotsOf(play, 'PIN')[0]?.props?.['borderColor']);
       yield* play.fire(field('Six-digit code'), 'input', { value: '' });
       yield* TestHost.settle;
-      expect(texts(play, otpSignInCopy.hint)).toHaveLength(1);
-      yield* play.fire(field('Six-digit code'), 'input', { value: otpSampleCode });
+      expect(texts(play, GalleryInputOtp.otpSignInCopy.hint)).toHaveLength(1);
+      yield* play.fire(field('Six-digit code'), 'input', { value: GalleryInputOtp.otpSampleCode });
       yield* TestHost.settle;
-      expect(texts(play, otpSignInCopy.successMessage)).toHaveLength(1);
+      expect(texts(play, GalleryInputOtp.otpSignInCopy.successMessage)).toHaveLength(1);
       const recovery = Locator.get(play.root.container, field('Recovery code')).props;
       expect(recovery?.['keyboardType']).toBe('default');
       yield* play.fire(field('Recovery code'), 'input', { value: 'ab12' });
@@ -228,13 +228,13 @@ const Checking = Native.component({
   name: 'InputOtpChecking',
   model: Schema.Null,
   message: Schema.Never,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => null,
   update: {},
   view: (h) =>
     h.view.children(
-      inputOTP(h, {
+      InputOtp.inputOTP(h, {
         key: 'checked',
         maxLength: 6,
         label: 'Checked code',
@@ -242,7 +242,12 @@ const Checking = Native.component({
         status: 'error',
         pending: true,
       }),
-      inputOTP(h, { key: 'pin', maxLength: 4, label: 'Card PIN', attrs: { autocomplete: 'off' } }),
+      InputOtp.inputOTP(h, {
+        key: 'pin',
+        maxLength: 4,
+        label: 'Card PIN',
+        attrs: { autocomplete: 'off' },
+      }),
     ),
 });
 const CheckingRoot = Native.component({
@@ -252,7 +257,7 @@ const CheckingRoot = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Checking(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Checking(h, {}) }),
 });
 const input = (label: string) =>
   Locator.make(label, (node) =>

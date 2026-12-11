@@ -7,7 +7,7 @@ import type {
   JSONReportTest,
   JSONReportTestResult,
 } from '@playwright/test/reporter';
-import { inboxCommandOf, webDevices } from '@tools/journeys/journeys';
+import * as Journeys from '@tools/journeys/journeys';
 import type { Journey } from '@tools/journeys/journeys';
 
 /**
@@ -207,9 +207,9 @@ export async function hunt(
   const report = huntReport(root);
   rmSync(report, { force: true });
   await run(
-    { JOURNEY_REPORT: report, JOURNEY_INBOX: JSON.stringify(inboxCommandOf(root) ?? []) },
+    { JOURNEY_REPORT: report, JOURNEY_INBOX: JSON.stringify(Journeys.inboxCommandOf(root) ?? []) },
     ['--repeat-each', String(repeat)],
-    webDevices.length * repeat,
+    Journeys.webDevices.length * repeat,
   );
   if (!existsSync(report)) {
     sink.error(
@@ -218,7 +218,7 @@ export async function hunt(
     return 1;
   }
   const data = JSON.parse(readFileSync(report, 'utf-8')) as JSONReport;
-  const devices = webDevices.map((device) => device.name);
+  const devices = Journeys.webDevices.map((device) => device.name);
   const counts = countFirstRuns(root, data, selected, devices);
   const errors = (data.errors ?? []).map((error) => error.message ?? 'An unnamed error.');
   sink.log(`First-run failures out of ${repeat} runs on each device, with no retry:`);

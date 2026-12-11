@@ -2,21 +2,13 @@ import type {
   IxLoadingButtonOptions,
   IxLoadingButtonStatus,
 } from '@repo/design-system/ui/ix-loading-button-options';
-import {
-  deriveIxLoadingButton,
-  ixLoadingButtonEvents,
-  ixLoadingButtonMessage,
-  ixLoadingButtonSpec,
-  registerLoadingButtonAction,
-  resetLoadingButtonAfter,
-  runLoadingButtonAction,
-} from '@repo/design-system/ui/ix-loading-button-state';
+import * as IxLoadingButtonState from '@repo/design-system/ui/ix-loading-button-state';
 import { ixLoadingButton as ixLoadingButtonStyles } from '@repo/design-system/ui/styles/ix-loading-button';
 import { ixActionsWeb } from '@repo/design-system/ui/web/internal/ix-actions.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
-const IxLoadingButtonControl = Html.component(ixLoadingButtonSpec).make({
+const IxLoadingButtonControl = Html.component(IxLoadingButtonState.ixLoadingButtonSpec).make({
   init: () => ({ status: 'idle' as const, run: 0 }),
   update: {
     Pressed: ($) => {
@@ -25,7 +17,7 @@ const IxLoadingButtonControl = Html.component(ixLoadingButtonSpec).make({
       }
       const run = $.model.run + 1;
       return $.evolve({ status: 'loading' as const, run }).run(
-        runLoadingButtonAction.make({ actionKey: $.props.actionKey, run }),
+        IxLoadingButtonState.runLoadingButtonAction.make({ actionKey: $.props.actionKey, run }),
       );
     },
     Settled: ($, { run, ok }) => {
@@ -34,11 +26,11 @@ const IxLoadingButtonControl = Html.component(ixLoadingButtonSpec).make({
       }
       const next = ok ? ('success' as const) : ('error' as const);
       const step = $.evolve({ status: next }).run(
-        resetLoadingButtonAfter.make({ ms: $.props.resetAfter, run }),
+        IxLoadingButtonState.resetLoadingButtonAfter.make({ ms: $.props.resetAfter, run }),
       );
       return ok
-        ? step.emit(ixLoadingButtonEvents.Succeeded())
-        : step.emit(ixLoadingButtonEvents.Failed());
+        ? step.emit(IxLoadingButtonState.ixLoadingButtonEvents.Succeeded())
+        : step.emit(IxLoadingButtonState.ixLoadingButtonEvents.Failed());
     },
     ResetElapsed: ($, { run }) =>
       run === $.model.run && $.model.status !== 'loading'
@@ -46,11 +38,13 @@ const IxLoadingButtonControl = Html.component(ixLoadingButtonSpec).make({
         : $.model,
   },
   parts: (p, model) => {
-    const derived = deriveIxLoadingButton(p.props, model);
+    const derived = IxLoadingButtonState.deriveIxLoadingButton(p.props, model);
     return {
       ...derived,
       button: p.part('button', (button) =>
-        button.on('click', () => (derived.disabled ? undefined : ixLoadingButtonMessage.Pressed())),
+        button.on('click', () =>
+          derived.disabled ? undefined : IxLoadingButtonState.ixLoadingButtonMessage.Pressed(),
+        ),
       ),
     };
   },
@@ -131,7 +125,7 @@ function statusIcon<M>(h: Html.H<M>, key: IxLoadingButtonStatus) {
 }
 
 export function ixLoadingButton<M>(h: Html.H<M>, options: IxLoadingButtonOptions<M>) {
-  registerLoadingButtonAction(options.key, options.action);
+  IxLoadingButtonState.registerLoadingButtonAction(options.key, options.action);
   const loadingLabel = options.loadingLabel ?? options.label;
   const successLabel = options.successLabel ?? 'Done';
   const errorLabel = options.errorLabel ?? 'Try again';

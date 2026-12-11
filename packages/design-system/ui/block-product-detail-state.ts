@@ -1,11 +1,4 @@
-import {
-  DETAIL_FLASH_MS,
-  DETAIL_MAX_QTY,
-  DETAIL_TITLE,
-  STOOL_VIEWS,
-  detailFinishOf,
-  detailSizeOf,
-} from '@repo/design-system/ui/block-product-detail-data';
+import * as BlockProductDetailData from '@repo/design-system/ui/block-product-detail-data';
 import { Effect, Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
 
@@ -22,7 +15,8 @@ export const BlockProductDetailMessage = UiSchema.TaggedEnum({
 
 const Message = BlockProductDetailMessage;
 
-const clampIndex = (n: number) => Math.max(0, Math.min(STOOL_VIEWS.length - 1, n));
+const clampIndex = (n: number) =>
+  Math.max(0, Math.min(BlockProductDetailData.STOOL_VIEWS.length - 1, n));
 
 export const blockProductDetailSpec = {
   name: 'DesignSystemBlockProductDetail',
@@ -66,20 +60,25 @@ const state = {
     PickedFinish: ($, { finish }) => $.evolve({ finish }),
     PickedSize: ($, { size }) => $.evolve({ size }),
     ChangedQuantity: ($, { by }) =>
-      $.evolve({ quantity: Math.max(1, Math.min(DETAIL_MAX_QTY, $.model.quantity + by)) }),
+      $.evolve({
+        quantity: Math.max(
+          1,
+          Math.min(BlockProductDetailData.DETAIL_MAX_QTY, $.model.quantity + by),
+        ),
+      }),
     ToggledFavourite: ($) => $.evolve({ favourite: !$.model.favourite }),
     AddedToBag: ($) =>
       $.evolve({
         bag: $.model.bag + $.model.quantity,
         token: $.model.token + 1,
-        status: `Added ${$.model.quantity} ${DETAIL_TITLE} in ${detailFinishOf($.model.finish).name}, ${detailSizeOf($.model.size).name}, to the bag.`,
+        status: `Added ${$.model.quantity} ${BlockProductDetailData.DETAIL_TITLE} in ${BlockProductDetailData.detailFinishOf($.model.finish).name}, ${BlockProductDetailData.detailSizeOf($.model.size).name}, to the bag.`,
       }),
     FlashEnded: ($) => $.evolve({ token: 0, status: '' }),
   }),
   subscriptions: definition.subscriptions(({ model }) => [
     model.token > 0 &&
       Subscription.make('block-product-detail-flash', model.token, () =>
-        Stream.fromEffect(Effect.sleep(`${DETAIL_FLASH_MS} millis`)).pipe(
+        Stream.fromEffect(Effect.sleep(`${BlockProductDetailData.DETAIL_FLASH_MS} millis`)).pipe(
           Stream.as(Message.FlashEnded()),
         ),
       ),

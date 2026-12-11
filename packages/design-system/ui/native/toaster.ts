@@ -2,13 +2,9 @@ import * as Native from '@effect/ui-native/Native';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { spinner } from '@repo/design-system/ui/native/spinner';
 import { toast as toastStyles } from '@repo/design-system/ui/native/styles/toast';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import {
-  toast as uiToast,
-  toastProvider,
-  toastViewport,
-} from '@repo/design-system/ui/native/toast';
+import * as NativeToast from '@repo/design-system/ui/native/toast';
 import type {
   ToasterOptions,
   ToasterToast,
@@ -16,23 +12,26 @@ import type {
   ToastParts,
   ToastStoredContent,
 } from '@repo/design-system/ui/toast-options';
-import {
-  shownToasts,
-  toneKind,
-  nothing,
-  ToasterMessage,
-  toasterSpec,
-  toasterState,
-} from '@repo/design-system/ui/toast-state';
+import * as ToastState from '@repo/design-system/ui/toast-state';
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide';
 
-type Host = ThemedH<typeof ToasterMessage.Type>;
-type Content = Native.NoTextInput<typeof ToasterMessage.Type>;
-type Box = Native.ViewElement<typeof ToasterMessage.Type, never, Native.ViewEvents, 'view'>;
-type Text = Native.TextElement<typeof ToasterMessage.Type, never, Native.TextEvents, 'text'>;
+type Host = ThemedH<typeof ToastState.ToasterMessage.Type>;
+type Content = Native.NoTextInput<typeof ToastState.ToasterMessage.Type>;
+type Box = Native.ViewElement<
+  typeof ToastState.ToasterMessage.Type,
+  never,
+  Native.ViewEvents,
+  'view'
+>;
+type Text = Native.TextElement<
+  typeof ToastState.ToasterMessage.Type,
+  never,
+  Native.TextEvents,
+  'text'
+>;
 type Parts = ToastParts<Text, Box>;
 
-const provider = toastProvider();
+const provider = NativeToast.toastProvider();
 
 const isContent = (fn: (h: never) => unknown): fn is (h: Host) => Content =>
   typeof fn === 'function';
@@ -120,28 +119,32 @@ const placements = {
   'bottom-right': { top: undefined, bottom: 0, left: undefined, right: 0, flexDirection: 'column' },
 } as const;
 
-const Control = Native.component({ ...toasterSpec, reads: nativeThemeReads }).make({
-  ...toasterState,
-  view: (h, model) => {
-    const viewport = toastViewport(h, {
-      children: shownToasts(model, h.props.visibleToasts).map((toast) =>
-        uiToast(h, provider, {
-          key: h.id('toast', toast.id),
-          variant: toast.variant,
-          className: toast.className,
-          duration: toast.duration,
-          type: toneKind(toast),
-          error: toast.tone === 'error',
-          open: toast.open,
-          onOpenChange: (next) => nothing(() => toast.onOpenChange?.(next)),
-          onExited: () => ToasterMessage.Exited({ id: toast.id }),
-          view: (t) => toastView(h, toast, t),
-        }),
-      ),
-    });
-    return h.props.position === undefined ? viewport : viewport.style(placements[h.props.position]);
+const Control = Native.component({ ...ToastState.toasterSpec, reads: Theme.nativeThemeReads }).make(
+  {
+    ...ToastState.toasterState,
+    view: (h, model) => {
+      const viewport = NativeToast.toastViewport(h, {
+        children: ToastState.shownToasts(model, h.props.visibleToasts).map((toast) =>
+          NativeToast.toast(h, provider, {
+            key: h.id('toast', toast.id),
+            variant: toast.variant,
+            className: toast.className,
+            duration: toast.duration,
+            type: ToastState.toneKind(toast),
+            error: toast.tone === 'error',
+            open: toast.open,
+            onOpenChange: (next) => ToastState.nothing(() => toast.onOpenChange?.(next)),
+            onExited: () => ToastState.ToasterMessage.Exited({ id: toast.id }),
+            view: (t) => toastView(h, toast, t),
+          }),
+        ),
+      });
+      return h.props.position === undefined
+        ? viewport
+        : viewport.style(placements[h.props.position]);
+    },
   },
-});
+);
 
 /** shadcn's `<Toaster />`: it draws the toasts of the store in a viewport, and drops a closed one once its exit ends. */
 export function toaster<M>(h: ThemedH<M>, options: ToasterOptions = {}) {

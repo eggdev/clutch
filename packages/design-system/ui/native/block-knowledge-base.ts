@@ -1,32 +1,28 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { KB_EMBEDS, kbPlural } from '@repo/design-system/ui/block-knowledge-base-data';
+import * as BlockKnowledgeBaseData from '@repo/design-system/ui/block-knowledge-base-data';
 import type { BlockKnowledgeBaseOptions } from '@repo/design-system/ui/block-knowledge-base-options';
-import {
-  BlockKnowledgeBaseMessage as Message,
-  blockKnowledgeBaseSpec,
-  blockKnowledgeBaseState,
-  blockKnowledgeBaseView,
-} from '@repo/design-system/ui/block-knowledge-base-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockKnowledgeBaseState from '@repo/design-system/ui/block-knowledge-base-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon } from '@repo/design-system/ui/native/icon';
-import {
-  nativeKbSourcesTab,
-  nativeKbTestTab,
-} from '@repo/design-system/ui/native/internal/block-knowledge-base-views';
+import * as BlockKnowledgeBaseViews from '@repo/design-system/ui/native/internal/block-knowledge-base-views';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, ChevronDown, Plus, Settings } from 'lucide';
 
-const Control = Native.component({ ...blockKnowledgeBaseSpec, reads: nativeThemeReads }).make({
-  ...blockKnowledgeBaseState,
+const Control = Native.component({
+  ...BlockKnowledgeBaseState.blockKnowledgeBaseSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockKnowledgeBaseState.blockKnowledgeBaseState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const sp = nativeMetrics.spacing;
-    const { searchable, searchableCount, summaryText } = blockKnowledgeBaseView(model);
+    const sp = NativeTokens.nativeMetrics.spacing;
+    const { searchable, searchableCount, summaryText } =
+      BlockKnowledgeBaseState.blockKnowledgeBaseView(model);
 
     const tabs = [
       { value: 'sources', label: `Sources (${model.sources.length})` },
@@ -46,21 +42,25 @@ const Control = Native.component({ ...blockKnowledgeBaseSpec, reads: nativeTheme
               h.text
                 .style(chrome.subtitle.text)
                 .children(
-                  `${kbPlural(model.sources.length, 'source')}, ${searchable.toLocaleString('en-US')} passages searchable, ${model.embed}`,
+                  `${BlockKnowledgeBaseData.kbPlural(model.sources.length, 'source')}, ${searchable.toLocaleString('en-US')} passages searchable, ${model.embed}`,
                 ),
             ),
           h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
             button(h, {
               variant: 'ghost',
               size: 'icon-sm',
-              onPress: Message.ToggleMenu({ menu: 'settings' }),
+              onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.ToggleMenu({
+                menu: 'settings',
+              }),
             })
               .prop('accessibilityLabel', 'Knowledge base settings')
               .children(icon(h, { icon: Settings, size: 16, color: theme.fgMuted })),
             button(h, {
               variant: 'outline',
               size: 'sm',
-              onPress: Message.ToggleMenu({ menu: 'add' }),
+              onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.ToggleMenu({
+                menu: 'add',
+              }),
             }).children(
               icon(h, { icon: Plus, size: 14, color: theme.fg }),
               'Add source',
@@ -83,14 +83,16 @@ const Control = Native.component({ ...blockKnowledgeBaseSpec, reads: nativeTheme
             .children(
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 12,
                   color: theme.fgMuted,
                 })
                 .children('Embedding model for new sources'),
-              ...KB_EMBEDS.map((embed) =>
+              ...BlockKnowledgeBaseData.KB_EMBEDS.map((embed) =>
                 Pressable(h, {
-                  onPress: Message.Embed({ value: embed }),
+                  onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Embed({
+                    value: embed,
+                  }),
                 })
                   .style({
                     flexDirection: 'row',
@@ -103,7 +105,7 @@ const Control = Native.component({ ...blockKnowledgeBaseSpec, reads: nativeTheme
                   .children(
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: 14,
                         color: theme.fg,
                       })
@@ -126,26 +128,26 @@ const Control = Native.component({ ...blockKnowledgeBaseSpec, reads: nativeTheme
             })
             .children(
               Pressable(h, {
-                onPress: Message.AddWebOpen(),
+                onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.AddWebOpen(),
               })
                 .style({ paddingVertical: sp * 1.5, paddingHorizontal: sp * 2 })
                 .children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 14,
                       color: theme.fg,
                     })
                     .children('Add a web page'),
                 ),
               Pressable(h, {
-                onPress: Message.AddFolder(),
+                onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.AddFolder(),
               })
                 .style({ paddingVertical: sp * 1.5, paddingHorizontal: sp * 2 })
                 .children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 14,
                       color: theme.fg,
                     })
@@ -168,7 +170,9 @@ const Control = Native.component({ ...blockKnowledgeBaseSpec, reads: nativeTheme
               ...tabs.map((t) => {
                 const active = model.tab === t.value;
                 return Pressable(h, {
-                  onPress: Message.Tab({ value: t.value }),
+                  onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Tab({
+                    value: t.value,
+                  }),
                 })
                   .style({
                     ...chrome.pickerItem.view,
@@ -188,12 +192,16 @@ const Control = Native.component({ ...blockKnowledgeBaseSpec, reads: nativeTheme
               }),
             ),
             h.text
-              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.fgMuted })
+              .style({
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: 13,
+                color: theme.fgMuted,
+              })
               .children(summaryText),
           ),
         model.tab === 'sources'
-          ? nativeKbSourcesTab(h, theme, model)
-          : nativeKbTestTab(h, theme, model, searchableCount),
+          ? BlockKnowledgeBaseViews.nativeKbSourcesTab(h, theme, model)
+          : BlockKnowledgeBaseViews.nativeKbTestTab(h, theme, model, searchableCount),
       );
   },
 });

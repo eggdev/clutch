@@ -1,22 +1,11 @@
 import * as Native from '@effect/ui-native/Native';
 import type { CandlestickChartOptions } from '@repo/design-system/ui/candlestick-chart-options';
-import {
-  candlestickIndexAt,
-  candlestickMargin,
-  candlestickOpacity,
-  candlestickScene,
-  candlestickSummary,
-  formatPrice,
-  formatSignedPct,
-} from '@repo/design-system/ui/candlestick-chart-scene';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import {
-  chartTouchSurface,
-  locateChartTouch,
-} from '@repo/design-system/ui/native/internal/chart-touch';
+import * as CandlestickChartScene from '@repo/design-system/ui/candlestick-chart-scene';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartTouch from '@repo/design-system/ui/native/internal/chart-touch';
 import { chartsFinance } from '@repo/design-system/ui/native/styles/charts-finance';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -62,14 +51,14 @@ function stepIndex(index: number, action: string, count: number): number {
 
 function computeTooltipLeft(cx: number, innerWidth: number, width: number): number {
   if (cx > innerWidth * 0.55) {
-    return Math.max(8, candlestickMargin.left + cx - 170);
+    return Math.max(8, CandlestickChartScene.candlestickMargin.left + cx - 170);
   }
-  return Math.min(Math.max(8, width - 170), candlestickMargin.left + cx + 10);
+  return Math.min(Math.max(8, width - 170), CandlestickChartScene.candlestickMargin.left + cx + 10);
 }
 
 const InnerCandlestick = Native.component({
   name: 'DesignSystemCandlestickChart',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   props: Props,
   model: Schema.Struct({ width: Schema.Number, height: Schema.Number, hovered: Schema.Int }),
   message: Message,
@@ -81,9 +70,9 @@ const InnerCandlestick = Native.component({
         ? $.evolve({ width, height })
         : $.model,
     Hovered: ($, { index }) => (index === $.model.hovered ? $.model : $.evolve({ hovered: index })),
-    Touched: ($, { x, y }) => $.run(locateChartTouch.make({ x, y })),
+    Touched: ($, { x, y }) => $.run(ChartTouch.locateChartTouch.make({ x, y })),
     Located: ($, { x }) => {
-      const scene = candlestickScene(
+      const scene = CandlestickChartScene.candlestickScene(
         {
           title: $.props.title,
           data: $.props.data,
@@ -95,14 +84,17 @@ const InnerCandlestick = Native.component({
         $.model.height,
       );
       return $.evolve({
-        hovered: candlestickIndexAt(scene, x * scene.width - candlestickMargin.left),
+        hovered: CandlestickChartScene.candlestickIndexAt(
+          scene,
+          x * scene.width - CandlestickChartScene.candlestickMargin.left,
+        ),
       });
     },
   },
   view: (h, model) => {
     const t = h.reads.theme;
     const s = chartsFinance(t);
-    const scene = candlestickScene(
+    const scene = CandlestickChartScene.candlestickScene(
       {
         title: h.props.title,
         data: h.props.data,
@@ -123,17 +115,17 @@ const InnerCandlestick = Native.component({
       .children(
         ...(model.width > 0
           ? [
-              chartSurface
+              ChartSvg.chartSurface
                 .key('svg')
                 .style(fill)
-                .prop('minX', -candlestickMargin.left)
-                .prop('minY', -candlestickMargin.top)
+                .prop('minX', -CandlestickChartScene.candlestickMargin.left)
+                .prop('minY', -CandlestickChartScene.candlestickMargin.top)
                 .prop('vbWidth', scene.width)
                 .prop('vbHeight', scene.height)
                 .prop('bbWidth', '100%')
                 .prop('bbHeight', '100%')
                 .children(
-                  chartPath
+                  ChartSvg.chartPath
                     .key('grid')
                     .prop(
                       'd',
@@ -150,7 +142,7 @@ const InnerCandlestick = Native.component({
                     .prop('strokeDasharray', [4, 4]),
                   ...(active
                     ? [
-                        chartPath
+                        ChartSvg.chartPath
                           .key('crosshair')
                           .prop('d', `M${active.cx.toFixed(1)},0 V${scene.innerHeight.toFixed(1)}`)
                           .prop('fill', 'none')
@@ -160,13 +152,13 @@ const InnerCandlestick = Native.component({
                       ]
                     : []),
                   ...scene.candles.flatMap((candle) => {
-                    const opacity = candlestickOpacity(
+                    const opacity = CandlestickChartScene.candlestickOpacity(
                       candle,
                       model.hovered,
                       h.props.legendHoveredIndex,
                     );
                     return [
-                      chartPath
+                      ChartSvg.chartPath
                         .key(`wick-${candle.index}`)
                         .prop(
                           'd',
@@ -176,7 +168,7 @@ const InnerCandlestick = Native.component({
                         .prop('stroke', candle.color)
                         .prop('strokeWidth', 1.5)
                         .prop('strokeOpacity', opacity),
-                      chartPath
+                      ChartSvg.chartPath
                         .key(`body-${candle.index}`)
                         .prop(
                           'd',
@@ -199,13 +191,19 @@ const InnerCandlestick = Native.component({
                   ...scene.yTicks.map((tick) =>
                     h.view
                       .key(`ytick-${tick.label}`)
-                      .style({ ...s.yTick.view, top: candlestickMargin.top + tick.position })
+                      .style({
+                        ...s.yTick.view,
+                        top: CandlestickChartScene.candlestickMargin.top + tick.position,
+                      })
                       .children(h.text.style(s.tickText.text).children(tick.label)),
                   ),
                   ...scene.xTicks.map((tick) =>
                     h.view
                       .key(`xtick-${tick.label}`)
-                      .style({ ...s.xTick.view, left: candlestickMargin.left + tick.position })
+                      .style({
+                        ...s.xTick.view,
+                        left: CandlestickChartScene.candlestickMargin.left + tick.position,
+                      })
                       .children(h.text.style(s.tickText.text).children(tick.label)),
                   ),
                 ),
@@ -216,7 +214,7 @@ const InnerCandlestick = Native.component({
                       .style({
                         ...s.tooltipAnchor.view,
                         left: tooltipLeft,
-                        top: candlestickMargin.top,
+                        top: CandlestickChartScene.candlestickMargin.top,
                       })
                       .children(
                         h.view.style(s.tooltipPanel.view).children(
@@ -226,11 +224,11 @@ const InnerCandlestick = Native.component({
                           h.view.style(s.tooltipBody.view).children(
                             ...(
                               [
-                                ['Open', formatPrice(active.open)],
-                                ['High', formatPrice(active.high)],
-                                ['Low', formatPrice(active.low)],
-                                ['Close', formatPrice(active.close)],
-                                ['Change', formatSignedPct(active.changePct)],
+                                ['Open', CandlestickChartScene.formatPrice(active.open)],
+                                ['High', CandlestickChartScene.formatPrice(active.high)],
+                                ['Low', CandlestickChartScene.formatPrice(active.low)],
+                                ['Close', CandlestickChartScene.formatPrice(active.close)],
+                                ['Change', CandlestickChartScene.formatSignedPct(active.changePct)],
                               ] as const
                             ).map(([label, value]) =>
                               h.view
@@ -250,13 +248,13 @@ const InnerCandlestick = Native.component({
           : []),
         h.view
           .key('touch')
-          .ref(chartTouchSurface)
+          .ref(ChartTouch.chartTouchSurface)
           .style(fill)
           .prop('accessible', true)
           .prop('accessibilityRole', 'adjustable')
           .prop('accessibilityLabel', h.props.title)
           .prop('accessibilityValue', {
-            text: active ? candlestickSummary(active) : scene.rangeLabel,
+            text: active ? CandlestickChartScene.candlestickSummary(active) : scene.rangeLabel,
           })
           .prop('accessibilityActions', [{ name: 'increment' }, { name: 'decrement' }])
           .on('press', ({ x, y }) => Message.Touched({ x, y }))
@@ -265,7 +263,10 @@ const InnerCandlestick = Native.component({
           )
           .on('pointerMove', ({ offsetX }) =>
             Message.Hovered({
-              index: candlestickIndexAt(scene, offsetX - candlestickMargin.left),
+              index: CandlestickChartScene.candlestickIndexAt(
+                scene,
+                offsetX - CandlestickChartScene.candlestickMargin.left,
+              ),
             }),
           )
           .on('pointerLeave', Message.Hovered({ index: -1 })),

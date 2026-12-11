@@ -2,7 +2,7 @@ import { field } from '@repo/design-system/ui/native/field';
 import { textarea } from '@repo/design-system/ui/native/textarea';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { TextAreaOptions } from '@repo/design-system/ui/options';
-import { textAreaCount } from '@repo/design-system/ui/text-area-options';
+import * as UiTextAreaOptions from '@repo/design-system/ui/text-area-options';
 
 /**
  * A multi-line text field inside `Field`: a visible label, the box, and the
@@ -36,7 +36,7 @@ export function textArea<M>(h: ThemedH<M>, options: TextAreaOptions<M>) {
     disabled,
     count:
       maxLength !== undefined && options.showCount !== false
-        ? textAreaCount(options.value, maxLength, options.locale)
+        ? UiTextAreaOptions.textAreaCount(options.value, maxLength, options.locale)
         : undefined,
     children: onSubmit === undefined ? box : box.on('submit', () => onSubmit),
   });

@@ -1,25 +1,5 @@
-import {
-  DEFAULT_ENDPOINT,
-  INITIAL_DELIVERIES,
-  RETRY_MS,
-  SAMPLE_NOW,
-  STATUS_TEXT,
-  TEMPLATES,
-  TESTER_SECRET,
-  TRANSMIT_MS,
-  TesterAnswer,
-  TesterDelivery,
-  byteLength,
-  checkJson,
-  decide,
-  endpointOk,
-  failedCount,
-  hostOf,
-  pathOf,
-  readStringField,
-  stampOf,
-} from '@repo/design-system/ui/block-webhook-tester-data';
-import { hmacSha256Hex } from '@repo/design-system/ui/block-webhooks-data';
+import * as BlockWebhookTesterData from '@repo/design-system/ui/block-webhook-tester-data';
+import * as BlockWebhooksData from '@repo/design-system/ui/block-webhooks-data';
 import { Effect, Schema } from 'effect';
 import { Command, Component, UiSchema } from 'effect/ui';
 
@@ -34,7 +14,7 @@ export const BlockWebhookTesterMessage = UiSchema.TaggedEnum({
   ToggledSecret: {},
   SendPressed: {},
   Signed: { run: Schema.Number, signature: Schema.String },
-  Answered: { run: Schema.Number, answer: TesterAnswer },
+  Answered: { run: Schema.Number, answer: BlockWebhookTesterData.TesterAnswer },
   PickedTab: { value: Schema.String },
   Retried: { id: Schema.String },
   RetryDone: { id: Schema.String },
@@ -46,7 +26,7 @@ const Sign = Command.make(
   'WebhookTesterSign',
   { args: { run: Schema.Number, stamp: Schema.Number, body: Schema.String } },
   ({ run, stamp, body }) =>
-    hmacSha256Hex(TESTER_SECRET, `${stamp}.${body}`).pipe(
+    BlockWebhooksData.hmacSha256Hex(BlockWebhookTesterData.TESTER_SECRET, `${stamp}.${body}`).pipe(
       Effect.match({
         onSuccess: (hex) => Message.Signed({ run, signature: `t=${stamp},v1=${hex}` }),
         onFailure: () => Message.Signed({ run, signature: '' }),
@@ -61,35 +41,42 @@ const Transmit = Command.make(
   },
   ({ run, url, body, signature }) =>
     Effect.gen(function* () {
-      yield* Effect.sleep(`${TRANSMIT_MS} millis`);
+      yield* Effect.sleep(`${BlockWebhookTesterData.TRANSMIT_MS} millis`);
       const stamp = /t=(\d+)/u.exec(signature)?.[1] ?? '';
-      const expected = yield* hmacSha256Hex(TESTER_SECRET, `${stamp}.${body}`);
+      const expected = yield* BlockWebhooksData.hmacSha256Hex(
+        BlockWebhookTesterData.TESTER_SECRET,
+        `${stamp}.${body}`,
+      );
       const verified = signature.endsWith(`v1=${expected}`);
-      const parsed = checkJson(body);
-      const decision = decide(url, parsed.ok ? parsed.value : undefined, verified);
+      const parsed = BlockWebhookTesterData.checkJson(body);
+      const decision = BlockWebhookTesterData.decide(
+        url,
+        parsed.ok ? parsed.value : undefined,
+        verified,
+      );
       const responseBody = JSON.stringify(decision.body, null, 2);
-      const bytes = byteLength(body);
+      const bytes = BlockWebhookTesterData.byteLength(body);
       const ms = 82 + (bytes % 137);
       const headerLines: ReadonlyArray<readonly [string, string]> = [
-        ['Host', hostOf(url)],
+        ['Host', BlockWebhookTesterData.hostOf(url)],
         ['Content-Type', 'application/json'],
         ['User-Agent', 'Fernhill-Webhooks/1.0'],
         ['Fernhill-Signature', signature],
         ['Content-Length', String(bytes)],
       ];
-      const answer: TesterAnswer = {
+      const answer: BlockWebhookTesterData.TesterAnswer = {
         status: decision.status,
-        statusText: STATUS_TEXT[decision.status] ?? '',
+        statusText: BlockWebhookTesterData.STATUS_TEXT[decision.status] ?? '',
         ms,
         verified,
         body: responseBody,
         headers: [
           { k: 'Content-Type', v: 'application/json' },
-          { k: 'Content-Length', v: String(byteLength(responseBody)) },
+          { k: 'Content-Length', v: String(BlockWebhookTesterData.byteLength(responseBody)) },
           { k: 'X-Request-Id', v: `req_${expected.slice(0, 12)}` },
           { k: 'Cache-Control', v: 'no-store' },
         ],
-        request: `POST ${pathOf(url)} HTTP/1.1\n${headerLines.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${body}`,
+        request: `POST ${BlockWebhookTesterData.pathOf(url)} HTTP/1.1\n${headerLines.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${body}`,
         signature,
       };
       return Message.Answered({ run, answer });
@@ -97,7 +84,9 @@ const Transmit = Command.make(
 );
 
 const Retry = Command.make('WebhookTesterRetry', { args: { id: Schema.String } }, ({ id }) =>
-  Effect.sleep(`${RETRY_MS} millis`).pipe(Effect.as(Message.RetryDone({ id }))),
+  Effect.sleep(`${BlockWebhookTesterData.RETRY_MS} millis`).pipe(
+    Effect.as(Message.RetryDone({ id })),
+  ),
 );
 
 export const blockWebhookTesterSpec = {
@@ -112,9 +101,9 @@ export const blockWebhookTesterSpec = {
     run: Schema.Number,
     sends: Schema.Number,
     signature: Schema.String,
-    answer: Schema.NullOr(TesterAnswer),
+    answer: Schema.NullOr(BlockWebhookTesterData.TesterAnswer),
     tab: Schema.String,
-    deliveries: Schema.Array(TesterDelivery),
+    deliveries: Schema.Array(BlockWebhookTesterData.TesterDelivery),
     notice: Schema.String,
   }),
   message: BlockWebhookTesterMessage,
@@ -124,9 +113,9 @@ const definition = Component.define(blockWebhookTesterSpec);
 
 const state = {
   init: definition.init(() => ({
-    endpoint: DEFAULT_ENDPOINT,
+    endpoint: BlockWebhookTesterData.DEFAULT_ENDPOINT,
     event: 'booking.created',
-    text: TEMPLATES['booking.created'] ?? '',
+    text: BlockWebhookTesterData.TEMPLATES['booking.created'] ?? '',
     secretShown: false,
     phase: 'idle' as const,
     run: 0,
@@ -134,22 +123,26 @@ const state = {
     signature: '',
     answer: null,
     tab: 'body',
-    deliveries: [...INITIAL_DELIVERIES],
+    deliveries: [...BlockWebhookTesterData.INITIAL_DELIVERIES],
     notice: '',
   })),
   update: definition.update({
     TypedEndpoint: ($, { value }) => $.evolve({ endpoint: value }),
     PickedEvent: ($, { value }) =>
-      $.evolve({ event: value, text: TEMPLATES[value] ?? $.model.text }),
+      $.evolve({ event: value, text: BlockWebhookTesterData.TEMPLATES[value] ?? $.model.text }),
     TypedPayload: ($, { value }) => $.evolve({ text: value }),
     Formatted: ($) => {
-      const c = checkJson($.model.text);
+      const c = BlockWebhookTesterData.checkJson($.model.text);
       return c.ok ? $.evolve({ text: JSON.stringify(c.value, null, 2) }) : $.model;
     },
     ToggledSecret: ($) => $.evolve({ secretShown: !$.model.secretShown }),
     SendPressed: ($) => {
       const busy = $.model.phase === 'signing' || $.model.phase === 'sending';
-      if (busy || !checkJson($.model.text).ok || !endpointOk($.model.endpoint)) {
+      if (
+        busy ||
+        !BlockWebhookTesterData.checkJson($.model.text).ok ||
+        !BlockWebhookTesterData.endpointOk($.model.endpoint)
+      ) {
         return $.model;
       }
       const run = $.model.run + 1;
@@ -158,7 +151,13 @@ const state = {
         run,
         signature: '',
         notice: 'Signing the payload.',
-      }).run(Sign.make({ run, stamp: stampOf($.model.sends), body: $.model.text }));
+      }).run(
+        Sign.make({
+          run,
+          stamp: BlockWebhookTesterData.stampOf($.model.sends),
+          body: $.model.text,
+        }),
+      );
     },
     Signed: ($, { run, signature }) => {
       if (run !== $.model.run || $.model.phase !== 'signing') {
@@ -178,13 +177,15 @@ const state = {
         return $.model;
       }
       const sends = $.model.sends + 1;
-      const checked = checkJson($.model.text);
-      const parsedType = checked.ok ? readStringField(checked.value, 'type') : undefined;
-      const delivery: TesterDelivery = {
+      const checked = BlockWebhookTesterData.checkJson($.model.text);
+      const parsedType = checked.ok
+        ? BlockWebhookTesterData.readStringField(checked.value, 'type')
+        : undefined;
+      const delivery: BlockWebhookTesterData.TesterDelivery = {
         id: `d${run + 3}`,
         status: answer.status,
         event: parsedType ?? $.model.event,
-        at: SAMPLE_NOW + 37_000 * sends,
+        at: BlockWebhookTesterData.SAMPLE_NOW + 37_000 * sends,
         ms: answer.ms,
         retrying: false,
       };
@@ -218,7 +219,13 @@ const state = {
         sends,
         deliveries: $.model.deliveries.map((x) =>
           x.id === id
-            ? { ...x, status: 200, ms: 120, at: SAMPLE_NOW + 37_000 * sends, retrying: false }
+            ? {
+                ...x,
+                status: 200,
+                ms: 120,
+                at: BlockWebhookTesterData.SAMPLE_NOW + 37_000 * sends,
+                retrying: false,
+              }
             : x,
         ),
         notice: `${d.event} was delivered on the retry.`,
@@ -260,7 +267,7 @@ const ACTIVE_STEP: Readonly<globalThis.Record<TesterPhase, number>> = {
   done: -1,
 };
 
-function copyResultFor(answer: TesterAnswer | null, tab: string): string {
+function copyResultFor(answer: BlockWebhookTesterData.TesterAnswer | null, tab: string): string {
   if (answer === null) {
     return '';
   }
@@ -270,7 +277,11 @@ function copyResultFor(answer: TesterAnswer | null, tab: string): string {
   return tab === 'request' ? answer.request : answer.body;
 }
 
-function responseSubFor(phase: TesterPhase, done2: boolean, answer: TesterAnswer | null): string {
+function responseSubFor(
+  phase: TesterPhase,
+  done2: boolean,
+  answer: BlockWebhookTesterData.TesterAnswer | null,
+): string {
   if (phase === 'sending') {
     return 'Waiting';
   }
@@ -278,12 +289,12 @@ function responseSubFor(phase: TesterPhase, done2: boolean, answer: TesterAnswer
 }
 
 export function blockWebhookTesterView(model: BlockWebhookTesterModel) {
-  const checked = checkJson(model.text);
-  const endpointValid = endpointOk(model.endpoint);
+  const checked = BlockWebhookTesterData.checkJson(model.text);
+  const endpointValid = BlockWebhookTesterData.endpointOk(model.endpoint);
   const busy = model.phase === 'signing' || model.phase === 'sending';
   const canSend = checked.ok && endpointValid && !busy;
-  const failed = failedCount(model.deliveries);
-  let statusMessage = `Valid JSON, ${byteLength(model.text)} bytes`;
+  const failed = BlockWebhookTesterData.failedCount(model.deliveries);
+  let statusMessage = `Valid JSON, ${BlockWebhookTesterData.byteLength(model.text)} bytes`;
   if (!checked.ok) {
     statusMessage = `Invalid JSON: ${checked.error}`;
   } else if (!endpointValid) {

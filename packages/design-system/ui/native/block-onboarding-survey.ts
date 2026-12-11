@@ -1,38 +1,35 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { BlockOnboardingSurveyOptions } from '@repo/design-system/ui/block-onboarding-survey-options';
-import {
-  BlockOnboardingSurveyMessage as Message,
-  blockOnboardingSurveySpec,
-  blockOnboardingSurveyState,
-  blockOnboardingSurveyView,
-  onboardingSurveyClock,
-} from '@repo/design-system/ui/block-onboarding-survey-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockOnboardingSurveyState from '@repo/design-system/ui/block-onboarding-survey-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, LoaderCircle, Sparkles } from 'lucide';
 
-const Control = Native.component({ ...blockOnboardingSurveySpec, reads: nativeThemeReads }).make({
-  ...blockOnboardingSurveyState,
+const Control = Native.component({
+  ...BlockOnboardingSurveyState.blockOnboardingSurveySpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockOnboardingSurveyState.blockOnboardingSurveyState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const { question, picked, tasks, status, progress, summaryRows } =
-      blockOnboardingSurveyView(model);
+      BlockOnboardingSurveyState.blockOnboardingSurveyView(model);
 
     const bodyText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 14,
       lineHeight: 20,
       color: theme.fg,
     };
     const mutedText = { ...bodyText, color: theme.fgMuted };
     const smallMuted = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 12,
       lineHeight: 16,
       color: theme.fgMuted,
@@ -46,7 +43,7 @@ const Control = Native.component({ ...blockOnboardingSurveySpec, reads: nativeTh
           h.text
             .prop('accessibilityRole', 'header')
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 18,
               lineHeight: 24,
               fontWeight: '600',
@@ -63,7 +60,11 @@ const Control = Native.component({ ...blockOnboardingSurveySpec, reads: nativeTh
             question.options.map((opt, i) => {
               const on = picked === i;
               return Pressable(h, {
-                onPress: () => Message.Picked({ index: i, byArrow: false }),
+                onPress: () =>
+                  BlockOnboardingSurveyState.BlockOnboardingSurveyMessage.Picked({
+                    index: i,
+                    byArrow: false,
+                  }),
               })
                 .key(`option-${model.question}-${i}`)
                 .prop('accessible', true)
@@ -97,7 +98,7 @@ const Control = Native.component({ ...blockOnboardingSurveySpec, reads: nativeTh
                     .children(
                       h.text
                         .style({
-                          fontFamily: nativeMetrics.fontFamily,
+                          fontFamily: NativeTokens.nativeMetrics.fontFamily,
                           fontSize: 12,
                           fontWeight: '600',
                           color: on ? theme.onAccent : theme.fgMuted,
@@ -124,7 +125,7 @@ const Control = Native.component({ ...blockOnboardingSurveySpec, reads: nativeTh
             icon(h, { icon: Sparkles, size: 16, color: '#60a5fa' }),
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 18,
                 lineHeight: 24,
                 fontWeight: '600',
@@ -176,7 +177,7 @@ const Control = Native.component({ ...blockOnboardingSurveySpec, reads: nativeTh
         h.view.style({ gap: 4 }).children(
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 18,
               lineHeight: 24,
               fontWeight: '600',
@@ -216,7 +217,9 @@ const Control = Native.component({ ...blockOnboardingSurveySpec, reads: nativeTh
                     variant: 'ghost',
                     size: 'sm',
                     disabled: model.opening,
-                    onPress: Message.Changed({ question: i }),
+                    onPress: BlockOnboardingSurveyState.BlockOnboardingSurveyMessage.Changed({
+                      question: i,
+                    }),
                   })
                     .prop('accessibilityLabel', `Change: ${row.question}`)
                     .children(h.text.style({ ...bodyText, fontWeight: '500' }).children('Change')),
@@ -251,7 +254,7 @@ const Control = Native.component({ ...blockOnboardingSurveySpec, reads: nativeTh
           button(h, {
             variant: 'ghost',
             disabled: model.question === 0 && !model.editing,
-            onPress: Message.WentBack(),
+            onPress: BlockOnboardingSurveyState.BlockOnboardingSurveyMessage.WentBack(),
           })
             .key('back')
             .prop('accessibilityLabel', 'Back')
@@ -259,7 +262,7 @@ const Control = Native.component({ ...blockOnboardingSurveySpec, reads: nativeTh
           h.view.style({ flexDirection: 'row', gap: 8 }).children(
             button(h, {
               variant: 'ghost',
-              onPress: Message.Skipped(),
+              onPress: BlockOnboardingSurveyState.BlockOnboardingSurveyMessage.Skipped(),
             })
               .key('skip')
               .prop('accessibilityLabel', 'Skip')
@@ -267,7 +270,7 @@ const Control = Native.component({ ...blockOnboardingSurveySpec, reads: nativeTh
             button(h, {
               variant: 'primary',
               disabled: picked < 0,
-              onPress: Message.Continued(),
+              onPress: BlockOnboardingSurveyState.BlockOnboardingSurveyMessage.Continued(),
             })
               .key('continue')
               .prop('accessibilityLabel', model.editing ? 'Save answer' : 'Continue')
@@ -297,7 +300,7 @@ const Control = Native.component({ ...blockOnboardingSurveySpec, reads: nativeTh
           button(h, {
             variant: 'primary',
             disabled: model.opening,
-            onPress: Message.Opened(),
+            onPress: BlockOnboardingSurveyState.BlockOnboardingSurveyMessage.Opened(),
           })
             .key('open')
             .prop('accessibilityLabel', 'Open my workspace')
@@ -322,7 +325,9 @@ const Control = Native.component({ ...blockOnboardingSurveySpec, reads: nativeTh
             borderStyle: 'solid',
             borderColor: theme.line,
           })
-          .onMount(onboardingSurveyClock({ running: model.phase === 'setup' }))
+          .onMount(
+            BlockOnboardingSurveyState.onboardingSurveyClock({ running: model.phase === 'setup' }),
+          )
           .children(
             h.view
               .style({

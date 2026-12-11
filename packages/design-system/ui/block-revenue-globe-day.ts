@@ -1,4 +1,4 @@
-import { unit } from '@repo/design-system/ui/block-revenue-globe-geo';
+import * as BlockRevenueGlobeGeo from '@repo/design-system/ui/block-revenue-globe-geo';
 import type {
   GlobeCity,
   GlobePayment,
@@ -85,7 +85,7 @@ export function globeOf(input: {
     slotOf,
     tally,
     hourly,
-    hqUnit: unit(input.headOffice.lon, input.headOffice.lat),
+    hqUnit: BlockRevenueGlobeGeo.unit(input.headOffice.lon, input.headOffice.lat),
   };
 }
 export type Globe = ReturnType<typeof globeOf>;

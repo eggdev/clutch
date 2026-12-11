@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import { namePattern } from '@/factory/common';
 import type { Problem } from '@/factory/tree';
-import { loadWorkflowModule } from '@/workflow/discover';
+import * as Discover from '@/workflow/discover';
 import type { WorkflowDefinition } from '@/workflow/schema';
 
 export type WorkflowEntry = {
@@ -128,7 +128,7 @@ export async function readWorkflows(
     }
     machineNames.add(base);
     const fullPath = path.join(dir, item.name);
-    const { config, problems: loadProblems } = await loadWorkflowModule(fullPath, base);
+    const { config, problems: loadProblems } = await Discover.loadWorkflowModule(fullPath, base);
     for (const problem of loadProblems) {
       problems.push({ file, key: problem.key, reason: problem.reason });
     }

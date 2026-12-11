@@ -1,7 +1,7 @@
 import type { ChangedFile } from '@tools/github/bot-rule';
-import { gh } from '@tools/github/github';
+import * as Github from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
-import { bumpOf } from '@tools/release/changeset';
+import * as Changeset from '@tools/release/changeset';
 
 /** Whether a changeset's patch adds a line that names a major bump, such as `'clutch': major`. */
 const addsMajor = (patch = '') =>
@@ -41,9 +41,9 @@ export async function majorChange(
   pr: string,
   changed: ChangedFile[],
 ): Promise<string[]> {
-  const title = await gh(run, 'api', `repos/${repo}/pulls/${pr}`, '--jq', '.title');
+  const title = await Github.gh(run, 'api', `repos/${repo}/pulls/${pr}`, '--jq', '.title');
   return [
-    ...(bumpOf(title) === 'major' ? ['its title has "!" before the colon'] : []),
+    ...(Changeset.bumpOf(title) === 'major' ? ['its title has "!" before the colon'] : []),
     ...majorChangesets(changed),
   ];
 }

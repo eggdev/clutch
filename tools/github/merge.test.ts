@@ -3,26 +3,10 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { fake as judged, head } from '@tools/github/auto-merge-fake';
-import {
-  agentReview,
-  commentsOf,
-  fake,
-  fakeClock,
-  fakeShip,
-  noWrite,
-  repoOwner,
-  trunk,
-} from '@tools/github/fake-run';
-import {
-  headSha,
-  mergingWithFinding,
-  openPr,
-  printing,
-  statusesOf,
-  trusted,
-} from '@tools/github/merge-fake';
-import { runPr } from '@tools/github/pr';
+import * as AutoMergeFake from '@tools/github/auto-merge-fake';
+import * as FakeRun from '@tools/github/fake-run';
+import * as MergeFake from '@tools/github/merge-fake';
+import * as Pr from '@tools/github/pr';
 import type { Result } from '@tools/github/stack';
 
 /** An empty local CI state folder, so no test reads this machine's job logs. */
@@ -42,15 +26,29 @@ afterEach(async () => {
 });
 
 test('merge on the owner word pins the judged head, and needs trusted green statuses', async () => {
-  const me = await repoOwner();
-  const gh = mergingWithFinding([{ login: me, state: 'APPROVED', commit: headSha }]);
+  const me = await FakeRun.repoOwner();
+  const gh = MergeFake.mergingWithFinding([
+    { login: me, state: 'APPROVED', commit: MergeFake.headSha },
+  ]);
   expect(
-    await runPr(['merge', '17', '--owner'], gh.run, noWrite, fakeClock(), fakeShip().after),
+    await Pr.runPr(
+      ['merge', '17', '--owner'],
+      gh.run,
+      FakeRun.noWrite,
+      FakeRun.fakeClock(),
+      FakeRun.fakeShip().after,
+    ),
   ).toBe(0);
-  expect(gh.calls).toContain(`gh pr merge 17 --merge --match-head-commit ${headSha}`);
-  const red = mergingWithFinding([], trusted(headSha, 'failure'));
+  expect(gh.calls).toContain(`gh pr merge 17 --merge --match-head-commit ${MergeFake.headSha}`);
+  const red = MergeFake.mergingWithFinding([], MergeFake.trusted(MergeFake.headSha, 'failure'));
   await expect(
-    runPr(['merge', '17', '--owner'], red.run, noWrite, fakeClock(), fakeShip().after),
+    Pr.runPr(
+      ['merge', '17', '--owner'],
+      red.run,
+      FakeRun.noWrite,
+      FakeRun.fakeClock(),
+      FakeRun.fakeShip().after,
+    ),
   ).rejects.toThrow('no passing local CI status for validate (failure)');
   expect(red.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
 });
@@ -60,10 +58,13 @@ test('merge refuses a PR that is not ready, with or without --owner', async () =
     ['merge', '17'],
     ['merge', '17', '--owner'],
   ]) {
-    const gh = mergingWithFinding([], [openPr('17', headSha, { mergeable: 'CONFLICTING' })]);
-    await expect(runPr(args, gh.run, noWrite, fakeClock(), fakeShip().after)).rejects.toThrow(
-      '#17 is not ready to merge. Read `bun run pr status 17`.',
+    const gh = MergeFake.mergingWithFinding(
+      [],
+      [MergeFake.openPr('17', MergeFake.headSha, { mergeable: 'CONFLICTING' })],
     );
+    await expect(
+      Pr.runPr(args, gh.run, FakeRun.noWrite, FakeRun.fakeClock(), FakeRun.fakeShip().after),
+    ).rejects.toThrow('#17 is not ready to merge. Read `bun run pr status 17`.');
     expect(gh.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
   }
 });
@@ -73,21 +74,33 @@ test('merge runs only from a clean checkout at the default branch tip', async ()
     [['git rev-parse HEAD', { out: 'pr-branch-sha\n' }]],
     [['git status --porcelain', { out: ' M tools/github/auto-merge.ts\n' }]],
   ] as [string, Partial<Result>][][]) {
-    const gh = mergingWithFinding([], answers);
+    const gh = MergeFake.mergingWithFinding([], answers);
     await expect(
-      runPr(['merge', '17'], gh.run, noWrite, fakeClock(), fakeShip().after),
+      Pr.runPr(
+        ['merge', '17'],
+        gh.run,
+        FakeRun.noWrite,
+        FakeRun.fakeClock(),
+        FakeRun.fakeShip().after,
+      ),
     ).rejects.toThrow(
       'run it from a clean checkout at origin/main: git switch --detach origin/main',
     );
     expect(gh.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
   }
   // Local friction notes are not code, so they do not stop the merge.
-  const notes = mergingWithFinding(
+  const notes = MergeFake.mergingWithFinding(
     [],
     [['git status --porcelain', { out: ' M .clutch/friction.jsonl\n' }]],
   );
   expect(
-    await runPr(['merge', '17', '--owner'], notes.run, noWrite, fakeClock(), fakeShip().after),
+    await Pr.runPr(
+      ['merge', '17', '--owner'],
+      notes.run,
+      FakeRun.noWrite,
+      FakeRun.fakeClock(),
+      FakeRun.fakeShip().after,
+    ),
   ).toBe(0);
 });
 
@@ -102,16 +115,16 @@ const tipMoves: [string, Partial<Result> | Partial<Result>[]][] = [
 
 /** A green, low-risk agent PR 7, judged in the session, with the default branch's clutch.yaml `config`. */
 const inSession = (config: string, answers: [string, Partial<Result> | Partial<Result>[]][] = []) =>
-  judged([
+  AutoMergeFake.fake([
     ...answers,
     ['git show origin/main:clutch.yaml', { out: config }],
     ['gh pr view 7 --json mergeCommit', { out: 'm3rge\n' }],
     [
-      `gh api --paginate repos/eggdev/clutch/commits/${head}/statuses`,
-      { out: statusesOf('success', '7') },
+      `gh api --paginate repos/eggdev/clutch/commits/${AutoMergeFake.head}/statuses`,
+      { out: MergeFake.statusesOf('success', '7') },
     ],
-    commentsOf('7', agentReview(head)),
-    openPr('7', head, {
+    FakeRun.commentsOf('7', FakeRun.agentReview(AutoMergeFake.head)),
+    MergeFake.openPr('7', AutoMergeFake.head, {
       number: 7,
       headRefName: 'clutch/cl-123-docs',
       author: { login: 'eggdev', is_bot: false },
@@ -121,9 +134,9 @@ const inSession = (config: string, answers: [string, Partial<Result> | Partial<R
 
 test('merge judges the PR in the session with the default branch settings, merges it, and reports main', async () => {
   const gh = inSession('automerge:\n  mode: on\n  step: medium\n', tipMoves);
-  const ship = fakeShip({ outcome: 'released' });
-  const { code, printed } = await printing(() =>
-    runPr(['merge', '7'], gh.run, noWrite, fakeClock(), ship.after),
+  const ship = FakeRun.fakeShip({ outcome: 'released' });
+  const { code, printed } = await MergeFake.printing(() =>
+    Pr.runPr(['merge', '7'], gh.run, FakeRun.noWrite, FakeRun.fakeClock(), ship.after),
   );
   expect(code).toBe(0);
   // The release, then the deploy of main's tip after it, never the older merge commit.
@@ -131,7 +144,7 @@ test('merge judges the PR in the session with the default branch settings, merge
   const merged = printed.indexOf('Merged #7 as m3rge.');
   expect(printed.slice(merged + 1, merged + 3)).toEqual(['release: released', 'deploy: 0']);
   expect(gh.calls).toContain('git show origin/main:clutch.yaml');
-  expect(gh.calls).toContain(`gh pr merge 7 --merge --match-head-commit ${head}`);
+  expect(gh.calls).toContain(`gh pr merge 7 --merge --match-head-commit ${AutoMergeFake.head}`);
   expect(gh.calls.some((call) => call.includes('workflow') || call.startsWith('gh run'))).toBe(
     false,
   );
@@ -145,13 +158,13 @@ test('under Sprig, merge skips the release and the deploy, and says the promoter
     'automerge:\n  mode: on\n  step: medium\nsprig:\n  land: medium\n  verified: green\n',
     tipMoves,
   );
-  const ship = fakeShip({ outcome: 'released' });
-  const { code, printed } = await printing(() =>
-    runPr(['merge', '7'], gh.run, noWrite, fakeClock(), ship.after),
+  const ship = FakeRun.fakeShip({ outcome: 'released' });
+  const { code, printed } = await MergeFake.printing(() =>
+    Pr.runPr(['merge', '7'], gh.run, FakeRun.noWrite, FakeRun.fakeClock(), ship.after),
   );
   expect(code).toBe(0);
   expect(ship.calls).toEqual([]);
-  expect(gh.calls).toContain(`gh pr merge 7 --merge --match-head-commit ${head}`);
+  expect(gh.calls).toContain(`gh pr merge 7 --merge --match-head-commit ${AutoMergeFake.head}`);
   const merged = printed.indexOf('Merged #7 as m3rge.');
   expect(printed[merged + 1]).toBe(
     'Sprig is on: the promoter verifies main, moves `green` to it, then releases and deploys it. This merge does not release or deploy.',
@@ -168,9 +181,9 @@ test('merge holds a PR that the default branch settings do not let through, and 
     ],
   ] as [string, [string, Partial<Result>][]][]) {
     const gh = inSession(config, answers);
-    const ship = fakeShip();
-    const { code, printed } = await printing(() =>
-      runPr(['merge', '7'], gh.run, noWrite, fakeClock(), ship.after),
+    const ship = FakeRun.fakeShip();
+    const { code, printed } = await MergeFake.printing(() =>
+      Pr.runPr(['merge', '7'], gh.run, FakeRun.noWrite, FakeRun.fakeClock(), ship.after),
     );
     expect(code).toBe(3);
     expect(ship.calls).toEqual([]);
@@ -195,10 +208,10 @@ test('merge refuses a PR that is already merged, and never releases or deploys o
       }),
     },
   ];
-  const gh = fake([trunk, merged]);
-  const ship = fakeShip();
-  const { code, printed } = await printing(() =>
-    runPr(['merge', '17'], gh.run, noWrite, fakeClock(), ship.after),
+  const gh = FakeRun.fake([FakeRun.trunk, merged]);
+  const ship = FakeRun.fakeShip();
+  const { code, printed } = await MergeFake.printing(() =>
+    Pr.runPr(['merge', '17'], gh.run, FakeRun.noWrite, FakeRun.fakeClock(), ship.after),
   );
   expect(code).toBe(1);
   expect(printed).toEqual([
@@ -211,12 +224,18 @@ test('merge refuses a PR that is already merged, and never releases or deploys o
 });
 
 test('a failed read of main after the merge is only a note', async () => {
-  const gh = mergingWithFinding(
+  const gh = MergeFake.mergingWithFinding(
     [],
     [['gh api repos/acme/shop/commits/main', { ok: false, err: 'HTTP 502' }]],
   );
-  const { code, printed } = await printing(() =>
-    runPr(['merge', '17', '--owner'], gh.run, noWrite, fakeClock(), fakeShip().after),
+  const { code, printed } = await MergeFake.printing(() =>
+    Pr.runPr(
+      ['merge', '17', '--owner'],
+      gh.run,
+      FakeRun.noWrite,
+      FakeRun.fakeClock(),
+      FakeRun.fakeShip().after,
+    ),
   );
   expect(code).toBe(0);
   expect(printed.at(-1)).toStartWith('Could not read local CI on main:');
@@ -228,14 +247,14 @@ test('a failed release or deploy after the merge exits 1, still runs the other s
     { outcome: 'raced' },
     { throws: 'deploy' },
     { code: 1 },
-  ] as Parameters<typeof fakeShip>[0][]) {
+  ] as Parameters<typeof FakeRun.fakeShip>[0][]) {
     const gh = inSession('automerge:\n  mode: on\n  step: medium\n', tipMoves);
-    const ship = fakeShip(options);
-    const { code, printed } = await printing(() =>
-      runPr(['merge', '7'], gh.run, noWrite, fakeClock(), ship.after),
+    const ship = FakeRun.fakeShip(options);
+    const { code, printed } = await MergeFake.printing(() =>
+      Pr.runPr(['merge', '7'], gh.run, FakeRun.noWrite, FakeRun.fakeClock(), ship.after),
     );
     expect(code).toBe(1);
-    expect(gh.calls).toContain(`gh pr merge 7 --merge --match-head-commit ${head}`);
+    expect(gh.calls).toContain(`gh pr merge 7 --merge --match-head-commit ${AutoMergeFake.head}`);
     expect(ship.calls).toEqual(['release', 'deploy t1p']);
     const text = printed.join('\n');
     if (options?.throws) {
@@ -251,8 +270,8 @@ test('a failed release or deploy after the merge exits 1, still runs the other s
 
 test('pr merge without release and deploy steps never publishes, and exits 1', async () => {
   const gh = inSession('automerge:\n  mode: on\n  step: medium\n');
-  const { code, printed } = await printing(() =>
-    runPr(['merge', '7'], gh.run, noWrite, fakeClock()),
+  const { code, printed } = await MergeFake.printing(() =>
+    Pr.runPr(['merge', '7'], gh.run, FakeRun.noWrite, FakeRun.fakeClock()),
   );
   expect(code).toBe(1);
   expect(printed).toContain('The release failed: this run of pr merge has no release step');

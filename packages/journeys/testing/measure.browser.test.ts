@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, test } from 'bun:test';
 
 import { chromium } from '@playwright/test';
 import type { Browser, BrowserContextOptions, Page } from '@playwright/test';
-import { startMeasure } from '@repo/journeys/testing/measure';
+import * as Measure from '@repo/journeys/testing/measure';
 import type { MeasureInfo } from '@repo/journeys/testing/measure';
 
 /**
@@ -38,7 +38,7 @@ const page = `
 async function measured(options: BrowserContextOptions = {}) {
   const context = await browser.newContext(options);
   const info: MeasureInfo = { file: import.meta.path, project: { name: 'Desktop' }, retry: 0 };
-  const measure = await startMeasure(context, info);
+  const measure = await Measure.startMeasure(context, info);
   // A real document load, so the init script runs before the page, as in a journey.
   await context.route('https://app.test/', (route) =>
     route.fulfill({ contentType: 'text/html', body: page }),

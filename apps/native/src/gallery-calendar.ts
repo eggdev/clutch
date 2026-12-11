@@ -1,12 +1,12 @@
 import * as Native from '@effect/ui-native/Native';
-import { CalendarSelectionSchema } from '@repo/design-system/ui/calendar-state';
+import * as CalendarState from '@repo/design-system/ui/calendar-state';
 import { calendar } from '@repo/design-system/ui/native/calendar';
 import { datePicker } from '@repo/design-system/ui/native/date-picker';
 import { dateRangePicker } from '@repo/design-system/ui/native/date-range-picker';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { timePicker } from '@repo/design-system/ui/native/time-picker';
-import { muted } from '@repo/design-system/ui/native/typography';
+import * as Typography from '@repo/design-system/ui/native/typography';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -23,16 +23,16 @@ import {
 import { CalendarVariantsDemo } from '@/src/gallery-calendar-variants';
 
 const Message = UiSchema.TaggedEnum({
-  PickedDate: { date: CalendarSelectionSchema },
-  PickedRange: { range: CalendarSelectionSchema },
+  PickedDate: { date: CalendarState.CalendarSelectionSchema },
+  PickedRange: { range: CalendarState.CalendarSelectionSchema },
   Changed: { value: Schema.String },
 });
 const CalendarDemo = Native.component({
   name: 'CalendarGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
-    date: CalendarSelectionSchema,
-    range: CalendarSelectionSchema,
+    date: CalendarState.CalendarSelectionSchema,
+    range: CalendarState.CalendarSelectionSchema,
     last: Schema.String,
   }),
   message: Message,
@@ -82,8 +82,8 @@ const CalendarDemo = Native.component({
 
 const PickerDemo = Native.component({
   name: 'DatePickerGallery',
-  reads: nativeThemeReads,
-  model: Schema.Struct({ date: CalendarSelectionSchema }),
+  reads: Theme.nativeThemeReads,
+  model: Schema.Struct({ date: CalendarState.CalendarSelectionSchema }),
   message: Message,
 }).make({
   init: () => ({ date: undefined }),
@@ -116,8 +116,8 @@ const PickerDemo = Native.component({
 /** The caller side of the range picker: it stores each change and shows the stored range. */
 const RangeDemo = Native.component({
   name: 'DateRangePickerGallery',
-  reads: nativeThemeReads,
-  model: Schema.Struct({ range: CalendarSelectionSchema }),
+  reads: Theme.nativeThemeReads,
+  model: Schema.Struct({ range: CalendarState.CalendarSelectionSchema }),
   message: Message,
 }).make({
   init: () => ({ range: undefined }),
@@ -145,14 +145,14 @@ const RangeDemo = Native.component({
         value: rangePresets(today)[0]?.range,
         disabled: true,
       }),
-      muted(h).children(`Range: ${label(range?.from)} to ${label(range?.to)}`),
+      Typography.muted(h).children(`Range: ${label(range?.from)} to ${label(range?.to)}`),
     );
   },
 });
 
 const TimeDemo = Native.component({
   name: 'TimePickerGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ last: Schema.String }),
   message: Message,
 }).make({

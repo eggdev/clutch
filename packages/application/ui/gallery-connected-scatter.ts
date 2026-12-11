@@ -1,4 +1,4 @@
-import { scatterChannels, scatterTarget } from '@repo/design-system/fixtures/connected-scatter';
+import * as ConnectedScatter from '@repo/design-system/fixtures/connected-scatter';
 
 /** What the gallery passes the connected scatter: the sample channels and the clinic wording, or none while loading. */
 export const scatterOptions = (loaded = true) => ({
@@ -6,8 +6,8 @@ export const scatterOptions = (loaded = true) => ({
   subtitle: 'Target: under $1,500, back in 12 months',
   locale: 'en-US',
   currency: 'USD',
-  channels: loaded ? scatterChannels : [],
-  target: scatterTarget,
+  channels: loaded ? ConnectedScatter.scatterChannels : [],
+  target: ConnectedScatter.scatterTarget,
   labels: {
     cost: 'Cost per clinic',
     won: 'Clinics won',

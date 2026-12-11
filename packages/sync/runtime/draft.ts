@@ -1,6 +1,6 @@
 import type { CommandDeclaration, Draft, Replayable } from '@repo/sync/contract/command';
 import type { Contract } from '@repo/sync/contract/define';
-import { matches } from '@repo/sync/contract/fields';
+import * as Fields from '@repo/sync/contract/fields';
 import type { Model, RecordDeclaration, RecordRow } from '@repo/sync/contract/record';
 import type { Change, Outcome, Transaction } from '@repo/sync/types/protocol';
 import type { Order, PoolState, RecordMeta, Rejection, Where } from '@repo/sync/types/records';
@@ -290,7 +290,7 @@ export function loadSnapshotState(
   const pending: Transaction[] = [];
   for (const transaction of state.pending) {
     const command = target.commandByName.get(transaction.command);
-    if (!command || !matches(command.input, transaction.input)) {
+    if (!command || !Fields.matches(command.input, transaction.input)) {
       const reason = `The saved input of ${transaction.command} does not fit this build, so the command was not sent.`;
       target.setRejection({
         transactionId: transaction.id,

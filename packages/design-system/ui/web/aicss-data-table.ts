@@ -1,8 +1,4 @@
-import {
-  aicssBrandOf,
-  aicssDataTableColumns,
-  aicssDataTableRows,
-} from '@repo/design-system/ui/aicss-data-table-options';
+import * as AicssDataTableOptions from '@repo/design-system/ui/aicss-data-table-options';
 import type { AiCssDataTableOptions } from '@repo/design-system/ui/aicss-data-table-options';
 import { aicssDataTable } from '@repo/design-system/ui/styles/aicss-data-table';
 import { aicssDataTableWeb } from '@repo/design-system/ui/web/internal/aicss-data-table.stylex';
@@ -14,7 +10,7 @@ const cls = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 
 /** The model price grid: a header row, then a row per model, with figures aligned to the end. */
 export const aiCssDataTable = <M>(h: Html.H<M>, options: AiCssDataTableOptions = {}) => {
-  const rows = options.rows ?? aicssDataTableRows;
+  const rows = options.rows ?? AicssDataTableOptions.aicssDataTableRows;
   return h.div
     .attr('role', 'table')
     .class(cls(aicssDataTable.root), options.className)
@@ -23,7 +19,7 @@ export const aiCssDataTable = <M>(h: Html.H<M>, options: AiCssDataTableOptions =
         .attr('role', 'row')
         .class(cls(aicssDataTable.header))
         .children(
-          aicssDataTableColumns.map((column) =>
+          AicssDataTableOptions.aicssDataTableColumns.map((column) =>
             h.div
               .key(column.label)
               .attr('role', 'columnheader')
@@ -53,7 +49,7 @@ export const aiCssDataTable = <M>(h: Html.H<M>, options: AiCssDataTableOptions =
                 ),
             ),
         rows.map((row, index) => {
-          const brand = aicssBrandOf(row.model);
+          const brand = AicssDataTableOptions.aicssBrandOf(row.model);
           const figure = (value: string) =>
             h.div
               .attr('role', 'cell')

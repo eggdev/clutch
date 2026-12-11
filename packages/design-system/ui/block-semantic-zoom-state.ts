@@ -1,20 +1,7 @@
-import {
-  blockStatusProps,
-  count,
-  fill,
-  percent,
-  statusProps,
-  withLabels,
-} from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import { semanticZoomLabels } from '@repo/design-system/ui/block-semantic-zoom-options';
 import type { BlockSemanticZoomOptions } from '@repo/design-system/ui/block-semantic-zoom-options';
-import {
-  ASPECT,
-  WORLD_H,
-  WORLD_W,
-  mapPercent,
-  semanticWorldOf,
-} from '@repo/design-system/ui/block-semantic-zoom-world';
+import * as BlockSemanticZoomWorld from '@repo/design-system/ui/block-semantic-zoom-world';
 import type { MapNode, SemanticWorld } from '@repo/design-system/ui/block-semantic-zoom-world';
 import { Effect, Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
@@ -52,38 +39,49 @@ export const lodOpacity = (kind: string, unit: number, pxPerUnit: number) => {
   return readable(unit * pxPerUnit, ROWS_READABLE[0], ROWS_READABLE[1]);
 };
 
-export const centerOf = (c: Cam) => ({ x: c.x + c.w / 2, y: c.y + (c.w * ASPECT) / 2 });
+export const centerOf = (c: Cam) => ({
+  x: c.x + c.w / 2,
+  y: c.y + (c.w * BlockSemanticZoomWorld.ASPECT) / 2,
+});
 export const camAt = (cx: number, cy: number, w: number): Cam => ({
   x: cx - w / 2,
-  y: cy - (w * ASPECT) / 2,
+  y: cy - (w * BlockSemanticZoomWorld.ASPECT) / 2,
   w,
 });
 
 export const frameOf = (w: SemanticWorld, id: string): Cam => {
   const n = w.mapNode(id);
   if (n.kind === 'root') {
-    return { x: 0, y: 0, w: WORLD_W };
+    return { x: 0, y: 0, w: BlockSemanticZoomWorld.WORLD_W };
   }
   if (n.kind === 'task' && n.parent !== null) {
     return frameOf(w, n.parent);
   }
-  return camAt(n.x + n.w / 2, n.y + n.h / 2, Math.max(n.w * MARGIN, (n.h * MARGIN) / ASPECT));
+  return camAt(
+    n.x + n.w / 2,
+    n.y + n.h / 2,
+    Math.max(n.w * MARGIN, (n.h * MARGIN) / BlockSemanticZoomWorld.ASPECT),
+  );
 };
 
 export const limitCam = (c: Cam): Cam => {
   const w = clamp(c.w, MIN_W, MAX_W);
   const mid = centerOf(c);
-  return camAt(clamp(mid.x, 0, WORLD_W), clamp(mid.y, 0, WORLD_H), w);
+  return camAt(
+    clamp(mid.x, 0, BlockSemanticZoomWorld.WORLD_W),
+    clamp(mid.y, 0, BlockSemanticZoomWorld.WORLD_H),
+    w,
+  );
 };
 
 export const zoomAt = (c: Cam, factor: number, fx: number, fy: number): Cam => {
   const w = clamp(c.w / factor, MIN_W, MAX_W);
   const ax = c.x + fx * c.w;
-  const ay = c.y + fy * c.w * ASPECT;
-  return { x: ax - fx * w, y: ay - fy * w * ASPECT, w };
+  const ay = c.y + fy * c.w * BlockSemanticZoomWorld.ASPECT;
+  return { x: ax - fx * w, y: ay - fy * w * BlockSemanticZoomWorld.ASPECT, w };
 };
 
-export const zoomText = (c: Cam) => `${(WORLD_W / c.w).toFixed(1)}x`;
+export const zoomText = (c: Cam) => `${(BlockSemanticZoomWorld.WORLD_W / c.w).toFixed(1)}x`;
 export const ancestorAt = (w: SemanticWorld, id: string, depth: number) => w.pathTo(id)[depth]?.id;
 
 export function findSiblingNode(w: SemanticWorld, selected: string, dx: number, dy: number) {
@@ -159,7 +157,7 @@ export const blockSemanticZoomSpec = {
     people: Schema.Array(
       Schema.Struct({ id: Schema.String, name: Schema.String, initials: Schema.String }),
     ),
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: Schema.Struct({
     selected: Schema.String,
@@ -177,7 +175,8 @@ export const blockSemanticZoomSpec = {
 
 type Props = typeof blockSemanticZoomSpec.props.Type;
 /** The map of the props' work. */
-export const worldFor = (props: Props) => semanticWorldOf(props.teams, props.rootName);
+export const worldFor = (props: Props) =>
+  BlockSemanticZoomWorld.semanticWorldOf(props.teams, props.rootName);
 
 const definition = Component.define(blockSemanticZoomSpec);
 const Message = BlockSemanticZoomMessage;
@@ -232,7 +231,7 @@ const state = {
     touring: false,
     camX: 0,
     camY: 0,
-    camW: WORLD_W,
+    camW: BlockSemanticZoomWorld.WORLD_W,
     tourStep: 0,
   })),
   update: ($: Update, message: typeof Message.Type) =>
@@ -289,7 +288,7 @@ export const blockSemanticZoomProps = <M>(options: BlockSemanticZoomOptions<M>):
   rootName: options.rootName,
   teams: options.teams,
   people: options.people,
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -306,10 +305,10 @@ const dayOf = (iso: string) => {
 
 /** What a view draws from the props and model: the map, the words and a node's description. */
 export function blockSemanticZoomView(props: Props) {
-  const labels = withLabels(semanticZoomLabels, props.labels);
+  const labels = BlockAnalytics.withLabels(semanticZoomLabels, props.labels);
   const world = worldFor(props);
-  const int = count(props.locale);
-  const pct = percent(props.locale, 0);
+  const int = BlockAnalytics.count(props.locale);
+  const pct = BlockAnalytics.percent(props.locale, 0);
   const dateFmt = new Intl.DateTimeFormat(props.locale, { day: 'numeric', month: 'short' });
   const dateOf = (iso: string | null) =>
     iso === null || iso === '' ? '' : dateFmt.format(dayOf(iso));
@@ -322,8 +321,8 @@ export function blockSemanticZoomView(props: Props) {
   const peopleById = new Map(props.people.map((p) => [p.id, p]));
   const describe = (id: string) => {
     const n = world.mapNode(id);
-    const share = mapPercent(n);
-    const sentence = fill(n.stats.open === 1 ? labels.openTask : labels.openTasks, {
+    const share = BlockSemanticZoomWorld.mapPercent(n);
+    const sentence = BlockAnalytics.fill(n.stats.open === 1 ? labels.openTask : labels.openTasks, {
       name: n.name,
       count: int(n.stats.open),
       pct: pct(share),
@@ -334,7 +333,10 @@ export function blockSemanticZoomView(props: Props) {
       open: n.stats.open,
       blocked: n.stats.blocked,
       nextDue: n.stats.nextDue === '' ? labels.nothingDue : dateOf(n.stats.nextDue),
-      progress: fill(labels.progress, { done: int(n.stats.done), total: int(n.stats.total) }),
+      progress: BlockAnalytics.fill(labels.progress, {
+        done: int(n.stats.done),
+        total: int(n.stats.total),
+      }),
       percent: share,
       people: n.stats.people.map((p) => ({
         initials: peopleById.get(p)?.initials ?? p,
@@ -351,7 +353,7 @@ export function blockSemanticZoomView(props: Props) {
     if (n.task.status === 'done') {
       return labels.done;
     }
-    return fill(n.task.status === 'blocked' ? labels.blockedDue : labels.due, {
+    return BlockAnalytics.fill(n.task.status === 'blocked' ? labels.blockedDue : labels.due, {
       date: dateOf(n.task.due),
     });
   };

@@ -1,5 +1,5 @@
-import { closest, focusFirst, tabbables } from '@repo/design-system/ui/web/internal/navigation-dom';
-import { ARROW_KEYS } from '@repo/design-system/ui/web/internal/navigation-scope';
+import * as NavigationDom from '@repo/design-system/ui/web/internal/navigation-dom';
+import * as NavigationScope from '@repo/design-system/ui/web/internal/navigation-scope';
 import type { NavScope } from '@repo/design-system/ui/web/internal/navigation-scope';
 
 /**
@@ -19,15 +19,15 @@ export function installKeys(scope: NavScope) {
       return;
     }
     scope.restores.get(value)?.();
-    const candidates = tabbables(content);
+    const candidates = NavigationDom.tabbables(content);
     if (candidates.length > 0) {
-      focusFirst(side === 'start' ? candidates : candidates.toReversed());
+      NavigationDom.focusFirst(side === 'start' ? candidates : candidates.toReversed());
     }
   };
 
   // The trigger of the open panel: ArrowDown (ArrowRight when vertical) enters it.
   const onTrigger = (event: KeyboardEvent, target: HTMLElement): boolean => {
-    const trigger = closest(target, '[data-nm-trigger]');
+    const trigger = NavigationDom.closest(target, '[data-nm-trigger]');
     if (!own(trigger) || trigger !== target) {
       return false;
     }
@@ -47,12 +47,12 @@ export function installKeys(scope: NavScope) {
 
   // An item of a focus group: Home, End and the arrows move to a sibling.
   const onItem = (event: KeyboardEvent, target: HTMLElement) => {
-    const item = closest(target, '[data-radix-collection-item]');
+    const item = NavigationDom.closest(target, '[data-radix-collection-item]');
     if (item === null || item !== target) {
       return;
     }
     const group = item.closest<HTMLElement>('[data-nm-group]');
-    if (!own(group) || !['Home', 'End', ...ARROW_KEYS].includes(event.key)) {
+    if (!own(group) || !['Home', 'End', ...NavigationScope.ARROW_KEYS].includes(event.key)) {
       return;
     }
     let candidates = [
@@ -62,22 +62,22 @@ export function installKeys(scope: NavScope) {
     if ([previousKey, 'ArrowUp', 'End'].includes(event.key)) {
       candidates = candidates.toReversed();
     }
-    if (ARROW_KEYS.includes(event.key)) {
+    if (NavigationScope.ARROW_KEYS.includes(event.key)) {
       candidates = candidates.slice(candidates.indexOf(item) + 1);
     }
-    focusLater.start(0, () => focusFirst(candidates));
+    focusLater.start(0, () => NavigationDom.focusFirst(candidates));
     event.preventDefault();
   };
 
   // The layer's own Tab handler: Tab moves within the panel, or leaves it by its proxy.
   const onTab = (event: KeyboardEvent, content: HTMLElement) => {
-    const candidates = tabbables(content);
+    const candidates = NavigationDom.tabbables(content);
     const active = document.activeElement;
     const index = active instanceof HTMLElement ? candidates.indexOf(active) : -1;
     const next = event.shiftKey
       ? candidates.slice(0, index).toReversed()
       : candidates.slice(index + 1);
-    if (focusFirst(next)) {
+    if (NavigationDom.focusFirst(next)) {
       event.preventDefault();
     } else {
       scope.proxyOf(content.dataset['nmContent'] ?? '')?.focus();
@@ -101,7 +101,7 @@ export function installKeys(scope: NavScope) {
       }
       // Each layer of this menu around the target.
       for (
-        let content = closest(target, '[data-nm-content]');
+        let content = NavigationDom.closest(target, '[data-nm-content]');
         content !== null;
         content = content.parentElement?.closest<HTMLElement>('[data-nm-content]') ?? null
       ) {
@@ -115,7 +115,7 @@ export function installKeys(scope: NavScope) {
   node.addEventListener(
     'focusin',
     (event) => {
-      const proxy = closest(event.target, '[data-nm-proxy]');
+      const proxy = NavigationDom.closest(event.target, '[data-nm-proxy]');
       if (!own(proxy)) {
         return;
       }

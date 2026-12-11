@@ -1,15 +1,15 @@
-import { spaceRecord } from '@repo/access/contract/access';
+import * as Access from '@repo/access/contract/access';
 import type { Space } from '@repo/access/contract/access';
-import { SpaceDbRow } from '@repo/access/repo/schema';
+import * as RepoSchema from '@repo/access/repo/schema';
 import type { SpaceRow } from '@repo/access/repo/schema';
-import { upsertChange } from '@repo/sync/contract/change';
+import * as Change from '@repo/sync/contract/change';
 import type { SqlDatabase } from '@repo/sync/service/database';
 import { storedRow } from '@repo/sync/service/stored-row';
 import { Effect, Schema } from 'effect';
 
-const decodeSpaceRows = Schema.decodeUnknownEffect(Schema.Array(SpaceDbRow));
+const decodeSpaceRows = Schema.decodeUnknownEffect(Schema.Array(RepoSchema.SpaceDbRow));
 
-function fromDbRow(row: SpaceDbRow): SpaceRow {
+function fromDbRow(row: RepoSchema.SpaceDbRow): SpaceRow {
   return {
     id: row.id,
     organizationId: row.organization_id,
@@ -42,7 +42,9 @@ export function toRow(record: Space, organizationId: string): SpaceRow {
 
 /** The change that tells each client in the organization about a space. */
 export function spaceChange(row: SpaceRow) {
-  return upsertChange(spaceRecord, toRecord(row), { organizationId: row.organizationId });
+  return Change.upsertChange(Access.spaceRecord, toRecord(row), {
+    organizationId: row.organizationId,
+  });
 }
 
 export function findSpace(db: SqlDatabase, organizationId: string, id: string) {

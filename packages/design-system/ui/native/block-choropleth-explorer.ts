@@ -1,40 +1,29 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { fill } from '@repo/design-system/ui/block-analytics';
-import {
-  HEX_R,
-  HEX_W,
-  MARKER_SPOTS,
-  STEPS,
-  VIEW,
-  ZOOM,
-} from '@repo/design-system/ui/block-choropleth-explorer-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockChoroplethExplorerData from '@repo/design-system/ui/block-choropleth-explorer-data';
 import type { BlockChoroplethExplorerOptions } from '@repo/design-system/ui/block-choropleth-explorer-options';
-import {
-  BlockChoroplethExplorerMessage as Message,
-  blockChoroplethExplorerEmit,
-  blockChoroplethExplorerProps,
-  blockChoroplethExplorerSpec,
-  blockChoroplethExplorerState,
-  blockChoroplethExplorerView,
-} from '@repo/design-system/ui/block-choropleth-explorer-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockChoroplethExplorerState from '@repo/design-system/ui/block-choropleth-explorer-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowLeft } from 'lucide';
 
-const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: nativeThemeReads }).make({
-  ...blockChoroplethExplorerState,
+const Control = Native.component({
+  ...BlockChoroplethExplorerState.blockChoroplethExplorerSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockChoroplethExplorerState.blockChoroplethExplorerState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const p = h.props;
-    const v = blockChoroplethExplorerView(p, model);
+    const v = BlockChoroplethExplorerState.blockChoroplethExplorerView(p, model);
     const { labels: words, metric, format, pick, values, lo, hi, stepOf, order } = v;
     const { selected, focus, dimmed, shapes } = v;
     const { regions } = p;
@@ -49,22 +38,28 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
     const stepColor = (step: number) => scale[step] ?? theme.dataScale5;
 
     const bodyText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 14,
       lineHeight: 20,
       color: theme.fg,
     };
     const mutedText = { ...bodyText, color: theme.fgMuted };
     const smallMuted = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 12,
       lineHeight: 16,
       color: theme.fgMuted,
     };
 
     const zoomShape = selected === null ? null : (shapes[model.selected] ?? null);
-    const vbWidth = zoomShape === null ? VIEW.width : VIEW.width / ZOOM;
-    const vbHeight = zoomShape === null ? VIEW.height : VIEW.height / ZOOM;
+    const vbWidth =
+      zoomShape === null
+        ? BlockChoroplethExplorerData.VIEW.width
+        : BlockChoroplethExplorerData.VIEW.width / BlockChoroplethExplorerData.ZOOM;
+    const vbHeight =
+      zoomShape === null
+        ? BlockChoroplethExplorerData.VIEW.height
+        : BlockChoroplethExplorerData.VIEW.height / BlockChoroplethExplorerData.ZOOM;
     const minX = zoomShape === null ? 0 : zoomShape.cx - vbWidth / 2;
     const minY = zoomShape === null ? 0 : zoomShape.cy - vbHeight / 2;
 
@@ -76,7 +71,7 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
       const isSelected = model.selected === i;
       const shade = stepColor(stepOf(pick(r)));
       const stroke = isSelected ? theme.fg : theme.bg;
-      const hex = chartPath
+      const hex = ChartSvg.chartPath
         .key(`hex-${i}`)
         .prop('d', shape.d)
         .prop('fill', shade)
@@ -87,11 +82,13 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
         return [hex];
       }
       const markers = r.places.map((c, k) => {
-        const spot = (MARKER_SPOTS[Math.min(4, r.places.length)] ?? [])[k] ?? [0, 0];
-        const cx = shape.cx + spot[0] * HEX_W * 0.47;
-        const cy = shape.cy + spot[1] * HEX_R * 0.9;
+        const spot = (BlockChoroplethExplorerData.MARKER_SPOTS[Math.min(4, r.places.length)] ?? [])[
+          k
+        ] ?? [0, 0];
+        const cx = shape.cx + spot[0] * BlockChoroplethExplorerData.HEX_W * 0.47;
+        const cy = shape.cy + spot[1] * BlockChoroplethExplorerData.HEX_R * 0.9;
         const radius = 0.5;
-        return chartPath
+        return ChartSvg.chartPath
           .key(`m-${c.id}`)
           .prop(
             'd',
@@ -104,13 +101,15 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
       return [hex, ...markers];
     });
 
-    const legend = globalThis.Array.from({ length: STEPS }, (_, s) => {
-      const from = lo + ((hi - lo) / STEPS) * s;
-      const to = lo + ((hi - lo) / STEPS) * (s + 1);
+    const legend = globalThis.Array.from({ length: BlockChoroplethExplorerData.STEPS }, (_, s) => {
+      const from = lo + ((hi - lo) / BlockChoroplethExplorerData.STEPS) * s;
+      const to = lo + ((hi - lo) / BlockChoroplethExplorerData.STEPS) * (s + 1);
       const count = values.filter((value) => stepOf(value) === s).length;
       const pressed = model.step === s;
       return Pressable(h, {
-        onPress: Message.ToggledStep({ step: s }),
+        onPress: BlockChoroplethExplorerState.BlockChoroplethExplorerMessage.ToggledStep({
+          step: s,
+        }),
       })
         .key(`step-${s}`)
         .prop('accessible', true)
@@ -138,14 +137,14 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
       }
       const isActive = focus === i;
       return Pressable(h, {
-        onPress: Message.Opened({ index: i }),
+        onPress: BlockChoroplethExplorerState.BlockChoroplethExplorerMessage.Opened({ index: i }),
       })
         .key(`row-${i}`)
         .prop('accessible', true)
         .prop('accessibilityRole', 'button')
         .prop(
           'accessibilityLabel',
-          fill(words.row, {
+          BlockAnalytics.fill(words.row, {
             name: r.name,
             value: format(pick(r)),
             rank: String(position + 1),
@@ -214,7 +213,7 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
               variant: 'outline',
               size: 'sm',
               label: words.allRegions,
-              onPress: Message.Back(),
+              onPress: BlockChoroplethExplorerState.BlockChoroplethExplorerMessage.Back(),
             }).children(icon(h, { icon: ArrowLeft, size: 16, color: theme.fg })),
           ),
           h.view
@@ -286,7 +285,9 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
               variant: metric.id === opt.value ? 'secondary' : 'ghost',
               size: 'sm',
               label: opt.label,
-              onPress: Message.PickedMetric({ value: opt.value }),
+              onPress: BlockChoroplethExplorerState.BlockChoroplethExplorerMessage.PickedMetric({
+                value: opt.value,
+              }),
             }).key(opt.value),
           ),
         ),
@@ -301,7 +302,9 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
           statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
-            retry: p.canRetry ? Message.Retried() : undefined,
+            retry: p.canRetry
+              ? BlockChoroplethExplorerState.BlockChoroplethExplorerMessage.Retried()
+              : undefined,
             empty: p.empty,
             isEmpty: v.isEmpty,
             labels: words,
@@ -317,7 +320,7 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
         .style({ padding: 20, gap: 16 })
         .children(
           h.text.style(mutedText).children(v.lead),
-          chartSurface
+          ChartSvg.chartSurface
             .prop('minX', minX)
             .prop('minY', minY)
             .prop('vbWidth', vbWidth)
@@ -356,7 +359,7 @@ export function blockChoroplethExplorer<M>(
 ) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockChoroplethExplorerProps(options),
-    onEmit: blockChoroplethExplorerEmit(options),
+    props: BlockChoroplethExplorerState.blockChoroplethExplorerProps(options),
+    onEmit: BlockChoroplethExplorerState.blockChoroplethExplorerEmit(options),
   });
 }

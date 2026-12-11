@@ -1,31 +1,12 @@
-import {
-  HEX_R,
-  HEX_W,
-  MARKER_SPOTS,
-  STEPS,
-  VIEW,
-  ZOOM,
-  stepColorCss,
-} from '@repo/design-system/ui/block-choropleth-explorer-data';
+import * as BlockChoroplethExplorerData from '@repo/design-system/ui/block-choropleth-explorer-data';
 import type { BlockChoroplethExplorerOptions } from '@repo/design-system/ui/block-choropleth-explorer-options';
-import {
-  BlockChoroplethExplorerMessage as Message,
-  blockChoroplethExplorerEmit,
-  blockChoroplethExplorerProps,
-  blockChoroplethExplorerSpec,
-  blockChoroplethExplorerState,
-  blockChoroplethExplorerView,
-} from '@repo/design-system/ui/block-choropleth-explorer-state';
+import * as BlockChoroplethExplorerState from '@repo/design-system/ui/block-choropleth-explorer-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
-import {
-  focusOn,
-  regionListTrack,
-  regionMapTrack,
-} from '@repo/design-system/ui/web/internal/block-choropleth-explorer-mount';
+import * as BlockChoroplethExplorerMount from '@repo/design-system/ui/web/internal/block-choropleth-explorer-mount';
 import { blockChoroplethExplorerWeb as web } from '@repo/design-system/ui/web/internal/block-choropleth-explorer.stylex';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -38,10 +19,13 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 
 /** The card while the regions load, fail or have none. */
 function statusCard(
-  h: Html.H<typeof Message.Type>,
-  p: typeof blockChoroplethExplorerSpec.props.Type,
-  v: ReturnType<typeof blockChoroplethExplorerView>,
-  header: View.Content<typeof Message.Type, never>,
+  h: Html.H<typeof BlockChoroplethExplorerState.BlockChoroplethExplorerMessage.Type>,
+  p: typeof BlockChoroplethExplorerState.blockChoroplethExplorerSpec.props.Type,
+  v: ReturnType<typeof BlockChoroplethExplorerState.blockChoroplethExplorerView>,
+  header: View.Content<
+    typeof BlockChoroplethExplorerState.BlockChoroplethExplorerMessage.Type,
+    never
+  >,
   titleId: string,
 ) {
   return h.section
@@ -53,7 +37,9 @@ function statusCard(
       statusBody(h, {
         status: p.status,
         errorMessage: p.errorMessage,
-        retry: p.canRetry ? Message.Retried() : undefined,
+        retry: p.canRetry
+          ? BlockChoroplethExplorerState.BlockChoroplethExplorerMessage.Retried()
+          : undefined,
         empty: p.empty,
         isEmpty: v.isEmpty,
         labels: v.labels,
@@ -63,11 +49,11 @@ function statusCard(
     );
 }
 
-const Control = Html.component(blockChoroplethExplorerSpec).make({
-  ...blockChoroplethExplorerState,
+const Control = Html.component(BlockChoroplethExplorerState.blockChoroplethExplorerSpec).make({
+  ...BlockChoroplethExplorerState.blockChoroplethExplorerState,
   view: (h, model) => {
     const p = h.props;
-    const v = blockChoroplethExplorerView(p, model);
+    const v = BlockChoroplethExplorerState.blockChoroplethExplorerView(p, model);
     const { labels: words, metric, format, pick, values, lo, hi, stepOf, order } = v;
     const { selected, focus, dimmed, shapes } = v;
     const { regions } = p;
@@ -80,7 +66,7 @@ const Control = Html.component(blockChoroplethExplorerSpec).make({
     const transform =
       zoom === null
         ? 'translate(0px, 0px) scale(1)'
-        : `translate(${VIEW.width / 2 - ZOOM * zoom.cx}px, ${VIEW.height / 2 - ZOOM * zoom.cy}px) scale(${ZOOM})`;
+        : `translate(${BlockChoroplethExplorerData.VIEW.width / 2 - BlockChoroplethExplorerData.ZOOM * zoom.cx}px, ${BlockChoroplethExplorerData.VIEW.height / 2 - BlockChoroplethExplorerData.ZOOM * zoom.cy}px) scale(${BlockChoroplethExplorerData.ZOOM})`;
 
     let tipIndex = model.selected;
     if (selected === null) {
@@ -112,7 +98,7 @@ const Control = Html.component(blockChoroplethExplorerSpec).make({
         .children(
           h.path.key('fill').attrs({
             d: shape.d,
-            fill: stepColorCss(stepOf(pick(r))),
+            fill: BlockChoroplethExplorerData.stepColorCss(stepOf(pick(r))),
             stroke,
             'stroke-width': isSelected ? '0.5' : '0.35',
             'stroke-linejoin': 'round',
@@ -120,10 +106,12 @@ const Control = Html.component(blockChoroplethExplorerSpec).make({
           isSelected &&
             h.g.key('markers').children(
               r.places.map((c, k) => {
-                const spot = (MARKER_SPOTS[Math.min(4, r.places.length)] ?? [])[k] ?? [0, 0];
+                const spot = (BlockChoroplethExplorerData.MARKER_SPOTS[
+                  Math.min(4, r.places.length)
+                ] ?? [])[k] ?? [0, 0];
                 return h.circle.key(`m-${c.id}`).attrs({
-                  cx: String(shape.cx + spot[0] * HEX_W * 0.47),
-                  cy: String(shape.cy + spot[1] * HEX_R * 0.9),
+                  cx: String(shape.cx + spot[0] * BlockChoroplethExplorerData.HEX_W * 0.47),
+                  cy: String(shape.cy + spot[1] * BlockChoroplethExplorerData.HEX_R * 0.9),
                   r: '0.5',
                   fill: 'var(--fg)',
                   stroke: 'var(--bg)',
@@ -134,9 +122,9 @@ const Control = Html.component(blockChoroplethExplorerSpec).make({
         );
     };
 
-    const legend = globalThis.Array.from({ length: STEPS }, (_, s) => {
-      const from = lo + ((hi - lo) / STEPS) * s;
-      const to = lo + ((hi - lo) / STEPS) * (s + 1);
+    const legend = globalThis.Array.from({ length: BlockChoroplethExplorerData.STEPS }, (_, s) => {
+      const from = lo + ((hi - lo) / BlockChoroplethExplorerData.STEPS) * s;
+      const to = lo + ((hi - lo) / BlockChoroplethExplorerData.STEPS) * (s + 1);
       const count = values.filter((value) => stepOf(value) === s).length;
       const pressed = model.step === s;
       return h.button
@@ -145,11 +133,14 @@ const Control = Html.component(blockChoroplethExplorerSpec).make({
         .attr('aria-pressed', pressed ? 'true' : 'false')
         .attr('aria-label', v.stepLabel(from, to, count))
         .class(css(blockChromeWeb.interactive, web.stepBtn))
-        .on('click', Message.ToggledStep({ step: s }))
+        .on(
+          'click',
+          BlockChoroplethExplorerState.BlockChoroplethExplorerMessage.ToggledStep({ step: s }),
+        )
         .children(
           h.span
             .class(css(web.stepBar, model.step >= 0 && !pressed && web.stepBarDim))
-            .style({ backgroundColor: stepColorCss(s) }),
+            .style({ backgroundColor: BlockChoroplethExplorerData.stepColorCss(s) }),
           h.span
             .class(css(web.stepLabel))
             .attr('aria-hidden', 'true')
@@ -170,13 +161,16 @@ const Control = Html.component(blockChoroplethExplorerSpec).make({
         .attr('aria-selected', model.selected === i ? 'true' : 'false')
         .attr('data-hit', `r:${i}`)
         .class(css(web.listRow, isActive && web.listRowActive, dimmed(i) && web.listRowDim))
-        .on('click', Message.Opened({ index: i }))
+        .on(
+          'click',
+          BlockChoroplethExplorerState.BlockChoroplethExplorerMessage.Opened({ index: i }),
+        )
         .children(
           h.span.class(css(web.rowRank)).children(String(position + 1)),
           h.span
             .attr('aria-hidden', 'true')
             .class(css(web.rowSwatch))
-            .style({ backgroundColor: stepColorCss(stepOf(pick(r))) }),
+            .style({ backgroundColor: BlockChoroplethExplorerData.stepColorCss(stepOf(pick(r))) }),
           h.span.class(css(web.rowName)).children(r.name),
           h.span.class(css(web.rowVal)).children(format(pick(r))),
         );
@@ -197,8 +191,8 @@ const Control = Html.component(blockChoroplethExplorerSpec).make({
         .children(
           button(h, { variant: 'outline', className: css(web.backBtn) })
             .attr('type', 'button')
-            .onMount(focusOn({ seq: 1 }))
-            .on('click', Message.Back())
+            .onMount(BlockChoroplethExplorerMount.focusOn({ seq: 1 }))
+            .on('click', BlockChoroplethExplorerState.BlockChoroplethExplorerMessage.Back())
             .children(icon(h, { icon: ArrowLeft, size: 16 }), words.allRegions),
           h.h3.class(css(web.detailTitle)).children(r.name),
           h.p.class(css(web.detailSub)).children(v.ranked(index)),
@@ -248,7 +242,8 @@ const Control = Html.component(blockChoroplethExplorerSpec).make({
         label: words.metric,
         options: v.metricOptions,
         value: metric.id,
-        onChange: (value) => Message.PickedMetric({ value }),
+        onChange: (value) =>
+          BlockChoroplethExplorerState.BlockChoroplethExplorerMessage.PickedMetric({ value }),
       }),
     );
     if (!ready) {
@@ -272,15 +267,17 @@ const Control = Html.component(blockChoroplethExplorerSpec).make({
                 h.div
                   .key('map-wrap')
                   .class(css(web.mapWrap))
-                  .onMount(regionMapTrack({ on: '1' }))
+                  .onMount(BlockChoroplethExplorerMount.regionMapTrack({ on: '1' }))
                   .children(
                     h.div
                       .class(css(web.mapFrame))
-                      .style({ aspectRatio: `${VIEW.width} / ${VIEW.height}` })
+                      .style({
+                        aspectRatio: `${BlockChoroplethExplorerData.VIEW.width} / ${BlockChoroplethExplorerData.VIEW.height}`,
+                      })
                       .children(
                         h.svg
                           .attrs({
-                            viewBox: `0 0 ${VIEW.width} ${VIEW.height}`,
+                            viewBox: `0 0 ${BlockChoroplethExplorerData.VIEW.width} ${BlockChoroplethExplorerData.VIEW.height}`,
                             'aria-hidden': 'true',
                             class: css(web.mapSvg) ?? '',
                           })
@@ -298,11 +295,11 @@ const Control = Html.component(blockChoroplethExplorerSpec).make({
                         .key('tip')
                         .class(css(web.tip))
                         .style({
-                          left: `${selected === null ? (tipShape.cx / VIEW.width) * 100 : 50}%`,
+                          left: `${selected === null ? (tipShape.cx / BlockChoroplethExplorerData.VIEW.width) * 100 : 50}%`,
                           top:
                             selected === null
-                              ? `${(tipShape.top / VIEW.height) * 100}%`
-                              : `${((VIEW.height / 2 - HEX_R * ZOOM * 0.95) / VIEW.height) * 100}%`,
+                              ? `${(tipShape.top / BlockChoroplethExplorerData.VIEW.height) * 100}%`
+                              : `${((BlockChoroplethExplorerData.VIEW.height / 2 - BlockChoroplethExplorerData.HEX_R * BlockChoroplethExplorerData.ZOOM * 0.95) / BlockChoroplethExplorerData.VIEW.height) * 100}%`,
                         })
                         .children(
                           h.p.class(css(web.tipName)).children(tipRegion.name),
@@ -320,7 +317,7 @@ const Control = Html.component(blockChoroplethExplorerSpec).make({
               ? h.div
                   .key('ranking')
                   .class(css(web.rankCol))
-                  .onMount(regionListTrack({ on: '1' }))
+                  .onMount(BlockChoroplethExplorerMount.regionListTrack({ on: '1' }))
                   .children(
                     h.h3
                       .attr('id', listTitleId)
@@ -337,12 +334,17 @@ const Control = Html.component(blockChoroplethExplorerSpec).make({
                       )
                       .attr('aria-description', words.listHelp)
                       .class(css(web.listbox))
-                      .onMount(focusOn({ seq: model.returned }))
-                      .on('focus', Message.ListFocused())
+                      .onMount(BlockChoroplethExplorerMount.focusOn({ seq: model.returned }))
+                      .on(
+                        'focus',
+                        BlockChoroplethExplorerState.BlockChoroplethExplorerMessage.ListFocused(),
+                      )
                       .on(
                         'keydown',
                         ({ key }) => {
-                          let msg: typeof Message.Type | undefined;
+                          let msg:
+                            | typeof BlockChoroplethExplorerState.BlockChoroplethExplorerMessage.Type
+                            | undefined;
                           if (
                             [
                               'ArrowDown',
@@ -355,7 +357,10 @@ const Control = Html.component(blockChoroplethExplorerSpec).make({
                               ' ',
                             ].includes(key)
                           ) {
-                            msg = Message.ListKey({ key });
+                            msg =
+                              BlockChoroplethExplorerState.BlockChoroplethExplorerMessage.ListKey({
+                                key,
+                              });
                           }
                           return msg;
                         },
@@ -385,7 +390,7 @@ export function blockChoroplethExplorer<M>(
 ) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockChoroplethExplorerProps(options),
-    onEmit: blockChoroplethExplorerEmit(options),
+    props: BlockChoroplethExplorerState.blockChoroplethExplorerProps(options),
+    onEmit: BlockChoroplethExplorerState.blockChoroplethExplorerEmit(options),
   });
 }

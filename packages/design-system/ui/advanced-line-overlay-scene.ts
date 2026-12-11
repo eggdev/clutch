@@ -1,25 +1,8 @@
-import {
-  axisValue,
-  shortDate,
-  weekdayDate,
-} from '@repo/design-system/ui/advanced-cartesian/format';
-import { seriesAreaPath, seriesLinePath } from '@repo/design-system/ui/advanced-cartesian/geometry';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Geometry from '@repo/design-system/ui/advanced-cartesian/geometry';
 import type { Point } from '@repo/design-system/ui/advanced-cartesian/geometry';
-import {
-  dateValue,
-  linearTicks,
-  niceDomain,
-  timeSeriesYDomain,
-} from '@repo/design-system/ui/advanced-cartesian/scales';
-import {
-  buildBackdrop,
-  buildBackgroundPath,
-  buildBand,
-  buildBrush,
-  buildSeriesList,
-  collectValues,
-  formatHoverNum,
-} from '@repo/design-system/ui/advanced-line-overlay-geometry';
+import * as Scales from '@repo/design-system/ui/advanced-cartesian/scales';
+import * as AdvancedLineOverlayGeometry from '@repo/design-system/ui/advanced-line-overlay-geometry';
 import type {
   OverlayBackdropGeometry,
   OverlayBackgroundGeometry,
@@ -112,21 +95,24 @@ export function buildOverlayScene(
   const count = rows.length;
   const xs = rows.map((_, i) => (count <= 1 ? 0 : (i / (count - 1)) * innerWidth));
   const labels = rows.map((row, i) => {
-    const d = dateValue(row['date']);
-    return d ? shortDate(d) : String(i + 1);
+    const d = Scales.dateValue(row['date']);
+    return d ? Format.shortDate(d) : String(i + 1);
   });
   const fullLabels = rows.map((row, i) => {
-    const d = dateValue(row['date']);
-    return d ? weekdayDate(d) : `Point ${i + 1}`;
+    const d = Scales.dateValue(row['date']);
+    return d ? Format.weekdayDate(d) : `Point ${i + 1}`;
   });
 
-  const [yMin, yMax] = niceDomain(timeSeriesYDomain(collectValues(rows, options)), 4);
+  const [yMin, yMax] = Scales.niceDomain(
+    Scales.timeSeriesYDomain(AdvancedLineOverlayGeometry.collectValues(rows, options)),
+    4,
+  );
   const ySpan = yMax - yMin || 1;
   const yOf = (v: number) => innerHeight - ((v - yMin) / ySpan) * innerHeight;
-  const yTicks = linearTicks([yMin, yMax], 4).map((v) => ({
+  const yTicks = Scales.linearTicks([yMin, yMax], 4).map((v) => ({
     value: v,
     y: yOf(v),
-    label: axisValue(v),
+    label: Format.axisValue(v),
   }));
 
   const xTickCount = Math.min(count, Math.max(2, Math.floor(innerWidth / 90)));
@@ -138,15 +124,28 @@ export function buildOverlayScene(
     .toSorted((a, b) => a - b)
     .map((index) => ({ index, x: xs[index] ?? 0, label: labels[index] ?? '' }));
 
-  const series = buildSeriesList(rows, xs, options, yOf, innerWidth, innerHeight);
-  const band = buildBand(options.band, rows, xs, yOf, options.series[0]?.color ?? '#5e6ad2');
-  const backdrop = buildBackdrop(options.backdrop, series, innerHeight);
+  const series = AdvancedLineOverlayGeometry.buildSeriesList(
+    rows,
+    xs,
+    options,
+    yOf,
+    innerWidth,
+    innerHeight,
+  );
+  const band = AdvancedLineOverlayGeometry.buildBand(
+    options.band,
+    rows,
+    xs,
+    yOf,
+    options.series[0]?.color ?? '#5e6ad2',
+  );
+  const backdrop = AdvancedLineOverlayGeometry.buildBackdrop(options.backdrop, series, innerHeight);
   const background = options.background
     ? {
         pattern: options.background.pattern,
         fadeVertical: options.background.fadeVertical ?? true,
         opacity: options.background.opacity ?? 0.5,
-        path: buildBackgroundPath(
+        path: AdvancedLineOverlayGeometry.buildBackgroundPath(
           options.background.pattern,
           innerWidth,
           innerHeight,
@@ -154,7 +153,13 @@ export function buildOverlayScene(
         ),
       }
     : null;
-  const brush = buildBrush(options.brush, xs, labels, innerWidth, innerHeight);
+  const brush = AdvancedLineOverlayGeometry.buildBrush(
+    options.brush,
+    xs,
+    labels,
+    innerWidth,
+    innerHeight,
+  );
 
   return {
     kind: options.kind,
@@ -221,7 +226,7 @@ export function buildOverlayHover(scene: OverlayScene, index: number): OverlayHo
       key: s.spec.key,
       label: s.spec.label ?? s.spec.key,
       color: s.spec.color,
-      value: formatHoverNum(v),
+      value: AdvancedLineOverlayGeometry.formatHoverNum(v),
     });
   }
   if (scene.band) {
@@ -232,7 +237,7 @@ export function buildOverlayHover(scene: OverlayScene, index: number): OverlayHo
         key: 'band',
         label: scene.band.label,
         color: scene.band.color,
-        value: `${formatHoverNum(l)} – ${formatHoverNum(u)}`,
+        value: `${AdvancedLineOverlayGeometry.formatHoverNum(l)} – ${AdvancedLineOverlayGeometry.formatHoverNum(u)}`,
       });
     }
   }
@@ -260,8 +265,8 @@ export function buildLoadingSkeleton(width: number, height: number) {
   return {
     width: w,
     height: h,
-    line: seriesLinePath('area', pts),
-    area: seriesAreaPath(pts, padY + innerH),
+    line: Geometry.seriesLinePath('area', pts),
+    area: Geometry.seriesAreaPath(pts, padY + innerH),
     grid: [0.25, 0.5, 0.75, 1]
       .map((f) => `M${padX},${padY + innerH * f} H${padX + innerW}`)
       .join(' '),

@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { nativeSelect } from '@repo/design-system/ui/native/native-select';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -8,7 +8,7 @@ import { UiSchema } from 'effect/ui';
 const Message = UiSchema.TaggedEnum({ Picked: { fruit: Schema.String } });
 const Demo = Native.component({
   name: 'NativeSelectGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ fruit: Schema.String }),
   message: Message,
 }).make({

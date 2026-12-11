@@ -1,19 +1,5 @@
-import {
-  blockStatusProps,
-  count,
-  fill,
-  statusProps,
-  withLabels,
-} from '@repo/design-system/ui/block-analytics';
-import {
-  MARKET_MIN_WINDOW,
-  MARKET_RANGES,
-  clamp,
-  dayOf,
-  limitError,
-  nicePriceTicks,
-  sharesError,
-} from '@repo/design-system/ui/block-market-terminal-format';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockMarketTerminalFormat from '@repo/design-system/ui/block-market-terminal-format';
 import type { MarketRow } from '@repo/design-system/ui/block-market-terminal-format';
 import { marketTerminalLabels } from '@repo/design-system/ui/block-market-terminal-options';
 import type { BlockMarketTerminalOptions } from '@repo/design-system/ui/block-market-terminal-options';
@@ -93,7 +79,7 @@ export const blockMarketTerminalSpec = {
     maxShares: Schema.Number,
     pendingOrder: Schema.Boolean,
     notice: Schema.String,
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: Schema.Struct({
     symbol: Schema.String,
@@ -141,7 +127,7 @@ const NO_BOOK: Instrument = {
 const todayOf = (book: Instrument, price: number): MarketRow => {
   const last = book.candles.at(-1);
   return {
-    date: last === undefined ? new Date(0) : dayOf(last.date),
+    date: last === undefined ? new Date(0) : BlockMarketTerminalFormat.dayOf(last.date),
     open: last?.open ?? price,
     high: last?.high ?? price,
     low: last?.low ?? price,
@@ -157,8 +143,8 @@ function computeOrderSummary(
   model: typeof blockMarketTerminalSpec.model.Type,
   price: number,
 ) {
-  const sErr = sharesError(model.shares, props.maxShares);
-  const lErr = model.kind === 'limit' ? limitError(model.limit) : null;
+  const sErr = BlockMarketTerminalFormat.sharesError(model.shares, props.maxShares);
+  const lErr = model.kind === 'limit' ? BlockMarketTerminalFormat.limitError(model.limit) : null;
   const valid = sErr === null && lErr === null;
   let unit = price;
   if (model.kind === 'limit') {
@@ -200,25 +186,41 @@ const blockMarketTerminalStateRaw = {
     Zoomed: ($, { factor, anchor }) => {
       const days = daysOf($.props, $.model.symbol);
       const was = winOf($.props, $.model);
-      const win = clamp(Math.round(was * factor), MARKET_MIN_WINDOW, days);
+      const win = BlockMarketTerminalFormat.clamp(
+        Math.round(was * factor),
+        BlockMarketTerminalFormat.MARKET_MIN_WINDOW,
+        days,
+      );
       if (win === was) {
         return $.model;
       }
       const start = days - $.model.off - was;
       const pivot = start + anchor * was;
-      const nextStart = clamp(Math.round(pivot - anchor * win), 0, days - win);
+      const nextStart = BlockMarketTerminalFormat.clamp(
+        Math.round(pivot - anchor * win),
+        0,
+        days - win,
+      );
       return $.evolve({ win, off: days - (nextStart + win), hover: -1 });
     },
     Panned: ($, { by }) => {
       const days = daysOf($.props, $.model.symbol);
       const win = winOf($.props, $.model);
-      const start = clamp(days - $.model.off - win + by, 0, days - win);
+      const start = BlockMarketTerminalFormat.clamp(days - $.model.off - win + by, 0, days - win);
       return $.evolve({ off: days - (start + win), hover: -1 });
     },
     ZoomedTo: ($, { from, to }) => {
       const days = daysOf($.props, $.model.symbol);
-      const a = clamp(from, 0, days - MARKET_MIN_WINDOW);
-      const b = clamp(to, a + MARKET_MIN_WINDOW, days);
+      const a = BlockMarketTerminalFormat.clamp(
+        from,
+        0,
+        days - BlockMarketTerminalFormat.MARKET_MIN_WINDOW,
+      );
+      const b = BlockMarketTerminalFormat.clamp(
+        to,
+        a + BlockMarketTerminalFormat.MARKET_MIN_WINDOW,
+        days,
+      );
       return $.evolve({ win: b - a, off: days - b, hover: -1 });
     },
     Averaged: ($, { which }) =>
@@ -235,7 +237,7 @@ const blockMarketTerminalStateRaw = {
     TypedLimit: ($, { value }) => $.evolve({ limit: value }),
     Placed: ($) => {
       const m = $.model;
-      const words = withLabels(marketTerminalLabels, $.props.labels);
+      const words = BlockAnalytics.withLabels(marketTerminalLabels, $.props.labels);
       const { valid } = computeOrderSummary($.props, m, 0);
       if (!valid || $.props.pendingOrder) {
         return $.model;
@@ -244,7 +246,11 @@ const blockMarketTerminalStateRaw = {
       const kind = m.kind === 'limit' ? 'limit' : 'market';
       const shares = Number(m.shares);
       return $.evolve({
-        notice: fill(words.sent, { side: words[side], shares: String(shares), symbol: m.symbol }),
+        notice: BlockAnalytics.fill(words.sent, {
+          side: words[side],
+          shares: String(shares),
+          symbol: m.symbol,
+        }),
       }).emit(
         BlockMarketTerminalEvents.OrderPlaced({
           symbol: m.symbol,
@@ -296,7 +302,12 @@ export function blockMarketTerminalView(props: Props, model: BlockMarketTerminal
     if (c === undefined) {
       continue;
     }
-    rows.push({ ...c, date: dayOf(c.date), ma10: avg(10, i), ma40: avg(40, i) });
+    rows.push({
+      ...c,
+      date: BlockMarketTerminalFormat.dayOf(c.date),
+      ma10: avg(10, i),
+      ma40: avg(40, i),
+    });
   }
 
   const shown =
@@ -309,7 +320,7 @@ export function blockMarketTerminalView(props: Props, model: BlockMarketTerminal
   }
   const readPct = readPrev === 0 ? 0 : ((read.close - readPrev) / readPrev) * 100;
   const activeRange =
-    MARKET_RANGES.find(
+    BlockMarketTerminalFormat.MARKET_RANGES.find(
       ([, n]) => n === (model.win > 0 ? model.win : OPENING_WINDOW) && model.off === 0,
     )?.[0] ?? '';
 
@@ -318,10 +329,10 @@ export function blockMarketTerminalView(props: Props, model: BlockMarketTerminal
   const padPrice = (hiPrice - loPrice || 1) * 0.06;
   const priceMin = loPrice - padPrice;
   const priceMax = hiPrice + padPrice;
-  const priceTicks = nicePriceTicks(priceMin, priceMax);
-  const words = withLabels(marketTerminalLabels, props.labels);
+  const priceTicks = BlockMarketTerminalFormat.nicePriceTicks(priceMin, priceMax);
+  const words = BlockAnalytics.withLabels(marketTerminalLabels, props.labels);
   const { sErr, lErr, valid, total } = computeOrderSummary(props, model, price);
-  const max = count(props.locale)(props.maxShares);
+  const max = BlockAnalytics.count(props.locale)(props.maxShares);
 
   return {
     book,
@@ -342,7 +353,7 @@ export function blockMarketTerminalView(props: Props, model: BlockMarketTerminal
     priceMax,
     priceTicks,
     labels: words,
-    sErr: sErr === null ? null : fill(words[sErr], { max }),
+    sErr: sErr === null ? null : BlockAnalytics.fill(words[sErr], { max }),
     lErr: lErr === null ? null : words[lErr],
     valid,
     total,
@@ -363,7 +374,7 @@ export const blockMarketTerminalProps = <M>(options: BlockMarketTerminalOptions<
   maxShares: options.maxShares ?? 100_000,
   pendingOrder: options.pendingOrder === true,
   notice: options.notice ?? '',
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */

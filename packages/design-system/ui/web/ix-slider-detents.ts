@@ -1,5 +1,5 @@
 import type { SliderDetentsOptions } from '@repo/design-system/ui/choice-options';
-import { detentDetails } from '@repo/design-system/ui/range-state';
+import * as RangeState from '@repo/design-system/ui/range-state';
 import { range } from '@repo/design-system/ui/styles/range';
 import { rangeDetent } from '@repo/design-system/ui/web/internal/range-detent.stylex';
 import { slider } from '@repo/design-system/ui/web/slider';
@@ -7,7 +7,7 @@ import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
 export function sliderDetents<M>(h: Html.H<M>, o: SliderDetentsOptions<M>) {
-  const details = detentDetails(o);
+  const details = RangeState.detentDetails(o);
   return h.div.class(stylex.props(range.detents).className, o.className).children(
     h.div.class(stylex.props(range.header).className).children(
       h.span.class(stylex.props(range.caption).className).children(o.label ?? 'Value'),

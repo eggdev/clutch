@@ -1,9 +1,4 @@
-import {
-  MEDIA_START_AT,
-  MEDIA_TRACKS,
-  clamp,
-  mediaTrackAt,
-} from '@repo/design-system/ui/block-media-player-data';
+import * as BlockMediaPlayerData from '@repo/design-system/ui/block-media-player-data';
 import { Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
 
@@ -41,11 +36,11 @@ const definition = Component.define(blockMediaPlayerSpec);
 const blockMediaPlayerStateRaw = {
   init: () => ({
     track: 0,
-    position: MEDIA_START_AT,
+    position: BlockMediaPlayerData.MEDIA_START_AT,
     playing: false,
     volume: 70,
     muted: false,
-    seekTo: MEDIA_START_AT,
+    seekTo: BlockMediaPlayerData.MEDIA_START_AT,
     seekN: 0,
   }),
   update: definition.update({
@@ -54,7 +49,11 @@ const blockMediaPlayerStateRaw = {
       index === $.model.track
         ? $.evolve({ playing: !$.model.playing })
         : $.evolve({
-            track: clamp(index, 0, MEDIA_TRACKS.length - 1),
+            track: BlockMediaPlayerData.clamp(
+              index,
+              0,
+              BlockMediaPlayerData.MEDIA_TRACKS.length - 1,
+            ),
             position: 0,
             seekTo: 0,
             seekN: $.model.seekN + 1,
@@ -65,30 +64,33 @@ const blockMediaPlayerStateRaw = {
       if (by < 0 && m.position > 3) {
         return $.evolve({ position: 0, seekTo: 0, seekN: m.seekN + 1 });
       }
-      const next = (m.track + by + MEDIA_TRACKS.length) % MEDIA_TRACKS.length;
+      const next =
+        (m.track + by + BlockMediaPlayerData.MEDIA_TRACKS.length) %
+        BlockMediaPlayerData.MEDIA_TRACKS.length;
       return $.evolve({ track: next, position: 0, seekTo: 0, seekN: m.seekN + 1 });
     },
     Nudged: ($, { by }) => {
-      const track = mediaTrackAt($.model.track);
-      const to = clamp($.model.position + by, 0, track.seconds);
+      const track = BlockMediaPlayerData.mediaTrackAt($.model.track);
+      const to = BlockMediaPlayerData.clamp($.model.position + by, 0, track.seconds);
       return $.evolve({ position: to, seekTo: to, seekN: $.model.seekN + 1 });
     },
     Seeked: ($, { to }) => {
-      const track = mediaTrackAt($.model.track);
-      const next = clamp(to, 0, track.seconds);
+      const track = BlockMediaPlayerData.mediaTrackAt($.model.track);
+      const next = BlockMediaPlayerData.clamp(to, 0, track.seconds);
       return $.evolve({ position: next, seekTo: next, seekN: $.model.seekN + 1 });
     },
-    Volumed: ($, { value }) => $.evolve({ volume: clamp(value, 0, 100), muted: false }),
+    Volumed: ($, { value }) =>
+      $.evolve({ volume: BlockMediaPlayerData.clamp(value, 0, 100), muted: false }),
     Muted: ($) => $.evolve({ muted: !$.model.muted }),
     Tick: ($) => {
       if (!$.model.playing) {
         return $.model;
       }
-      const track = mediaTrackAt($.model.track);
+      const track = BlockMediaPlayerData.mediaTrackAt($.model.track);
       const nextPos = $.model.position + 1;
       if (nextPos >= track.seconds) {
         return $.evolve({
-          track: ($.model.track + 1) % MEDIA_TRACKS.length,
+          track: ($.model.track + 1) % BlockMediaPlayerData.MEDIA_TRACKS.length,
           position: 0,
           seekTo: 0,
           seekN: $.model.seekN + 1,
@@ -99,7 +101,7 @@ const blockMediaPlayerStateRaw = {
     },
     Ended: ($) =>
       $.evolve({
-        track: ($.model.track + 1) % MEDIA_TRACKS.length,
+        track: ($.model.track + 1) % BlockMediaPlayerData.MEDIA_TRACKS.length,
         position: 0,
         seekTo: 0,
         seekN: $.model.seekN + 1,

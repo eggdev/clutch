@@ -2,29 +2,29 @@ import { expect, test } from 'bun:test';
 
 import { Actors } from '@repo/identity/service/actors';
 import { serverChange } from '@repo/sync/commands/server-change.server';
-import { command } from '@repo/sync/contract/command';
-import { defineContract } from '@repo/sync/contract/define';
-import { organizationGroup } from '@repo/sync/contract/engine-groups';
-import { defineGroup } from '@repo/sync/contract/groups';
-import { load, record } from '@repo/sync/contract/record';
-import { mcpRoute, signInCode } from '@repo/sync/runtime/mcp.server';
-import { EventLog, eventLog } from '@repo/sync/service/event-log';
+import * as ContractCommand from '@repo/sync/contract/command';
+import * as Define from '@repo/sync/contract/define';
+import * as EngineGroups from '@repo/sync/contract/engine-groups';
+import * as Groups from '@repo/sync/contract/groups';
+import * as ContractRecord from '@repo/sync/contract/record';
+import * as Mcp from '@repo/sync/runtime/mcp.server';
+import * as ServiceEventLog from '@repo/sync/service/event-log';
 import { SyncGroups } from '@repo/sync/service/sync-groups';
 import { DatabaseTest } from '@repo/sync/testing/database';
-import { SessionEnded, sessionEndedCode } from '@repo/sync/types/session-ended';
+import * as TypesSessionEnded from '@repo/sync/types/session-ended';
 import { Effect, Layer } from 'effect';
 import { HttpServerRequest, HttpServerResponse } from 'effect/http';
 
 const actor = { userId: 'user-test', organizationId: 'org-test' };
 
-const add = command('cards/add', {
+const add = ContractCommand.command('cards/add', {
   input: { id: 'new-id', title: 'string', at: 'now' },
   waits: 'local',
   access: 'organization',
   refuses: ['title-taken'],
   tool: { does: 'adds', idempotent: true, closed: true, says: 'Add a card.' },
 });
-const hide = command('cards/hide', {
+const hide = ContractCommand.command('cards/hide', {
   input: { id: 'string' },
   waits: 'server',
   access: 'organization',
@@ -32,11 +32,11 @@ const hide = command('cards/hide', {
   tool: 'none',
 });
 /** A task of the organization, which the add command writes. */
-const taskRecord = record('Task', {
+const taskRecord = ContractRecord.record('Task', {
   fields: { id: 'string', title: 'string', at: 'string' },
-  groups: [organizationGroup.ofScope],
+  groups: [EngineGroups.organizationGroup.ofScope],
 });
-const cards = defineContract('cards', {
+const cards = Define.defineContract('cards', {
   records: [taskRecord],
   commands: [add, hide],
   loads: [],
@@ -52,31 +52,31 @@ const addServer = serverChange(add, {
             id: input.id,
             action: 'upsert' as const,
             data: { id: input.id, title: input.title, at: input.at },
-            groups: [organizationGroup.of(actor.organizationId)],
+            groups: [EngineGroups.organizationGroup.of(actor.organizationId)],
           },
         ]),
 });
 const hideServer = serverChange(hide, { run: () => Effect.succeed([]) });
-const mcp = mcpRoute([addServer, hideServer], [cards]);
+const mcp = Mcp.mcpRoute([addServer, hideServer], [cards]);
 
 /** A file of a space, and a read tool that lists the files of one space. */
-const spaceGroup = defineGroup('space');
-const cardRecord = record('Card', {
+const spaceGroup = Groups.defineGroup('space');
+const cardRecord = ContractRecord.record('Card', {
   fields: { id: 'string', spaceId: 'string', title: 'string', at: 'string' },
   groups: [spaceGroup.by('spaceId')],
 });
-const fileCard = command('files/file-card', {
+const fileCard = ContractCommand.command('files/file-card', {
   input: { id: 'new-id', spaceId: 'string', title: 'string', at: 'now' },
   waits: 'server',
   access: 'organization',
   refuses: [],
   tool: { does: 'adds', idempotent: true, closed: true, says: 'File a card in a space.' },
 });
-const filing = defineContract('files', {
+const filing = Define.defineContract('files', {
   records: [cardRecord],
   commands: [fileCard],
   loads: [
-    load('files/of-space', cardRecord, spaceGroup, {
+    ContractRecord.load('files/of-space', cardRecord, spaceGroup, {
       tool: { says: 'List the cards of a space.', fields: ['title'] },
     }),
   ],
@@ -93,7 +93,7 @@ const fileServer = serverChange(fileCard, {
       },
     ]),
 });
-const reads = mcpRoute([fileServer], [filing]);
+const reads = Mcp.mcpRoute([fileServer], [filing]);
 
 /** The actor of every connection in these tests. */
 const signedIn = Layer.succeed(Actors)({
@@ -108,14 +108,14 @@ const groups = Layer.succeed(SyncGroups)({
 
 /** Runs a program with the route's services over a fresh database, as the actors of `actors`. */
 function run<A>(
-  program: Effect.Effect<A, unknown, EventLog | Actors | SyncGroups>,
+  program: Effect.Effect<A, unknown, ServiceEventLog.EventLog | Actors | SyncGroups>,
   actors: Layer.Layer<Actors> = signedIn,
 ) {
   return Effect.runPromise(
     program.pipe(
       Effect.provide(
         Layer.provideMerge(
-          Layer.mergeAll(eventLog([cards, filing]), groups, actors),
+          Layer.mergeAll(ServiceEventLog.eventLog([cards, filing]), groups, actors),
           DatabaseTest(),
         ),
       ),
@@ -216,7 +216,7 @@ test('tools/call commits through the event log, and a repeat of the request comm
     Effect.gen(function* () {
       const one = yield* post(body);
       const two = yield* post(body);
-      const log = yield* EventLog;
+      const log = yield* ServiceEventLog.EventLog;
       return { first: one, second: two, head: yield* log.head(actor.organizationId) };
     }),
   );
@@ -245,7 +245,7 @@ test('a refused call is a result with isError, and it commits nothing', async ()
   const { answer, head } = await run(
     Effect.gen(function* () {
       const result = yield* post(body);
-      const log = yield* EventLog;
+      const log = yield* ServiceEventLog.EventLog;
       return { answer: result, head: yield* log.head(actor.organizationId) };
     }),
   );
@@ -283,7 +283,8 @@ test('a call with no session is HTTP 401 with a JSON-RPC error, and it commits n
   // A visitor in public mode: the Layer finds no session.
   const visitor = Layer.succeed(Actors)({
     access: 'public',
-    fromHeaders: () => Effect.die(new SessionEnded({ code: sessionEndedCode })),
+    fromHeaders: () =>
+      Effect.die(new TypesSessionEnded.SessionEnded({ code: TypesSessionEnded.sessionEndedCode })),
   });
   const call = JSON.stringify({
     jsonrpc: '2.0',
@@ -294,7 +295,7 @@ test('a call with no session is HTTP 401 with a JSON-RPC error, and it commits n
   const result = await run(
     Effect.gen(function* () {
       const answer = yield* post(call);
-      const log = yield* EventLog;
+      const log = yield* ServiceEventLog.EventLog;
       return { answer, head: yield* log.head(actor.organizationId) };
     }),
     visitor,
@@ -303,7 +304,7 @@ test('a call with no session is HTTP 401 with a JSON-RPC error, and it commits n
   expect(JSON.parse(result.answer.text)).toEqual({
     jsonrpc: '2.0',
     id: 8,
-    error: { code: signInCode, message: 'Sign in to call a tool.' },
+    error: { code: Mcp.signInCode, message: 'Sign in to call a tool.' },
   });
   expect(result.head).toBe(0);
 }, 30_000);

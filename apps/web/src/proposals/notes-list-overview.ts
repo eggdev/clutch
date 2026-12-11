@@ -1,18 +1,11 @@
-import {
-  breadcrumb,
-  breadcrumbItem,
-  breadcrumbLink,
-  breadcrumbList,
-  breadcrumbPage,
-  breadcrumbSeparator,
-} from '@repo/design-system/ui/web/breadcrumb';
+import * as Breadcrumb from '@repo/design-system/ui/web/breadcrumb';
 /**
  * Direction C of the notes-list proposal: spaces are the unit of sharing, so
  * the screen starts from an overview of them, and a space holds its notes.
  */
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
-import { item, itemList } from '@repo/design-system/ui/web/item';
+import * as Item from '@repo/design-system/ui/web/item';
 import { screen } from '@repo/design-system/ui/web/screen';
 import { ChevronRight, Plus } from 'lucide';
 
@@ -41,7 +34,7 @@ import {
 function spaceItem(h: ProposalH, candidate: Space) {
   if (candidate.member && candidate.opened === false) {
     // The device holds none of this space's notes, so it shows no size it cannot prove.
-    return item(h, {
+    return Item.item(h, {
       title: candidate.name,
       wrap: true,
       subtitle: 'Open it to see its notes',
@@ -50,7 +43,7 @@ function spaceItem(h: ProposalH, candidate: Space) {
     }).key(candidate.id);
   }
   return candidate.member
-    ? item(h, {
+    ? Item.item(h, {
         title: candidate.name,
         wrap: true,
         subtitle: candidate.notes === 0 ? 'No notes yet' : candidate.latest,
@@ -60,7 +53,7 @@ function spaceItem(h: ProposalH, candidate: Space) {
         // The space level is its own route, so the row is a link a member can share.
         element: h.a.attr('href', `#space-${candidate.id}`),
       }).key(candidate.id)
-    : item(h, {
+    : Item.item(h, {
         title: candidate.name,
         wrap: true,
         subtitle: 'You are not in this space',
@@ -83,7 +76,7 @@ export type OverviewFrame =
 function overview(h: ProposalH, frame: 'list' | 'loading' | 'error') {
   const body = {
     list: () =>
-      itemList(h, { className: '-mx-4' }).children(
+      Item.itemList(h, { className: '-mx-4' }).children(
         spaces.map((candidate) => spaceItem(h, candidate)),
       ),
     loading: () => loadingRows(h, 'items', 'Loading spaces'),
@@ -93,7 +86,7 @@ function overview(h: ProposalH, frame: 'list' | 'loading' | 'error') {
         .class('flex flex-col gap-4')
         .children(
           failure(h, 'spaces'),
-          itemList(h, { className: '-mx-4' }).children(
+          Item.itemList(h, { className: '-mx-4' }).children(
             spaces.map((candidate) => spaceItem(h, candidate)),
           ),
         ),
@@ -116,13 +109,13 @@ function overview(h: ProposalH, frame: 'list' | 'loading' | 'error') {
 
 function spaceScreen(h: ProposalH, width: Width, state: State, rejected = false) {
   return screen(h).children(
-    breadcrumb(h).children(
-      breadcrumbList(h).children(
-        breadcrumbItem(h).children(
-          breadcrumbLink(h, { href: '#spaces', onPress: press }).children('Spaces'),
+    Breadcrumb.breadcrumb(h).children(
+      Breadcrumb.breadcrumbList(h).children(
+        Breadcrumb.breadcrumbItem(h).children(
+          Breadcrumb.breadcrumbLink(h, { href: '#spaces', onPress: press }).children('Spaces'),
         ),
-        breadcrumbSeparator(h),
-        breadcrumbItem(h).children(breadcrumbPage(h).children(current.name)),
+        Breadcrumb.breadcrumbSeparator(h),
+        Breadcrumb.breadcrumbItem(h).children(Breadcrumb.breadcrumbPage(h).children(current.name)),
       ),
     ),
     titleRow(
@@ -139,13 +132,13 @@ function spaceScreen(h: ProposalH, width: Width, state: State, rejected = false)
 /** C's space level for a space the member has not joined, under the same breadcrumb. */
 function outsideScreen(h: ProposalH) {
   return screen(h).children(
-    breadcrumb(h).children(
-      breadcrumbList(h).children(
-        breadcrumbItem(h).children(
-          breadcrumbLink(h, { href: '#spaces', onPress: press }).children('Spaces'),
+    Breadcrumb.breadcrumb(h).children(
+      Breadcrumb.breadcrumbList(h).children(
+        Breadcrumb.breadcrumbItem(h).children(
+          Breadcrumb.breadcrumbLink(h, { href: '#spaces', onPress: press }).children('Spaces'),
         ),
-        breadcrumbSeparator(h),
-        breadcrumbItem(h).children(breadcrumbPage(h).children(outside.name)),
+        Breadcrumb.breadcrumbSeparator(h),
+        Breadcrumb.breadcrumbItem(h).children(Breadcrumb.breadcrumbPage(h).children(outside.name)),
       ),
     ),
     ...notJoined(h, outside),

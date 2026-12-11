@@ -1,4 +1,4 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import type { IconShape } from '@repo/design-system/ui/options';
 import {
   BookOpen,
@@ -205,19 +205,28 @@ export const ONLINE: ReadonlyArray<{
 ];
 
 export const SIDEBAR_HUE_RING: Readonly<globalThis.Record<SidebarHue, string>> = {
-  blue: hueColors.sky.fill,
-  green: hueColors.emerald.fill,
-  orange: hueColors.orange.fill,
-  violet: hueColors.violet.fill,
-  pink: hueColors.pink.fill,
+  blue: BlockColors.hueColors.sky.fill,
+  green: BlockColors.hueColors.emerald.fill,
+  orange: BlockColors.hueColors.orange.fill,
+  violet: BlockColors.hueColors.violet.fill,
+  pink: BlockColors.hueColors.pink.fill,
 };
 
 export const TONE_STYLE: Readonly<
   globalThis.Record<VisitTone, { readonly bg: string; readonly fg: string }>
 > = {
-  green: { bg: withAlpha(hueColors.emerald.fill, 0.15), fg: hueColors.emerald.ink },
-  amber: { bg: withAlpha(hueColors.amber.fill, 0.15), fg: hueColors.amber.ink },
-  orange: { bg: withAlpha(hueColors.orange.fill, 0.15), fg: hueColors.orange.ink },
+  green: {
+    bg: BlockColors.withAlpha(BlockColors.hueColors.emerald.fill, 0.15),
+    fg: BlockColors.hueColors.emerald.ink,
+  },
+  amber: {
+    bg: BlockColors.withAlpha(BlockColors.hueColors.amber.fill, 0.15),
+    fg: BlockColors.hueColors.amber.ink,
+  },
+  orange: {
+    bg: BlockColors.withAlpha(BlockColors.hueColors.orange.fill, 0.15),
+    fg: BlockColors.hueColors.orange.ink,
+  },
 };
 
 export type Visit = {

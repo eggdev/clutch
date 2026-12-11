@@ -1,28 +1,18 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { BlockRolesPermissionsOptions } from '@repo/design-system/ui/block-roles-permissions-options';
-import {
-  BlockRolesPermissionsMessage as Message,
-  OWNER_ROLE_ID,
-  PERMISSION_GROUPS,
-  ROLE_AVATARS,
-  blockRolesPermissionsSpec,
-  blockRolesPermissionsState,
-} from '@repo/design-system/ui/block-roles-permissions-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockRolesPermissionsState from '@repo/design-system/ui/block-roles-permissions-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon } from '@repo/design-system/ui/native/icon';
-import {
-  renderNativeGridCell,
-  renderNativeRoleHead,
-} from '@repo/design-system/ui/native/internal/block-roles-permissions-parts';
+import * as BlockRolesPermissionsParts from '@repo/design-system/ui/native/internal/block-roles-permissions-parts';
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronDown, ChevronRight, CircleCheck } from 'lucide';
 
-const sp = nativeMetrics.spacing;
+const sp = NativeTokens.nativeMetrics.spacing;
 
 const sameGrants = (a: ReadonlyArray<string>, b: ReadonlyArray<string>) =>
   a.length === b.length && a.every((x) => b.includes(x));
@@ -34,8 +24,11 @@ const groupGrantState = (granted: number, total: number): 'on' | 'mixed' | 'off'
   return granted === 0 ? 'off' : 'mixed';
 };
 
-const Control = Native.component({ ...blockRolesPermissionsSpec, reads: nativeThemeReads }).make({
-  ...blockRolesPermissionsState,
+const Control = Native.component({
+  ...BlockRolesPermissionsState.blockRolesPermissionsSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockRolesPermissionsState.blockRolesPermissionsState,
   view: (h, model) => {
     const t = h.reads.theme;
     const chrome = blockChrome(t);
@@ -65,13 +58,13 @@ const Control = Native.component({ ...blockRolesPermissionsSpec, reads: nativeTh
           .prop('accessible', false)
           .style({ flexDirection: 'row', alignItems: 'center' })
           .children(
-            ...ROLE_AVATARS.map((a, i) =>
+            ...BlockRolesPermissionsState.ROLE_AVATARS.map((a, i) =>
               h.view
                 .key(a.id)
                 .style({
                   width: 26,
                   height: 26,
-                  borderRadius: nativeMetrics.radiusPill,
+                  borderRadius: NativeTokens.nativeMetrics.radiusPill,
                   borderWidth: 2,
                   borderStyle: 'solid',
                   borderColor: a.color,
@@ -83,7 +76,7 @@ const Control = Native.component({ ...blockRolesPermissionsSpec, reads: nativeTh
                 .children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 10,
                       fontWeight: '600',
                       color: t.fg,
@@ -94,8 +87,8 @@ const Control = Native.component({ ...blockRolesPermissionsSpec, reads: nativeTh
             h.text
               .style({
                 marginLeft: 4,
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textCaption,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.textCaption,
                 color: t.fgMuted,
               })
               .children('+8'),
@@ -116,15 +109,15 @@ const Control = Native.component({ ...blockRolesPermissionsSpec, reads: nativeTh
               h.view.style({ width: 170, justifyContent: 'center' }).children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: nativeMetrics.textCaption,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                    fontSize: NativeTokens.nativeMetrics.textCaption,
                     color: t.fgMuted,
                   })
                   .children('Permission'),
               ),
-              ...model.roles.map((r) => renderNativeRoleHead(h, r)),
+              ...model.roles.map((r) => BlockRolesPermissionsParts.renderNativeRoleHead(h, r)),
             ),
-          ...PERMISSION_GROUPS.flatMap((g) => {
+          ...BlockRolesPermissionsState.PERMISSION_GROUPS.flatMap((g) => {
             const open = !model.folded.includes(g.id);
             const groupRow = h.view
               .key(`group-${g.id}`)
@@ -138,7 +131,9 @@ const Control = Native.component({ ...blockRolesPermissionsSpec, reads: nativeTh
               })
               .children(
                 Pressable(h, {
-                  onPress: Message.Folded({ group: g.id }),
+                  onPress: BlockRolesPermissionsState.BlockRolesPermissionsMessage.Folded({
+                    group: g.id,
+                  }),
                   props: { pressedStyle: { opacity: 0.7 } },
                 })
                   .prop('accessible', true)
@@ -160,7 +155,7 @@ const Control = Native.component({ ...blockRolesPermissionsSpec, reads: nativeTh
                     }),
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: sp * 3.5,
                         fontWeight: '600',
                         color: t.fg,
@@ -168,7 +163,7 @@ const Control = Native.component({ ...blockRolesPermissionsSpec, reads: nativeTh
                       .children(g.name),
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: sp * 3.5,
                         color: t.fgMuted,
                       })
@@ -183,14 +178,17 @@ const Control = Native.component({ ...blockRolesPermissionsSpec, reads: nativeTh
                     .key(`${g.id}|${r.id}`)
                     .style({ width: 72, alignItems: 'center' })
                     .children(
-                      renderNativeGridCell(
+                      BlockRolesPermissionsParts.renderNativeGridCell(
                         h,
                         `${g.id}|${r.id}`,
                         `${g.name}, all ${g.perms.length} permissions, ${r.name}`,
                         state,
-                        r.id === OWNER_ROLE_ID,
+                        r.id === BlockRolesPermissionsState.OWNER_ROLE_ID,
                         false,
-                        Message.ToggledGroup({ role: r.id, group: g.id }),
+                        BlockRolesPermissionsState.BlockRolesPermissionsMessage.ToggledGroup({
+                          role: r.id,
+                          group: g.id,
+                        }),
                       ),
                     );
                 }),
@@ -212,7 +210,7 @@ const Control = Native.component({ ...blockRolesPermissionsSpec, reads: nativeTh
                       h.view.style({ width: 170, paddingLeft: sp * 6 }).children(
                         h.text
                           .style({
-                            fontFamily: nativeMetrics.fontFamily,
+                            fontFamily: NativeTokens.nativeMetrics.fontFamily,
                             fontSize: sp * 3.5,
                             color: t.fg,
                           })
@@ -226,14 +224,17 @@ const Control = Native.component({ ...blockRolesPermissionsSpec, reads: nativeTh
                           .key(`${p.id}|${r.id}`)
                           .style({ width: 72, alignItems: 'center' })
                           .children(
-                            renderNativeGridCell(
+                            BlockRolesPermissionsParts.renderNativeGridCell(
                               h,
                               `${p.id}|${r.id}`,
                               `${p.label}, ${r.name}`,
                               on ? 'on' : 'off',
-                              r.id === OWNER_ROLE_ID,
+                              r.id === BlockRolesPermissionsState.OWNER_ROLE_ID,
                               on !== was,
-                              Message.Toggled({ role: r.id, perm: p.id }),
+                              BlockRolesPermissionsState.BlockRolesPermissionsMessage.Toggled({
+                                role: r.id,
+                                perm: p.id,
+                              }),
                             ),
                           );
                       }),
@@ -262,18 +263,23 @@ const Control = Native.component({ ...blockRolesPermissionsSpec, reads: nativeTh
               rollingNumber(h, { key: 'changes', text: String(changedRoles) }),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: sp * 3.5,
                   color: t.fg,
                 })
                 .children(changedRoles === 1 ? 'unsaved change' : 'unsaved changes'),
             ),
-            h.view
-              .style({ flexDirection: 'row', gap: sp * 2 })
-              .children(
-                button(h, { variant: 'outline', label: 'Discard', onPress: Message.Discarded() }),
-                button(h, { label: 'Save changes', onPress: Message.Saved() }),
-              ),
+            h.view.style({ flexDirection: 'row', gap: sp * 2 }).children(
+              button(h, {
+                variant: 'outline',
+                label: 'Discard',
+                onPress: BlockRolesPermissionsState.BlockRolesPermissionsMessage.Discarded(),
+              }),
+              button(h, {
+                label: 'Save changes',
+                onPress: BlockRolesPermissionsState.BlockRolesPermissionsMessage.Saved(),
+              }),
+            ),
           ),
       model.notice !== '' &&
         !unsaved &&
@@ -291,7 +297,11 @@ const Control = Native.component({ ...blockRolesPermissionsSpec, reads: nativeTh
             model.notice === 'Permissions saved.' &&
               icon(h, { icon: CircleCheck, size: 16, color: t.successFg }),
             h.text
-              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: t.fg })
+              .style({
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: sp * 3.5,
+                color: t.fg,
+              })
               .children(model.notice),
           ),
     );

@@ -4,10 +4,10 @@ import type {
   BlockStatusLabels,
 } from '@repo/design-system/ui/block-analytics';
 import { blockAnalytics as s } from '@repo/design-system/ui/styles/block-analytics';
-import { alert } from '@repo/design-system/ui/web/alert';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
 import { button } from '@repo/design-system/ui/web/button';
 import { emptyState } from '@repo/design-system/ui/web/empty-state';
-import { css } from '@repo/design-system/ui/web/internal/agent-kit';
+import * as AgentKit from '@repo/design-system/ui/web/internal/agent-kit';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { skeleton } from '@repo/design-system/ui/web/skeleton';
 import type { View } from 'effect/ui';
@@ -40,9 +40,12 @@ export function statusBody<M>(h: Html.H<M>, o: StatusBodyOptions<M>): View.Conte
     return h.div
       .key('loading')
       .attr('aria-busy', 'true')
-      .class(css(s.body))
+      .class(AgentKit.css(s.body))
       .children(
-        h.span.attr('role', 'status').class(css(blockChromeWeb.srOnly)).children(o.labels.loading),
+        h.span
+          .attr('role', 'status')
+          .class(AgentKit.css(blockChromeWeb.srOnly))
+          .children(o.labels.loading),
         globalThis.Array.from({ length: o.rows ?? 4 }, (_, i) =>
           skeleton(h, { height: 12 }).key(`row-${i}`),
         ),
@@ -51,9 +54,9 @@ export function statusBody<M>(h: Html.H<M>, o: StatusBodyOptions<M>): View.Conte
   if (o.status === 'error') {
     return h.div
       .key('error')
-      .class(css(s.error))
+      .class(AgentKit.css(s.error))
       .children(
-        alert(h, {
+        WebAlert.alert(h, {
           variant: 'destructive',
           icon: CircleAlert,
           title: o.errorMessage === '' ? o.labels.error : o.errorMessage,
@@ -71,7 +74,7 @@ export function statusBody<M>(h: Html.H<M>, o: StatusBodyOptions<M>): View.Conte
   if (o.isEmpty) {
     return h.div
       .key('empty')
-      .class(css(s.body))
+      .class(AgentKit.css(s.body))
       .children(
         emptyState(h, {
           title: o.empty.title,

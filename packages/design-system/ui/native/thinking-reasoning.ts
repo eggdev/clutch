@@ -1,41 +1,31 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import { thinkingReasoning as thinkingReasoningStyles } from '@repo/design-system/ui/native/styles/thinking-reasoning';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { ThinkingReasoningOptions } from '@repo/design-system/ui/thinking-reasoning-options';
-import {
-  advance,
-  initialReasoning,
-  reasoningProps,
-  reasoningSubscriptions,
-  reasoningSummary,
-  reasoningViewport,
-  sampleSentences,
-  ThinkingReasoningMessage,
-  ThinkingReasoningModel,
-} from '@repo/design-system/ui/thinking-reasoning-state';
+import * as ThinkingReasoningState from '@repo/design-system/ui/thinking-reasoning-state';
 
 const Control = Native.component({
   name: 'ThinkingReasoning',
-  props: reasoningProps,
-  model: ThinkingReasoningModel,
-  message: ThinkingReasoningMessage,
-  reads: nativeThemeReads,
+  props: ThinkingReasoningState.reasoningProps,
+  model: ThinkingReasoningState.ThinkingReasoningModel,
+  message: ThinkingReasoningState.ThinkingReasoningMessage,
+  reads: Theme.nativeThemeReads,
 }).make({
-  init: ({ props }) => initialReasoning(props),
-  subscriptions: ({ model, props }) => reasoningSubscriptions(model, props),
+  init: ({ props }) => ThinkingReasoningState.initialReasoning(props),
+  subscriptions: ({ model, props }) => ThinkingReasoningState.reasoningSubscriptions(model, props),
   update: {
-    Advanced: ($, { from }) => advance($.model, $.props, from),
+    Advanced: ($, { from }) => ThinkingReasoningState.advance($.model, $.props, from),
     Toggled: ($) => ($.model.done ? $.evolve({ open: !$.model.open }) : $.model),
   },
   view: (h, model) => {
     const expanded = !model.done || model.open;
-    const viewport = reasoningViewport(model.count, model.done, model.open);
+    const viewport = ThinkingReasoningState.reasoningViewport(model.count, model.done, model.open);
     const lines = h.props.sentences.slice(0, model.count);
     const s = thinkingReasoningStyles(h.reads.theme);
     const header = model.done
-      ? Pressable(h, { onPress: ThinkingReasoningMessage.Toggled() })
+      ? Pressable(h, { onPress: ThinkingReasoningState.ThinkingReasoningMessage.Toggled() })
       : h.view;
     const body = h.view
       .style({ ...s.sentences.view, transform: [{ translateY: viewport.offset }] })
@@ -58,7 +48,9 @@ const Control = Native.component({
         .children(
           h.text
             .style(s.header.text)
-            .children(model.done ? reasoningSummary(h.props.sentences) : 'Thinking…'),
+            .children(
+              model.done ? ThinkingReasoningState.reasoningSummary(h.props.sentences) : 'Thinking…',
+            ),
           model.done && h.text.prop('accessible', false).children(model.open ? '⌃' : '⌄'),
         ),
       expanded &&
@@ -76,6 +68,6 @@ export const thinkingReasoning = <M>(h: ThemedH<M>, options: ThinkingReasoningOp
     props: {
       reducedMotion: h.reads.theme.reducedMotion === true,
       defaultOpen: options.defaultOpen === true,
-      sentences: options.sentences ?? sampleSentences,
+      sentences: options.sentences ?? ThinkingReasoningState.sampleSentences,
     },
   });

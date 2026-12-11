@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -17,7 +17,7 @@ type DemoName =
 const route = (name: DemoName) => {
   const Inner = Native.component({
     name: `NativeGalleryIxMediaInner-${name}`,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
     model: Schema.Null,
     message: Schema.Never,
   }).make({ init: () => null, update: {}, view: (h) => galleryIxMedia(h)[name]() });
@@ -28,7 +28,7 @@ const route = (name: DemoName) => {
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
   });
 };
 

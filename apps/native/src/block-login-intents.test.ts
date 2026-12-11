@@ -2,7 +2,7 @@ import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import type { BlockLoginOptions } from '@repo/design-system/ui/block-login-options';
 import { blockLogin } from '@repo/design-system/ui/native/block-login';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -14,7 +14,7 @@ const Heard = UiSchema.TaggedEnum({ Heard: { what: Schema.String } });
 const caller = (name: string, options: BlockLoginOptions<typeof Heard.Type>) => {
   const Inner = Native.component({
     name: `${name}Inner`,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
     model: Schema.Struct({ heard: Schema.Array(Schema.String) }),
     message: Heard,
   }).make({
@@ -35,7 +35,7 @@ const caller = (name: string, options: BlockLoginOptions<typeof Heard.Type>) => 
   return Native.component({ name, model: Schema.Null, message: Schema.Never }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
   });
 };
 

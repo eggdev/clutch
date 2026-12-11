@@ -1,4 +1,4 @@
-import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockStatusLabels, BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 
 /** A figure the map can show. */
@@ -48,7 +48,7 @@ export type BlockChoroplethExplorerLabels = BlockStatusLabels & {
 };
 
 export const choroplethExplorerLabels: BlockChoroplethExplorerLabels = {
-  ...blockStatusLabels,
+  ...BlockAnalytics.blockStatusLabels,
   metric: 'Figure on the map',
   allRegions: 'All regions',
   ranked: 'Ranked {rank} of {count} for {metric}',

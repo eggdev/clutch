@@ -1,22 +1,22 @@
-import { seriesLinePath } from '@repo/design-system/ui/advanced-cartesian/geometry';
+import * as Geometry from '@repo/design-system/ui/advanced-cartesian/geometry';
 import type { Point } from '@repo/design-system/ui/advanced-cartesian/geometry';
-import { dateValue } from '@repo/design-system/ui/advanced-cartesian/scales';
+import * as Scales from '@repo/design-system/ui/advanced-cartesian/scales';
 import type {
   AdvancedLineAnnotationOptions,
   AnnotationPoint,
 } from '@repo/design-system/ui/advanced-line-annotation-options';
-import { chartPalette } from '@repo/design-system/ui/advanced-line-annotation-options';
+import * as UiAdvancedLineAnnotationOptions from '@repo/design-system/ui/advanced-line-annotation-options';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export const shortDateLabel = (iso: string): string => {
-  const d = dateValue(iso);
+  const d = Scales.dateValue(iso);
   return d ? `${MONTHS[d.getUTCMonth()] ?? 'Jan'} ${d.getUTCDate()}` : iso;
 };
 
 export const fullDateLabel = (iso: string): string => {
-  const d = dateValue(iso);
+  const d = Scales.dateValue(iso);
   return d
     ? `${DAYS[d.getUTCDay()] ?? ''}, ${MONTHS[d.getUTCMonth()] ?? ''} ${d.getUTCDate()}`
     : iso;
@@ -136,10 +136,10 @@ export function buildProjection(
     return { x: xOf(n - 1 + step), y: yOf(lastVal + (targetVal - lastVal) * eased) };
   });
   return {
-    line: seriesLinePath('line', pts),
+    line: Geometry.seriesLinePath('line', pts),
     endPoint: pts.at(-1) ?? { x: 0, y: 0 },
-    color: p.color ?? chartPalette.primary,
-    endMarkerColor: p.endMarkerColor ?? chartPalette.accent,
+    color: p.color ?? UiAdvancedLineAnnotationOptions.chartPalette.primary,
+    endMarkerColor: p.endMarkerColor ?? UiAdvancedLineAnnotationOptions.chartPalette.accent,
     dashed: p.dashed !== false,
   };
 }
@@ -158,7 +158,7 @@ export function buildMilestones(
       icon: m.icon,
       title: m.title,
       description: m.description,
-      color: m.color ?? chartPalette.primary,
+      color: m.color ?? UiAdvancedLineAnnotationOptions.chartPalette.primary,
     });
     grouped.set(m.date, list);
   }
@@ -210,8 +210,8 @@ export function buildProfitLossScene(
   return {
     ...splitProfitLoss(pts, zeroY),
     zeroY,
-    profitColor: pl.profitColor ?? chartPalette.profit,
-    lossColor: pl.lossColor ?? chartPalette.loss,
+    profitColor: pl.profitColor ?? UiAdvancedLineAnnotationOptions.chartPalette.profit,
+    lossColor: pl.lossColor ?? UiAdvancedLineAnnotationOptions.chartPalette.loss,
     highlightSide: pl.highlightSide ?? null,
   };
 }
@@ -229,7 +229,7 @@ export function buildSegment(
   return {
     x1: xs[Math.max(0, Math.min(n - 1, seg.fromIndex))] ?? 0,
     x2: xs[Math.max(0, Math.min(n - 1, seg.toIndex))] ?? innerWidth,
-    color: seg.color ?? chartPalette.primary,
+    color: seg.color ?? UiAdvancedLineAnnotationOptions.chartPalette.primary,
     label: seg.label,
   };
 }

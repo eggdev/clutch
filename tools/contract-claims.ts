@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
-import { check } from '@tools/contract-snapshot';
+import * as ContractSnapshot from '@tools/contract-snapshot';
 import type { Finding } from '@tools/findings';
 
 /**
@@ -89,7 +89,7 @@ export function claimsFindings(
   }
   return [
     {
-      id: `${check}/claims-not-proven`,
+      id: `${ContractSnapshot.check}/claims-not-proven`,
       file: `packages/${name}/`,
       problem: 'has a contract, and no test calls `proveClaims` on it.',
       fix: `Add \`runtime/contract-claims.test.ts\` that calls \`${proofCall(root, name, contractName)}\` from \`${claimsModule}\`.`,

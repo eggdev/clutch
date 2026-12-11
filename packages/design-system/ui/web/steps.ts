@@ -1,4 +1,4 @@
-import { stepState, stepStateLabel, stepsLabels } from '@repo/design-system/ui/steps-options';
+import * as UiStepsOptions from '@repo/design-system/ui/steps-options';
 import type { Step, StepsOptions } from '@repo/design-system/ui/steps-options';
 import { steps as stepsStyles } from '@repo/design-system/ui/styles/steps';
 import { icon } from '@repo/design-system/ui/web/icon';
@@ -10,7 +10,7 @@ const checkIcon = [['path', { d: 'M20 6 9 17l-5-5' }]] as const;
 
 export function steps<M>(h: Html.H<M>, options: StepsOptions) {
   const horizontal = (options.orientation ?? 'horizontal') === 'horizontal';
-  const labels = { ...stepsLabels, ...options.labels };
+  const labels = { ...UiStepsOptions.stepsLabels, ...options.labels };
   return h.div
     .class(
       stylex.props(stepsStyles.root, horizontal ? null : stepsStyles.verticalRoot).className,
@@ -23,7 +23,7 @@ export function steps<M>(h: Html.H<M>, options: StepsOptions) {
     })
     .children(
       options.steps.map((step: Step, index) => {
-        const state = stepState(index, options.currentStep);
+        const state = UiStepsOptions.stepState(index, options.currentStep);
         const completed = state === 'completed';
         const current = state === 'current';
         const last = index === options.steps.length - 1;
@@ -78,7 +78,7 @@ export function steps<M>(h: Html.H<M>, options: StepsOptions) {
                     step.title,
                     h.span
                       .class(stylex.props(a11y.hidden).className)
-                      .children(`, ${stepStateLabel(labels, state)}`),
+                      .children(`, ${UiStepsOptions.stepStateLabel(labels, state)}`),
                   ),
                 step.description !== undefined &&
                   h.p

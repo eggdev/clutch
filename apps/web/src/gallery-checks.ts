@@ -1,30 +1,28 @@
-import {
-  checksGallerySpec,
-  checksGalleryState,
-  demoCheckboxes,
-  demoGroups,
-  demoSwitches,
-} from '@repo/application/ui/gallery-checks';
+import * as GalleryChecks from '@repo/application/ui/gallery-checks';
 import { checks } from '@repo/design-system/ui/styles/checkbox';
-import { checkbox } from '@repo/design-system/ui/web/checkbox';
+import * as WebCheckbox from '@repo/design-system/ui/web/checkbox';
 import { checkboxGroup } from '@repo/design-system/ui/web/checkbox-group';
 import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
-const Demo = Html.component(checksGallerySpec).make({
-  ...checksGalleryState,
+const Demo = Html.component(GalleryChecks.checksGallerySpec).make({
+  ...GalleryChecks.checksGalleryState,
   view: (h, model) => {
     const wrapper = h.div.class(
       stylex.props(checks.demo, h.props.scene === 'checkbox-group' && checks.groupsDemo).className,
     );
     if (h.props.scene === 'checkbox') {
-      return wrapper.children(demoCheckboxes(model).map((row) => checkbox(h, row)));
+      return wrapper.children(
+        GalleryChecks.demoCheckboxes(model).map((row) => WebCheckbox.checkbox(h, row)),
+      );
     }
     if (h.props.scene === 'switch') {
-      return wrapper.children(demoSwitches(model).map((row) => switchControl(h, row)));
+      return wrapper.children(
+        GalleryChecks.demoSwitches(model).map((row) => switchControl(h, row)),
+      );
     }
-    const groups = demoGroups(model, {
+    const groups = GalleryChecks.demoGroups(model, {
       email: h.span
         .class(stylex.props(checks.channel).className)
         .children(h.span.class(stylex.props(checks.dot).className), 'Email'),

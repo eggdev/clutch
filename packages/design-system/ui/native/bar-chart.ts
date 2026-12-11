@@ -1,63 +1,55 @@
 import * as Native from '@effect/ui-native/Native';
 import type { BarChartOptions } from '@repo/design-system/ui/cartesian-chart-options';
-import { barScene, barTooltip, locateBar, stepBar } from '@repo/design-system/ui/cartesian-scene';
-import {
-  CartesianMessage,
-  barChartProps,
-  cartesianInit,
-  cartesianSpec,
-  cartesianSubscriptions,
-  cartesianUpdate,
-  chartSummary,
-  dataRole,
-} from '@repo/design-system/ui/cartesian-state';
+import * as CartesianScene from '@repo/design-system/ui/cartesian-scene';
+import * as CartesianState from '@repo/design-system/ui/cartesian-state';
 import { chartFrame } from '@repo/design-system/ui/chart-frame';
-import {
-  chartCard,
-  chartTable,
-  chartTooltip,
-  plotBox,
-  themeRole,
-  tipBox,
-  tipEstimate,
-} from '@repo/design-system/ui/native/internal/chart-frame';
-import {
-  chartPath,
-  chartSurface,
-  chartText,
-} from '@repo/design-system/ui/native/internal/chart-svg';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as ChartFrame from '@repo/design-system/ui/native/internal/chart-frame';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const BarControl = Native.component({ ...cartesianSpec, reads: nativeThemeReads }).make({
-  init: cartesianInit,
-  update: cartesianUpdate(locateBar),
-  subscriptions: cartesianSubscriptions,
+const BarControl = Native.component({
+  ...CartesianState.cartesianSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  init: CartesianState.cartesianInit,
+  update: CartesianState.cartesianUpdate(CartesianScene.locateBar),
+  subscriptions: CartesianState.cartesianSubscriptions,
   parts: (p, model) => {
-    const scene = barScene(p.props, model);
+    const scene = CartesianScene.barScene(p.props, model);
     return {
       scene,
       surface: p.part('view', (view) =>
         view
           .on('layout', (e) =>
-            CartesianMessage.Resize({ width: e.layout.width, height: e.layout.height }),
+            CartesianState.CartesianMessage.Resize({
+              width: e.layout.width,
+              height: e.layout.height,
+            }),
           )
           .on('pointerDown', ({ offsetX, offsetY }) =>
-            CartesianMessage.Pointer({ x: offsetX, y: offsetY }),
+            CartesianState.CartesianMessage.Pointer({ x: offsetX, y: offsetY }),
           )
           .on('pointerMove', ({ offsetX, offsetY }) =>
-            CartesianMessage.Pointer({ x: offsetX, y: offsetY }),
+            CartesianState.CartesianMessage.Pointer({ x: offsetX, y: offsetY }),
           )
-          .on('pointerLeave', CartesianMessage.Hover({ index: -1, x: 0, y: 0 }))
+          .on('pointerLeave', CartesianState.CartesianMessage.Hover({ index: -1, x: 0, y: 0 }))
           .on('accessibilityAction', ({ actionName }) =>
-            CartesianMessage.Hover(
-              stepBar(scene, p.props.rows.length, actionName === 'decrement' ? -1 : 1),
+            CartesianState.CartesianMessage.Hover(
+              CartesianScene.stepBar(
+                scene,
+                p.props.rows.length,
+                actionName === 'decrement' ? -1 : 1,
+              ),
             ),
           ),
       ),
       tip: p.part('view', (view) =>
         view.on('layout', (e) =>
-          CartesianMessage.TipSize({ width: e.layout.width, height: e.layout.height }),
+          CartesianState.CartesianMessage.TipSize({
+            width: e.layout.width,
+            height: e.layout.height,
+          }),
         ),
       ),
     };
@@ -72,8 +64,8 @@ const BarControl = Native.component({ ...cartesianSpec, reads: nativeThemeReads 
 export function barChart<M>(h: ThemedH<M>, options: BarChartOptions<M>) {
   const t = h.reads.theme;
   const frame = chartFrame(options);
-  const props = barChartProps(options, t.reducedMotion ?? false);
-  return chartCard(h, options, frame, () =>
+  const props = CartesianState.barChartProps(options, t.reducedMotion ?? false);
+  return ChartFrame.chartCard(h, options, frame, () =>
     BarControl(h, {
       key: options.key,
       props,
@@ -82,20 +74,20 @@ export function barChart<M>(h: ThemedH<M>, options: BarChartOptions<M>) {
       },
       view: (parts) => {
         const s = parts.scene;
-        const tip = chartTooltip(
+        const tip = ChartFrame.chartTooltip(
           h,
           options,
           props.series,
           s.focus,
-          s.focus && barTooltip(s, tipEstimate(s.focus)),
+          s.focus && CartesianScene.barTooltip(s, ChartFrame.tipEstimate(s.focus)),
           s,
         );
         const focus =
           s.focus === undefined
             ? undefined
             : `${s.focus.heading}, ${props.series.map((x, j) => `${x.label} ${s.focus?.texts[j] ?? ''}`).join(', ')}`;
-        return plotBox(h, options.height).children(
-          chartSurface
+        return ChartFrame.plotBox(h, options.height).children(
+          ChartSvg.chartSurface
             .style({ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 })
             .prop('vbWidth', s.width)
             .prop('vbHeight', s.height)
@@ -103,41 +95,48 @@ export function barChart<M>(h: ThemedH<M>, options: BarChartOptions<M>) {
             .prop('bbHeight', '100%')
             .children(
               s.grid.map((l, i) =>
-                chartPath
+                ChartSvg.chartPath
                   .key(`grid-${i}`)
                   .prop('d', `M ${l.x1},${l.y1} L ${l.x2},${l.y2}`)
                   .prop('stroke', t.line)
                   .prop('strokeWidth', 1),
               ),
               s.cursor &&
-                chartPath
+                ChartSvg.chartPath
                   .prop(
                     'd',
                     `M ${s.cursor.x},${s.cursor.y} h ${s.cursor.width} v ${s.cursor.height} h ${-s.cursor.width} Z`,
                   )
                   .prop('fill', t.hover),
               s.bars.map((bar) => {
-                const shape = chartPath
+                const shape = ChartSvg.chartPath
                   .key(bar.key)
                   .prop('d', bar.d)
-                  .prop('fill', themeRole(t, dataRole(bar.token)))
+                  .prop('fill', ChartFrame.themeRole(t, CartesianState.dataRole(bar.token)))
                   .prop('fillOpacity', s.hover >= 0 && s.hover !== bar.index ? 0.6 : 1);
                 return bar.selected
                   ? shape
-                      .prop('stroke', themeRole(t, dataRole(bar.token, 'ink')))
+                      .prop(
+                        'stroke',
+                        ChartFrame.themeRole(t, CartesianState.dataRole(bar.token, 'ink')),
+                      )
                       .prop('strokeWidth', 2)
                       .prop('strokeDasharray', [4, 4])
                   : shape;
               }),
               s.zero &&
-                chartPath
+                ChartSvg.chartPath
                   .prop('d', `M ${s.zero.x1},${s.zero.y1} L ${s.zero.x2},${s.zero.y2}`)
                   .prop('stroke', t.lineStrong)
                   .prop('strokeWidth', 1),
               s.texts.map((l, i) =>
-                chartText(l.x, l.y + l.dy * 12, l.text, themeRole(t, l.tone), l.anchor).key(
-                  `text-${i}`,
-                ),
+                ChartSvg.chartText(
+                  l.x,
+                  l.y + l.dy * 12,
+                  l.text,
+                  ChartFrame.themeRole(t, l.tone),
+                  l.anchor,
+                ).key(`text-${i}`),
               ),
             ),
           parts
@@ -145,11 +144,14 @@ export function barChart<M>(h: ThemedH<M>, options: BarChartOptions<M>) {
             .prop('accessible', true)
             .prop('accessibilityRole', 'adjustable')
             .prop('accessibilityLabel', options.title)
-            .prop('accessibilityHint', options.labels?.summary ?? chartSummary(props, 'Bar chart'))
+            .prop(
+              'accessibilityHint',
+              options.labels?.summary ?? CartesianState.chartSummary(props, 'Bar chart'),
+            )
             .prop('accessibilityValue', { text: focus ?? '' })
             .prop('accessibilityActions', [{ name: 'increment' }, { name: 'decrement' }]),
-          chartTable(h, frame, options.title),
-          tip && parts.tip(tipBox(h, tip.style)).children(...tip.children),
+          ChartFrame.chartTable(h, frame, options.title),
+          tip && parts.tip(ChartFrame.tipBox(h, tip.style)).children(...tip.children),
         );
       },
     }),

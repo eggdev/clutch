@@ -1,12 +1,4 @@
-import {
-  ALL_GOAL_KRS,
-  ALL_GOAL_OBJECTIVES,
-  GOAL_QUARTERS,
-  fmtGoalValue,
-  goalKrPct,
-  goalMean,
-  parseGoalDraft,
-} from '@repo/design-system/ui/block-goal-tracker-data';
+import * as BlockGoalTrackerData from '@repo/design-system/ui/block-goal-tracker-data';
 import type {
   GoalKeyResult,
   GoalObjective,
@@ -63,18 +55,21 @@ const blockGoalTrackerStateRaw = {
   init: definition.init((): BlockGoalTrackerModel => ({
     quarter: 1,
     open: ['noshows'],
-    values: ALL_GOAL_KRS.map((k) => ({ id: k.id, value: k.value })),
-    statuses: ALL_GOAL_OBJECTIVES.map((o) => ({ id: o.id, status: o.status })),
+    values: BlockGoalTrackerData.ALL_GOAL_KRS.map((k) => ({ id: k.id, value: k.value })),
+    statuses: BlockGoalTrackerData.ALL_GOAL_OBJECTIVES.map((o) => ({ id: o.id, status: o.status })),
     notes: [],
     draft: null,
   })),
   update: definition.update({
     Stepped: ($, { delta }) => {
-      const quarter = Math.max(0, Math.min(GOAL_QUARTERS.length - 1, $.model.quarter + delta));
+      const quarter = Math.max(
+        0,
+        Math.min(BlockGoalTrackerData.GOAL_QUARTERS.length - 1, $.model.quarter + delta),
+      );
       if (quarter === $.model.quarter) {
         return $.model;
       }
-      const firstObj = GOAL_QUARTERS[quarter]?.objectives[0]?.id;
+      const firstObj = BlockGoalTrackerData.GOAL_QUARTERS[quarter]?.objectives[0]?.id;
       return $.evolve({
         quarter,
         open: firstObj === undefined ? [] : [firstObj],
@@ -88,7 +83,9 @@ const blockGoalTrackerStateRaw = {
           : [...$.model.open, id],
       }),
     OpenedCheckIn: ($, { id }) => {
-      const obj = ALL_GOAL_OBJECTIVES.find((o) => o.krs.some((k) => k.id === id));
+      const obj = BlockGoalTrackerData.ALL_GOAL_OBJECTIVES.find((o) =>
+        o.krs.some((k) => k.id === id),
+      );
       const kr = obj?.krs.find((k) => k.id === id);
       if (obj === undefined || kr === undefined) {
         return $.model;
@@ -97,14 +94,16 @@ const blockGoalTrackerStateRaw = {
         open: $.model.open.includes(obj.id) ? $.model.open : [...$.model.open, obj.id],
         draft: {
           id,
-          value: fmtGoalValue($.model.values.find((v) => v.id === id)?.value ?? kr.value),
+          value: BlockGoalTrackerData.fmtGoalValue(
+            $.model.values.find((v) => v.id === id)?.value ?? kr.value,
+          ),
           status: $.model.statuses.find((s) => s.id === obj.id)?.status ?? obj.status,
           note: '',
         },
       });
     },
     OpenedNextCheckIn: ($) => {
-      const q = GOAL_QUARTERS[$.model.quarter];
+      const q = BlockGoalTrackerData.GOAL_QUARTERS[$.model.quarter];
       if (q === undefined || q.state !== 'current') {
         return $.model;
       }
@@ -121,7 +120,9 @@ const blockGoalTrackerStateRaw = {
         open: $.model.open.includes(obj.id) ? $.model.open : [...$.model.open, obj.id],
         draft: {
           id: kr.id,
-          value: fmtGoalValue($.model.values.find((v) => v.id === kr.id)?.value ?? kr.value),
+          value: BlockGoalTrackerData.fmtGoalValue(
+            $.model.values.find((v) => v.id === kr.id)?.value ?? kr.value,
+          ),
           status: statusOf(obj) ?? obj.status,
           note: '',
         },
@@ -139,11 +140,13 @@ const blockGoalTrackerStateRaw = {
       if (d === null) {
         return $.model;
       }
-      const value = parseGoalDraft(d.value);
+      const value = BlockGoalTrackerData.parseGoalDraft(d.value);
       if (value === null) {
         return $.model;
       }
-      const obj = ALL_GOAL_OBJECTIVES.find((o) => o.krs.some((k) => k.id === d.id));
+      const obj = BlockGoalTrackerData.ALL_GOAL_OBJECTIVES.find((o) =>
+        o.krs.some((k) => k.id === d.id),
+      );
       if (obj === undefined) {
         return $.model;
       }
@@ -162,8 +165,8 @@ const blockGoalTrackerStateRaw = {
 };
 
 export function blockGoalTrackerView(model: BlockGoalTrackerModel) {
-  const quarter: GoalQuarter = GOAL_QUARTERS[model.quarter] ??
-    GOAL_QUARTERS[1] ?? {
+  const quarter: GoalQuarter = BlockGoalTrackerData.GOAL_QUARTERS[model.quarter] ??
+    BlockGoalTrackerData.GOAL_QUARTERS[1] ?? {
       id: 'q4',
       label: 'Q4 2026',
       sub: '',
@@ -174,12 +177,13 @@ export function blockGoalTrackerView(model: BlockGoalTrackerModel) {
   const current = quarter.state === 'current';
   const valueOf = (kr: GoalKeyResult) =>
     model.values.find((v) => v.id === kr.id)?.value ?? kr.value;
-  const objPct = (o: GoalObjective) => goalMean(o.krs.map((k) => goalKrPct(k, valueOf(k))));
+  const objPct = (o: GoalObjective) =>
+    BlockGoalTrackerData.goalMean(o.krs.map((k) => BlockGoalTrackerData.goalKrPct(k, valueOf(k))));
   const statusOf = (o: GoalObjective): GoalStatus => {
     const raw = model.statuses.find((s) => s.id === o.id)?.status;
     return isGoalStatus(raw) ? raw : o.status;
   };
-  const overall = Math.round(goalMean(quarter.objectives.map(objPct)));
+  const overall = Math.round(BlockGoalTrackerData.goalMean(quarter.objectives.map(objPct)));
   return { quarter, current, valueOf, objPct, statusOf, overall };
 }
 

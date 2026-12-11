@@ -1,17 +1,13 @@
 import * as Native from '@effect/ui-native/Native';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { advancedPieCenter } from '@repo/design-system/ui/native/advanced-pie-center';
 import { advancedPieChart } from '@repo/design-system/ui/native/advanced-pie-chart';
 import { advancedPieLegend } from '@repo/design-system/ui/native/advanced-pie-legend';
 import { button } from '@repo/design-system/ui/native/button';
-import { card } from '@repo/design-system/ui/native/card';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as NativeCard from '@repo/design-system/ui/native/card';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import {
-  advancedPieData,
-  advancedPieShuffleData,
-  withPieColors,
-} from '@repo/design-system/ui/pie-geometry';
+import * as PieGeometry from '@repo/design-system/ui/pie-geometry';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -28,8 +24,11 @@ const rentShuffle = [
   { label: 'Other', value: 200 },
 ];
 const datasets = {
-  'charts-pie': { base: advancedPieData, shuffle: advancedPieShuffleData },
-  'charts-pie-center': { base: withPieColors(rent), shuffle: withPieColors(rentShuffle) },
+  'charts-pie': { base: PieGeometry.advancedPieData, shuffle: PieGeometry.advancedPieShuffleData },
+  'charts-pie-center': {
+    base: PieGeometry.withPieColors(rent),
+    shuffle: PieGeometry.withPieColors(rentShuffle),
+  },
 };
 const thousands = new Intl.NumberFormat('en-US');
 const Message = UiSchema.TaggedEnum({
@@ -38,7 +37,7 @@ const Message = UiSchema.TaggedEnum({
 });
 const Demo = Native.component({
   name: 'GalleryAdvancedPie',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   props: Schema.Struct({
     name: Schema.Literals(['charts-pie', 'charts-pie-center']),
   }),
@@ -69,7 +68,7 @@ const Demo = Native.component({
       onHoverChange: (index: number | null) => Message.Hovered({ index }),
     };
     const statCard = (label: 'Revenue' | 'Collected') =>
-      card(h, { flat: true })
+      NativeCard.card(h, { flat: true })
         .key(label)
         .children(
           h.view
@@ -101,7 +100,7 @@ const Demo = Native.component({
           flexDirection: 'row',
           alignItems: 'center',
           flexWrap: 'wrap',
-          gap: nativeMetrics.spacing * 6,
+          gap: NativeTokens.nativeMetrics.spacing * 6,
         })
         .children(
           centered

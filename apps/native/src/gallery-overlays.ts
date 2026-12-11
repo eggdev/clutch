@@ -1,14 +1,10 @@
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import {
-  alertDialog,
-  alertDialogFooter,
-  alertDialogHeader,
-} from '@repo/design-system/ui/native/alert-dialog';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import * as AlertDialog from '@repo/design-system/ui/native/alert-dialog';
 import { button as uiButton } from '@repo/design-system/ui/native/button';
-import { dialog, dialogFooter, dialogHeader } from '@repo/design-system/ui/native/dialog';
+import * as NativeDialog from '@repo/design-system/ui/native/dialog';
 import { input } from '@repo/design-system/ui/native/input';
 import { label as uiLabel } from '@repo/design-system/ui/native/label';
-import { sheet, sheetFooter, sheetHeader } from '@repo/design-system/ui/native/sheet';
+import * as NativeSheet from '@repo/design-system/ui/native/sheet';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -34,7 +30,7 @@ export function galleryOverlays<M>(h: ThemedH<M>) {
     dialog: () =>
       row().children(
         DialogStates(h, { key: 'dialog-states' }),
-        dialog(h, {
+        NativeDialog.dialog(h, {
           key: 'profile',
           view: (d) =>
             h.view.children(
@@ -43,7 +39,7 @@ export function galleryOverlays<M>(h: ThemedH<M>) {
                 .content()
                 ?.style({ maxWidth: 425 })
                 .children(
-                  dialogHeader(h).children(
+                  NativeDialog.dialogHeader(h).children(
                     d.title().children('Edit profile'),
                     d.description().children(description),
                   ),
@@ -66,7 +62,7 @@ export function galleryOverlays<M>(h: ThemedH<M>) {
                         ),
                     ),
                   ),
-                  dialogFooter(h).children(
+                  NativeDialog.dialogFooter(h).children(
                     action(d.close(), 'Cancel'),
                     uiButton(h, { label: 'Save changes' }),
                   ),
@@ -76,7 +72,7 @@ export function galleryOverlays<M>(h: ThemedH<M>) {
       ),
     'alert-dialog': () =>
       row().children(
-        alertDialog(h, {
+        AlertDialog.alertDialog(h, {
           key: 'discard',
           view: (d) =>
             h.view.children(
@@ -84,11 +80,11 @@ export function galleryOverlays<M>(h: ThemedH<M>) {
               d
                 .content()
                 ?.children(
-                  alertDialogHeader(h).children(
+                  AlertDialog.alertDialogHeader(h).children(
                     d.title().children('Are you absolutely sure?'),
                     d.description().children(discard),
                   ),
-                  alertDialogFooter(h).children(
+                  AlertDialog.alertDialogFooter(h).children(
                     action(d.cancel(), 'Cancel'),
                     action(d.action(), 'Continue', 'primary'),
                   ),
@@ -99,26 +95,26 @@ export function galleryOverlays<M>(h: ThemedH<M>) {
     sheet: () =>
       row().children(
         (['top', 'right', 'bottom', 'left'] as const).map((side) =>
-          sheet(h, {
+          NativeSheet.sheet(h, {
             key: side,
             view: (d) =>
               h.view.children(
                 action(d.trigger(), `Open ${side}`),
                 d.content({ side })?.children(
-                  sheetHeader(h).children(
+                  NativeSheet.sheetHeader(h).children(
                     d.title().children('Edit profile'),
                     d.description().children(description),
                   ),
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       color: h.reads.theme.fg,
                       fontSize: 14,
                       lineHeight: 20,
                       paddingVertical: 16,
                     })
                     .children('Sheet body'),
-                  sheetFooter(h).children(action(d.close(), 'Save changes', 'primary')),
+                  NativeSheet.sheetFooter(h).children(action(d.close(), 'Save changes', 'primary')),
                 ),
               ),
           }),
@@ -130,10 +126,10 @@ export function galleryOverlays<M>(h: ThemedH<M>) {
             overflow: 'hidden',
             borderWidth: 1,
             borderColor: h.reads.theme.line,
-            borderRadius: nativeMetrics.radiusSurface,
+            borderRadius: NativeTokens.nativeMetrics.radiusSurface,
           })
           .children(
-            sheet(h, {
+            NativeSheet.sheet(h, {
               key: 'pane',
               container: 'parent',
               dismissible: false,
@@ -143,11 +139,13 @@ export function galleryOverlays<M>(h: ThemedH<M>) {
                   d
                     .content({ side: 'right', size: 'sm' })
                     ?.children(
-                      sheetHeader(h).children(
+                      NativeSheet.sheetHeader(h).children(
                         d.title().children('Filters'),
                         d.description().children('Only this pane dims; the page stays usable.'),
                       ),
-                      sheetFooter(h).children(action(d.close(), 'Apply filters', 'primary')),
+                      NativeSheet.sheetFooter(h).children(
+                        action(d.close(), 'Apply filters', 'primary'),
+                      ),
                     ),
                 ),
             }),

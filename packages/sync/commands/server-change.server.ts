@@ -1,13 +1,13 @@
 import type { Actor } from '@repo/identity/types/actor';
-import { builtInRefusals } from '@repo/sync/contract/command';
+import * as ContractCommand from '@repo/sync/contract/command';
 import type {
   Access,
   BuiltInRefusal,
   CommandDeclaration,
   Waits,
 } from '@repo/sync/contract/command';
-import { organizationGroup } from '@repo/sync/contract/engine-groups';
-import { matches } from '@repo/sync/contract/fields';
+import * as EngineGroups from '@repo/sync/contract/engine-groups';
+import * as ContractFields from '@repo/sync/contract/fields';
 import type { Fields, TypeOf } from '@repo/sync/contract/fields';
 import type { SqlDatabase } from '@repo/sync/service/database';
 import { SyncGroups } from '@repo/sync/service/sync-groups';
@@ -83,7 +83,7 @@ function checkAccess<Input>(
     }
     const named = rule.group
       ? yield* rule.group(input, context)
-      : organizationGroup.of(context.actor.organizationId);
+      : EngineGroups.organizationGroup.of(context.actor.organizationId);
     if (named === null) {
       return yield* new CommandRejected({
         code: 'not-found',
@@ -160,12 +160,12 @@ export function serverChange<
     ) => Effect.Effect<ReadonlyArray<Change>, unknown, R>;
   } & (A extends 'group' ? { readonly group: GroupOf<TypeOf<F>> } : { readonly group?: never }),
 ): ServerChange<R | SyncGroups, Name> {
-  const declaredCodes = new Set<string>([...builtInRefusals, ...declared.refuses]);
+  const declaredCodes = new Set<string>([...ContractCommand.builtInRefusals, ...declared.refuses]);
   return {
     name: declared.name,
     run: (raw, context) =>
       Effect.gen(function* () {
-        if (!matches(declared.input, raw)) {
+        if (!ContractFields.matches(declared.input, raw)) {
           return yield* new CommandRejected({
             code: 'invalid-input',
             reason: `The input of ${declared.name} is not valid.`,

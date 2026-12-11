@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import { parse } from 'yaml';
 
-import { phaseNames, phaseStatuses } from '@/tickets/store';
+import * as Store from '@/tickets/store';
 import type { PhaseName, PhaseStatus } from '@/tickets/store';
 
 type StatusEntry = { prompt?: string; skills?: string[] };
@@ -48,7 +48,7 @@ const isOneOf = (allowed: ReadonlyArray<string>) => (value: unknown) =>
 
 const statusShape: Shape = { prompt: isText, skills: isList() };
 const entryShape: Shape = {
-  id: isOneOf(phaseNames),
+  id: isOneOf(Store.phaseNames),
   thread: isOneOf(['work', 'own']),
   provider: isText,
   model: isText,
@@ -120,7 +120,7 @@ function phaseFileErrors(data: unknown) {
     }
     for (const [status, prompt] of Object.entries(entry?.statuses ?? {})) {
       errors.push(
-        ...(isOneOf(phaseStatuses)(status)
+        ...(isOneOf(Store.phaseStatuses)(status)
           ? shapeErrors(`${where}.statuses.${status}`, prompt, statusShape, [])
           : [`${where}.statuses has an unknown status: ${status}.`]),
       );

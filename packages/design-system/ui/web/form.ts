@@ -1,11 +1,5 @@
 import type { FormOptions, FormValues } from '@repo/design-system/ui/field-options';
-import {
-  fieldIds,
-  formBindings,
-  formMessage,
-  formSpec,
-  formState,
-} from '@repo/design-system/ui/form-state';
+import * as FormState from '@repo/design-system/ui/form-state';
 import type { SurfacePartOptions } from '@repo/design-system/ui/options';
 import { field } from '@repo/design-system/ui/styles/field';
 import { label } from '@repo/design-system/ui/web/label';
@@ -39,8 +33,8 @@ const focusError = Mount.make(
       return Component.noop;
     }),
 );
-const Control = Html.component(formSpec).make({
-  ...formState,
+const Control = Html.component(FormState.formSpec).make({
+  ...FormState.formState,
   parts: (p, model) => ({
     state: () => model,
     id: p.id('form'),
@@ -48,23 +42,27 @@ const Control = Html.component(formSpec).make({
     root: p.part('form', (b) =>
       b
         .attr('novalidate', '')
-        .on('submit', formMessage.Submitted(), { preventDefault: true })
+        .on('submit', FormState.formMessage.Submitted(), { preventDefault: true })
         .onMount(focusError({ tick: model.focusTick })),
     ),
     input: p.part('input', (b, name: string) =>
-      b.on('input', ({ value }) => formMessage.Changed({ name, value })),
+      b.on('input', ({ value }) => FormState.formMessage.Changed({ name, value })),
     ),
     textarea: p.part('textarea', (b, name: string) =>
       b
-        .on('input', ({ value }) => formMessage.Changed({ name, value }))
+        .on('input', ({ value }) => FormState.formMessage.Changed({ name, value }))
         .on(
           'keydown',
           ({ key, meta, ctrl, composing }) =>
-            (meta || ctrl) && key === 'Enter' && !composing ? formMessage.Submitted() : undefined,
+            (meta || ctrl) && key === 'Enter' && !composing
+              ? FormState.formMessage.Submitted()
+              : undefined,
           { preventDefault: true },
         ),
     ),
-    reset: p.part('button', (b) => b.attr('type', 'button').on('click', formMessage.Reset())),
+    reset: p.part('button', (b) =>
+      b.attr('type', 'button').on('click', FormState.formMessage.Reset()),
+    ),
   }),
 });
 type Parts = Component.Headless.Parts<typeof Control>;
@@ -89,7 +87,7 @@ function context<M>(h: Html.H<M>, p: Parts) {
         .attr('aria-busy', p.submitting ? 'true' : undefined)
         .disabled(p.submitting),
     field: (name: string) => {
-      const ids = fieldIds(p.id, name);
+      const ids = FormState.fieldIds(p.id, name);
       const error = p.state().errors[name];
       const value = p.state().values[name];
       const attributes = {
@@ -139,5 +137,8 @@ export function form<M, V extends FormValues, R = never>(
   h: Html.H<M>,
   options: FormOptions<M, V, ReturnType<typeof context<M>>, View.Content<M, R>>,
 ) {
-  return Control<M, R>(h, { ...formBindings(options), view: (p) => options.view(context(h, p)) });
+  return Control<M, R>(h, {
+    ...FormState.formBindings(options),
+    view: (p) => options.view(context(h, p)),
+  });
 }

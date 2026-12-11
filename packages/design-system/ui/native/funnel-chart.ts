@@ -1,36 +1,17 @@
 import * as Native from '@effect/ui-native/Native';
 import type { FunnelChartOptions } from '@repo/design-system/ui/funnel-chart-options';
-import {
-  funnelBehavior,
-  funnelMessages,
-  funnelProps,
-  funnelSpec,
-} from '@repo/design-system/ui/funnel-chart-options';
-import {
-  funnelScene,
-  funnelStageAt,
-  funnelSummary,
-} from '@repo/design-system/ui/funnel-chart-scene';
-import {
-  chartDefs,
-  chartGradient,
-  chartPath,
-  chartSurface,
-  chartText,
-  themePaint,
-} from '@repo/design-system/ui/native/internal/chart-svg';
-import {
-  chartTouchSurface,
-  locateChartTouch,
-} from '@repo/design-system/ui/native/internal/chart-touch';
+import * as UiFunnelChartOptions from '@repo/design-system/ui/funnel-chart-options';
+import * as FunnelChartScene from '@repo/design-system/ui/funnel-chart-scene';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartTouch from '@repo/design-system/ui/native/internal/chart-touch';
 import { chartsMatrix } from '@repo/design-system/ui/native/styles/charts-matrix';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
 const Message = UiSchema.TaggedEnum({
-  ...funnelMessages,
+  ...UiFunnelChartOptions.funnelMessages,
   Touched: { x: Schema.Number, y: Schema.Number },
   Located: { x: Schema.Number, y: Schema.Number },
 });
@@ -48,33 +29,33 @@ function step(index: number, action: string, count: number) {
 }
 
 const Chart = Native.component({
-  ...funnelSpec,
+  ...UiFunnelChartOptions.funnelSpec,
   message: Message,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
-  init: funnelBehavior.init,
+  init: UiFunnelChartOptions.funnelBehavior.init,
   update: {
     Resized: ($, { width, height }) => (width > 0 ? $.evolve({ width, height }) : $.model),
     HoveredStage: ($, { index }) => $.evolve({ hoveredStage: index }),
-    Touched: ($, { x, y }) => $.run(locateChartTouch.make({ x, y })),
+    Touched: ($, { x, y }) => $.run(ChartTouch.locateChartTouch.make({ x, y })),
     Located: ($, { x, y }) => {
-      const scene = funnelScene($.props, $.model.width);
-      const hit = funnelStageAt(scene, x * scene.width, y * scene.height);
+      const scene = FunnelChartScene.funnelScene($.props, $.model.width);
+      const hit = FunnelChartScene.funnelStageAt(scene, x * scene.width, y * scene.height);
       return $.evolve({ hoveredStage: hit === $.model.hoveredStage ? -1 : hit });
     },
   },
   view: (h, model) => {
     const t = h.reads.theme;
     const s = chartsMatrix(t);
-    const scene = funnelScene(h.props, model.width);
+    const scene = FunnelChartScene.funnelScene(h.props, model.width);
     const active = model.hoveredStage >= 0 ? (scene.stages[model.hoveredStage] ?? null) : null;
     const gradients = scene.stages
       .filter((st) => st.gradient.length > 0)
       .map((st) =>
-        chartGradient(
+        ChartSvg.chartGradient(
           `funnel-grad-${st.index}`,
           true,
-          st.gradient.map((g) => [g.offset, themePaint(t, g.color), 1] as const),
+          st.gradient.map((g) => [g.offset, ChartSvg.themePaint(t, g.color), 1] as const),
         ),
       );
 
@@ -85,7 +66,7 @@ const Chart = Native.component({
           Message.Resized({ width: layout.width, height: layout.height }),
         )
         .children(
-          chartSurface
+          ChartSvg.chartSurface
             .key('funnel-svg')
             .style(fill)
             .prop('minX', 0)
@@ -95,10 +76,10 @@ const Chart = Native.component({
             .prop('bbWidth', '100%')
             .prop('bbHeight', '100%')
             .children(
-              ...(gradients.length > 0 ? [chartDefs.children(...gradients)] : []),
+              ...(gradients.length > 0 ? [ChartSvg.chartDefs.children(...gradients)] : []),
               ...(scene.gridPath.length > 0
                 ? [
-                    chartPath
+                    ChartSvg.chartPath
                       .key('grid')
                       .prop('d', scene.gridPath)
                       .prop('fill', 'none')
@@ -113,12 +94,12 @@ const Chart = Native.component({
                 const fillRef =
                   stage.gradient.length > 0
                     ? `url(#funnel-grad-${stage.index})`
-                    : themePaint(t, stage.color);
+                    : ChartSvg.themePaint(t, stage.color);
                 const textX = scene.labelAlign === 'start' ? stage.x + 10 : stage.x + stage.w / 2;
                 const anchor = scene.labelAlign === 'start' ? 'start' : 'middle';
                 const centerY = stage.y + stage.h / 2;
                 return [
-                  chartPath
+                  ChartSvg.chartPath
                     .key(`stage-${stage.index}`)
                     .prop('d', stage.path)
                     .prop('fill', fillRef)
@@ -127,7 +108,7 @@ const Chart = Native.component({
                     .prop('strokeWidth', isActive ? 1.5 : 0),
                   ...(stage.stripePath
                     ? [
-                        chartPath
+                        ChartSvg.chartPath
                           .key(`stripe-${stage.index}`)
                           .prop('d', stage.stripePath)
                           .prop('fill', 'none')
@@ -136,8 +117,16 @@ const Chart = Native.component({
                           .prop('strokeWidth', 1),
                       ]
                     : []),
-                  chartText(textX, centerY - 2, stage.displayValue, t.onAccent, anchor, 11, '600'),
-                  chartText(
+                  ChartSvg.chartText(
+                    textX,
+                    centerY - 2,
+                    stage.displayValue,
+                    t.onAccent,
+                    anchor,
+                    11,
+                    '600',
+                  ),
+                  ChartSvg.chartText(
                     textX,
                     centerY + 12,
                     scene.showPercentage ? `${stage.label} · ${stage.pctOfFirst}%` : stage.label,
@@ -150,13 +139,15 @@ const Chart = Native.component({
             ),
           h.view
             .key('touch')
-            .ref(chartTouchSurface)
+            .ref(ChartTouch.chartTouchSurface)
             .style(fill)
             .prop('accessible', true)
             .prop('accessibilityRole', 'adjustable')
             .prop('accessibilityLabel', h.props.title)
             .prop('accessibilityValue', {
-              text: active ? funnelSummary(active) : `${scene.stages.length} stages`,
+              text: active
+                ? FunnelChartScene.funnelSummary(active)
+                : `${scene.stages.length} stages`,
             })
             .prop('accessibilityActions', [{ name: 'increment' }, { name: 'decrement' }])
             .on('press', ({ x, y }) => Message.Touched({ x, y }))
@@ -166,7 +157,9 @@ const Chart = Native.component({
               }),
             )
             .on('pointerMove', ({ offsetX, offsetY }) =>
-              Message.HoveredStage({ index: funnelStageAt(scene, offsetX, offsetY) }),
+              Message.HoveredStage({
+                index: FunnelChartScene.funnelStageAt(scene, offsetX, offsetY),
+              }),
             )
             .on('pointerLeave', Message.HoveredStage({ index: -1 })),
         ),
@@ -181,7 +174,7 @@ const Chart = Native.component({
             })
             .prop('accessible', true)
             .prop('accessibilityRole', 'button')
-            .prop('accessibilityLabel', funnelSummary(stage))
+            .prop('accessibilityLabel', FunnelChartScene.funnelSummary(stage))
             .prop('accessibilityState', { selected: isActive })
             .on('press', Message.HoveredStage({ index: isActive ? -1 : stage.index }))
             .children(
@@ -204,5 +197,5 @@ const Chart = Native.component({
  * @public
  */
 export function funnelChart<M>(h: ThemedH<M>, options: FunnelChartOptions) {
-  return Chart(h, { key: options.title, props: funnelProps(options) });
+  return Chart(h, { key: options.title, props: UiFunnelChartOptions.funnelProps(options) });
 }

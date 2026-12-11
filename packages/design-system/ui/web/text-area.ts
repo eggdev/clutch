@@ -1,9 +1,5 @@
 import type { TextAreaOptions } from '@repo/design-system/ui/options';
-import {
-  isTextAreaShortcut,
-  textAreaCount,
-  textAreaKeyShortcuts,
-} from '@repo/design-system/ui/text-area-options';
+import * as UiTextAreaOptions from '@repo/design-system/ui/text-area-options';
 import { field } from '@repo/design-system/ui/web/field';
 import { textarea } from '@repo/design-system/ui/web/textarea';
 import type { Html } from 'effect/ui/html';
@@ -36,7 +32,7 @@ export function textArea<M>(h: Html.H<M>, options: TextAreaOptions<M>) {
       'aria-keyshortcuts':
         onSubmit === undefined || submitShortcut === undefined
           ? undefined
-          : textAreaKeyShortcuts(submitShortcut),
+          : UiTextAreaOptions.textAreaKeyShortcuts(submitShortcut),
     });
   const live = disabled
     ? box
@@ -45,7 +41,7 @@ export function textArea<M>(h: Html.H<M>, options: TextAreaOptions<M>) {
         .on('keydown', (key) =>
           onSubmit !== undefined &&
           submitShortcut !== undefined &&
-          isTextAreaShortcut(submitShortcut, key)
+          UiTextAreaOptions.isTextAreaShortcut(submitShortcut, key)
             ? onSubmit
             : undefined,
         );
@@ -59,7 +55,7 @@ export function textArea<M>(h: Html.H<M>, options: TextAreaOptions<M>) {
     disabled,
     count:
       maxLength !== undefined && options.showCount !== false
-        ? textAreaCount(options.value, maxLength, options.locale)
+        ? UiTextAreaOptions.textAreaCount(options.value, maxLength, options.locale)
         : undefined,
     children: live,
   });

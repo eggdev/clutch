@@ -1,10 +1,4 @@
-import {
-  DAYS,
-  INVITEES,
-  busyCount,
-  defaultSlot,
-  range,
-} from '@repo/design-system/ui/block-availability-picker-data';
+import * as BlockAvailabilityPickerData from '@repo/design-system/ui/block-availability-picker-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -28,10 +22,14 @@ const state = {
   init: definition.init(() => ({ day: 2, slot: 0, confirmed: false })),
   update: definition.update({
     PickedDay: ($, { day }) => {
-      const picked = DAYS[day];
+      const picked = BlockAvailabilityPickerData.DAYS[day];
       return $.model.day === day || picked === undefined
         ? $.model
-        : $.evolve({ day, slot: defaultSlot(picked), confirmed: false });
+        : $.evolve({
+            day,
+            slot: BlockAvailabilityPickerData.defaultSlot(picked),
+            confirmed: false,
+          });
     },
     PickedSlot: ($, { slot }) =>
       $.model.slot === slot ? $.model : $.evolve({ slot, confirmed: false }),
@@ -54,13 +52,13 @@ const blockAvailabilityPickerStateRaw = {
 
 /** The day and slot that are picked, who would miss the slot and how the choice reads. */
 export function blockAvailabilityPickerView(model: Model) {
-  const day = DAYS[model.day] ?? DAYS[0];
+  const day = BlockAvailabilityPickerData.DAYS[model.day] ?? BlockAvailabilityPickerData.DAYS[0];
   const bits = day.slots[model.slot] ?? '';
   return {
     day,
-    busy: busyCount(bits),
-    people: INVITEES.length,
-    chosen: `${day.long}, ${day.date}, ${range(model.slot)}`,
+    busy: BlockAvailabilityPickerData.busyCount(bits),
+    people: BlockAvailabilityPickerData.INVITEES.length,
+    chosen: `${day.long}, ${day.date}, ${BlockAvailabilityPickerData.range(model.slot)}`,
   };
 }
 

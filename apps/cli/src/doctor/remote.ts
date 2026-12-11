@@ -1,6 +1,6 @@
 import type { RuleResult } from '@/doctor/rules';
-import { git } from '@/git';
-import { compareRulesets } from '@/ruleset/ruleset';
+import * as Git from '@/git';
+import * as Ruleset from '@/ruleset/ruleset';
 
 /** Runs `gh` with these arguments. Probes only ever pass `api <path>`, which is a GET. */
 export type Gh = (args: string[]) => Promise<{ ok: boolean; out: string; err: string }>;
@@ -27,7 +27,7 @@ export async function runGh(args: string[]) {
 
 /** The owner/name of the origin remote, or nothing. */
 export async function originRepo(root: string) {
-  const url = await git(root, 'remote', 'get-url', 'origin');
+  const url = await Git.git(root, 'remote', 'get-url', 'origin');
   return /github\.com[:/]([\w.-]+\/[\w.-]+?)(?:\.git)?$/u.exec(url.out)?.[1];
 }
 
@@ -128,7 +128,7 @@ export function remoteProber(options: { root: string; repo?: string; gh: Gh }) {
       return 'no GitHub origin remote';
     }
     try {
-      const states = await compareRulesets(options.root, name, options.gh);
+      const states = await Ruleset.compareRulesets(options.root, name, options.gh);
       return states.find((item) => item.file === mainRulesetFile);
     } catch (error) {
       return error instanceof Error ? error.message : String(error);

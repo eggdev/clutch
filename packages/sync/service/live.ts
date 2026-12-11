@@ -1,4 +1,4 @@
-import { eventsSince, headOf } from '@repo/sync/repo/events';
+import * as Events from '@repo/sync/repo/events';
 import type { SqlDatabase } from '@repo/sync/service/database';
 import type { Delta } from '@repo/sync/types/protocol';
 import { Deferred, Effect, PubSub, Queue, Schedule } from 'effect';
@@ -51,7 +51,7 @@ function readFrom(
   return Effect.gen(function* () {
     let full = true;
     while (full) {
-      const page = yield* eventsSince(db, organizationId, mark.last, pageSize);
+      const page = yield* Events.eventsSince(db, organizationId, mark.last, pageSize);
       if (reader.timed && !reader.heard && page.deltas.length > 0) {
         yield* logLostWake(organizationId, page.deltas);
       }
@@ -105,7 +105,7 @@ export function liveDeltas(db: SqlDatabase, pageSize: number) {
         // reader that never starts. When the head cannot be read, the reader
         // goes, each waiting connection fails, and the next one tries again.
         readers.set(organizationId, reader);
-        const head = headOf(db, organizationId).pipe(
+        const head = Events.headOf(db, organizationId).pipe(
           Effect.tapCause((cause) =>
             Effect.andThen(
               Effect.sync(() => readers.delete(organizationId)),

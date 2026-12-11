@@ -1,32 +1,15 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import { icon } from '@repo/design-system/ui/native/icon';
-import {
-  chartPath,
-  chartSurface,
-  chartText,
-} from '@repo/design-system/ui/native/internal/chart-svg';
-import {
-  chartTouchSurface,
-  locateChartTouch,
-} from '@repo/design-system/ui/native/internal/chart-touch';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartTouch from '@repo/design-system/ui/native/internal/chart-touch';
 import { studioKit } from '@repo/design-system/ui/native/styles/studio-kit';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as NativeTheme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { orbCirclePath } from '@repo/design-system/ui/orbs-state';
-import {
-  memberProps,
-  MemberMessage,
-  memberSpec,
-  paletteColor,
-  formatCount,
-} from '@repo/design-system/ui/studio-charts-options';
+import * as OrbsState from '@repo/design-system/ui/orbs-state';
+import * as StudioChartsOptions from '@repo/design-system/ui/studio-charts-options';
 import type { StudioMemberChartOptions } from '@repo/design-system/ui/studio-charts-options';
-import {
-  memberIndexAt,
-  memberScene,
-  memberState,
-} from '@repo/design-system/ui/studio-charts-scene';
+import * as StudioChartsScene from '@repo/design-system/ui/studio-charts-scene';
 import type { MemberScene } from '@repo/design-system/ui/studio-charts-scene';
 import { Users } from 'lucide';
 
@@ -34,8 +17,8 @@ const tabular = { fontVariant: ['tabular-nums'] } as const;
 type Theme = ThemedH<never>['reads']['theme'];
 
 function surface(scene: MemberScene, t: Theme) {
-  const mark = paletteColor(0);
-  return chartSurface
+  const mark = StudioChartsOptions.paletteColor(0);
+  return ChartSvg.chartSurface
     .style({ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 })
     .prop('minX', -scene.left)
     .prop('vbWidth', scene.width)
@@ -43,14 +26,14 @@ function surface(scene: MemberScene, t: Theme) {
     .prop('bbWidth', '100%')
     .prop('bbHeight', '100%')
     .children(
-      chartPath
+      ChartSvg.chartPath
         .key('grid')
         .prop('d', scene.grid.map((y) => `M0 ${y}H${scene.innerWidth}`).join(''))
         .prop('fill', 'none')
         .prop('stroke', t.line)
         .prop('strokeWidth', 1)
         .prop('strokeDasharray', [3, 3]),
-      chartPath
+      ChartSvg.chartPath
         .key('axis')
         .prop('d', `M0 ${scene.innerHeight}H${scene.innerWidth}`)
         .prop('fill', 'none')
@@ -58,13 +41,17 @@ function surface(scene: MemberScene, t: Theme) {
         .prop('strokeOpacity', 0.5)
         .prop('strokeWidth', 1),
       scene.ticks.map((tick) =>
-        chartText(-5, tick.y + 3, tick.label, t.fgMuted, 'end', 10).key(`tick-${tick.label}`),
+        ChartSvg.chartText(-5, tick.y + 3, tick.label, t.fgMuted, 'end', 10).key(
+          `tick-${tick.label}`,
+        ),
       ),
       scene.xLabels.map((item, i) =>
-        chartText(item.x, scene.height - 4, item.label, t.fgMuted, item.anchor, 10).key(`x-${i}`),
+        ChartSvg.chartText(item.x, scene.height - 4, item.label, t.fgMuted, item.anchor, 10).key(
+          `x-${i}`,
+        ),
       ),
       scene.dots.map((tier, i) =>
-        chartPath
+        ChartSvg.chartPath
           .key(`tier-${i}`)
           .prop('d', tier.d)
           .prop('fill', 'none')
@@ -74,16 +61,16 @@ function surface(scene: MemberScene, t: Theme) {
           .prop('strokeDasharray', [2, 1]),
       ),
       scene.hover && [
-        chartPath
+        ChartSvg.chartPath
           .key('guide')
           .prop('d', `M${scene.hover.x} 0V${scene.innerHeight}`)
           .prop('fill', 'none')
           .prop('stroke', mark)
           .prop('strokeOpacity', 0.4)
           .prop('strokeWidth', 1),
-        chartPath
+        ChartSvg.chartPath
           .key('dot')
-          .prop('d', orbCirclePath(scene.hover.x, scene.hover.y, 4.5))
+          .prop('d', OrbsState.orbCirclePath(scene.hover.x, scene.hover.y, 4.5))
           .prop('fill', mark)
           .prop('stroke', t.surface)
           .prop('strokeWidth', 2),
@@ -91,17 +78,25 @@ function surface(scene: MemberScene, t: Theme) {
     );
 }
 
-const Control = Native.component({ ...memberSpec, reads: nativeThemeReads }).make({
-  init: memberState.init,
+const Control = Native.component({
+  ...StudioChartsOptions.memberSpec,
+  reads: NativeTheme.nativeThemeReads,
+}).make({
+  init: StudioChartsScene.memberState.init,
   update: {
-    ...memberState.update,
-    Touched: ($, m) => $.run(locateChartTouch.make({ x: m.x, y: m.y })),
+    ...StudioChartsScene.memberState.update,
+    Touched: ($, m) => $.run(ChartTouch.locateChartTouch.make({ x: m.x, y: m.y })),
   },
   view: (h, model) => {
     const { daily, endDate, ranges, title, className } = h.props;
     const t = h.reads.theme;
     const s = studioKit(t);
-    const scene = memberScene({ daily, endDate, days: model.days, hover: model.hover });
+    const scene = StudioChartsScene.memberScene({
+      daily,
+      endDate,
+      days: model.days,
+      hover: model.hover,
+    });
     const { hover } = scene;
     const delta = scene.change >= 0 ? s.deltaUp.text : s.deltaDown.text;
     const x = (offset: number) => (offset / Math.max(1, model.width)) * scene.width - scene.left;
@@ -129,7 +124,7 @@ const Control = Native.component({ ...memberSpec, reads: nativeThemeReads }).mak
               .children(
                 h.text
                   .style({ ...s.total.text, ...tabular })
-                  .children(`+${formatCount(scene.big)}`),
+                  .children(`+${StudioChartsOptions.formatCount(scene.big)}`),
                 h.text
                   .style({ ...s.delta.text, ...tabular, ...(hover ? s.deltaMuted.text : delta) })
                   .children(scene.trailing),
@@ -142,7 +137,10 @@ const Control = Native.component({ ...memberSpec, reads: nativeThemeReads }).mak
             h.view
               .style({ ...s.plot.view, aspectRatio: scene.width / scene.height })
               .on('layout', ({ layout }) =>
-                MemberMessage.Resized({ width: layout.width, height: layout.height }),
+                StudioChartsOptions.MemberMessage.Resized({
+                  width: layout.width,
+                  height: layout.height,
+                }),
               )
               .children(
                 surface(scene, t),
@@ -163,7 +161,7 @@ const Control = Native.component({ ...memberSpec, reads: nativeThemeReads }).mak
                     ),
                 h.view
                   .key('touch')
-                  .ref(chartTouchSurface)
+                  .ref(ChartTouch.chartTouchSurface)
                   .style(s.fill.view)
                   .prop('accessible', true)
                   .prop('accessibilityRole', 'adjustable')
@@ -172,14 +170,20 @@ const Control = Native.component({ ...memberSpec, reads: nativeThemeReads }).mak
                     text: hover ? `${hover.date}: ${hover.value} new members` : scene.range,
                   })
                   .prop('accessibilityActions', [{ name: 'increment' }, { name: 'decrement' }])
-                  .on('press', ({ x: px, y }) => MemberMessage.Touched({ x: px, y }))
+                  .on('press', ({ x: px, y }) =>
+                    StudioChartsOptions.MemberMessage.Touched({ x: px, y }),
+                  )
                   .on('accessibilityAction', ({ actionName }) =>
-                    MemberMessage.Stepped({ delta: actionName === 'decrement' ? -1 : 1 }),
+                    StudioChartsOptions.MemberMessage.Stepped({
+                      delta: actionName === 'decrement' ? -1 : 1,
+                    }),
                   )
                   .on('pointerMove', ({ offsetX }) =>
-                    MemberMessage.Hovered({ index: memberIndexAt(scene.count, x(offsetX)) }),
+                    StudioChartsOptions.MemberMessage.Hovered({
+                      index: StudioChartsScene.memberIndexAt(scene.count, x(offsetX)),
+                    }),
                   )
-                  .on('pointerLeave', MemberMessage.Hovered({ index: -1 })),
+                  .on('pointerLeave', StudioChartsOptions.MemberMessage.Hovered({ index: -1 })),
               ),
           ),
         h.view
@@ -188,7 +192,7 @@ const Control = Native.component({ ...memberSpec, reads: nativeThemeReads }).mak
           .children(
             ranges.map((days) =>
               Pressable(h, {
-                onPress: MemberMessage.Picked({ days }),
+                onPress: StudioChartsOptions.MemberMessage.Picked({ days }),
                 props: { pressedStyle: { opacity: 0.8 } },
               })
                 .key(String(days))
@@ -222,7 +226,7 @@ const Control = Native.component({ ...memberSpec, reads: nativeThemeReads }).mak
 export function studioMemberChart<M = never>(h: ThemedH<M>, options: StudioMemberChartOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: memberProps(options),
+    props: StudioChartsOptions.memberProps(options),
     onEmit: { RangeChanged: ({ days }) => options.onRangeChange?.(days) },
   });
 }

@@ -1,4 +1,4 @@
-import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 
 /** One trading day of a listing; `date` is an ISO day such as `2025-10-31`. The last is today. */
@@ -47,7 +47,7 @@ export type MarketOrderRequest = {
 
 /** The words of the block, with English defaults. A template fills its `{name}` slots. */
 export const marketTerminalLabels = {
-  ...blockStatusLabels,
+  ...BlockAnalytics.blockStatusLabels,
   title: 'Market',
   up: 'Up',
   down: 'Down',

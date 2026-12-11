@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import path from 'node:path';
 
-import { clutchOnlyNotice, findProblems } from '@tools/check-managed-links';
+import * as CheckManagedLinks from '@tools/check-managed-links';
 import type { FilesList } from '@tools/check-managed-links';
 import { inRepo } from '@tools/testing/in-repo';
 import { Option } from 'effect';
@@ -20,7 +20,7 @@ const list: FilesList = {
 };
 
 const run = (files: Record<string, string>) =>
-  findProblems(list, Object.keys(files), (file) =>
+  CheckManagedLinks.findProblems(list, Object.keys(files), (file) =>
     Option.getOrThrow(Option.fromUndefinedOr(files[file])),
   );
 
@@ -112,6 +112,6 @@ test('in a project, without clutch.files.yaml, the check exits 0 with one notice
     ]);
     expect(code).toBe(0);
     expect(stderr).toBe('');
-    expect(stdout).toBe(`${clutchOnlyNotice}\n`);
+    expect(stdout).toBe(`${CheckManagedLinks.clutchOnlyNotice}\n`);
   });
 });

@@ -2,46 +2,39 @@ import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import { dataTableLabels } from '@repo/design-system/ui/data-table-options';
 import type { DataTableCell, DataTableOptions } from '@repo/design-system/ui/data-table-options';
-import {
-  DataTableMessage,
-  dataTableRowKey,
-  dataTableRows,
-  dataTableSortIcon,
-  dataTableSpec,
-  dataTableState,
-} from '@repo/design-system/ui/data-table-state';
+import * as DataTableState from '@repo/design-system/ui/data-table-state';
 import { fillLabel } from '@repo/design-system/ui/labels';
 import { icon } from '@repo/design-system/ui/native/icon';
-import { dataError } from '@repo/design-system/ui/native/internal/data-state';
+import * as DataState from '@repo/design-system/ui/native/internal/data-state';
 import { dataTable as dataTableStyles } from '@repo/design-system/ui/native/styles/data-table';
 import { specialty } from '@repo/design-system/ui/native/styles/specialty-input';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Search, X } from 'lucide';
 
-const TableState = Native.component(dataTableSpec).make({
-  ...dataTableState,
+const TableState = Native.component(DataTableState.dataTableSpec).make({
+  ...DataTableState.dataTableState,
   parts: (p, model) => ({
     model,
     sort: p.part('view', (view, key: string) =>
-      Pressable({ view }, { onPress: DataTableMessage.SortedBy({ key }) }),
+      Pressable({ view }, { onPress: DataTableState.DataTableMessage.SortedBy({ key }) }),
     ),
     search: p.part('input', (input) =>
-      input.on('input', ({ value }) => DataTableMessage.Searched({ query: value })),
+      input.on('input', ({ value }) => DataTableState.DataTableMessage.Searched({ query: value })),
     ),
     clearSearch: p.part('view', (view) =>
       Pressable(
         { view },
-        { onPress: DataTableMessage.Searched({ query: '' }), props: { hitSlop: 8 } },
+        { onPress: DataTableState.DataTableMessage.Searched({ query: '' }), props: { hitSlop: 8 } },
       ),
     ),
     select: p.part('view', (view, key: string) =>
-      Pressable({ view }, { onPress: DataTableMessage.Selected({ key }) }),
+      Pressable({ view }, { onPress: DataTableState.DataTableMessage.Selected({ key }) }),
     ),
     goToPage: p.part('view', (view, page: number, disabled: boolean) =>
       Pressable(
         { view },
         {
-          onPress: disabled ? undefined : DataTableMessage.ChangedPage({ page }),
+          onPress: disabled ? undefined : DataTableState.DataTableMessage.ChangedPage({ page }),
           props: { disabled },
         },
       ),
@@ -56,7 +49,7 @@ export function dataTable<M, T extends globalThis.Record<string, DataTableCell>>
   const labels = { ...dataTableLabels, ...options.labels };
   if (options.status === 'error') {
     return h.view.children(
-      dataError(h, {
+      DataState.dataError(h, {
         message: options.errorMessage ?? labels.error,
         retryLabel: labels.retry,
         onRetry: options.onRetry?.(),
@@ -77,12 +70,13 @@ export function dataTable<M, T extends globalThis.Record<string, DataTableCell>>
       const s = dataTableStyles(theme);
       const searchStyle = specialty(theme);
       const { model } = table;
-      const { query, shown, page, pages, rangeStart, rangeEnd, total } = dataTableRows(
-        options.data,
-        options.columns,
-        model,
-        options.pageSize ?? Math.max(1, options.data.length),
-      );
+      const { query, shown, page, pages, rangeStart, rangeEnd, total } =
+        DataTableState.dataTableRows(
+          options.data,
+          options.columns,
+          model,
+          options.pageSize ?? Math.max(1, options.data.length),
+        );
       const paged = options.pageSize !== undefined;
       const showSearch = options.searchable === true;
       const showToolbar = showSearch || options.selectable === true;
@@ -163,7 +157,7 @@ export function dataTable<M, T extends globalThis.Record<string, DataTableCell>>
                         .children(
                           h.text.style(s.head.text).children(column.header),
                           icon(h, {
-                            icon: dataTableSortIcon(active, model.sortDir),
+                            icon: DataTableState.dataTableSortIcon(active, model.sortDir),
                             size: 14,
                             color: theme.fgMuted,
                           }),
@@ -191,7 +185,12 @@ export function dataTable<M, T extends globalThis.Record<string, DataTableCell>>
                 )
               : []),
             ...(loading ? [] : shown).map((row, index) => {
-              const id = dataTableRowKey(row, options.columns, index, options.rowKey);
+              const id = DataTableState.dataTableRowKey(
+                row,
+                options.columns,
+                index,
+                options.rowKey,
+              );
               const checked = model.selected.includes(id);
               return h.view
                 .key(id)

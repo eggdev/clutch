@@ -1,36 +1,17 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  EVAL_BASES,
-  EVAL_BEAT_MS,
-  EVAL_CANDS,
-  EVAL_CATEGORIES,
-  EVAL_COST,
-  EVAL_JUDGES,
-  EVAL_SECONDS_PER_CASE,
-  EVAL_TONE_COLOR,
-  EVAL_TOTAL,
-} from '@repo/design-system/ui/block-eval-suite-data';
+import * as BlockEvalSuiteData from '@repo/design-system/ui/block-eval-suite-data';
 import type { BlockEvalSuiteOptions } from '@repo/design-system/ui/block-eval-suite-options';
-import {
-  BlockEvalSuiteMessage as Message,
-  blockEvalSuiteSpec,
-  blockEvalSuiteState,
-  blockEvalSuiteView,
-  evalSuiteClock,
-} from '@repo/design-system/ui/block-eval-suite-state';
-import { menuLabel, menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockEvalSuiteState from '@repo/design-system/ui/block-eval-suite-state';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
 import { icon } from '@repo/design-system/ui/native/icon';
-import { pillTabs, stopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
-import {
-  evalSparkSvg,
-  evalChangeRow,
-} from '@repo/design-system/ui/native/internal/block-eval-suite-svg';
+import * as AgentKit from '@repo/design-system/ui/native/internal/agent-kit';
+import * as BlockEvalSuiteSvg from '@repo/design-system/ui/native/internal/block-eval-suite-svg';
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Play, X } from 'lucide';
 
@@ -60,8 +41,11 @@ function catStatusText(doneCount: number, started: boolean, running: boolean, pc
   return `${pct}%`;
 }
 
-const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeReads }).make({
-  ...blockEvalSuiteState,
+const Control = Native.component({
+  ...BlockEvalSuiteState.blockEvalSuiteSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockEvalSuiteState.blockEvalSuiteState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
@@ -81,17 +65,17 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
       shown,
       visible,
       sparkValues,
-    } = blockEvalSuiteView(model);
+    } = BlockEvalSuiteState.blockEvalSuiteView(model);
 
     const bodyText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 14,
       lineHeight: 20,
       color: theme.fg,
     };
     const mutedText = { ...bodyText, color: theme.fgMuted };
     const smallMuted = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 12,
       lineHeight: 16,
       color: theme.fgMuted,
@@ -102,7 +86,7 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
       value: string,
       options: ReadonlyArray<string>,
       group: string,
-      pick: (v: string) => typeof Message.Type,
+      pick: (v: string) => typeof BlockEvalSuiteState.BlockEvalSuiteMessage.Type,
     ) =>
       running
         ? h.view
@@ -121,10 +105,10 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
             key,
             trigger: { label: value, variant: 'outline' },
             nodes: [
-              menuLabel({}, group),
-              menuRadioGroup(
+              MenuNodes.menuLabel({}, group),
+              MenuNodes.menuRadioGroup(
                 { value, onValueChange: (v) => pick(v) },
-                ...options.map((o) => menuRadioItem({ value: o }, o)),
+                ...options.map((o) => MenuNodes.menuRadioItem({ value: o }, o)),
               ),
             ],
           });
@@ -132,14 +116,14 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
     const action = running
       ? button(h, {
           variant: 'outline',
-          onPress: Message.Stop(),
+          onPress: BlockEvalSuiteState.BlockEvalSuiteMessage.Stop(),
         })
           .key('action')
           .prop('accessibilityLabel', 'Stop')
-          .children(stopGlyph(h, theme.fg, 10), 'Stop')
+          .children(AgentKit.stopGlyph(h, theme.fg, 10), 'Stop')
       : button(h, {
           variant: 'primary',
-          onPress: Message.Start(),
+          onPress: BlockEvalSuiteState.BlockEvalSuiteMessage.Start(),
         })
           .key('action')
           .prop('accessibilityLabel', phase === 'idle' ? 'Run suite' : 'Run again')
@@ -161,14 +145,16 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
         h.view.style({ flex: 1, minWidth: 200, gap: 4 }).children(
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 16,
               lineHeight: 24,
               fontWeight: '600',
               color: theme.fg,
             })
             .children('Booking assistant'),
-          h.text.style(mutedText).children(`v14 against v13, ${EVAL_TOTAL} test cases`),
+          h.text
+            .style(mutedText)
+            .children(`v14 against v13, ${BlockEvalSuiteData.EVAL_TOTAL} test cases`),
           h.view
             .style({
               flexDirection: 'row',
@@ -178,16 +164,20 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
               marginTop: 4,
             })
             .children(
-              chip('eval-cand', model.cand, EVAL_CANDS, 'Version under test', (v) =>
-                Message.Cand({ value: v }),
+              chip(
+                'eval-cand',
+                model.cand,
+                BlockEvalSuiteData.EVAL_CANDS,
+                'Version under test',
+                (v) => BlockEvalSuiteState.BlockEvalSuiteMessage.Cand({ value: v }),
               ),
               h.text.style(smallMuted).children('against'),
-              chip('eval-base', model.base, EVAL_BASES, 'Compared with', (v) =>
-                Message.Base({ value: v }),
+              chip('eval-base', model.base, BlockEvalSuiteData.EVAL_BASES, 'Compared with', (v) =>
+                BlockEvalSuiteState.BlockEvalSuiteMessage.Base({ value: v }),
               ),
               h.text.style(smallMuted).children('graded by'),
-              chip('eval-judge', model.judge, EVAL_JUDGES, 'Graded by', (v) =>
-                Message.Judge({ value: v }),
+              chip('eval-judge', model.judge, BlockEvalSuiteData.EVAL_JUDGES, 'Graded by', (v) =>
+                BlockEvalSuiteState.BlockEvalSuiteMessage.Judge({ value: v }),
               ),
             ),
         ),
@@ -214,7 +204,7 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
               })
             : h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 24,
                   lineHeight: 32,
                   fontWeight: '600',
@@ -233,7 +223,7 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
           .style({ gap: 8 })
           .children(
             h.text.style(smallMuted).children('Last 6 runs'),
-            evalSparkSvg(h, sparkValues),
+            BlockEvalSuiteSvg.evalSparkSvg(h, sparkValues),
             h.view
               .style({ flexDirection: 'row', justifyContent: 'space-between' })
               .children(
@@ -247,11 +237,11 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
             started
               ? rollingNumber(h, {
                   key: 'cost',
-                  text: `$${((EVAL_COST * model.n) / EVAL_TOTAL).toFixed(2)}`,
+                  text: `$${((BlockEvalSuiteData.EVAL_COST * model.n) / BlockEvalSuiteData.EVAL_TOTAL).toFixed(2)}`,
                 })
               : h.text
                   .style({ ...bodyText, fontWeight: '600' })
-                  .children(`About $${EVAL_COST.toFixed(2)}`),
+                  .children(`About $${BlockEvalSuiteData.EVAL_COST.toFixed(2)}`),
           ),
           h.view
             .style({ gap: 2 })
@@ -260,7 +250,9 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
               h.text
                 .style({ ...bodyText, fontWeight: '600' })
                 .children(
-                  started ? `${Math.round(model.n * EVAL_SECONDS_PER_CASE)}s` : 'About 2m 14s',
+                  started
+                    ? `${Math.round(model.n * BlockEvalSuiteData.EVAL_SECONDS_PER_CASE)}s`
+                    : 'About 2m 14s',
                 ),
             ),
         ),
@@ -274,16 +266,16 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
             .style({ flexDirection: 'row', alignItems: 'center' })
             .children(
               rollingNumber(h, { key: 'seen', text: String(seen.length) }),
-              h.text.style(smallMuted).children(` of ${EVAL_TOTAL} cases`),
+              h.text.style(smallMuted).children(` of ${BlockEvalSuiteData.EVAL_TOTAL} cases`),
             ),
           h.text.style(smallMuted).children('Passed / Failed'),
         ),
-      ...EVAL_CATEGORIES.map((c, cat) => {
+      ...BlockEvalSuiteData.EVAL_CATEGORIES.map((c, cat) => {
         const mine = cases.filter((x) => x.cat === cat);
         const done = mine.filter(finished);
         const ok = done.filter((x) => x.cand).length;
         const pct = done.length === 0 ? 0 : Math.round((ok / done.length) * 100);
-        const tone = EVAL_TONE_COLOR[c.tone];
+        const tone = BlockEvalSuiteData.EVAL_TONE_COLOR[c.tone];
         return h.view
           .key(`cat-${cat}`)
           .style({
@@ -339,7 +331,7 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
       })
       .children(
         h.text.style({ ...bodyText, fontWeight: '500' }).children(`Changes against ${model.base}`),
-        pillTabs(h, {
+        AgentKit.pillTabs(h, {
           key: 'eval-changes-tabs',
           label: 'Changes to show',
           value: model.tab,
@@ -348,19 +340,26 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
             { value: 'worse', label: 'Worse', count: worse },
             { value: 'fixed', label: 'Fixed', count: fixed },
           ],
-          onChange: (v) => Message.Tab({ value: v }),
+          onChange: (v) => BlockEvalSuiteState.BlockEvalSuiteMessage.Tab({ value: v }),
         }),
         shown.length === 0
           ? h.text.style(mutedText).children(emptyChangesText(started, running))
           : h.view.style({ gap: 4 }).children(
               ...visible.map((x, i) =>
-                evalChangeRow(h, x, i, model.open.includes(x.c.id), model.cand, model.base),
+                BlockEvalSuiteSvg.evalChangeRow(
+                  h,
+                  x,
+                  i,
+                  model.open.includes(x.c.id),
+                  model.cand,
+                  model.base,
+                ),
               ),
               shown.length > 4 &&
                 button(h, {
                   variant: 'ghost',
                   label: model.more ? 'Show fewer' : `Show ${shown.length - 4} more`,
-                  onPress: Message.More(),
+                  onPress: BlockEvalSuiteState.BlockEvalSuiteMessage.More(),
                 }).key('more'),
             ),
       );
@@ -368,7 +367,7 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
     return h.view
       .prop('accessibilityLabel', 'Evaluation run')
       .style(chrome.card.view)
-      .onMount(evalSuiteClock({ running, ms: EVAL_BEAT_MS }))
+      .onMount(BlockEvalSuiteState.evalSuiteClock({ running, ms: BlockEvalSuiteData.EVAL_BEAT_MS }))
       .children(header, stats, matrix, changesBlock);
   },
 });

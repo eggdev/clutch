@@ -3,35 +3,28 @@ import * as Native from '@effect/ui-native/Native';
 import type { KanbanColumn, KanbanMove } from '@repo/design-system/ui/kanban-options';
 import { fillLabel } from '@repo/design-system/ui/labels';
 import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
-import { dataError, dataLoading } from '@repo/design-system/ui/native/internal/data-state';
+import * as DataState from '@repo/design-system/ui/native/internal/data-state';
 import { kanban } from '@repo/design-system/ui/native/kanban';
 import { searchInput } from '@repo/design-system/ui/native/search-input';
 import { workspaceViews } from '@repo/design-system/ui/native/styles/workspace-views';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { PipelineBoardOptions } from '@repo/design-system/ui/pipeline-board-options';
-import {
-  pipelineBoardEmit,
-  pipelineBoardMessage as Message,
-  pipelineBoardProps,
-  pipelineBoardSpec,
-  pipelineAnnouncement,
-  pipelineBoardState,
-  pipelineDropMessage,
-  pipelineViews,
-  pipelineVisible,
-} from '@repo/design-system/ui/pipeline-board-state';
+import * as PipelineBoardState from '@repo/design-system/ui/pipeline-board-state';
 import type { PipelineCardProps } from '@repo/design-system/ui/pipeline-board-state';
 import { ArrowLeft, ArrowRight } from 'lucide';
 
-const Control = Native.component({ ...pipelineBoardSpec, reads: nativeThemeReads }).make({
-  ...pipelineBoardState,
+const Control = Native.component({
+  ...PipelineBoardState.pipelineBoardSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...PipelineBoardState.pipelineBoardState,
   view: (h, model) => {
     const { theme } = h.reads;
     const s = workspaceViews(theme);
     const { title, description, labels, pending } = h.props;
     const id = h.id('pipeline');
-    const columns = pipelineVisible(h.props, model);
+    const columns = PipelineBoardState.pipelineVisible(h.props, model);
     const query = model.query.trim();
     const emptyText = query === '' ? labels.empty : fillLabel(labels.noMatches, { query });
 
@@ -51,7 +44,7 @@ const Control = Native.component({ ...pipelineBoardSpec, reads: nativeThemeReads
         locked
           ? h.view
           : Pressable(h, {
-              onPress: Message.Stepped({ id: card.id, delta }),
+              onPress: PipelineBoardState.pipelineBoardMessage.Stepped({ id: card.id, delta }),
               props: { hitSlop: 8 },
             })
       )
@@ -107,14 +100,14 @@ const Control = Native.component({ ...pipelineBoardSpec, reads: nativeThemeReads
 
     const body = () => {
       if (h.props.status === 'error') {
-        return dataError(h, {
+        return DataState.dataError(h, {
           message: h.props.errorMessage === '' ? labels.error : h.props.errorMessage,
           retryLabel: labels.retry,
-          onRetry: h.props.canRetry ? Message.Retried() : undefined,
+          onRetry: h.props.canRetry ? PipelineBoardState.pipelineBoardMessage.Retried() : undefined,
         });
       }
       if (h.props.status === 'loading' && model.view === 'list') {
-        return dataLoading(h, { label: labels.loading, rows: 4 });
+        return DataState.dataLoading(h, { label: labels.loading, rows: 4 });
       }
       if (model.view === 'list') {
         return stages();
@@ -134,7 +127,7 @@ const Control = Native.component({ ...pipelineBoardSpec, reads: nativeThemeReads
           ? {}
           : {
               onMove: (move: KanbanMove, next: ReadonlyArray<KanbanColumn<PipelineCardProps>>) =>
-                pipelineDropMessage(next, move),
+                PipelineBoardState.pipelineDropMessage(next, move),
             }),
       });
     };
@@ -155,17 +148,22 @@ const Control = Native.component({ ...pipelineBoardSpec, reads: nativeThemeReads
             searchInput(h, {
               value: model.query,
               attrs: { 'aria-label': labels.filter, placeholder: `${labels.filter}…` },
-              onInput: (value) => Message.Searched({ query: value }),
-              onClear: () => Message.Searched({ query: '' }),
+              onInput: (value) =>
+                PipelineBoardState.pipelineBoardMessage.Searched({ query: value }),
+              onClear: () => PipelineBoardState.pipelineBoardMessage.Searched({ query: '' }),
             }),
             h.view
               .prop('accessibilityRole', 'radiogroup')
               .prop('accessibilityLabel', labels.views)
               .style(s.viewSwitch.view)
               .children(
-                ...pipelineViews(labels).map((option) => {
+                ...PipelineBoardState.pipelineViews(labels).map((option) => {
                   const on = model.view === option.view;
-                  return Pressable(h, { onPress: Message.ViewChosen({ view: option.view }) })
+                  return Pressable(h, {
+                    onPress: PipelineBoardState.pipelineBoardMessage.ViewChosen({
+                      view: option.view,
+                    }),
+                  })
                     .key(option.view)
                     .prop('accessible', true)
                     .prop('accessibilityRole', 'radio')
@@ -188,7 +186,7 @@ const Control = Native.component({ ...pipelineBoardSpec, reads: nativeThemeReads
         h.text
           .prop('accessibilityLiveRegion', 'polite')
           .style({ ...s.status.view, ...s.status.text })
-          .children(pipelineAnnouncement(h.props, model)),
+          .children(PipelineBoardState.pipelineAnnouncement(h.props, model)),
       );
   },
 });
@@ -203,7 +201,7 @@ const Control = Native.component({ ...pipelineBoardSpec, reads: nativeThemeReads
 export function pipelineBoard<M>(h: ThemedH<M>, options: PipelineBoardOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: pipelineBoardProps(options),
-    onEmit: pipelineBoardEmit(options),
+    props: PipelineBoardState.pipelineBoardProps(options),
+    onEmit: PipelineBoardState.pipelineBoardEmit(options),
   });
 }

@@ -2,7 +2,7 @@ import { afterAll, expect, test } from 'bun:test';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { checkContract, writeSnapshot } from '@tools/check-contract';
+import * as CheckContract from '@tools/check-contract';
 
 /** The contract check against the template's starter: see `starterAt` in tools/kickoff-strip.ts. */
 const root = path.resolve(import.meta.dir, '..');
@@ -40,7 +40,9 @@ test("replacing the template's starter breaks nothing on its root commit, and a 
       "import { proveClaims } from '@repo/sync/testing/claims';\nproveClaims(billingClient);\n",
   });
   git(folder, 'init', '--quiet');
-  expect(await writeSnapshot(folder, false, { engineRoot: root, baseCommit: null })).toEqual([]);
+  expect(
+    await CheckContract.writeSnapshot(folder, false, { engineRoot: root, baseCommit: null }),
+  ).toEqual([]);
   git(folder, 'add', '--all');
   git(folder, 'commit', '--quiet', '--message', 'The template copy');
   const starter = { engineRoot: root, baseCommit: git(folder, 'rev-parse', 'HEAD') };
@@ -48,15 +50,15 @@ test("replacing the template's starter breaks nothing on its root commit, and a 
   await rm(path.join(folder, 'packages/billing/contract/billing.ts'));
   await writeFile(path.join(folder, 'packages/billing/contract/charge.ts'), billing('billing/x'));
   await rm(path.join(folder, 'KICKOFF.md'));
-  expect(await writeSnapshot(folder, false, starter)).toEqual([]);
+  expect(await CheckContract.writeSnapshot(folder, false, starter)).toEqual([]);
   const written = JSON.parse(await readFile(path.join(folder, 'contract.json'), 'utf-8'));
   expect([written.since, written.breaks]).toEqual([null, []]);
-  expect(await checkContract(folder, starter)).toEqual([]);
+  expect(await CheckContract.checkContract(folder, starter)).toEqual([]);
   // A base with a parent that still has KICKOFF.md: a product that added it back, an installed
   // project that lost its manifest, or Clutch and its forks. The removal is a break there.
   git(folder, 'commit', '--quiet', '--allow-empty', '--message', 'A later commit');
   const later = { engineRoot: root, baseCommit: git(folder, 'rev-parse', 'HEAD') };
-  const findings = await checkContract(folder, later);
+  const findings = await CheckContract.checkContract(folder, later);
   expect(findings.map((finding) => finding.id)).toEqual([
     'check-contract/one-way-change-not-named',
   ]);

@@ -1,24 +1,28 @@
 import { Pressable } from '@effect/ui-native/kit';
 import type * as Native from '@effect/ui-native/Native';
-import { DIFF, FILES, stoppedLine } from '@repo/design-system/ui/block-agent-run-data';
+import * as BlockAgentRunData from '@repo/design-system/ui/block-agent-run-data';
 import type { Phase } from '@repo/design-system/ui/block-agent-run-data';
-import { RunMessage as Message } from '@repo/design-system/ui/block-agent-run-state';
+import * as BlockAgentRunState from '@repo/design-system/ui/block-agent-run-state';
 import type { RunModel } from '@repo/design-system/ui/block-agent-run-state';
 import { icon } from '@repo/design-system/ui/native/icon';
-import { textButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import * as AgentKit from '@repo/design-system/ui/native/internal/agent-kit';
 import { blockAgentRun } from '@repo/design-system/ui/native/styles/block-agent-run';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, GitPullRequest } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockAgentRunState.RunMessage.Type>;
 
 const lineSign = { add: '+', del: '-', ctx: '' } as const;
 const lineWord = { add: 'Added: ', del: 'Removed: ', ctx: '' } as const;
-const lineFill = { add: DIFF.addFill, del: DIFF.delFill, ctx: undefined } as const;
+const lineFill = {
+  add: BlockAgentRunData.DIFF.addFill,
+  del: BlockAgentRunData.DIFF.delFill,
+  ctx: undefined,
+} as const;
 
 const diffTable = (h: H, model: RunModel) => {
   const s = blockAgentRun(h.reads.theme);
-  const file = FILES[model.file] ?? FILES[0];
+  const file = BlockAgentRunData.FILES[model.file] ?? BlockAgentRunData.FILES[0];
   if (file === undefined) {
     return null;
   }
@@ -60,10 +64,10 @@ const fileTabs = (h: H, model: RunModel) => {
     .prop('accessibilityLabel', 'Changed files')
     .style({ ...s.files.view, flexWrap: 'wrap' })
     .children(
-      FILES.map((f, i) => {
+      BlockAgentRunData.FILES.map((f, i) => {
         const on = i === model.file;
         return Pressable(h, {
-          onPress: Message.Pick({ index: i }),
+          onPress: BlockAgentRunState.RunMessage.Pick({ index: i }),
           props: { pressedStyle: { opacity: 0.8 } },
         })
           .key(`file-${i}`)
@@ -75,7 +79,9 @@ const fileTabs = (h: H, model: RunModel) => {
           .children(
             h.text.style({ ...s.file.text, ...(on && s.fileOn.text) }).children(f.name),
             h.text.style({ ...s.file.text, color: h.reads.theme.successFg }).children(`+${f.adds}`),
-            h.text.style({ ...s.file.text, color: DIFF.delInk }).children(`-${f.dels}`),
+            h.text
+              .style({ ...s.file.text, color: BlockAgentRunData.DIFF.delInk })
+              .children(`-${f.dels}`),
           );
       }),
     );
@@ -98,13 +104,15 @@ export const approval = (h: H, model: RunModel) => {
       fileTabs(h, model),
       diffTable(h, model),
       h.view.style(s.decide.view).children(
-        textButton(h, { label: 'Reject', variant: 'ghost', onPress: Message.Reject() }).key(
-          'reject',
-        ),
-        textButton(h, {
+        AgentKit.textButton(h, {
+          label: 'Reject',
+          variant: 'ghost',
+          onPress: BlockAgentRunState.RunMessage.Reject(),
+        }).key('reject'),
+        AgentKit.textButton(h, {
           label: 'Approve and write',
           variant: 'primary',
-          onPress: Message.Approve(),
+          onPress: BlockAgentRunState.RunMessage.Approve(),
         }).key('approve'),
       ),
     );
@@ -113,7 +121,7 @@ export const approval = (h: H, model: RunModel) => {
 const fact = (
   h: H,
   label: string,
-  ...value: ReadonlyArray<Native.NoTextInput<typeof Message.Type, never>>
+  ...value: ReadonlyArray<Native.NoTextInput<typeof BlockAgentRunState.RunMessage.Type, never>>
 ) => {
   const s = blockAgentRun(h.reads.theme);
   return h.view
@@ -133,16 +141,16 @@ export const summary = (h: H, model: RunModel) => {
     h.text.style({ ...s.factValue.text, color }).children(text);
   const pull = () => {
     if (pr === -1) {
-      return textButton(h, {
+      return AgentKit.textButton(h, {
         label: 'Open pull request',
         variant: 'primary',
         icon: GitPullRequest,
         iconColor: theme.onAccent,
-        onPress: Message.OpenPr(),
+        onPress: BlockAgentRunState.RunMessage.OpenPr(),
       }).key('open-pr');
     }
     return pr < 8
-      ? textButton(h, {
+      ? AgentKit.textButton(h, {
           label: 'Opening',
           variant: 'primary',
           loading: true,
@@ -152,7 +160,7 @@ export const summary = (h: H, model: RunModel) => {
           .key('open-pr')
           .style(s.prOpen.view)
           .children(
-            icon(h, { icon: GitPullRequest, size: 16, color: DIFF.pr }),
+            icon(h, { icon: GitPullRequest, size: 16, color: BlockAgentRunData.DIFF.pr }),
             h.text.style(s.prOpen.text).children('Pull request 612 is open'),
           );
   };
@@ -165,7 +173,12 @@ export const summary = (h: H, model: RunModel) => {
         .style(s.facts.view)
         .children(
           fact(h, 'Files changed', value(theme.fg, '2')),
-          fact(h, 'Lines', value(theme.successFg, '+31'), value(DIFF.delInk, '-4')),
+          fact(
+            h,
+            'Lines',
+            value(theme.successFg, '+31'),
+            value(BlockAgentRunData.DIFF.delInk, '-4'),
+          ),
           fact(
             h,
             'Checks',
@@ -193,9 +206,11 @@ export const stopped = (h: H, phase: Phase, approved: boolean) => {
     .children(
       h.text
         .style({ ...s.footText.text, ...s.footText.view })
-        .children(stoppedLine(phase, approved)),
-      textButton(h, { label: 'Start again', variant: 'outline', onPress: Message.Restart() }).key(
-        'again',
-      ),
+        .children(BlockAgentRunData.stoppedLine(phase, approved)),
+      AgentKit.textButton(h, {
+        label: 'Start again',
+        variant: 'outline',
+        onPress: BlockAgentRunState.RunMessage.Restart(),
+      }).key('again'),
     );
 };

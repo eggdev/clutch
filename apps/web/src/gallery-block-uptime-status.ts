@@ -1,16 +1,11 @@
-import {
-  UptimeIntent,
-  uptimeInitial,
-  uptimeOptions,
-  uptimeSimulator,
-} from '@repo/application/ui/gallery-uptime-status';
+import * as GalleryUptimeStatus from '@repo/application/ui/gallery-uptime-status';
 import { blockUptimeStatus } from '@repo/design-system/ui/web/block-uptime-status';
 import { button } from '@repo/design-system/ui/web/button';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
 
-const status = uptimeSimulator('GalleryBlockUptimeStatus');
+const status = GalleryUptimeStatus.uptimeSimulator('GalleryBlockUptimeStatus');
 
 /** The status page, and a gallery control that starts or ends a simulated outage in its data. */
 const Live = Html.component(status.spec).make({
@@ -22,11 +17,11 @@ const Live = Html.component(status.spec).make({
         variant: 'secondary',
         small: true,
         loading: status.pending(model, (i) => i._tag === 'Toggled'),
-        onPress: status.ask(UptimeIntent.Toggled()),
+        onPress: status.ask(GalleryUptimeStatus.UptimeIntent.Toggled()),
       }),
       blockUptimeStatus(h, {
         key: `uptime-${String(model.data.simulating)}`,
-        ...uptimeOptions(model.data.simulating, model.data.status === 'ready'),
+        ...GalleryUptimeStatus.uptimeOptions(model.data.simulating, model.data.status === 'ready'),
         status: model.data.status === 'ready' ? 'ready' : 'loading',
       }),
     ),
@@ -38,12 +33,12 @@ const Failing = Html.component(status.spec).make({
   view: (h, model) =>
     blockUptimeStatus(h, {
       key: 'uptime-error',
-      ...uptimeOptions(false, model.data.status === 'ready'),
+      ...GalleryUptimeStatus.uptimeOptions(false, model.data.status === 'ready'),
       ...(model.data.status === 'error'
         ? {
             status: 'error' as const,
             errorMessage: 'Could not load the status. Try again.',
-            onRetry: () => status.ask(UptimeIntent.Retried()),
+            onRetry: () => status.ask(GalleryUptimeStatus.UptimeIntent.Retried()),
           }
         : { status: model.data.status === 'ready' ? ('ready' as const) : ('loading' as const) }),
     }),
@@ -55,10 +50,14 @@ export function galleryBlockUptimeStatus<M>(h: Html.H<M>) {
     'block-uptime-status': () =>
       blockStates(
         h,
-        Live(h, { key: 'live', props: uptimeInitial('ready') }),
-        blockUptimeStatus(h, { key: 'loading', ...uptimeOptions(false, false), status: 'loading' }),
-        Failing(h, { key: 'error', props: uptimeInitial('error') }),
-        blockUptimeStatus(h, { key: 'empty', ...uptimeOptions(false, false) }),
+        Live(h, { key: 'live', props: GalleryUptimeStatus.uptimeInitial('ready') }),
+        blockUptimeStatus(h, {
+          key: 'loading',
+          ...GalleryUptimeStatus.uptimeOptions(false, false),
+          status: 'loading',
+        }),
+        Failing(h, { key: 'error', props: GalleryUptimeStatus.uptimeInitial('error') }),
+        blockUptimeStatus(h, { key: 'empty', ...GalleryUptimeStatus.uptimeOptions(false, false) }),
       ),
   };
 }

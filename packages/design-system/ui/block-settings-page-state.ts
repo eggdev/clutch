@@ -1,8 +1,4 @@
-import {
-  INITIAL_SETTINGS,
-  PHOTO_HUES,
-  changedKeys,
-} from '@repo/design-system/ui/block-settings-page-data';
+import * as BlockSettingsPageData from '@repo/design-system/ui/block-settings-page-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -34,8 +30,8 @@ const Message = BlockSettingsPageMessage;
 const state = {
   init: definition.init(() => ({
     section: 'profile',
-    saved: INITIAL_SETTINGS,
-    draft: INITIAL_SETTINGS,
+    saved: BlockSettingsPageData.INITIAL_SETTINGS,
+    draft: BlockSettingsPageData.INITIAL_SETTINGS,
     notice: null,
   })),
   update: definition.update({
@@ -46,13 +42,14 @@ const state = {
       $.evolve({ draft: { ...$.model.draft, [key]: on ? '1' : '0' }, notice: null }),
     ChangedPhoto: ($) => {
       const current = $.model.draft['photo'] ?? '0';
-      const next = current === 'none' ? 0 : (Number(current) + 1) % PHOTO_HUES.length;
+      const next =
+        current === 'none' ? 0 : (Number(current) + 1) % BlockSettingsPageData.PHOTO_HUES.length;
       return $.evolve({ draft: { ...$.model.draft, photo: String(next) }, notice: null });
     },
     RemovedPhoto: ($) => $.evolve({ draft: { ...$.model.draft, photo: 'none' }, notice: null }),
     Discarded: ($) => $.evolve({ draft: $.model.saved, notice: null }),
     Saved: ($) => {
-      const n = changedKeys($.model.saved, $.model.draft).length;
+      const n = BlockSettingsPageData.changedKeys($.model.saved, $.model.draft).length;
       if (n === 0) {
         return $.model;
       }
@@ -78,7 +75,7 @@ const blockSettingsPageStateRaw = {
 };
 
 export function blockSettingsPageView(model: Model) {
-  const pending = changedKeys(model.saved, model.draft).length;
+  const pending = BlockSettingsPageData.changedKeys(model.saved, model.draft).length;
   const photo = model.draft['photo'] ?? '0';
   const hasPhoto = photo !== 'none';
   return { pending, photo, hasPhoto };

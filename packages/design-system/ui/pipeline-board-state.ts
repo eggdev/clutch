@@ -1,5 +1,5 @@
 import { fillLabel } from '@repo/design-system/ui/labels';
-import { pipelineBoardLabels } from '@repo/design-system/ui/pipeline-board-options';
+import * as UiPipelineBoardOptions from '@repo/design-system/ui/pipeline-board-options';
 import type {
   PipelineBoardLabels,
   PipelineBoardOptions,
@@ -245,7 +245,7 @@ export const pipelineBoardProps = <M>(options: PipelineBoardOptions<M>): Props =
   pending: [...(options.pending ?? [])],
   readOnly: options.onMove === undefined,
   canRetry: options.onRetry !== undefined,
-  labels: { ...pipelineBoardLabels, ...options.labels },
+  labels: { ...UiPipelineBoardOptions.pipelineBoardLabels, ...options.labels },
   className: options.className ?? '',
 });
 

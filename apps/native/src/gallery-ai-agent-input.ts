@@ -1,4 +1,4 @@
-import { aiAgentInput } from '@repo/design-system/ui/native/ai-agent-input';
+import * as AiAgentInput from '@repo/design-system/ui/native/ai-agent-input';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const failingEnhance = async (_prompt: string, signal?: AbortSignal): Promise<string> => {
@@ -18,9 +18,9 @@ const failingEnhance = async (_prompt: string, signal?: AbortSignal): Promise<st
 
 export function galleryAiAgentInput<M>(h: ThemedH<M>) {
   return {
-    'ai-agent-input': () => aiAgentInput(h, { key: 'gallery-ai-agent-input' }),
+    'ai-agent-input': () => AiAgentInput.aiAgentInput(h, { key: 'gallery-ai-agent-input' }),
     'ai-agent-input-failing': () =>
-      aiAgentInput(h, {
+      AiAgentInput.aiAgentInput(h, {
         key: 'gallery-ai-agent-input-failing',
         onEnhance: failingEnhance,
       }),

@@ -1,18 +1,6 @@
-import {
-  NOTIFICATION_ROWS,
-  PHOTO_HUES,
-  SECURITY_ROWS,
-  SETTINGS_SECTIONS,
-  ZONES,
-  initialsOf,
-} from '@repo/design-system/ui/block-settings-page-data';
+import * as BlockSettingsPageData from '@repo/design-system/ui/block-settings-page-data';
 import type { BlockSettingsPageOptions } from '@repo/design-system/ui/block-settings-page-options';
-import {
-  BlockSettingsPageMessage as Message,
-  blockSettingsPageSpec,
-  blockSettingsPageState,
-  blockSettingsPageView,
-} from '@repo/design-system/ui/block-settings-page-state';
+import * as BlockSettingsPageState from '@repo/design-system/ui/block-settings-page-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { input } from '@repo/design-system/ui/web/input';
@@ -33,16 +21,17 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
   stylex.props(...styles).className;
 
 const onSaveKey =
-  (queue: Queue.Queue<typeof Message.Type, Cause.Done>) => (event: KeyboardEvent) => {
+  (queue: Queue.Queue<typeof BlockSettingsPageState.BlockSettingsPageMessage.Type, Cause.Done>) =>
+  (event: KeyboardEvent) => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
       event.preventDefault();
-      Queue.offerUnsafe(queue, Message.Saved());
+      Queue.offerUnsafe(queue, BlockSettingsPageState.BlockSettingsPageMessage.Saved());
     }
   };
 
 /** Ctrl+S or Cmd+S saves while focus is anywhere inside the block. */
 const SaveShortcut = Mount.makeStream('BlockSettingsPageSave', { args: {} }, (node: unknown) =>
-  Stream.callback<typeof Message.Type>((queue) =>
+  Stream.callback<typeof BlockSettingsPageState.BlockSettingsPageMessage.Type>((queue) =>
     Effect.gen(function* () {
       if (!(node instanceof HTMLElement)) {
         return;
@@ -56,12 +45,14 @@ const SaveShortcut = Mount.makeStream('BlockSettingsPageSave', { args: {} }, (no
   ),
 );
 
-const Control = Html.component(blockSettingsPageSpec).make({
-  ...blockSettingsPageState,
+const Control = Html.component(BlockSettingsPageState.blockSettingsPageSpec).make({
+  ...BlockSettingsPageState.blockSettingsPageState,
   view: (h, model) => {
     const v = (key: string) => model.draft[key] ?? '';
-    const { pending, photo, hasPhoto } = blockSettingsPageView(model);
-    const hue = PHOTO_HUES[Number(photo) % PHOTO_HUES.length] ?? PHOTO_HUES[0];
+    const { pending, photo, hasPhoto } = BlockSettingsPageState.blockSettingsPageView(model);
+    const hue =
+      BlockSettingsPageData.PHOTO_HUES[Number(photo) % BlockSettingsPageData.PHOTO_HUES.length] ??
+      BlockSettingsPageData.PHOTO_HUES[0];
 
     const buttonClass = (...looks: ReadonlyArray<stylex.StyleXStyles | false>) =>
       css(
@@ -91,7 +82,9 @@ const Control = Html.component(blockSettingsPageSpec).make({
             .attr('type', extra['type'] ?? 'text')
             .attrs(extra)
             .value(v(key))
-            .on('input', ({ value }) => Message.Typed({ key, value })),
+            .on('input', ({ value }) =>
+              BlockSettingsPageState.BlockSettingsPageMessage.Typed({ key, value }),
+            ),
           hint === undefined ? '' : h.p.class(css(web.fieldHint)).children(hint),
         );
     };
@@ -127,7 +120,8 @@ const Control = Html.component(blockSettingsPageSpec).make({
                 key: `settings-page-${row.key}`,
                 id: `settings-page-${row.key}`,
                 checked: v(row.key) === '1',
-                onCheckedChange: (on) => Message.Toggled({ key: row.key, on }),
+                onCheckedChange: (on) =>
+                  BlockSettingsPageState.BlockSettingsPageMessage.Toggled({ key: row.key, on }),
                 attrs: { 'aria-describedby': `settings-page-${row.key}-hint` },
               }),
             ),
@@ -144,7 +138,7 @@ const Control = Html.component(blockSettingsPageSpec).make({
                 .attr('aria-hidden', 'true')
                 .class(css(web.avatarSet))
                 .style({ backgroundColor: hue })
-                .children(initialsOf(v('name')))
+                .children(BlockSettingsPageData.initialsOf(v('name')))
             : h.span
                 .key('photo-none')
                 .attr('aria-hidden', 'true')
@@ -160,7 +154,7 @@ const Control = Html.component(blockSettingsPageSpec).make({
               h.button
                 .attr('type', 'button')
                 .class(buttonClass(blockChrome.outline, blockChromeWeb.hoverFill))
-                .on('click', Message.ChangedPhoto())
+                .on('click', BlockSettingsPageState.BlockSettingsPageMessage.ChangedPhoto())
                 .children('Change photo'),
               h.button
                 .attr('type', 'button')
@@ -173,7 +167,7 @@ const Control = Html.component(blockSettingsPageSpec).make({
                     !hasPhoto && blockChromeWeb.disabled,
                   ),
                 )
-                .on('click', Message.RemovedPhoto())
+                .on('click', BlockSettingsPageState.BlockSettingsPageMessage.RemovedPhoto())
                 .children('Remove'),
             ),
           ),
@@ -196,8 +190,9 @@ const Control = Html.component(blockSettingsPageSpec).make({
               select(h, {
                 key: 'settings-page-tz',
                 value: v('tz'),
-                onValueChange: (value) => Message.Typed({ key: 'tz', value }),
-                items: [...ZONES],
+                onValueChange: (value) =>
+                  BlockSettingsPageState.BlockSettingsPageMessage.Typed({ key: 'tz', value }),
+                items: [...BlockSettingsPageData.ZONES],
                 view: (s) => [
                   s.trigger(
                     {
@@ -206,7 +201,10 @@ const Control = Html.component(blockSettingsPageSpec).make({
                     },
                     s.value(),
                   ),
-                  s.content({}, ...ZONES.map((z) => s.item({ value: z.value }))),
+                  s.content(
+                    {},
+                    ...BlockSettingsPageData.ZONES.map((z) => s.item({ value: z.value })),
+                  ),
                 ],
               }),
               h.p.class(css(web.fieldHint)).children('Your booking hours follow this zone.'),
@@ -222,11 +220,11 @@ const Control = Html.component(blockSettingsPageSpec).make({
             'Notifications',
             'Choose which events reach your inbox. Urgent changes always do.',
           ),
-          switchRows(NOTIFICATION_ROWS),
+          switchRows(BlockSettingsPageData.NOTIFICATION_ROWS),
         ]),
         Match.when('security', () => [
           heading('Security', 'Keep your account safe on shared front-desk computers.'),
-          switchRows(SECURITY_ROWS),
+          switchRows(BlockSettingsPageData.SECURITY_ROWS),
         ]),
         Match.when('billing', () => [
           heading('Billing details', 'These details print on every invoice Fernhill sends you.'),
@@ -262,13 +260,13 @@ const Control = Html.component(blockSettingsPageSpec).make({
               h.button
                 .attr('type', 'button')
                 .class(buttonClass(blockChrome.ghostOnFg, blockChromeWeb.hoverFill))
-                .on('click', Message.Discarded())
+                .on('click', BlockSettingsPageState.BlockSettingsPageMessage.Discarded())
                 .children('Discard'),
               h.button
                 .attr('type', 'button')
                 .attr('aria-keyshortcuts', 'Control+S Meta+S')
                 .class(buttonClass(blockChrome.primary))
-                .on('click', Message.Saved())
+                .on('click', BlockSettingsPageState.BlockSettingsPageMessage.Saved())
                 .children('Save'),
             ),
         );
@@ -301,8 +299,9 @@ const Control = Html.component(blockSettingsPageSpec).make({
         tabs(h, {
           key: 'settings-page-tabs',
           value: model.section,
-          onValueChange: (id) => Message.SelectedSection({ id }),
-          tabs: SETTINGS_SECTIONS.map((s) => s.id),
+          onValueChange: (id) =>
+            BlockSettingsPageState.BlockSettingsPageMessage.SelectedSection({ id }),
+          tabs: BlockSettingsPageData.SETTINGS_SECTIONS.map((s) => s.id),
           orientation: 'vertical',
           view: (t) =>
             t.root({ className: css(web.tabsRoot) }).children(
@@ -312,7 +311,7 @@ const Control = Html.component(blockSettingsPageSpec).make({
                   t
                     .list({ className: css(web.navList, blockChromeWeb.noScrollbar) })
                     .children(
-                      SETTINGS_SECTIONS.map((s) =>
+                      BlockSettingsPageData.SETTINGS_SECTIONS.map((s) =>
                         t
                           .trigger(s.id, { className: css(web.navTrigger) })
                           .children(
@@ -324,7 +323,7 @@ const Control = Html.component(blockSettingsPageSpec).make({
                     ),
                 ),
               h.div.class(css(web.contentCol)).children(
-                SETTINGS_SECTIONS.map((s) =>
+                BlockSettingsPageData.SETTINGS_SECTIONS.map((s) =>
                   t
                     .content(s.id, { className: css(web.tabPanel) })
                     ?.key(`panel-${s.id}`)

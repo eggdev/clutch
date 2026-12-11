@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { generalSpaceId } from '@repo/access/contract/access';
+import * as Access from '@repo/access/contract/access';
 
 /** The API's folder, where its commands run. */
 export const apiFolder = path.join(import.meta.dir, '..', '..');
@@ -140,7 +140,7 @@ async function visitorView(port: number) {
   socket.close();
   const call = await callTool(port, 'probe_add_item', {
     id: itemId,
-    spaceId: generalSpaceId,
+    spaceId: Access.generalSpaceId,
     title: 'A visitor item',
   });
   return {
@@ -154,7 +154,7 @@ async function visitorView(port: number) {
 /** Whether the general space holds the visitor's item, read through the probe's read tool as the development actor. */
 async function itemAdded(port: number) {
   const call = await callTool(port, 'probe_items_of_space_get', {
-    id: generalSpaceId,
+    id: Access.generalSpaceId,
     record: itemId,
   });
   const answer: { result?: { isError?: boolean } } = JSON.parse(await call.text());

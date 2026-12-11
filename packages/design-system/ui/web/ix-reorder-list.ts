@@ -1,12 +1,5 @@
 import type { IxReorderListOptions } from '@repo/design-system/ui/ix-reorder-list-options';
-import {
-  arraysEqual,
-  ixReorderListEvents,
-  ixReorderListMessage,
-  ixReorderListSpec,
-  moveReorderItem,
-  reorderLabelFor,
-} from '@repo/design-system/ui/ix-reorder-list-state';
+import * as IxReorderListState from '@repo/design-system/ui/ix-reorder-list-state';
 import { ixReorderList as ixReorderListStyles } from '@repo/design-system/ui/styles/ix-reorder-list';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixListsWeb } from '@repo/design-system/ui/web/internal/ix-lists.stylex';
@@ -16,7 +9,7 @@ import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { ArrowDown, ArrowUp, GripVertical } from 'lucide';
 
-const IxReorderListControl = Html.component(ixReorderListSpec).make({
+const IxReorderListControl = Html.component(IxReorderListState.ixReorderListSpec).make({
   init: () => ({ grabbed: null, dragging: null, snapshot: null, spoken: '' }),
   update: {
     Grab: ($, { id }) => {
@@ -24,7 +17,7 @@ const IxReorderListControl = Html.component(ixReorderListSpec).make({
         return $.model;
       }
       const pos = $.props.ids.indexOf(id) + 1;
-      const label = reorderLabelFor($.props.ids, $.props.labels, id);
+      const label = IxReorderListState.reorderLabelFor($.props.ids, $.props.labels, id);
       return $.evolve({
         grabbed: id,
         snapshot: $.props.ids,
@@ -33,14 +26,17 @@ const IxReorderListControl = Html.component(ixReorderListSpec).make({
     },
     Drop: ($, { id }) => {
       const pos = $.props.ids.indexOf(id) + 1;
-      const label = reorderLabelFor($.props.ids, $.props.labels, id);
-      const changed = $.model.snapshot !== null && !arraysEqual($.model.snapshot, $.props.ids);
+      const label = IxReorderListState.reorderLabelFor($.props.ids, $.props.labels, id);
+      const changed =
+        $.model.snapshot !== null && !IxReorderListState.arraysEqual($.model.snapshot, $.props.ids);
       const next = $.evolve({
         grabbed: null,
         snapshot: null,
         spoken: `Dropped ${label} at position ${pos} of ${$.props.ids.length}.`,
       });
-      return changed ? next.emit(ixReorderListEvents.Committed({ ids: $.props.ids })) : next;
+      return changed
+        ? next.emit(IxReorderListState.ixReorderListEvents.Committed({ ids: $.props.ids }))
+        : next;
     },
     Cancel: ($) => {
       const previous = $.model.snapshot;
@@ -49,8 +45,8 @@ const IxReorderListControl = Html.component(ixReorderListSpec).make({
         snapshot: null,
         spoken: 'Cancelled reorder.',
       });
-      if (previous && !arraysEqual(previous, $.props.ids)) {
-        return next.emit(ixReorderListEvents.Reordered({ ids: previous }));
+      if (previous && !IxReorderListState.arraysEqual(previous, $.props.ids)) {
+        return next.emit(IxReorderListState.ixReorderListEvents.Reordered({ ids: previous }));
       }
       return next;
     },
@@ -63,17 +59,21 @@ const IxReorderListControl = Html.component(ixReorderListSpec).make({
       if (from === -1 || to < 0 || to >= $.props.ids.length) {
         return $.model;
       }
-      const nextIds = moveReorderItem($.props.ids, from, to);
-      const label = reorderLabelFor($.props.ids, $.props.labels, id);
+      const nextIds = IxReorderListState.moveReorderItem($.props.ids, from, to);
+      const label = IxReorderListState.reorderLabelFor($.props.ids, $.props.labels, id);
       const next = $.evolve({
         spoken: `Moved ${label} to position ${to + 1} of ${nextIds.length}.`,
-      }).emit(ixReorderListEvents.Reordered({ ids: nextIds }));
-      return commit ? next.emit(ixReorderListEvents.Committed({ ids: nextIds })) : next;
+      }).emit(IxReorderListState.ixReorderListEvents.Reordered({ ids: nextIds }));
+      return commit
+        ? next.emit(IxReorderListState.ixReorderListEvents.Committed({ ids: nextIds }))
+        : next;
     },
     DragStarted: ($, { id }) => $.evolve({ dragging: id }),
     DragEnded: ($) =>
-      $.evolve({ dragging: null }).emit(ixReorderListEvents.Committed({ ids: $.props.ids })),
-    Swapped: ($, { ids }) => $.emit(ixReorderListEvents.Reordered({ ids })),
+      $.evolve({ dragging: null }).emit(
+        IxReorderListState.ixReorderListEvents.Committed({ ids: $.props.ids }),
+      ),
+    Swapped: ($, { ids }) => $.emit(IxReorderListState.ixReorderListEvents.Reordered({ ids })),
   },
   parts: (p, model) => ({
     grabbed: model.grabbed,
@@ -90,7 +90,7 @@ const IxReorderListControl = Html.component(ixReorderListSpec).make({
       ),
     ),
     stepButton: p.part('button', (btn, id: string, delta: -1 | 1) =>
-      btn.on('click', ixReorderListMessage.Step({ id, delta, commit: true })),
+      btn.on('click', IxReorderListState.ixReorderListMessage.Step({ id, delta, commit: true })),
     ),
   }),
 });

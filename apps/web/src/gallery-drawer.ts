@@ -1,7 +1,7 @@
-import { galleryDrawerMessage, galleryDrawerSpec } from '@repo/application/ui/gallery-drawer';
+import * as GalleryDrawer from '@repo/application/ui/gallery-drawer';
 import type { DrawerSnapPoint } from '@repo/design-system/ui/disclosure-options';
 import { button } from '@repo/design-system/ui/web/button';
-import { drawer, drawerFooter, drawerHeader } from '@repo/design-system/ui/web/drawer';
+import * as WebDrawer from '@repo/design-system/ui/web/drawer';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -60,7 +60,7 @@ function renderDrawer<M>(
         .attr('data-vaul-drawer-wrapper', '')
         .class(stylex.props(styles.row).className)
         .children(
-          drawer(h, {
+          WebDrawer.drawer(h, {
             key: 'goal',
             view: (d) =>
               flow([
@@ -71,7 +71,7 @@ function renderDrawer<M>(
                     h.div
                       .class(stylex.props(styles.centered).className)
                       .children(
-                        drawerHeader(h).children(
+                        WebDrawer.drawerHeader(h).children(
                           d.title().children('Move Goal'),
                           d.description().children('Set your daily activity goal.'),
                         ),
@@ -83,7 +83,7 @@ function renderDrawer<M>(
                               .class(stylex.props(styles.unit).className)
                               .children('Calories/day'),
                           ),
-                        drawerFooter(h).children(
+                        WebDrawer.drawerFooter(h).children(
                           buttonControl('Submit', false, undefined, true),
                           d.close(buttonControl('Cancel')),
                         ),
@@ -91,7 +91,7 @@ function renderDrawer<M>(
                   ),
               ]),
           }),
-          drawer(h, {
+          WebDrawer.drawer(h, {
             key: 'right',
             direction: 'right',
             view: (d) =>
@@ -103,16 +103,16 @@ function renderDrawer<M>(
                       'inset-y-0 right-0 left-auto bottom-auto mt-0 h-full w-80 rounded-none rounded-l-[1.25rem] border-l border-t-0',
                   })
                   ?.children(
-                    drawerHeader(h).children(
+                    WebDrawer.drawerHeader(h).children(
                       d.title().children('Activity'),
                       d.description().children('Everything from this week.'),
                     ),
                     rowsView(),
-                    drawerFooter(h).children(d.close(buttonControl('Close'))),
+                    WebDrawer.drawerFooter(h).children(d.close(buttonControl('Close'))),
                   ),
               ]),
           }),
-          drawer(h, {
+          WebDrawer.drawer(h, {
             key: 'snap',
             snapPoints: ['200px', 0.6, 1],
             activeSnapPoint: snap,
@@ -124,7 +124,7 @@ function renderDrawer<M>(
                   .content({ className: stylex.props(styles.panel).className })
                   ?.children(
                     d.handle({ className: stylex.props(styles.handle).className }),
-                    drawerHeader(h).children(
+                    WebDrawer.drawerHeader(h).children(
                       d.title().children('Snap points'),
                       d.description().children(`Snap: ${String(snap)}`),
                     ),
@@ -139,18 +139,18 @@ function renderDrawer<M>(
                   ),
               ]),
           }),
-          drawer(h, {
+          WebDrawer.drawer(h, {
             key: 'parent',
             view: (d) =>
               flow([
                 d.trigger(buttonControl('Open parent')),
                 d.content()?.children(
                   h.div.class(stylex.props(styles.centered).className).children(
-                    drawerHeader(h).children(
+                    WebDrawer.drawerHeader(h).children(
                       d.title().children('Parent drawer'),
                       d.description().children('Open the nested drawer from here.'),
                     ),
-                    drawerFooter(h).children(
+                    WebDrawer.drawerFooter(h).children(
                       d.nested({
                         key: 'nested',
                         view: (n) =>
@@ -162,11 +162,13 @@ function renderDrawer<M>(
                                 h.div
                                   .class(stylex.props(styles.centered).className)
                                   .children(
-                                    drawerHeader(h).children(
+                                    WebDrawer.drawerHeader(h).children(
                                       n.title().children('Nested drawer'),
                                       n.description().children('Drag it away or close it.'),
                                     ),
-                                    drawerFooter(h).children(n.close(buttonControl('Done'))),
+                                    WebDrawer.drawerFooter(h).children(
+                                      n.close(buttonControl('Done')),
+                                    ),
                                   ),
                               ),
                           ]),
@@ -177,7 +179,7 @@ function renderDrawer<M>(
                 ),
               ]),
           }),
-          drawer(h, {
+          WebDrawer.drawer(h, {
             key: 'handle-only',
             handleOnly: true,
             view: (d) =>
@@ -190,11 +192,11 @@ function renderDrawer<M>(
                     h.div
                       .class(stylex.props(styles.centered).className)
                       .children(
-                        drawerHeader(h).children(
+                        WebDrawer.drawerHeader(h).children(
                           d.title().children('Handle only'),
                           d.description().children('Only the handle drags this drawer.'),
                         ),
-                        drawerFooter(h).children(d.close(buttonControl('Close'))),
+                        WebDrawer.drawerFooter(h).children(d.close(buttonControl('Close'))),
                       ),
                   ),
               ]),
@@ -203,11 +205,13 @@ function renderDrawer<M>(
   };
 }
 
-const Demo = Html.component(galleryDrawerSpec).make({
+const Demo = Html.component(GalleryDrawer.galleryDrawerSpec).make({
   init: (): { snap: DrawerSnapPoint | null } => ({ snap: '200px' }),
   update: { Snapped: ($, { snap }) => $.evolve({ snap }) },
   view: (h, model) =>
-    renderDrawer(h, model.snap, (snap) => galleryDrawerMessage.Snapped({ snap })).drawer(),
+    renderDrawer(h, model.snap, (snap) =>
+      GalleryDrawer.galleryDrawerMessage.Snapped({ snap }),
+    ).drawer(),
 });
 export function galleryDrawer<M>(h: Html.H<M>) {
   return { drawer: () => Demo(h, {}) };

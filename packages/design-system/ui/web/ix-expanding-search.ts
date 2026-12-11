@@ -1,14 +1,5 @@
 import type { IxExpandingSearchOptions } from '@repo/design-system/ui/ix-expanding-search-options';
-import {
-  currentIxSearchOpen,
-  currentIxSearchQuery,
-  ixExpandingSearchEvents,
-  ixExpandingSearchMessage,
-  ixExpandingSearchSpec,
-  ixExpandingSearchTimingEffect,
-  ixSearchClearIcon,
-  ixSearchMagnifierIcon,
-} from '@repo/design-system/ui/ix-expanding-search-state';
+import * as IxExpandingSearchState from '@repo/design-system/ui/ix-expanding-search-state';
 import { ixExpandingSearch as ixExpandingSearchStyles } from '@repo/design-system/ui/styles/ix-expanding-search';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixInputsAWeb } from '@repo/design-system/ui/web/internal/ix-inputs-a.stylex';
@@ -21,7 +12,7 @@ const ixSearchFocusSync = Mount.makeStream(
   'IxExpandingSearchFocusSync',
   { args: { open: Schema.Boolean } },
   (node: unknown, args, changes) =>
-    Stream.callback<typeof ixExpandingSearchMessage.Type>(() =>
+    Stream.callback<typeof IxExpandingSearchState.ixExpandingSearchMessage.Type>(() =>
       Effect.acquireRelease(
         Effect.gen(function* () {
           if (!(node instanceof HTMLElement)) {
@@ -50,7 +41,7 @@ const ixSearchFocusSync = Mount.makeStream(
     ),
 );
 
-const IxExpandingSearchControl = Html.component(ixExpandingSearchSpec).make({
+const IxExpandingSearchControl = Html.component(IxExpandingSearchState.ixExpandingSearchSpec).make({
   init: ($) => ({
     query: $.props.defaultValue ?? '',
     open: $.props.defaultOpen ?? false,
@@ -60,33 +51,35 @@ const IxExpandingSearchControl = Html.component(ixExpandingSearchSpec).make({
   update: {
     ChangedQuery: ($, { value }) =>
       ($.props.value === undefined ? $.evolve({ query: value }) : $).emit(
-        ixExpandingSearchEvents.Changed({ value }),
+        IxExpandingSearchState.ixExpandingSearchEvents.Changed({ value }),
       ),
     Cleared: ($) =>
       ($.props.value === undefined ? $.evolve({ query: '' }) : $)
-        .emit(ixExpandingSearchEvents.Changed({ value: '' }))
-        .emit(ixExpandingSearchEvents.Searched({ value: '' })),
+        .emit(IxExpandingSearchState.ixExpandingSearchEvents.Changed({ value: '' }))
+        .emit(IxExpandingSearchState.ixExpandingSearchEvents.Searched({ value: '' })),
     Opened: ($) => {
-      if ($.props.disabled || currentIxSearchOpen($.props, $.model)) {
+      if ($.props.disabled || IxExpandingSearchState.currentIxSearchOpen($.props, $.model)) {
         return $.model;
       }
       return ($.props.open === undefined ? $.evolve({ open: true }) : $).emit(
-        ixExpandingSearchEvents.OpenChanged({ open: true }),
+        IxExpandingSearchState.ixExpandingSearchEvents.OpenChanged({ open: true }),
       );
     },
     Closed: ($) => {
-      if (!currentIxSearchOpen($.props, $.model)) {
+      if (!IxExpandingSearchState.currentIxSearchOpen($.props, $.model)) {
         return $.model;
       }
       return ($.props.open === undefined ? $.evolve({ open: false, focused: false }) : $).emit(
-        ixExpandingSearchEvents.OpenChanged({ open: false }),
+        IxExpandingSearchState.ixExpandingSearchEvents.OpenChanged({ open: false }),
       );
     },
     SetFocused: ($, { focused }) => ($.model.focused === focused ? $.model : $.evolve({ focused })),
     Blurred: ($) => {
-      const query = currentIxSearchQuery($.props, $.model);
+      const query = IxExpandingSearchState.currentIxSearchQuery($.props, $.model);
       const shouldCollapse =
-        $.props.collapseOnBlur && query.length === 0 && currentIxSearchOpen($.props, $.model);
+        $.props.collapseOnBlur &&
+        query.length === 0 &&
+        IxExpandingSearchState.currentIxSearchOpen($.props, $.model);
       if (!shouldCollapse) {
         return $.model.focused ? $.evolve({ focused: false }) : $.model;
       }
@@ -94,35 +87,36 @@ const IxExpandingSearchControl = Html.component(ixExpandingSearchSpec).make({
         $.props.open === undefined
           ? $.evolve({ focused: false, open: false })
           : $.evolve({ focused: false })
-      ).emit(ixExpandingSearchEvents.OpenChanged({ open: false }));
+      ).emit(IxExpandingSearchState.ixExpandingSearchEvents.OpenChanged({ open: false }));
     },
     EscapePressed: ($) => {
-      const query = currentIxSearchQuery($.props, $.model);
+      const query = IxExpandingSearchState.currentIxSearchQuery($.props, $.model);
       if (query.length > 0) {
         return ($.props.value === undefined ? $.evolve({ query: '' }) : $)
-          .emit(ixExpandingSearchEvents.Changed({ value: '' }))
-          .emit(ixExpandingSearchEvents.Searched({ value: '' }));
+          .emit(IxExpandingSearchState.ixExpandingSearchEvents.Changed({ value: '' }))
+          .emit(IxExpandingSearchState.ixExpandingSearchEvents.Searched({ value: '' }));
       }
-      if (!currentIxSearchOpen($.props, $.model)) {
+      if (!IxExpandingSearchState.currentIxSearchOpen($.props, $.model)) {
         return $.model;
       }
       return ($.props.open === undefined ? $.evolve({ open: false, focused: false }) : $).emit(
-        ixExpandingSearchEvents.OpenChanged({ open: false }),
+        IxExpandingSearchState.ixExpandingSearchEvents.OpenChanged({ open: false }),
       );
     },
     Submitted: ($) => {
-      const query = currentIxSearchQuery($.props, $.model);
-      return $.emit(ixExpandingSearchEvents.Searched({ value: query })).emit(
-        ixExpandingSearchEvents.Submitted({ value: query }),
+      const query = IxExpandingSearchState.currentIxSearchQuery($.props, $.model);
+      return $.emit(IxExpandingSearchState.ixExpandingSearchEvents.Searched({ value: query })).emit(
+        IxExpandingSearchState.ixExpandingSearchEvents.Submitted({ value: query }),
       );
     },
-    Searched: ($, { value }) => $.emit(ixExpandingSearchEvents.Searched({ value })),
+    Searched: ($, { value }) =>
+      $.emit(IxExpandingSearchState.ixExpandingSearchEvents.Searched({ value })),
     Announced: ($, { text }) =>
       $.model.announced === text ? $.model : $.evolve({ announced: text }),
   },
   parts: (p, model) => {
-    const query = currentIxSearchQuery(p.props, model);
-    const open = currentIxSearchOpen(p.props, model);
+    const query = IxExpandingSearchState.currentIxSearchQuery(p.props, model);
+    const open = IxExpandingSearchState.currentIxSearchOpen(p.props, model);
     return {
       query,
       open,
@@ -132,7 +126,7 @@ const IxExpandingSearchControl = Html.component(ixExpandingSearchSpec).make({
       liveId: p.id('live'),
       root: p.part('div', (div) =>
         div.onMount(
-          ixExpandingSearchTimingEffect({
+          IxExpandingSearchState.ixExpandingSearchTimingEffect({
             open,
             query,
             resultCount: p.props.resultCount ?? -1,
@@ -142,22 +136,31 @@ const IxExpandingSearchControl = Html.component(ixExpandingSearchSpec).make({
       ),
       shell: p.part('div', (div) => div.onMount(ixSearchFocusSync({ open }))),
       trigger: p.part('button', (button) =>
-        button.on('click', () => ixExpandingSearchMessage.Opened()),
+        button.on('click', () => IxExpandingSearchState.ixExpandingSearchMessage.Opened()),
       ),
       input: p.part('input', (input) =>
         input
-          .on('input', ({ value }) => ixExpandingSearchMessage.ChangedQuery({ value }))
-          .on('focus', () => ixExpandingSearchMessage.SetFocused({ focused: true }))
-          .on('blur', () => ixExpandingSearchMessage.Blurred())
-          .on('keydown', ({ key }): typeof ixExpandingSearchMessage.Type | undefined => {
-            if (key === 'Escape') {
-              return ixExpandingSearchMessage.EscapePressed();
-            }
-            return key === 'Enter' ? ixExpandingSearchMessage.Submitted() : undefined;
-          }),
+          .on('input', ({ value }) =>
+            IxExpandingSearchState.ixExpandingSearchMessage.ChangedQuery({ value }),
+          )
+          .on('focus', () =>
+            IxExpandingSearchState.ixExpandingSearchMessage.SetFocused({ focused: true }),
+          )
+          .on('blur', () => IxExpandingSearchState.ixExpandingSearchMessage.Blurred())
+          .on(
+            'keydown',
+            ({ key }): typeof IxExpandingSearchState.ixExpandingSearchMessage.Type | undefined => {
+              if (key === 'Escape') {
+                return IxExpandingSearchState.ixExpandingSearchMessage.EscapePressed();
+              }
+              return key === 'Enter'
+                ? IxExpandingSearchState.ixExpandingSearchMessage.Submitted()
+                : undefined;
+            },
+          ),
       ),
       clear: p.part('button', (button) =>
-        button.on('click', () => ixExpandingSearchMessage.Cleared()),
+        button.on('click', () => IxExpandingSearchState.ixExpandingSearchMessage.Cleared()),
       ),
     };
   },
@@ -249,7 +252,13 @@ export function ixExpandingSearch<M>(h: Html.H<M>, options: IxExpandingSearchOpt
                       ).className,
                     ),
                 )
-                .children(icon(h, { icon: ixSearchMagnifierIcon, size: 15, strokeWidth: 1.75 })),
+                .children(
+                  icon(h, {
+                    icon: IxExpandingSearchState.ixSearchMagnifierIcon,
+                    size: 15,
+                    strokeWidth: 1.75,
+                  }),
+                ),
               parts.input(
                 h.input
                   .attrs({
@@ -304,7 +313,13 @@ export function ixExpandingSearch<M>(h: Html.H<M>, options: IxExpandingSearchOpt
                           ).className,
                         ),
                     )
-                    .children(icon(h, { icon: ixSearchClearIcon, size: 12, strokeWidth: 2 })),
+                    .children(
+                      icon(h, {
+                        icon: IxExpandingSearchState.ixSearchClearIcon,
+                        size: 12,
+                        strokeWidth: 2,
+                      }),
+                    ),
                 ),
             ),
           h.span

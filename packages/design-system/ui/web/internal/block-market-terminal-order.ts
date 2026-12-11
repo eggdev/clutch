@@ -1,13 +1,13 @@
-import { fill } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { MarketFormats } from '@repo/design-system/ui/block-market-terminal-format';
 import type {
   BlockMarketTerminalLabels,
   MarketOrder,
 } from '@repo/design-system/ui/block-market-terminal-options';
-import { BlockMarketTerminalMessage as Message } from '@repo/design-system/ui/block-market-terminal-state';
+import * as BlockMarketTerminalState from '@repo/design-system/ui/block-market-terminal-state';
 import { button } from '@repo/design-system/ui/web/button';
 import { input } from '@repo/design-system/ui/web/input';
-import { marketPillPicker } from '@repo/design-system/ui/web/internal/block-market-terminal-parts';
+import * as BlockMarketTerminalParts from '@repo/design-system/ui/web/internal/block-market-terminal-parts';
 import { blockMarketTerminalWeb as web } from '@repo/design-system/ui/web/internal/block-market-terminal.stylex';
 import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
@@ -16,7 +16,7 @@ import type { Html } from 'effect/ui/html';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-type H = Html.H<typeof Message.Type>;
+type H = Html.H<typeof BlockMarketTerminalState.BlockMarketTerminalMessage.Type>;
 
 export function renderOrderTicket(
   h: H,
@@ -46,10 +46,14 @@ export function renderOrderTicket(
       .key('order-form')
       .class(css(web.orderForm))
       .attr('novalidate', '')
-      .on('submit', Message.Placed(), { preventDefault: true })
+      .on('submit', BlockMarketTerminalState.BlockMarketTerminalMessage.Placed(), {
+        preventDefault: true,
+      })
       .children(
-        h.h3.class(css(web.sectionHeading)).children(fill(words.order, { symbol: args.symbol })),
-        marketPillPicker(
+        h.h3
+          .class(css(web.sectionHeading))
+          .children(BlockAnalytics.fill(words.order, { symbol: args.symbol })),
+        BlockMarketTerminalParts.marketPillPicker(
           h,
           words.side,
           [
@@ -57,9 +61,9 @@ export function renderOrderTicket(
             { value: 'sell', label: words.sell },
           ],
           args.side,
-          (side) => Message.Sided({ side }),
+          (side) => BlockMarketTerminalState.BlockMarketTerminalMessage.Sided({ side }),
         ),
-        marketPillPicker(
+        BlockMarketTerminalParts.marketPillPicker(
           h,
           words.orderType,
           [
@@ -67,7 +71,7 @@ export function renderOrderTicket(
             { value: 'limit', label: words.limit },
           ],
           args.kind,
-          (kind) => Message.Kinded({ kind }),
+          (kind) => BlockMarketTerminalState.BlockMarketTerminalMessage.Kinded({ kind }),
         ),
         h.div.class(css(web.orderGrid)).children(
           h.div.class(css(web.fieldCol)).children(
@@ -81,7 +85,9 @@ export function renderOrderTicket(
                 'aria-invalid': args.sErr === null ? undefined : 'true',
               })
               .value(args.shares)
-              .on('input', ({ value }) => Message.TypedShares({ value })),
+              .on('input', ({ value }) =>
+                BlockMarketTerminalState.BlockMarketTerminalMessage.TypedShares({ value }),
+              ),
           ),
           h.div.class(css(web.fieldCol)).children(
             h.label
@@ -98,7 +104,9 @@ export function renderOrderTicket(
                     'aria-invalid': args.lErr === null ? undefined : 'true',
                   })
                   .value(args.limit)
-                  .on('input', ({ value }) => Message.TypedLimit({ value }))
+                  .on('input', ({ value }) =>
+                    BlockMarketTerminalState.BlockMarketTerminalMessage.TypedLimit({ value }),
+                  )
               : h.output
                   .attr('id', priceId)
                   .class(css(web.marketOut))
@@ -135,7 +143,7 @@ export function renderOrderTicket(
         button(h, {
           disabled: !args.valid,
           loading: args.pending,
-          onPress: Message.Placed(),
+          onPress: BlockMarketTerminalState.BlockMarketTerminalMessage.Placed(),
           className: css(web.submitBtn),
         })
           .attr('type', 'submit')
@@ -156,14 +164,14 @@ export function renderOrderTicket(
                   .children(
                     h.span.class(css(web.watchLead)).children(
                       h.span.class(css(web.orderTitle)).children(
-                        fill(words.orderLine, {
+                        BlockAnalytics.fill(words.orderLine, {
                           side: o.side === 'buy' ? words.buy : words.sell,
                           shares: String(o.shares),
                           symbol: o.symbol,
                         }),
                       ),
                       h.span.class(css(web.orderMeta)).children(
-                        fill(
+                        BlockAnalytics.fill(
                           o.kind === 'limit' && o.status === 'open'
                             ? words.limitAt
                             : words.filledAt,

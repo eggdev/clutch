@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import { taskList } from '@repo/design-system/ui/web/task-list';
-import { taskRows } from '@repo/design-system/ui/web/task-rows';
+import * as TaskList from '@repo/design-system/ui/web/task-list';
+import * as TaskRows from '@repo/design-system/ui/web/task-rows';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -32,8 +32,8 @@ const Quick = Html.component({
   update: {},
   view: (h) =>
     h.div.children(
-      taskList(h, { key: 'quick', tasks: ['One', 'Two'], startDelayMs: 5, stepMs: 20 }),
-      taskRows(h, { key: 'rows', tickMs: 15 }),
+      TaskList.taskList(h, { key: 'quick', tasks: ['One', 'Two'], startDelayMs: 5, stepMs: 20 }),
+      TaskRows.taskRows(h, { key: 'rows', tickMs: 15 }),
     ),
 });
 
@@ -44,7 +44,7 @@ const Single = Html.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => taskRows(h, { key: 'single' }),
+  view: (h) => TaskRows.taskRows(h, { key: 'single' }),
 });
 
 const run = (effect: Effect.Effect<void, unknown, Scope.Scope | TestHost.TestHost>) =>

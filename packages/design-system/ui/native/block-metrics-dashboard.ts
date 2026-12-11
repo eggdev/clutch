@@ -1,52 +1,44 @@
 import { Pan, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { withLabels } from '@repo/design-system/ui/block-analytics';
-import { clamp } from '@repo/design-system/ui/block-metrics-dashboard-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockMetricsDashboardData from '@repo/design-system/ui/block-metrics-dashboard-data';
 import { metricsDashboardLabels } from '@repo/design-system/ui/block-metrics-dashboard-options';
 import type { BlockMetricsDashboardOptions } from '@repo/design-system/ui/block-metrics-dashboard-options';
 import type { DashboardView } from '@repo/design-system/ui/block-metrics-dashboard-state';
-import {
-  BlockMetricsDashboardMessage as Message,
-  blockMetricsDashboardEmit,
-  blockMetricsDashboardProps,
-  blockMetricsDashboardSpec,
-  blockMetricsDashboardState,
-  blockMetricsDashboardView,
-  deltaOf,
-} from '@repo/design-system/ui/block-metrics-dashboard-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockMetricsDashboardState from '@repo/design-system/ui/block-metrics-dashboard-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
-import {
-  dashboardSparklineSvg,
-  dashboardTrendSvg,
-} from '@repo/design-system/ui/native/internal/block-metrics-dashboard-svg';
+import * as BlockMetricsDashboardSvg from '@repo/design-system/ui/native/internal/block-metrics-dashboard-svg';
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { switchControl } from '@repo/design-system/ui/native/switch';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowDown, ArrowUp } from 'lucide';
 
-const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeThemeReads }).make({
-  ...blockMetricsDashboardState,
+const Control = Native.component({
+  ...BlockMetricsDashboardState.blockMetricsDashboardSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockMetricsDashboardState.blockMetricsDashboardState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const p = h.props;
-    const view = blockMetricsDashboardView(p, model);
-    const labels = view?.labels ?? withLabels(metricsDashboardLabels, p.labels);
+    const view = BlockMetricsDashboardState.blockMetricsDashboardView(p, model);
+    const labels = view?.labels ?? BlockAnalytics.withLabels(metricsDashboardLabels, p.labels);
 
     const bodyText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 14,
       lineHeight: 20,
       color: theme.fg,
     };
     const mutedText = { ...bodyText, color: theme.fgMuted };
     const smallMuted = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 12,
       lineHeight: 16,
       color: theme.fgMuted,
@@ -85,7 +77,7 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
     const body = (v: DashboardView) => {
       const { metric, w, domainLow, domainHigh, ticks, money, chartAt, activeText } = v;
       const indexAtX = (x: number) =>
-        clamp(
+        BlockMetricsDashboardData.clamp(
           Math.round((x / Math.max(1, model.chartWidth)) * Math.max(1, w.current.length - 1)),
           0,
           w.current.length - 1,
@@ -99,7 +91,7 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
         h.view.style({ borderBottomWidth: 1, borderColor: theme.line }).children(
           v.tiles.map(({ m, win }, i) => {
             const on = m.id === metric.id;
-            const delta = deltaOf(win, labels, v.pct);
+            const delta = BlockMetricsDashboardState.deltaOf(win, labels, v.pct);
             const { up } = delta;
             const isGood = m.good === (up ? 'up' : 'down');
             let deltaColor = isGood ? theme.successFg : theme.errorFg;
@@ -107,7 +99,9 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
               deltaColor = theme.fgMuted;
             }
             return Pressable(h, {
-              onPress: Message.PickedMetric({ id: m.id }),
+              onPress: BlockMetricsDashboardState.BlockMetricsDashboardMessage.PickedMetric({
+                id: m.id,
+              }),
               props: { pressedStyle: { opacity: 0.85 } },
             })
               .key(m.id)
@@ -135,7 +129,7 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
                   h.text.style(mutedText).children(m.label),
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 22,
                       lineHeight: 28,
                       fontWeight: '600',
@@ -165,7 +159,10 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
                       .children(delta.text),
                   ),
                 ),
-                dashboardSparklineSvg(win.current, on ? theme.data1Ink : theme.fgMuted),
+                BlockMetricsDashboardSvg.dashboardSparklineSvg(
+                  win.current,
+                  on ? theme.data1Ink : theme.fgMuted,
+                ),
               );
           }),
         ),
@@ -185,7 +182,8 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
                 switchControl(h, {
                   key: 'metrics-dashboard-compare',
                   checked: model.compare,
-                  onCheckedChange: (on) => Message.ToggledCompare({ on }),
+                  onCheckedChange: (on) =>
+                    BlockMetricsDashboardState.BlockMetricsDashboardMessage.ToggledCompare({ on }),
                   label: v.compareText,
                 }),
               ),
@@ -207,18 +205,28 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
                   element: h.view
                     .style({ height: 220, width: '100%' })
                     .on('layout', ({ layout }) =>
-                      Message.MeasuredChart({ width: layout.width, height: layout.height }),
+                      BlockMetricsDashboardState.BlockMetricsDashboardMessage.MeasuredChart({
+                        width: layout.width,
+                        height: layout.height,
+                      }),
                     )
                     .on('pointerDown', ({ offsetX }) =>
-                      Message.ChartHovered({ index: indexAtX(offsetX) }),
+                      BlockMetricsDashboardState.BlockMetricsDashboardMessage.ChartHovered({
+                        index: indexAtX(offsetX),
+                      }),
                     )
                     .on('pointerMove', ({ offsetX }) =>
-                      Message.ChartHovered({ index: indexAtX(offsetX) }),
+                      BlockMetricsDashboardState.BlockMetricsDashboardMessage.ChartHovered({
+                        index: indexAtX(offsetX),
+                      }),
                     ),
                   props: { threshold: 2, axis: 'x' },
-                  onMove: (g) => Message.ChartHovered({ index: indexAtX(g.moveX) }),
+                  onMove: (g) =>
+                    BlockMetricsDashboardState.BlockMetricsDashboardMessage.ChartHovered({
+                      index: indexAtX(g.moveX),
+                    }),
                 }).children(
-                  dashboardTrendSvg({
+                  BlockMetricsDashboardSvg.dashboardTrendSvg({
                     current: w.current,
                     before: w.before,
                     compare: model.compare,
@@ -284,13 +292,16 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
                 label: labels.range,
                 options: p.ranges,
                 value: p.range ?? model.range,
-                onChange: (r) => Message.PickedRange({ range: r }),
+                onChange: (r) =>
+                  BlockMetricsDashboardState.BlockMetricsDashboardMessage.PickedRange({ range: r }),
               }),
           ),
         statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
-          retry: p.canRetry ? Message.Retried() : undefined,
+          retry: p.canRetry
+            ? BlockMetricsDashboardState.BlockMetricsDashboardMessage.Retried()
+            : undefined,
           empty: p.empty,
           isEmpty: view === null,
           labels,
@@ -308,7 +319,7 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
 export function blockMetricsDashboard<M>(h: ThemedH<M>, options: BlockMetricsDashboardOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockMetricsDashboardProps(options),
-    onEmit: blockMetricsDashboardEmit(options),
+    props: BlockMetricsDashboardState.blockMetricsDashboardProps(options),
+    onEmit: BlockMetricsDashboardState.blockMetricsDashboardEmit(options),
   });
 }

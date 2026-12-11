@@ -1,5 +1,5 @@
-import { beatSubscription, tokenize } from '@repo/design-system/ui/agent-kit';
-import { LEAD, NOTES, SUGGESTION, TODAY } from '@repo/design-system/ui/block-agent-memory-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAgentMemoryData from '@repo/design-system/ui/block-agent-memory-data';
 import { Match, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import type { Component } from 'effect/ui';
@@ -68,8 +68,8 @@ type Update = Component.Update<
 >;
 
 /** The words of the suggested note, and the beats it takes to write it. */
-export const suggestionWords = tokenize(SUGGESTION.text);
-export const totalBeats = LEAD + suggestionWords.length;
+export const suggestionWords = AgentKit.tokenize(BlockAgentMemoryData.SUGGESTION.text);
+export const totalBeats = BlockAgentMemoryData.LEAD + suggestionWords.length;
 
 const edit = (
   $: Update,
@@ -139,7 +139,10 @@ const add = ($: Update) => {
     return model;
   }
   return $.evolve({
-    notes: [...model.notes, { id: model.nextId, cat: model.draftCat, text, source: TODAY }],
+    notes: [
+      ...model.notes,
+      { id: model.nextId, cat: model.draftCat, text, source: BlockAgentMemoryData.TODAY },
+    ],
     nextId: model.nextId + 1,
     draft: '',
     forgotten: null,
@@ -161,11 +164,16 @@ const beat = ($: Update) => {
     tick: totalBeats,
     notes: [
       ...model.notes,
-      { id: model.nextId, cat: SUGGESTION.cat, text: SUGGESTION.text, source: "From today's chat" },
+      {
+        id: model.nextId,
+        cat: BlockAgentMemoryData.SUGGESTION.cat,
+        text: BlockAgentMemoryData.SUGGESTION.text,
+        source: "From today's chat",
+      },
     ],
     nextId: model.nextId + 1,
     forgotten: null,
-    status: `Saved: ${SUGGESTION.text}`,
+    status: `Saved: ${BlockAgentMemoryData.SUGGESTION.text}`,
   });
 };
 
@@ -215,7 +223,7 @@ const run = (
 
 export const memoryState = {
   init: (): Model => ({
-    notes: NOTES,
+    notes: BlockAgentMemoryData.NOTES,
     nextId: 8,
     filter: 'All',
     searching: false,
@@ -260,7 +268,7 @@ export const memoryState = {
     readonly model: Model;
     readonly props: { readonly wordMs: number };
   }) => [
-    beatSubscription(
+    AgentKit.beatSubscription(
       'agent-memory-beat',
       model.saving === 'live',
       [model.run, model.tick],

@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { fakeClock } from '@tools/github/fake-run';
+import * as FakeRun from '@tools/github/fake-run';
 import type { Result, Run } from '@tools/github/stack';
 import type { Released } from '@tools/release/publish';
 import type { Context } from '@tools/sprig/context';
@@ -156,7 +156,7 @@ export async function world(options: { required?: string[]; yaml?: string } = {}
     return Promise.resolve({ ok: true, out: '', err: '' });
   };
 
-  const clock = fakeClock();
+  const clock = FakeRun.fakeClock();
   const context: Context = {
     run,
     root: clone,

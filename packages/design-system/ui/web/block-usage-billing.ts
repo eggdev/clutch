@@ -1,29 +1,9 @@
-import {
-  BILLING_BLUE,
-  BILLING_BUDGET,
-  BILLING_DAY,
-  BILLING_DAYS,
-  BILLING_ORANGE,
-  BILLING_PROJECTED,
-  BILLING_SPENT,
-  buildBillingGeometry,
-  fmtNum,
-  fmtUsd0,
-} from '@repo/design-system/ui/block-usage-billing-data';
+import * as BlockUsageBillingData from '@repo/design-system/ui/block-usage-billing-data';
 import type { BlockUsageBillingOptions } from '@repo/design-system/ui/block-usage-billing-options';
-import {
-  BlockUsageBillingMessage as Message,
-  blockUsageBillingSpec,
-  blockUsageBillingState,
-  blockUsageBillingView,
-} from '@repo/design-system/ui/block-usage-billing-state';
+import * as BlockUsageBillingState from '@repo/design-system/ui/block-usage-billing-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  renderBillingAlerts,
-  renderBillingInvoices,
-  renderBillingMeter,
-} from '@repo/design-system/ui/web/internal/block-usage-billing-parts';
+import * as BlockUsageBillingParts from '@repo/design-system/ui/web/internal/block-usage-billing-parts';
 import { blockUsageBillingWeb as web } from '@repo/design-system/ui/web/internal/block-usage-billing.stylex';
 import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
@@ -32,12 +12,12 @@ import { Html } from 'effect/ui/html';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockUsageBillingSpec).make({
-  ...blockUsageBillingState,
+const Control = Html.component(BlockUsageBillingState.blockUsageBillingSpec).make({
+  ...BlockUsageBillingState.blockUsageBillingState,
   view: (h, model) => {
     const { plan, over, thresholds, yMax, yTicks, alertSummary, meters } =
-      blockUsageBillingView(model);
-    const geom = buildBillingGeometry(yMax, 100, 100);
+      BlockUsageBillingState.blockUsageBillingView(model);
+    const geom = BlockUsageBillingData.buildBillingGeometry(yMax, 100, 100);
 
     const stat = (label: string, value: string, caption: string, warn = false, last = false) =>
       h.div
@@ -50,7 +30,7 @@ const Control = Html.component(blockUsageBillingSpec).make({
             .children(rollingNumber(h, { key: `stat-${label}`, text: value })),
           h.span
             .class(css(web.statCaption))
-            .style(warn ? { color: BILLING_ORANGE } : {})
+            .style(warn ? { color: BlockUsageBillingData.BILLING_ORANGE } : {})
             .children(caption),
         );
 
@@ -69,14 +49,24 @@ const Control = Html.component(blockUsageBillingSpec).make({
         h.div
           .class(css(web.stats))
           .children(
-            stat('Spent so far', fmtUsd0(BILLING_SPENT), `Day ${BILLING_DAY} of ${BILLING_DAYS}`),
+            stat(
+              'Spent so far',
+              BlockUsageBillingData.fmtUsd0(BlockUsageBillingData.BILLING_SPENT),
+              `Day ${BlockUsageBillingData.BILLING_DAY} of ${BlockUsageBillingData.BILLING_DAYS}`,
+            ),
             stat(
               'Projected for the period',
-              fmtUsd0(BILLING_PROJECTED),
-              over > 0 ? `${fmtUsd0(over)} over budget` : 'Within budget',
+              BlockUsageBillingData.fmtUsd0(BlockUsageBillingData.BILLING_PROJECTED),
+              over > 0 ? `${BlockUsageBillingData.fmtUsd0(over)} over budget` : 'Within budget',
               over > 0,
             ),
-            stat('Budget', fmtUsd0(BILLING_BUDGET), 'Resets Dec 1', false, true),
+            stat(
+              'Budget',
+              BlockUsageBillingData.fmtUsd0(BlockUsageBillingData.BILLING_BUDGET),
+              'Resets Dec 1',
+              false,
+              true,
+            ),
           ),
         h.div.class(css(web.split)).children(
           h.div.class(css(web.leftPane)).children(
@@ -92,7 +82,7 @@ const Control = Html.component(blockUsageBillingSpec).make({
                         .key(`y-${t}`)
                         .class(css(web.yTick))
                         .style({ top: `${(1 - t / yMax) * 100}%` })
-                        .children(fmtUsd0(t)),
+                        .children(BlockUsageBillingData.fmtUsd0(t)),
                     ),
                   ),
                 h.div.class(css(web.plot)).children(
@@ -131,7 +121,7 @@ const Control = Html.component(blockUsageBillingSpec).make({
                       h.path.key('spend').attrs({
                         d: geom.spendLine,
                         fill: 'none',
-                        stroke: BILLING_BLUE,
+                        stroke: BlockUsageBillingData.BILLING_BLUE,
                         'stroke-width': '2',
                         'stroke-linejoin': 'round',
                         'vector-effect': 'non-scaling-stroke',
@@ -139,7 +129,7 @@ const Control = Html.component(blockUsageBillingSpec).make({
                       h.path.key('proj').attrs({
                         d: geom.projLine,
                         fill: 'none',
-                        stroke: BILLING_BLUE,
+                        stroke: BlockUsageBillingData.BILLING_BLUE,
                         'stroke-width': '2',
                         'stroke-dasharray': '2 3',
                         'vector-effect': 'non-scaling-stroke',
@@ -151,7 +141,7 @@ const Control = Html.component(blockUsageBillingSpec).make({
                       .attr('aria-hidden', 'true')
                       .class(css(web.thresholdLabel))
                       .style({ top: `${geom.yAtValue(t.value)}%`, color: t.color })
-                      .children(fmtUsd0(t.value)),
+                      .children(BlockUsageBillingData.fmtUsd0(t.value)),
                   ),
                 ),
               ),
@@ -160,33 +150,40 @@ const Control = Html.component(blockUsageBillingSpec).make({
                 .class(css(web.xAxis))
                 .children(
                   h.span.children('Nov 1'),
-                  h.span.children(`Today, Nov ${BILLING_DAY}`),
+                  h.span.children(`Today, Nov ${BlockUsageBillingData.BILLING_DAY}`),
                   h.span.children('Nov 30'),
                 ),
             ),
           ),
           h.div.class(css(web.rightPane)).children(
             h.div.class(css(web.planBox)).children(
-              h.p
-                .class(css(web.planHead))
-                .children(
-                  h.span.class(css(web.planTitle)).children(`${plan.name} plan`),
-                  h.span.children(
-                    h.span
-                      .class(css(web.planTitle))
-                      .children(rollingNumber(h, { key: 'plan-price', text: fmtUsd0(plan.price) })),
-                    h.span.class(css(web.planUnit)).children(' a month'),
+              h.p.class(css(web.planHead)).children(
+                h.span.class(css(web.planTitle)).children(`${plan.name} plan`),
+                h.span.children(
+                  h.span.class(css(web.planTitle)).children(
+                    rollingNumber(h, {
+                      key: 'plan-price',
+                      text: BlockUsageBillingData.fmtUsd0(plan.price),
+                    }),
                   ),
+                  h.span.class(css(web.planUnit)).children(' a month'),
                 ),
+              ),
               h.dl
                 .class(css(web.planDl))
                 .children(
                   h.dt.class(css(web.planDt)).children('Reminder texts'),
-                  h.dd.class(css(web.planDd)).children(`${fmtNum(plan.texts)} texts`),
+                  h.dd
+                    .class(css(web.planDd))
+                    .children(`${BlockUsageBillingData.fmtNum(plan.texts)} texts`),
                   h.dt.class(css(web.planDt)).children('Video visit minutes'),
-                  h.dd.class(css(web.planDd)).children(`${fmtNum(plan.minutes)} min`),
+                  h.dd
+                    .class(css(web.planDd))
+                    .children(`${BlockUsageBillingData.fmtNum(plan.minutes)} min`),
                   h.dt.class(css(web.planDt)).children('Patient files'),
-                  h.dd.class(css(web.planDd)).children(`${fmtNum(plan.gb)} GB`),
+                  h.dd
+                    .class(css(web.planDd))
+                    .children(`${BlockUsageBillingData.fmtNum(plan.gb)} GB`),
                 ),
               model.plan === 'practice'
                 ? h.button
@@ -201,7 +198,7 @@ const Control = Html.component(blockUsageBillingSpec).make({
                         blockChromeWeb.interactive,
                       ),
                     )
-                    .on('click', Message.Upgraded())
+                    .on('click', BlockUsageBillingState.BlockUsageBillingMessage.Upgraded())
                     .children('Upgrade to Network')
                 : h.button
                     .key('downgrade')
@@ -216,15 +213,18 @@ const Control = Html.component(blockUsageBillingSpec).make({
                         blockChromeWeb.hoverFill,
                       ),
                     )
-                    .on('click', Message.Downgraded())
+                    .on('click', BlockUsageBillingState.BlockUsageBillingMessage.Downgraded())
                     .children('Switch back to Practice'),
             ),
-            ...meters.map((m) => renderBillingMeter(h, m)),
+            ...meters.map((m) => BlockUsageBillingParts.renderBillingMeter(h, m)),
           ),
         ),
         h.div
           .class(css(web.split, web.splitTopRule))
-          .children(renderBillingAlerts(h, model.alerts), renderBillingInvoices(h, model.notice)),
+          .children(
+            BlockUsageBillingParts.renderBillingAlerts(h, model.alerts),
+            BlockUsageBillingParts.renderBillingInvoices(h, model.notice),
+          ),
       );
   },
 });

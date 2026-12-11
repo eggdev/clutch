@@ -1,34 +1,30 @@
 import * as Native from '@effect/ui-native/Native';
-import { reasonOf } from '@repo/design-system/ui/block-cancel-flow-data';
+import * as BlockCancelFlowData from '@repo/design-system/ui/block-cancel-flow-data';
 import { defaultCancelHoldMs } from '@repo/design-system/ui/block-cancel-flow-options';
 import type { BlockCancelFlowOptions } from '@repo/design-system/ui/block-cancel-flow-options';
-import { cancelSpec, cancelState } from '@repo/design-system/ui/block-cancel-flow-state';
-import { card } from '@repo/design-system/ui/native/card';
-import {
-  cancelStyles,
-  confirmStep,
-  footer,
-  offerStep,
-  reasonStep,
-  stepHeader,
-} from '@repo/design-system/ui/native/internal/block-cancel-flow-parts';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as BlockCancelFlowState from '@repo/design-system/ui/block-cancel-flow-state';
+import * as NativeCard from '@repo/design-system/ui/native/card';
+import * as BlockCancelFlowParts from '@repo/design-system/ui/native/internal/block-cancel-flow-parts';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const Control = Native.component({ ...cancelSpec, reads: nativeThemeReads }).make({
-  ...cancelState,
+const Control = Native.component({
+  ...BlockCancelFlowState.cancelSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockCancelFlowState.cancelState,
   view: (h, model) => {
-    const st = cancelStyles(h.reads.theme);
-    const reason = reasonOf(model.reason);
+    const st = BlockCancelFlowParts.cancelStyles(h.reads.theme);
+    const reason = BlockCancelFlowData.reasonOf(model.reason);
     let step;
     if (model.step === 0) {
-      step = reasonStep(h, model);
+      step = BlockCancelFlowParts.reasonStep(h, model);
     } else if (model.step === 1 && reason !== undefined) {
-      step = offerStep(h, reason, model);
+      step = BlockCancelFlowParts.offerStep(h, reason, model);
     } else {
-      step = confirmStep(h, model);
+      step = BlockCancelFlowParts.confirmStep(h, model);
     }
-    return card(h)
+    return NativeCard.card(h)
       .prop('accessibilityLabel', 'Cancel your plan')
       .children(
         h.view
@@ -45,9 +41,9 @@ const Control = Native.component({ ...cancelSpec, reads: nativeThemeReads }).mak
         h.view
           .style(st.body.view)
           .children(
-            stepHeader(h, model),
+            BlockCancelFlowParts.stepHeader(h, model),
             step,
-            footer(h, model, h.props.holdMs ?? defaultCancelHoldMs),
+            BlockCancelFlowParts.footer(h, model, h.props.holdMs ?? defaultCancelHoldMs),
           ),
       );
   },

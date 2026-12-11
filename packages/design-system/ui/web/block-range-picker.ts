@@ -1,11 +1,8 @@
 import type { BlockRangePickerOptions } from '@repo/design-system/ui/block-range-picker-options';
-import { toggleProps } from '@repo/design-system/ui/choice-state';
+import * as ChoiceState from '@repo/design-system/ui/choice-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  ChoiceControl,
-  choiceNavigation,
-} from '@repo/design-system/ui/web/internal/choice-control';
+import * as InternalChoiceControl from '@repo/design-system/ui/web/internal/choice-control';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -14,9 +11,9 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false>) =>
 
 /** Pill buttons in one radio group: the chosen pill slides between options. */
 export function blockRangePicker<M>(h: Html.H<M>, options: BlockRangePickerOptions<M>) {
-  return ChoiceControl(h, {
+  return InternalChoiceControl.ChoiceControl(h, {
     key: options.key,
-    props: toggleProps({ type: 'single', value: options.value }),
+    props: ChoiceState.toggleProps({ type: 'single', value: options.value }),
     onEmit: {
       Changed: ({ values }) => {
         const [value = ''] = values;
@@ -32,7 +29,7 @@ export function blockRangePicker<M>(h: Html.H<M>, options: BlockRangePickerOptio
           'data-choice-group': '',
           tabindex: '0',
         })
-        .onMount(choiceNavigation({ mode: 'single' }))
+        .onMount(InternalChoiceControl.choiceNavigation({ mode: 'single' }))
         .children(
           options.options.map((option) => {
             const checked = p.values.includes(option.value);

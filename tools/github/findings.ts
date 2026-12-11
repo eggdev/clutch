@@ -1,7 +1,7 @@
-import { issueComments, reviewsIn } from '@tools/github/agent-review';
+import * as GithubAgentReview from '@tools/github/agent-review';
 import type { AgentReview, Level } from '@tools/github/agent-review';
-import { ciLogin } from '@tools/github/auto-merge-checks';
-import { must } from '@tools/github/github';
+import * as AutoMergeChecks from '@tools/github/auto-merge-checks';
+import * as Github from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 
 /**
@@ -104,7 +104,7 @@ export function latestDisposition(bodies: ReadonlyArray<string>) {
 
 /** The findings of PR `number`, read with 2 calls: the head and the PR comments. */
 export async function prFindings(run: Run, number: string) {
-  const head = await must(run, [
+  const head = await Github.must(run, [
     'gh',
     'pr',
     'view',
@@ -114,8 +114,8 @@ export async function prFindings(run: Run, number: string) {
     '-q',
     '.headRefOid',
   ]);
-  const comments = await issueComments(run, number);
-  const reviews = reviewsIn(comments, await ciLogin(run));
+  const comments = await GithubAgentReview.issueComments(run, number);
+  const reviews = GithubAgentReview.reviewsIn(comments, await AutoMergeChecks.ciLogin(run));
   const broken = reviews.find((review) => review.malformed);
   if (broken) {
     // A malformed review may hide a finding, so no finding list is complete without it.

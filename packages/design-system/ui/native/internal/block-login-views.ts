@@ -1,27 +1,26 @@
 import { Pressable } from '@effect/ui-native/kit';
 import type * as Native from '@effect/ui-native/Native';
-import {
-  LOGIN_DAYS,
-  LOGIN_HOUR_LINES,
-  LOGIN_SCHEDULE,
-} from '@repo/design-system/ui/block-login-art';
+import * as BlockLoginArt from '@repo/design-system/ui/block-login-art';
 import type { BlockLoginLabels } from '@repo/design-system/ui/block-login-options';
-import { BlockLoginMessage as Message } from '@repo/design-system/ui/block-login-state';
+import * as BlockLoginState from '@repo/design-system/ui/block-login-state';
 import type { LoginFlagField, LoginTextField } from '@repo/design-system/ui/block-login-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { alert } from '@repo/design-system/ui/native/alert';
+import * as NativeAlert from '@repo/design-system/ui/native/alert';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import { input as uiInput } from '@repo/design-system/ui/native/input';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleAlert, CircleCheck, Eye, EyeOff, Sprout } from 'lucide';
 import type { IconNode } from 'lucide';
 
-export type LoginNativeH = ThemedH<typeof Message.Type>;
-export type LoginNativeContent = Native.NoTextInput<typeof Message.Type, never>;
+export type LoginNativeH = ThemedH<typeof BlockLoginState.BlockLoginMessage.Type>;
+export type LoginNativeContent = Native.NoTextInput<
+  typeof BlockLoginState.BlockLoginMessage.Type,
+  never
+>;
 
 export function loginNativeLogoTile(theme: NativePalette, h: LoginNativeH, small = false) {
   const size = small ? 28 : 36;
@@ -54,7 +53,7 @@ export function loginNativeField(
     h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
       h.text
         .style({
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: 14,
           fontWeight: '500',
           color: theme.fg,
@@ -63,7 +62,7 @@ export function loginNativeField(
       opts.note !== undefined &&
         h.text
           .style({
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: 13,
             color: theme.fgMuted,
           })
@@ -73,7 +72,7 @@ export function loginNativeField(
     h.text
       .style({
         minHeight: 16,
-        fontFamily: nativeMetrics.fontFamily,
+        fontFamily: NativeTokens.nativeMetrics.fontFamily,
         fontSize: 12,
         lineHeight: 16,
         color: opts.error === undefined ? theme.fgMuted : theme.errorFg,
@@ -90,7 +89,9 @@ export function loginNativeTextInput(
 ) {
   let input = uiInput(h, {})
     .value(value)
-    .on('input', ({ value: next }) => Message.Edited({ field, value: next }));
+    .on('input', ({ value: next }) =>
+      BlockLoginState.BlockLoginMessage.Edited({ field, value: next }),
+    );
   if (placeholder !== undefined) {
     input = input.prop('placeholder', placeholder);
   }
@@ -112,10 +113,12 @@ export function loginNativePasswordInput(
       uiInput(h, {})
         .prop('secureTextEntry', !shown)
         .value(value)
-        .on('input', ({ value: next }) => Message.Edited({ field, value: next })),
+        .on('input', ({ value: next }) =>
+          BlockLoginState.BlockLoginMessage.Edited({ field, value: next }),
+        ),
     ),
     Pressable(h, {
-      onPress: Message.Flagged({ field: flag, on: !shown }),
+      onPress: BlockLoginState.BlockLoginMessage.Flagged({ field: flag, on: !shown }),
       props: { pressedStyle: { opacity: 0.85 } },
     })
       .key(`${field}-toggle`)
@@ -125,8 +128,8 @@ export function loginNativePasswordInput(
       .style({
         ...chrome.button.view,
         ...chrome.outline.view,
-        width: nativeMetrics.spacing * 11,
-        height: nativeMetrics.spacing * 11,
+        width: NativeTokens.nativeMetrics.spacing * 11,
+        height: NativeTokens.nativeMetrics.spacing * 11,
       })
       .children(uiIcon(h, { icon: shown ? EyeOff : Eye, size: 16, color: theme.fg })),
   );
@@ -137,7 +140,7 @@ export function loginNativeMethodBtn(
   key: string,
   label: string,
   icon: IconNode,
-  onPress: typeof Message.Type,
+  onPress: typeof BlockLoginState.BlockLoginMessage.Type,
   quiet = false,
   loading = false,
 ) {
@@ -152,7 +155,7 @@ export function loginNativePrimaryBtn(
   h: LoginNativeH,
   key: string,
   label: string,
-  onPress: typeof Message.Type,
+  onPress: typeof BlockLoginState.BlockLoginMessage.Type,
   marginTop = 12,
   loading = false,
   icon?: IconNode,
@@ -178,13 +181,15 @@ export function loginNativeServerNote(
       ? null
       : h.view
           .style({ marginTop: 10 })
-          .children(alert(h, { variant: 'destructive', icon: CircleAlert, description: error })),
+          .children(
+            NativeAlert.alert(h, { variant: 'destructive', icon: CircleAlert, description: error }),
+          ),
     notice === ''
       ? null
       : h.text
           .prop('accessibilityLiveRegion', 'polite')
           .style({
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: 12,
             color: theme.successFg,
             marginTop: 10,
@@ -217,7 +222,7 @@ export function loginNativeDoneView(
         .children(uiIcon(h, { icon: CircleCheck, size: 20, color: theme.successFg })),
       h.text
         .style({
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: 18,
           fontWeight: '500',
           color: theme.fg,
@@ -227,7 +232,7 @@ export function loginNativeDoneView(
         .children(heading),
       h.text
         .style({
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: 14,
           lineHeight: 20,
           color: theme.fgMuted,
@@ -248,20 +253,20 @@ export function loginNativeCalendarArt(h: LoginNativeH, theme: NativePalette) {
   } as const;
   return h.view.style({ gap: 6, marginVertical: 12 }).children(
     h.view.style({ flexDirection: 'row', gap: 6 }).children(
-      LOGIN_DAYS.map((d) =>
+      BlockLoginArt.LOGIN_DAYS.map((d) =>
         h.text
           .key(d)
           .style({
             flex: 1,
             fontSize: 10,
             color: theme.fgMuted,
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
           })
           .children(d),
       ),
     ),
     h.view.style({ height: 140, position: 'relative' }).children(
-      LOGIN_HOUR_LINES.slice(0, 5).map((top) =>
+      BlockLoginArt.LOGIN_HOUR_LINES.slice(0, 5).map((top) =>
         h.view.key(`line-${top}`).style({
           position: 'absolute',
           left: 0,
@@ -272,12 +277,12 @@ export function loginNativeCalendarArt(h: LoginNativeH, theme: NativePalette) {
         }),
       ),
       h.view.style({ flexDirection: 'row', gap: 6, flex: 1 }).children(
-        LOGIN_DAYS.map((d, day) =>
+        BlockLoginArt.LOGIN_DAYS.map((d, day) =>
           h.view
             .key(`col-${d}`)
             .style({ flex: 1, position: 'relative' })
             .children(
-              LOGIN_SCHEDULE.filter((s) => s.day === day).map((s) =>
+              BlockLoginArt.LOGIN_SCHEDULE.filter((s) => s.day === day).map((s) =>
                 h.view.key(`slot-${day}-${s.top}`).style({
                   position: 'absolute',
                   left: 0,
@@ -300,26 +305,26 @@ const circlePath = (cx: number, cy: number, r: number) =>
   `M ${cx - r},${cy} a ${r},${r} 0 1,0 ${2 * r},0 a ${r},${r} 0 1,0 ${-2 * r},0`;
 
 export function loginNativeImmersiveArt(theme: NativePalette) {
-  return chartSurface
+  return ChartSvg.chartSurface
     .style({ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 })
     .prop('vbWidth', 1008)
     .prop('vbHeight', 580)
     .prop('bbWidth', 360)
     .prop('bbHeight', 360)
     .children(
-      chartPath
+      ChartSvg.chartPath
         .prop('d', circlePath(70, 110, 270))
         .prop('fill', theme.data1Fill)
         .prop('fillOpacity', 0.45),
-      chartPath
+      ChartSvg.chartPath
         .prop('d', circlePath(960, 60, 250))
         .prop('fill', theme.data4Fill)
         .prop('fillOpacity', 0.45),
-      chartPath
+      ChartSvg.chartPath
         .prop('d', 'M0 400 C 180 320 330 330 520 390 S 860 450 1008 340 L1008 580 L0 580 Z')
         .prop('fill', theme.data2Fill)
         .prop('fillOpacity', 0.4),
-      chartPath
+      ChartSvg.chartPath
         .prop('d', 'M0 470 C 200 440 360 500 560 480 S 860 400 1008 430 L1008 580 L0 580 Z')
         .prop('fill', theme.data5Fill)
         .prop('fillOpacity', 0.6),

@@ -1,9 +1,9 @@
 import { afterAll, expect, test } from 'bun:test';
 
 import { job } from '@repo/sync/contract/job';
-import { defineJob } from '@repo/sync/service/jobs';
+import * as Jobs from '@repo/sync/service/jobs';
 import type { JobContext } from '@repo/sync/service/jobs';
-import { removeTypeFixtures, typeErrors } from '@repo/sync/testing/type-errors';
+import * as TypeErrors from '@repo/sync/testing/type-errors';
 import { JobPayloadMismatch } from '@repo/sync/types/job-payload-mismatch';
 import { Effect } from 'effect';
 
@@ -15,7 +15,7 @@ const context: JobContext = {
 };
 
 const countDeclaration = job('notes/count', { payload: { spaceId: 'string' } });
-const count = defineJob(countDeclaration, () => Effect.void);
+const count = Jobs.defineJob(countDeclaration, () => Effect.void);
 
 test('a job runs on a payload that matches its declaration, and fails on one that does not', async () => {
   const ran = await Effect.runPromise(count.execute({ spaceId: 'general' }, context));
@@ -30,10 +30,10 @@ test('a job encodes its payload as the payload itself, since it is plain JSON', 
   expect(count.name).toBe('notes/count');
 });
 
-afterAll(removeTypeFixtures);
+afterAll(TypeErrors.removeTypeFixtures);
 
 test('a job with a wrong payload does not compile', async () => {
-  const errors = await typeErrors(`import { job } from '@repo/sync/contract/job';
+  const errors = await TypeErrors.typeErrors(`import { job } from '@repo/sync/contract/job';
 import { Outbox, defineJob } from '@repo/sync/service/jobs';
 import type { SqlDatabase } from '@repo/sync/service/database';
 import { Effect } from 'effect';

@@ -1,27 +1,12 @@
 import type { GalleryName } from '@repo/application/ui/gallery';
-import { badgeVariants, galleryPalette, galleryIcons } from '@repo/application/ui/gallery';
-import { alert } from '@repo/design-system/ui/native/alert';
+import * as Gallery from '@repo/application/ui/gallery';
+import * as NativeAlert from '@repo/design-system/ui/native/alert';
 import { badge } from '@repo/design-system/ui/native/badge';
-import {
-  breadcrumb,
-  breadcrumbList,
-  breadcrumbItem,
-  breadcrumbLink,
-  breadcrumbPage,
-  breadcrumbSeparator,
-  breadcrumbEllipsis,
-} from '@repo/design-system/ui/native/breadcrumb';
+import * as Breadcrumb from '@repo/design-system/ui/native/breadcrumb';
 import { button } from '@repo/design-system/ui/native/button';
-import { buttonGroup, buttonGroupItem } from '@repo/design-system/ui/native/button-group';
-import {
-  card,
-  cardHeader,
-  cardTitle,
-  cardDescription,
-  cardContent,
-  cardFooter,
-} from '@repo/design-system/ui/native/card';
-import { colorSwatch, colorPalette } from '@repo/design-system/ui/native/color-swatch';
+import * as ButtonGroup from '@repo/design-system/ui/native/button-group';
+import * as NativeCard from '@repo/design-system/ui/native/card';
+import * as ColorSwatch from '@repo/design-system/ui/native/color-swatch';
 import { empty } from '@repo/design-system/ui/native/empty';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { input } from '@repo/design-system/ui/native/input';
@@ -111,61 +96,69 @@ export function gallerySamples<M>(
     ...galleryUiPorts(h),
     alert: () =>
       h.view.style({ gap: 16, width: '100%', maxWidth: 480 }).children(
-        alert(h, {
-          icon: galleryIcons.alert,
+        NativeAlert.alert(h, {
+          icon: Gallery.galleryIcons.alert,
           title: 'Heads up',
           description: 'You can add components to your app using the CLI.',
         }),
-        alert(h, {
+        NativeAlert.alert(h, {
           variant: 'destructive',
-          icon: galleryIcons.error,
+          icon: Gallery.galleryIcons.error,
           title: 'Error',
           description: 'Your session has expired. Please log in again.',
         }),
       ),
     'button-group': () =>
       h.view.style({ alignItems: 'flex-start', gap: 24 }).children(
-        buttonGroup(h).children(
+        ButtonGroup.buttonGroup(h).children(
           ...['Years', 'Months', 'Days'].map((label) =>
             button(h, { variant: 'outline', label, onPress: press }).key(label),
           ),
         ),
-        buttonGroup(h, { orientation: 'vertical' })
+        ButtonGroup.buttonGroup(h, { orientation: 'vertical' })
           .style({ width: 160 })
           .children(
             ...['Top', 'Middle', 'Bottom'].map((label) =>
               button(h, { variant: 'outline', label, onPress: press }).key(label),
             ),
           ),
-        buttonGroup(h, { attached: false }).children(
-          buttonGroupItem(h).children(
+        ButtonGroup.buttonGroup(h, { attached: false }).children(
+          ButtonGroup.buttonGroupItem(h).children(
             button(h, { variant: 'secondary', label: 'Cancel', onPress: press }),
           ),
-          buttonGroupItem(h).children(button(h, { label: 'Save', onPress: press })),
+          ButtonGroup.buttonGroupItem(h).children(button(h, { label: 'Save', onPress: press })),
         ),
       ),
     breadcrumb: () =>
       h.view
         .style({ gap: 24 })
         .children(
-          breadcrumb(h).children(
-            breadcrumbList(h).children(
-              breadcrumbItem(h).children(breadcrumbLink(h, { href: '/' }).children('Home')),
-              breadcrumbSeparator(h),
-              breadcrumbItem(h).children(
-                breadcrumbLink(h, { href: '/gallery' }).children('Components'),
+          Breadcrumb.breadcrumb(h).children(
+            Breadcrumb.breadcrumbList(h).children(
+              Breadcrumb.breadcrumbItem(h).children(
+                Breadcrumb.breadcrumbLink(h, { href: '/' }).children('Home'),
               ),
-              breadcrumbSeparator(h),
-              breadcrumbItem(h).children(breadcrumbPage(h).children('Breadcrumb')),
+              Breadcrumb.breadcrumbSeparator(h),
+              Breadcrumb.breadcrumbItem(h).children(
+                Breadcrumb.breadcrumbLink(h, { href: '/gallery' }).children('Components'),
+              ),
+              Breadcrumb.breadcrumbSeparator(h),
+              Breadcrumb.breadcrumbItem(h).children(
+                Breadcrumb.breadcrumbPage(h).children('Breadcrumb'),
+              ),
             ),
           ),
-          breadcrumb(h).children(
-            breadcrumbList(h).children(
-              breadcrumbItem(h).children(breadcrumbLink(h, { href: '/gallery' }).children('Docs')),
-              breadcrumbSeparator(h, { children: '/' }),
-              breadcrumbItem(h).children(breadcrumbEllipsis(h)),
-              breadcrumbSeparator(h, { children: '/' }),
-              breadcrumbItem(h).children(breadcrumbPage(h).children('Install')),
+          Breadcrumb.breadcrumb(h).children(
+            Breadcrumb.breadcrumbList(h).children(
+              Breadcrumb.breadcrumbItem(h).children(
+                Breadcrumb.breadcrumbLink(h, { href: '/gallery' }).children('Docs'),
+              ),
+              Breadcrumb.breadcrumbSeparator(h, { children: '/' }),
+              Breadcrumb.breadcrumbItem(h).children(Breadcrumb.breadcrumbEllipsis(h)),
+              Breadcrumb.breadcrumbSeparator(h, { children: '/' }),
+              Breadcrumb.breadcrumbItem(h).children(
+                Breadcrumb.breadcrumbPage(h).children('Install'),
+              ),
             ),
           ),
         ),
@@ -208,7 +201,9 @@ export function gallerySamples<M>(
           h.view
             .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 })
             .children(
-              badgeVariants.map((variant) => badge(h, { variant }).key(variant).children(variant)),
+              Gallery.badgeVariants.map((variant) =>
+                badge(h, { variant }).key(variant).children(variant),
+              ),
             ),
           h.view
             .style({ flexDirection: 'row', alignItems: 'center', gap: 8 })
@@ -221,33 +216,44 @@ export function gallerySamples<M>(
             ),
         ),
     card: () =>
-      card(h).children(
-        cardHeader(h).children(
-          cardTitle(h).children('Project activity'),
-          cardDescription(h).children('Updates from your workspace.'),
+      NativeCard.card(h).children(
+        NativeCard.cardHeader(h).children(
+          NativeCard.cardTitle(h).children('Project activity'),
+          NativeCard.cardDescription(h).children('Updates from your workspace.'),
         ),
-        cardContent(h).children(text(h).children('No recent updates.')),
-        cardFooter(h).children(button(h, { label: 'Refresh', small: true, onPress: press })),
+        NativeCard.cardContent(h).children(text(h).children('No recent updates.')),
+        NativeCard.cardFooter(h).children(
+          button(h, { label: 'Refresh', small: true, onPress: press }),
+        ),
       ),
     'color-swatch': () =>
-      h.view
-        .style({ flexDirection: 'column', gap: 24 })
-        .children(
-          colorPalette(h, { colors: galleryPalette, showHex: true }),
-          h.view
-            .style({ flexDirection: 'row', alignItems: 'flex-end', gap: 16 })
-            .children(
-              colorSwatch(h, { color: '#5e6ad2', size: 'sm' }),
-              colorSwatch(h, { color: '#5e6ad2', size: 'md', label: 'Medium' }),
-              colorSwatch(h, { color: '#5e6ad2', size: 'lg', label: 'Large', showHex: true }),
-              colorSwatch(h, { color: 'oklch(0.7 0.15 150)', size: 'lg', showHex: true }),
-            ),
+      h.view.style({ flexDirection: 'column', gap: 24 }).children(
+        ColorSwatch.colorPalette(h, { colors: Gallery.galleryPalette, showHex: true }),
+        h.view.style({ flexDirection: 'row', alignItems: 'flex-end', gap: 16 }).children(
+          ColorSwatch.colorSwatch(h, { color: '#5e6ad2', size: 'sm' }),
+          ColorSwatch.colorSwatch(h, { color: '#5e6ad2', size: 'md', label: 'Medium' }),
+          ColorSwatch.colorSwatch(h, {
+            color: '#5e6ad2',
+            size: 'lg',
+            label: 'Large',
+            showHex: true,
+          }),
+          ColorSwatch.colorSwatch(h, {
+            color: 'oklch(0.7 0.15 150)',
+            size: 'lg',
+            showHex: true,
+          }),
         ),
+      ),
     empty: () =>
       h.view.children(
         empty(h, {
           title: 'No results',
-          icon: icon(h, { icon: galleryIcons.empty, size: 24, color: h.reads.theme.fgMuted }),
+          icon: icon(h, {
+            icon: Gallery.galleryIcons.empty,
+            size: 24,
+            color: h.reads.theme.fgMuted,
+          }),
           description: 'Try adjusting your search or filters.',
           action: button(h, {
             label: 'Clear filters',

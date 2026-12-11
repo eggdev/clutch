@@ -1,11 +1,4 @@
-import {
-  blockStatusProps,
-  compactMoney,
-  percent,
-  slotAt,
-  statusProps,
-  withLabels,
-} from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import { budgetVarianceLabels } from '@repo/design-system/ui/block-budget-variance-options';
 import type {
   BlockBudgetVarianceLabels,
@@ -46,7 +39,7 @@ export const blockBudgetVarianceSpec = {
     period: Schema.optional(Schema.String),
     defaultPeriod: Schema.String,
     defaultOpenTeam: Schema.String,
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: Schema.Struct({ period: Schema.String, open: Schema.String }),
   message: BlockBudgetVarianceMessage,
@@ -90,7 +83,7 @@ export const blockBudgetVarianceProps = <M>(options: BlockBudgetVarianceOptions<
   ...(options.period === undefined ? {} : { period: options.period }),
   defaultPeriod: options.defaultPeriod ?? options.periods[0]?.value ?? '',
   defaultOpenTeam: options.defaultOpenTeam ?? options.teams[0]?.id ?? '',
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -180,10 +173,10 @@ const figureText =
 /** The period, the total, each team with its slot, figures and lines, and the axis labels. */
 export function blockBudgetVarianceView(props: Props, model: Model) {
   const period = props.period ?? model.period;
-  const labels = withLabels(budgetVarianceLabels, props.labels);
+  const labels = BlockAnalytics.withLabels(budgetVarianceLabels, props.labels);
   const text = figureText(
-    compactMoney(props.locale, props.currency),
-    percent(props.locale),
+    BlockAnalytics.compactMoney(props.locale, props.currency),
+    BlockAnalytics.percent(props.locale),
     labels,
   );
   const teams = props.teams.map((team, index) => {
@@ -197,7 +190,7 @@ export function blockBudgetVarianceView(props: Props, model: Model) {
     );
     return {
       team,
-      slot: slotAt(index),
+      slot: BlockAnalytics.slotAt(index),
       figures,
       text: text(figures, team.name),
       open: model.open === team.id,
@@ -208,7 +201,7 @@ export function blockBudgetVarianceView(props: Props, model: Model) {
     sum(teams.map((t) => t.figures.actual)),
     sum(teams.map((t) => t.figures.budget)),
   );
-  const whole = percent(props.locale, 0);
+  const whole = BlockAnalytics.percent(props.locale, 0);
   // The same three labels at every width: 125% at the track's end would crowd 100% on a phone.
   const axis = [
     { label: whole(0), at: 0, align: 'start' },

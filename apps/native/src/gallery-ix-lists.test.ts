@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -11,7 +11,7 @@ import { galleryIxLists } from '@/src/gallery-ix-lists';
 const route = (name: 'ix-reorder-list' | 'ix-load-more') => {
   const Inner = Native.component({
     name: `NativeGalleryIxListsInner-${name}`,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
     model: Schema.Null,
     message: Schema.Never,
   }).make({
@@ -26,7 +26,7 @@ const route = (name: 'ix-reorder-list' | 'ix-load-more') => {
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
   });
 };
 

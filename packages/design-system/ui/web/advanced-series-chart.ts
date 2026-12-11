@@ -1,45 +1,35 @@
-import { groupedInteger } from '@repo/design-system/ui/advanced-cartesian/format';
-import {
-  advancedSeriesHover,
-  advancedSeriesOpacity,
-  advancedSeriesScene,
-} from '@repo/design-system/ui/advanced-cartesian/scene';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Scene from '@repo/design-system/ui/advanced-cartesian/scene';
 import type {
   AdvancedSeriesChartOptions,
   AdvancedSeriesLegendOptions,
 } from '@repo/design-system/ui/advanced-series-options';
-import {
-  advancedSeriesBehavior,
-  advancedSeriesProps,
-  advancedSeriesSpec,
-} from '@repo/design-system/ui/advanced-series-state';
+import * as AdvancedSeriesState from '@repo/design-system/ui/advanced-series-state';
 import { advancedSeries as styles } from '@repo/design-system/ui/styles/advanced-series';
-import { trackSeriesPlot } from '@repo/design-system/ui/web/internal/advanced-series-mount';
-import {
-  axisLayers,
-  hoverLayers,
-} from '@repo/design-system/ui/web/internal/advanced-series-overlay';
+import * as AdvancedSeriesMount from '@repo/design-system/ui/web/internal/advanced-series-mount';
+import * as AdvancedSeriesOverlay from '@repo/design-system/ui/web/internal/advanced-series-overlay';
 import { seriesPlot } from '@repo/design-system/ui/web/internal/advanced-series-plot';
 import { seriesMotion } from '@repo/design-system/ui/web/internal/advanced-series.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
-const Chart = Html.component(advancedSeriesSpec).make({
-  ...advancedSeriesBehavior,
+const Chart = Html.component(AdvancedSeriesState.advancedSeriesSpec).make({
+  ...AdvancedSeriesState.advancedSeriesBehavior,
   view: (h, model) => {
-    const scene = advancedSeriesScene(h.props, model.width, model.height);
-    const hover = model.hovered >= 0 ? advancedSeriesHover(scene, model.hovered, model.box) : null;
+    const scene = Scene.advancedSeriesScene(h.props, model.width, model.height);
+    const hover =
+      model.hovered >= 0 ? Scene.advancedSeriesHover(scene, model.hovered, model.box) : null;
     const opacities = scene.series.map((series) =>
-      advancedSeriesOpacity(scene, series.index, model.hovered, h.props.legendHoveredIndex),
+      Scene.advancedSeriesOpacity(scene, series.index, model.hovered, h.props.legendHoveredIndex),
     );
     const id = h.id('advanced-series');
     return h.div
       .class(stylex.props(styles.plot, seriesMotion.plot).className)
-      .onMount(trackSeriesPlot({ kind: h.props.kind }))
+      .onMount(AdvancedSeriesMount.trackSeriesPlot({ kind: h.props.kind }))
       .children(
         seriesPlot(h, scene, opacities, hover, id),
-        ...axisLayers(h, scene, hover),
-        ...hoverLayers(h, scene, hover, id),
+        ...AdvancedSeriesOverlay.axisLayers(h, scene, hover),
+        ...AdvancedSeriesOverlay.hoverLayers(h, scene, hover, id),
       );
   },
 });
@@ -50,7 +40,7 @@ const Chart = Html.component(advancedSeriesSpec).make({
  * crosshair, a dot per series, a tooltip and a rolling date pill.
  */
 export function advancedSeriesChart<M>(h: Html.H<M>, options: AdvancedSeriesChartOptions) {
-  return Chart(h, { key: options.title, props: advancedSeriesProps(options) });
+  return Chart(h, { key: options.title, props: AdvancedSeriesState.advancedSeriesProps(options) });
 }
 
 /** The rows under the chart: hovering or focusing one dims the other series and rows. */
@@ -74,7 +64,7 @@ export function advancedSeriesLegend<M>(h: Html.H<M>, options: AdvancedSeriesLeg
           .attrs({
             role: 'listitem',
             tabindex: '0',
-            'aria-label': `${item.label}: ${groupedInteger(item.value)}`,
+            'aria-label': `${item.label}: ${Format.groupedInteger(item.value)}`,
           })
           .on('pointerenter', hover(index))
           .on('pointerleave', hover(null))
@@ -87,7 +77,7 @@ export function advancedSeriesLegend<M>(h: Html.H<M>, options: AdvancedSeriesLeg
             h.span.class(stylex.props(styles.legendLabel).className).children(item.label),
             h.span
               .class(stylex.props(styles.legendValue).className)
-              .children(groupedInteger(item.value)),
+              .children(Format.groupedInteger(item.value)),
           ),
       ),
     );

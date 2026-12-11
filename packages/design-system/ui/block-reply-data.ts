@@ -1,4 +1,4 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import { Match } from 'effect';
 
 /**
@@ -36,9 +36,9 @@ const dotOf = {
   blue: 'oklch(70.7% 0.165 254.624)',
   green: 'oklch(79.2% 0.209 151.711)',
   orange: 'oklch(75% 0.183 55.934)',
-  violet: hueColors.violet.ink,
+  violet: BlockColors.hueColors.violet.ink,
   pink: 'oklch(71.8% 0.202 349.761)',
-  amber: hueColors.amber.ink,
+  amber: BlockColors.hueColors.amber.ink,
 };
 
 export const MODELS: ReadonlyArray<ReplyModel> = [
@@ -158,18 +158,18 @@ export const SOURCE_COLORS: Readonly<
   >
 > = {
   blue: {
-    wash: withAlpha('oklch(62.3% 0.214 259.815)', 0.25),
+    wash: BlockColors.withAlpha('oklch(62.3% 0.214 259.815)', 0.25),
     ink: 'oklch(80.9% 0.105 251.813)',
     dot: dotOf.blue,
   },
   green: {
-    wash: withAlpha(hueColors.emerald.fill, 0.25),
-    ink: hueColors.emerald.ink,
+    wash: BlockColors.withAlpha(BlockColors.hueColors.emerald.fill, 0.25),
+    ink: BlockColors.hueColors.emerald.ink,
     dot: dotOf.green,
   },
   orange: {
-    wash: withAlpha(hueColors.orange.fill, 0.25),
-    ink: hueColors.orange.ink,
+    wash: BlockColors.withAlpha(BlockColors.hueColors.orange.fill, 0.25),
+    ink: BlockColors.hueColors.orange.ink,
     dot: dotOf.orange,
   },
 };

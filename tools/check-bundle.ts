@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
-import { clientApps, isWebApp, manifestOf } from '@tools/apps';
+import * as Apps from '@tools/apps';
 import { parse } from 'yaml';
 
 /**
@@ -145,13 +145,13 @@ export function bundleProblems(dist: string, budget: number): Counted {
  * repository with no client app has no first screen.
  */
 export function checkBundle(root: string): (Counted & { app: string })[] {
-  const apps = clientApps(root).filter((name) => isWebApp(manifestOf(root, name)));
+  const apps = Apps.clientApps(root).filter((name) => Apps.isWebApp(Apps.manifestOf(root, name)));
   if (apps.length === 0) {
     return [];
   }
   const budget = moduleBudget(root);
   return apps.map((name) => {
-    const scripts = manifestOf(root, name).scripts ?? {};
+    const scripts = Apps.manifestOf(root, name).scripts ?? {};
     const app = `apps/${name}`;
     const failed = (problem: string) => ({ app, problems: [problem], modules: 0, page: '' });
     if (!scripts['build:web']) {

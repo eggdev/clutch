@@ -1,4 +1,4 @@
-import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockStatusLabels, BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 
 export type WorkStatus = 'open' | 'done' | 'blocked';
@@ -58,7 +58,7 @@ export type BlockSemanticZoomLabels = BlockStatusLabels & {
 };
 
 export const semanticZoomLabels: BlockSemanticZoomLabels = {
-  ...blockStatusLabels,
+  ...BlockAnalytics.blockStatusLabels,
   company: 'Company',
   team: 'Team',
   project: 'Project',

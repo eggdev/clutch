@@ -1,12 +1,12 @@
 import { Pressable } from '@effect/ui-native/kit';
 import type * as Native from '@effect/ui-native/Native';
-import { answerUnits, totalAnswerUnits } from '@repo/design-system/ui/block-ai-answer-blocks';
+import * as BlockAiAnswerBlocks from '@repo/design-system/ui/block-ai-answer-blocks';
 import type { AnswerBlock } from '@repo/design-system/ui/block-ai-answer-blocks';
 import type { AnswerSource } from '@repo/design-system/ui/block-ai-answer-data';
-import { runUnits, words } from '@repo/design-system/ui/block-reply-data';
+import * as BlockReplyData from '@repo/design-system/ui/block-reply-data';
 import type { Run } from '@repo/design-system/ui/block-reply-data';
 import { icon } from '@repo/design-system/ui/native/icon';
-import { caret as uiCaret } from '@repo/design-system/ui/native/internal/agent-kit';
+import * as AgentKit from '@repo/design-system/ui/native/internal/agent-kit';
 import { blockAiAnswer } from '@repo/design-system/ui/native/styles/block-ai-answer';
 import { blockAiAnswerParts } from '@repo/design-system/ui/native/styles/block-ai-answer-parts';
 import { blockReply } from '@repo/design-system/ui/native/styles/block-reply';
@@ -81,7 +81,7 @@ const runs = <M>(
       break;
     }
     if (typeof run === 'string') {
-      for (const word of words(run)) {
+      for (const word of BlockReplyData.words(run)) {
         if (used >= n) {
           break;
         }
@@ -132,7 +132,7 @@ const list = <M>(
   let used = 0;
   const items: Native.NoTextInput<M>[] = [];
   for (const [ii, item] of block.items.entries()) {
-    const units = runUnits(item);
+    const units = BlockReplyData.runUnits(item);
     const shown = Math.max(0, Math.min(units, n - used));
     used += units;
     if (shown === 0) {
@@ -149,7 +149,7 @@ const list = <M>(
             .style({ ...s.item.text, flexShrink: 1 })
             .children(
               ...runs(h, item, shown, o, `${key}-i${ii}`),
-              ...(o.caret && lastItem && o.count < total ? [uiCaret(h)] : []),
+              ...(o.caret && lastItem && o.count < total ? [AgentKit.caret(h)] : []),
             ),
         ),
     );
@@ -217,7 +217,10 @@ const code = <M>(
         .children(
           h.text
             .style(s.codePre.text)
-            .children(block.lines.slice(0, n).join('\n'), ...(o.caret && last ? [uiCaret(h)] : [])),
+            .children(
+              block.lines.slice(0, n).join('\n'),
+              ...(o.caret && last ? [AgentKit.caret(h)] : []),
+            ),
         ),
     );
 };
@@ -234,9 +237,9 @@ export const renderAnswerBlocks = <M>(
   const s = blockAiAnswer(h.reads.theme);
   let before = 0;
   const out: Native.NoTextInput<M>[] = [];
-  const total = totalAnswerUnits(blocks);
+  const total = BlockAiAnswerBlocks.totalAnswerUnits(blocks);
   for (const [bi, block] of blocks.entries()) {
-    const size = answerUnits(block);
+    const size = BlockAiAnswerBlocks.answerUnits(block);
     const n = Math.max(0, Math.min(size, o.count - before));
     before += size;
     if (n === 0) {
@@ -244,7 +247,7 @@ export const renderAnswerBlocks = <M>(
     }
     const key = `${o.key}-b${bi}`;
     const last = o.count < total && before >= o.count;
-    const caret = o.caret && last ? [uiCaret(h)] : [];
+    const caret = o.caret && last ? [AgentKit.caret(h)] : [];
     if (block.kind === 'p') {
       out.push(
         h.text

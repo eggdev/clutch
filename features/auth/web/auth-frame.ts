@@ -1,9 +1,9 @@
 import type { AuthMode } from '@features/auth/model/auth';
 import { AppRoute } from '@repo/application/ui/routes';
 import { button } from '@repo/design-system/ui/web/button';
-import { card, cardContent, cardDescription, cardHeader } from '@repo/design-system/ui/web/card';
+import * as WebCard from '@repo/design-system/ui/web/card';
 import { skeleton } from '@repo/design-system/ui/web/skeleton';
-import { h1 } from '@repo/design-system/ui/web/typography';
+import * as Typography from '@repo/design-system/ui/web/typography';
 import type { Html } from 'effect/ui/html';
 
 /** The title of an auth screen. */
@@ -58,12 +58,12 @@ export const authLoading = <M>(h: Html.H<M>, mode: AuthMode) =>
       .children(
         h.span.attr('role', 'status').class('sr-only').children('Loading…'),
         brandMark(h),
-        card(h, { className: 'w-full' }).children(
-          cardHeader(h).children(
-            h1(h).children(authTitle(mode)),
-            cardDescription(h).children(authDescription(mode)),
+        WebCard.card(h, { className: 'w-full' }).children(
+          WebCard.cardHeader(h).children(
+            Typography.h1(h).children(authTitle(mode)),
+            WebCard.cardDescription(h).children(authDescription(mode)),
           ),
-          cardContent(h).children(
+          WebCard.cardContent(h).children(
             h.div
               .class('flex flex-col gap-4')
               .children(

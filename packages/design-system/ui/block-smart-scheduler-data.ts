@@ -1,4 +1,4 @@
-import { hueColors } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 
 export type Person = {
   readonly id: string;
@@ -18,12 +18,12 @@ export const PEOPLE: Readonly<globalThis.Record<string, Person>> = {
 };
 
 export const PERSON_COLOR: ReadonlyArray<{ readonly fill: string; readonly ink: string }> = [
-  hueColors.sky,
-  hueColors.sky,
-  hueColors.green,
-  hueColors.orange,
-  hueColors.violet,
-  hueColors.pink,
+  BlockColors.hueColors.sky,
+  BlockColors.hueColors.sky,
+  BlockColors.hueColors.green,
+  BlockColors.hueColors.orange,
+  BlockColors.hueColors.violet,
+  BlockColors.hueColors.pink,
 ];
 
 export const DEFAULT_TEXT = '45 minutes with Noor and Kofi next week, in the morning';

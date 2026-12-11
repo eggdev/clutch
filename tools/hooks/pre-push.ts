@@ -1,4 +1,4 @@
-import { defaultBranchBase } from '@tools/check-base';
+import * as CheckBase from '@tools/check-base';
 
 /**
  * Git passes one line per pushed ref on stdin:
@@ -26,7 +26,7 @@ const git = (...args: string[]) => {
 
 /** The commit that a pushed ref is compared with: the remote's old tip, or the merge base of a new branch. */
 function baseOf({ localSha, remoteSha }: PushedRef) {
-  return zero.test(remoteSha) ? defaultBranchBase(process.cwd(), localSha) : remoteSha;
+  return zero.test(remoteSha) ? CheckBase.defaultBranchBase(process.cwd(), localSha) : remoteSha;
 }
 
 /** The paths that each pushed ref changes, or null when Git cannot list them. */

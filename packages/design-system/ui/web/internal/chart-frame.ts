@@ -1,17 +1,10 @@
 import type { CartesianChartOptions } from '@repo/design-system/ui/cartesian-chart-options';
-import { dataRole } from '@repo/design-system/ui/cartesian-state';
+import * as CartesianState from '@repo/design-system/ui/cartesian-state';
 import type { CartesianProps } from '@repo/design-system/ui/cartesian-state';
 import type { ChartFrame } from '@repo/design-system/ui/chart-frame';
-import { alert } from '@repo/design-system/ui/web/alert';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
 import { button } from '@repo/design-system/ui/web/button';
-import {
-  card,
-  cardContent,
-  cardDescription,
-  cardFooter,
-  cardHeader,
-  cardTitle,
-} from '@repo/design-system/ui/web/card';
+import * as WebCard from '@repo/design-system/ui/web/card';
 import { emptyState } from '@repo/design-system/ui/web/empty-state';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { chartFrameStyles as styles } from '@repo/design-system/ui/web/internal/chart-frame.stylex';
@@ -64,7 +57,11 @@ function body<M, R>(
       plotBox(h, options.height)
         .class(css(styles.state))
         .children(
-          alert(h, { variant: 'destructive', icon: TriangleAlert, title: frame.errorText }),
+          WebAlert.alert(h, {
+            variant: 'destructive',
+            icon: TriangleAlert,
+            title: frame.errorText,
+          }),
           options.onRetry !== undefined &&
             button(h, {
               label: frame.labels.retry,
@@ -101,7 +98,7 @@ function body<M, R>(
                 .children(
                   h.span
                     .class(css(styles.swatch))
-                    .style({ backgroundColor: roleColor(dataRole(s.token)) }),
+                    .style({ backgroundColor: roleColor(CartesianState.dataRole(s.token)) }),
                   s.label,
                 ),
             ),
@@ -190,22 +187,23 @@ export function chartCard<M, R>(
     return h.div.class(css(styles.bare)).children(picker(h, frame), body(h, options, frame, plot));
   }
   const { footer } = options;
-  return card(h, { className: css(styles.card) }).children(
-    cardHeader(h).children(
+  return WebCard.card(h, { className: css(styles.card) }).children(
+    WebCard.cardHeader(h).children(
       h.div
         .class(css(styles.header))
         .children(
           h.div.children(
-            cardTitle(h).children(options.title),
-            options.description !== undefined && cardDescription(h).children(options.description),
+            WebCard.cardTitle(h).children(options.title),
+            options.description !== undefined &&
+              WebCard.cardDescription(h).children(options.description),
           ),
           picker(h, frame),
         ),
     ),
-    cardContent(h).children(body(h, options, frame, plot)),
+    WebCard.cardContent(h).children(body(h, options, frame, plot)),
     footer !== undefined &&
       frame.state === 'ready' &&
-      cardFooter(h).children(
+      WebCard.cardFooter(h).children(
         h.div.class(css(styles.footer)).children(
           footer.trend !== undefined &&
             h.div.class(css(styles.trend)).children(
@@ -255,7 +253,7 @@ export function chartTooltip<M>(
     children: [
       heading !== undefined && h.div.class(css(styles.tipHeading)).children(heading),
       series.map((one, j) => {
-        const fill = roleColor(dataRole(row.token ?? one.token));
+        const fill = roleColor(CartesianState.dataRole(row.token ?? one.token));
         return h.div
           .key(one.label)
           .class(css(styles.tipLine))

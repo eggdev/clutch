@@ -1,4 +1,4 @@
-import { hueColors } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 
 export type Presence = 'available' | 'away' | 'offline';
 type Group = 'Practitioners' | 'Front desk' | 'Operations';
@@ -165,16 +165,16 @@ export const PEOPLE: ReadonlyArray<DirectoryPerson> = [
 export const GROUPS = ['Everyone', 'Practitioners', 'Front desk', 'Operations'] as const;
 
 const AVATAR_HUES = [
-  hueColors.sky.fill,
-  hueColors.green.fill,
-  hueColors.orange.fill,
-  hueColors.violet.fill,
-  hueColors.pink.fill,
+  BlockColors.hueColors.sky.fill,
+  BlockColors.hueColors.green.fill,
+  BlockColors.hueColors.orange.fill,
+  BlockColors.hueColors.violet.fill,
+  BlockColors.hueColors.pink.fill,
 ] as const;
 
 export const hueAt = (index: number): string =>
   AVATAR_HUES[((index % AVATAR_HUES.length) + AVATAR_HUES.length) % AVATAR_HUES.length] ??
-  hueColors.sky.fill;
+  BlockColors.hueColors.sky.fill;
 
 export const initialsOf = (name: string): string =>
   name

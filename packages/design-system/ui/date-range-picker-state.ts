@@ -1,10 +1,10 @@
-import { isRange } from '@repo/design-system/ui/calendar-matchers';
+import * as CalendarMatchers from '@repo/design-system/ui/calendar-matchers';
 import type {
   CalendarSelection,
   DateRange,
   Matcher,
 } from '@repo/design-system/ui/calendar-options';
-import { formatSpan, knownLocale } from '@repo/design-system/ui/date-picker-state';
+import * as DatePickerState from '@repo/design-system/ui/date-picker-state';
 import { dateRangePickerLabels } from '@repo/design-system/ui/date-range-picker-options';
 import type {
   DateRangePickerLabels,
@@ -116,7 +116,7 @@ export function rangeLimits(min: Date | undefined, max: Date | undefined): Reado
 
 /** The calendar's selection as a range; a range calendar hands out nothing else. */
 export const asPickedRange = (selected: CalendarSelection) =>
-  isRange(selected) ? { from: selected.from, to: selected.to } : undefined;
+  CalendarMatchers.isRange(selected) ? { from: selected.from, to: selected.to } : undefined;
 
 /** The trigger's text: "Jan 20 – Feb 9, 2026" in the caller's locale (English for an unknown tag), or the placeholder. */
 export function formatDateRange(
@@ -124,7 +124,7 @@ export function formatDateRange(
   locale: string | undefined,
   labels: DateRangePickerLabels,
 ) {
-  const format = new Intl.DateTimeFormat(knownLocale(locale), {
+  const format = new Intl.DateTimeFormat(DatePickerState.knownLocale(locale), {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -134,7 +134,7 @@ export function formatDateRange(
   }
   return range.to === undefined
     ? format.format(range.from)
-    : formatSpan(format, range.from, range.to);
+    : DatePickerState.formatSpan(format, range.from, range.to);
 }
 
 /** Whether `range` spans exactly the days of `preset`. */

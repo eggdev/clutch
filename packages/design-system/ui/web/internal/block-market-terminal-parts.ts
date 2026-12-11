@@ -1,10 +1,10 @@
-import { fill } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { MarketFormats, MarketRow } from '@repo/design-system/ui/block-market-terminal-format';
 import type {
   BlockMarketTerminalLabels,
   MarketInstrument,
 } from '@repo/design-system/ui/block-market-terminal-options';
-import { BlockMarketTerminalMessage as Message } from '@repo/design-system/ui/block-market-terminal-state';
+import * as BlockMarketTerminalState from '@repo/design-system/ui/block-market-terminal-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockMarketTerminalWeb as web } from '@repo/design-system/ui/web/internal/block-market-terminal.stylex';
@@ -15,7 +15,7 @@ import type { Html } from 'effect/ui/html';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-type H = Html.H<typeof Message.Type>;
+type H = Html.H<typeof BlockMarketTerminalState.BlockMarketTerminalMessage.Type>;
 
 const UP = 'var(--success-fg)';
 const DOWN = 'var(--error-fg)';
@@ -25,7 +25,7 @@ export function marketPillPicker(
   label: string,
   options: ReadonlyArray<{ readonly value: string; readonly label: string }>,
   current: string,
-  onSelect: (value: string) => typeof Message.Type,
+  onSelect: (value: string) => typeof BlockMarketTerminalState.BlockMarketTerminalMessage.Type,
 ) {
   return h.div
     .attr('role', 'radiogroup')
@@ -263,7 +263,7 @@ export function renderWatchlistRow(
       .attr('aria-pressed', selected ? 'true' : 'false')
       .attr(
         'aria-label',
-        fill(words.watchRow, {
+        BlockAnalytics.fill(words.watchRow, {
           symbol: b.id,
           name: b.name,
           price: f.money(price),
@@ -280,7 +280,7 @@ export function renderWatchlistRow(
           selected && web.watchBtnOn,
         ),
       )
-      .on('click', Message.Selected({ symbol: b.id }))
+      .on('click', BlockMarketTerminalState.BlockMarketTerminalMessage.Selected({ symbol: b.id }))
       .children(
         h.span
           .class(css(web.watchLead))

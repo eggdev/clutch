@@ -2,20 +2,10 @@ import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { taskList as taskListStyles } from '@repo/design-system/ui/native/styles/task-list';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { TaskListOptions } from '@repo/design-system/ui/task-list-options';
-import {
-  headKind,
-  progressLabel,
-  statusLabel,
-  taskListProps,
-  taskListPropValues,
-  TaskListMessage,
-  TaskListModel,
-  taskListSubscriptions,
-  taskStatus,
-} from '@repo/design-system/ui/task-list-state';
+import * as TaskListState from '@repo/design-system/ui/task-list-state';
 import { ChevronRight, CircleArrowRight, CircleCheck, CircleDashed, ListTodo } from 'lucide';
 
 const headIcon = { idle: ListTodo, running: CircleDashed, done: CircleCheck } as const;
@@ -23,10 +13,10 @@ const itemIcon = { pending: CircleDashed, active: CircleArrowRight, done: Circle
 
 const Control = Native.component({
   name: 'TaskList',
-  props: taskListProps,
-  model: TaskListModel,
-  message: TaskListMessage,
-  reads: nativeThemeReads,
+  props: TaskListState.taskListProps,
+  model: TaskListState.TaskListModel,
+  message: TaskListState.TaskListMessage,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ collapsed: false, current: -1 }),
   update: {
@@ -34,7 +24,7 @@ const Control = Native.component({
     Advanced: ($, { current }) => $.evolve({ current }),
   },
   subscriptions: ({ model, props }) =>
-    taskListSubscriptions(model, {
+    TaskListState.taskListSubscriptions(model, {
       count: props.tasks.length,
       startDelayMs: props.startDelayMs,
       stepMs: props.stepMs,
@@ -44,10 +34,10 @@ const Control = Native.component({
     const { theme } = h.reads;
     const { tasks, className } = h.props;
     const count = tasks.length;
-    const head = headKind(model.current, count);
+    const head = TaskListState.headKind(model.current, count);
     const root = h.view.style(s.root.view);
     return (className === undefined ? root : root.prop('className', className)).children(
-      Pressable(h, { onPress: TaskListMessage.Toggled() })
+      Pressable(h, { onPress: TaskListState.TaskListMessage.Toggled() })
         .style(s.head.view)
         .prop('accessible', true)
         .prop('accessibilityRole', 'button')
@@ -62,12 +52,12 @@ const Control = Native.component({
             }),
           ),
           h.text.style({ ...s.title.view, ...s.title.text }).children('To-dos'),
-          h.text.style(s.count.text).children(progressLabel(model.current, count)),
+          h.text.style(s.count.text).children(TaskListState.progressLabel(model.current, count)),
         ),
       !model.collapsed &&
         h.view.style(s.list.view).children(
           tasks.map((label, i) => {
-            const status = taskStatus(i, model.current, count);
+            const status = TaskListState.taskStatus(i, model.current, count);
             const labelStyle = {
               ...s.label.view,
               ...s.label.text,
@@ -82,7 +72,7 @@ const Control = Native.component({
                   icon(h, {
                     icon: itemIcon[status],
                     size: 16,
-                    label: statusLabel[status],
+                    label: TaskListState.statusLabel[status],
                     color: { pending: theme.fgMuted, active: theme.fg, done: theme.successFg }[
                       status
                     ],
@@ -100,7 +90,7 @@ const Control = Native.component({
 export const taskList = <M>(h: ThemedH<M>, options: TaskListOptions = {}) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: taskListPropValues(options),
+    props: TaskListState.taskListPropValues(options),
   });
 
 export { taskList as todoList };

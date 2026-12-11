@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { checkFactoryTree } from '@/factory/check';
+import * as Check from '@/factory/check';
 
 const scratchDirs: string[] = [];
 
@@ -59,7 +59,7 @@ describe('checkFactoryTree workflows validation', () => {
       'factory/workflows/review.machine.ts\n',
     );
 
-    const result = await checkFactoryTree(path.join(project, 'factory'), project);
+    const result = await Check.checkFactoryTree(path.join(project, 'factory'), project);
     expect(result.problems).toEqual([]);
     expect(result.counts.workflows).toBe(1);
   });
@@ -83,7 +83,7 @@ describe('checkFactoryTree workflows validation', () => {
       'apps/cli/src/workflow/kernel.machine.ts\n',
     );
 
-    const result = await checkFactoryTree(path.join(project, 'factory'), project);
+    const result = await Check.checkFactoryTree(path.join(project, 'factory'), project);
     expect(result.problems.some((p) => p.reason.includes('bad.machine.dfy'))).toBe(true);
     expect(
       result.problems.some((p) => p.reason.includes('not listed in LemmaScript-files.txt')),

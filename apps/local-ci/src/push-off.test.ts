@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import type { Config } from '@/config';
 import { createPoller } from '@/poller';
-import { writeTestRequest } from '@/requests';
+import * as Requests from '@/requests';
 import type { JobRequest } from '@/sandbox';
 
 test('with main.push false, a main move runs nothing, and a test request still runs its jobs', async () => {
@@ -51,7 +51,7 @@ test('with main.push false, a main move runs nothing, and a test request still r
     expect(jobs).toEqual([]);
     expect(routes.some((route) => route.includes('/commits/'))).toBe(false);
     const bisect = 'b'.repeat(40);
-    await writeTestRequest(dir, 'eggdev/clutch', bisect, ['journeys']);
+    await Requests.writeTestRequest(dir, 'eggdev/clutch', bisect, ['journeys']);
     await poll(config, 'test');
     await idle();
     expect(jobs).toEqual(['b journeys']);

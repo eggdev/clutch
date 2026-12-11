@@ -1,5 +1,5 @@
 import type { Update } from '@repo/application/ui/update';
-import { AuthClient } from '@repo/identity/ui/auth';
+import * as Auth from '@repo/identity/ui/auth';
 import { Effect, Match, Option, Schema } from 'effect';
 import { Command, Component, UiSchema } from 'effect/ui';
 
@@ -40,7 +40,7 @@ class RunAuthAction extends Command.Service<RunAuthAction>()('auth/RunAuthAction
   mode: 'queue',
 }) {
   static readonly layer = this.toLayer(
-    AuthClient.pipe(
+    Auth.AuthClient.pipe(
       Effect.map(
         (client) =>
           ({ action }) =>

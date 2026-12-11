@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import { toast as sonner } from '@repo/design-system/ui/sonner-store';
-import { toast as raise } from '@repo/design-system/ui/toast-store';
+import * as SonnerStore from '@repo/design-system/ui/sonner-store';
+import * as ToastStore from '@repo/design-system/ui/toast-store';
 import { toaster } from '@repo/design-system/ui/web/toaster';
 import { Effect, Layer, Schema, Stream } from 'effect';
 import type { Scope } from 'effect';
@@ -110,7 +110,7 @@ test('web toast action runs its handler and closes the toast', async () => {
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(demo('toast'), {});
       let pressed = 0;
-      raise({
+      ToastStore.toast({
         title: 'Saved',
         action: {
           altText: 'Undo it',
@@ -257,7 +257,7 @@ test('web sonner action runs its handler and closes the toast', async () => {
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(demo('sonner'), {});
       let pressed = 0;
-      sonner('File deleted', {
+      SonnerStore.toast('File deleted', {
         duration: 30_000,
         action: {
           label: 'Undo',
@@ -298,7 +298,7 @@ test('web toast tones draw their icon, and a promise toast settles into its succ
         play.root.all(Locator.and(Locator.tag('span'), Locator.attr('aria-hidden', 'true')));
       expect(icons().length).toBeGreaterThanOrEqual(2);
       const { promise: upload, resolve: finish } = Promise.withResolvers<string>();
-      const raised = raise.promise(upload, {
+      const raised = ToastStore.toast.promise(upload, {
         loading: { title: 'Uploading notes.csv' },
         success: (name) => ({ title: `${name} uploaded` }),
         error: { title: 'Upload paused' },
@@ -361,9 +361,9 @@ test('a default Toaster keeps one toast: a second replaces the first', async () 
   await run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(DefaultToaster, {});
-      raise({ title: 'First toast' });
+      ToastStore.toast({ title: 'First toast' });
       yield* TestHost.settle;
-      raise({ title: 'Second toast' });
+      ToastStore.toast({ title: 'Second toast' });
       yield* TestHost.settle;
       expect(
         play.root.all(item).filter((node) => node.attrs?.['data-state'] === 'open'),
@@ -378,13 +378,13 @@ test('a promise toast shows its result even after a newer toast pushed it out', 
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(DefaultToaster, {});
       const { promise: upload, resolve: finish } = Promise.withResolvers<string>();
-      const raised = raise.promise(upload, {
+      const raised = ToastStore.toast.promise(upload, {
         loading: { title: 'Uploading notes.csv' },
         success: (name) => ({ title: `${name} uploaded` }),
         error: { title: 'notes.csv not uploaded' },
       });
       yield* TestHost.settle;
-      raise({ title: 'Draft saved' });
+      ToastStore.toast({ title: 'Draft saved' });
       yield* TestHost.settle;
       finish('notes.csv');
       yield* Effect.promise(() => raised.settled);

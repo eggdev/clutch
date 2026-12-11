@@ -1,40 +1,39 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { FORM_STEPS, plural } from '@repo/design-system/ui/block-multi-step-form-data';
+import * as BlockMultiStepFormData from '@repo/design-system/ui/block-multi-step-form-data';
 import type { BlockMultiStepFormOptions } from '@repo/design-system/ui/block-multi-step-form-options';
-import {
-  BlockMultiStepFormMessage as Message,
-  blockMultiStepFormSpec,
-  blockMultiStepFormState,
-  blockMultiStepFormView,
-} from '@repo/design-system/ui/block-multi-step-form-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockMultiStepFormState from '@repo/design-system/ui/block-multi-step-form-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { renderNativeFormStepBody } from '@repo/design-system/ui/native/internal/block-multi-step-form-steps';
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, LoaderCircle } from 'lucide';
 
-const Control = Native.component({ ...blockMultiStepFormSpec, reads: nativeThemeReads }).make({
-  ...blockMultiStepFormState,
+const Control = Native.component({
+  ...BlockMultiStepFormState.blockMultiStepFormSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockMultiStepFormState.blockMultiStepFormState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const { clinicName, step, last, summaryRows } = blockMultiStepFormView(model);
+    const { clinicName, step, last, summaryRows } =
+      BlockMultiStepFormState.blockMultiStepFormView(model);
     const busy = model.creating;
 
     const bodyText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 14,
       lineHeight: 20,
       color: theme.fg,
     };
     const mutedText = { ...bodyText, color: theme.fgMuted };
     const smallText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 12,
       lineHeight: 16,
       fontWeight: '600' as const,
@@ -65,9 +64,11 @@ const Control = Native.component({ ...blockMultiStepFormSpec, reads: nativeTheme
               'Step ',
               rollingNumber(h, {
                 key: 'step-roll',
-                text: String(model.created ? FORM_STEPS.length : model.index + 1),
+                text: String(
+                  model.created ? BlockMultiStepFormData.FORM_STEPS.length : model.index + 1,
+                ),
               }),
-              ` of ${FORM_STEPS.length}`,
+              ` of ${BlockMultiStepFormData.FORM_STEPS.length}`,
             ),
           ),
         !model.created &&
@@ -75,11 +76,11 @@ const Control = Native.component({ ...blockMultiStepFormSpec, reads: nativeTheme
             .prop('accessibilityLabel', 'Clinic setup steps')
             .style({ flexDirection: 'row', alignItems: 'center', gap: 4 })
             .children(
-              FORM_STEPS.map((s, i) => {
+              BlockMultiStepFormData.FORM_STEPS.map((s, i) => {
                 const done = i < model.index;
                 const here = i === model.index;
                 const reached = i <= model.furthest;
-                const isLast = i === FORM_STEPS.length - 1;
+                const isLast = i === BlockMultiStepFormData.FORM_STEPS.length - 1;
                 let circleBorder = theme.line;
                 let circleBg = 'transparent';
                 if (here) {
@@ -99,7 +100,9 @@ const Control = Native.component({ ...blockMultiStepFormSpec, reads: nativeTheme
                   })
                   .children(
                     Pressable(h, {
-                      onPress: Message.ChangedIndex({ index: i }),
+                      onPress: BlockMultiStepFormState.BlockMultiStepFormMessage.ChangedIndex({
+                        index: i,
+                      }),
                       props: { disabled: !reached || busy, pressedStyle: { opacity: 0.7 } },
                     })
                       .prop('accessible', true)
@@ -162,7 +165,7 @@ const Control = Native.component({ ...blockMultiStepFormSpec, reads: nativeTheme
           .children(icon(h, { icon: Check, size: 28, color: '#4ade80' })),
         h.text
           .style({
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: 18,
             fontWeight: '600',
             color: theme.fg,
@@ -171,9 +174,12 @@ const Control = Native.component({ ...blockMultiStepFormSpec, reads: nativeTheme
         h.text
           .style({ ...mutedText, textAlign: 'center', marginBottom: 6 })
           .children(
-            `${plural(model.rooms, 'room', 'rooms')} and ${plural(model.people, 'practitioner', 'practitioners')} are set up. Next, invite your team.`,
+            `${BlockMultiStepFormData.plural(model.rooms, 'room', 'rooms')} and ${BlockMultiStepFormData.plural(model.people, 'practitioner', 'practitioners')} are set up. Next, invite your team.`,
           ),
-        button(h, { variant: 'outline', onPress: Message.Restart() })
+        button(h, {
+          variant: 'outline',
+          onPress: BlockMultiStepFormState.BlockMultiStepFormMessage.Restart(),
+        })
           .prop('accessibilityLabel', 'Start again')
           .children('Start again'),
       );
@@ -193,7 +199,7 @@ const Control = Native.component({ ...blockMultiStepFormSpec, reads: nativeTheme
                 h.view.style({ gap: 4 }).children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 18,
                       lineHeight: 26,
                       fontWeight: '600',
@@ -217,7 +223,7 @@ const Control = Native.component({ ...blockMultiStepFormSpec, reads: nativeTheme
                     button(h, {
                       variant: 'outline',
                       disabled: model.index === 0 || busy,
-                      onPress: Message.Back(),
+                      onPress: BlockMultiStepFormState.BlockMultiStepFormMessage.Back(),
                     })
                       .key('back')
                       .prop('accessibilityLabel', 'Back')
@@ -234,7 +240,7 @@ const Control = Native.component({ ...blockMultiStepFormSpec, reads: nativeTheme
                       return button(h, {
                         variant: 'primary',
                         disabled: busy,
-                        onPress: Message.Continue(),
+                        onPress: BlockMultiStepFormState.BlockMultiStepFormMessage.Continue(),
                       })
                         .key('continue')
                         .prop('accessibilityLabel', continueLabel)

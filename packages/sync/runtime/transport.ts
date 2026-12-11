@@ -1,9 +1,9 @@
 import type { Contract } from '@repo/sync/contract/define';
-import { manifestOf } from '@repo/sync/contract/manifest';
+import * as Manifest from '@repo/sync/contract/manifest';
 import type { Pool } from '@repo/sync/runtime/pool';
-import { SyncRpcs, transactionsPerPush } from '@repo/sync/types/protocol';
+import * as Protocol from '@repo/sync/types/protocol';
 import type { SyncMessage } from '@repo/sync/types/protocol';
-import { sessionEndedCode } from '@repo/sync/types/session-ended';
+import * as SessionEnded from '@repo/sync/types/session-ended';
 import { Data, Deferred, Effect, Latch, Layer, Match, Queue, Schedule, Stream } from 'effect';
 import { RpcClient, RpcSerialization } from 'effect/rpc';
 import type { RpcClientError } from 'effect/rpc/RpcClientError';
@@ -35,7 +35,7 @@ function watchedWebSocket(onSessionEnded: () => void, headers?: SocketHeaders) {
       ? Reflect.construct(WebSocket, [url, protocols, { headers }])
       : new WebSocket(url, protocols);
     socket.addEventListener('close', (event) => {
-      if (event.code === sessionEndedCode) {
+      if (event.code === SessionEnded.sessionEndedCode) {
         onSessionEnded();
       }
     });
@@ -119,7 +119,7 @@ function pendingSignals(pool: Pool) {
  */
 export function engine(
   pool: Pool,
-  client: RpcClient.FromGroup<typeof SyncRpcs, RpcClientError>,
+  client: RpcClient.FromGroup<typeof Protocol.SyncRpcs, RpcClientError>,
   contract: string,
   onSessionEnded: () => void,
 ) {
@@ -214,7 +214,7 @@ export function engine(
     // order. The rest go in the next push, straight after this one.
     const pushBatch = Effect.gen(function* () {
       yield* actorKnown.await;
-      const batch = pool.unsent().slice(0, transactionsPerPush);
+      const batch = pool.unsent().slice(0, Protocol.transactionsPerPush);
       if (batch.length === 0) {
         return false;
       }
@@ -266,7 +266,7 @@ export function untilSessionEnded<E, R>(
 
 function session(pool: Pool, contract: string, onSessionEnded: () => void) {
   return Effect.gen(function* () {
-    const client = yield* RpcClient.make(SyncRpcs);
+    const client = yield* RpcClient.make(Protocol.SyncRpcs);
     yield* engine(pool, client, contract, onSessionEnded);
   }).pipe(Effect.scoped);
 }
@@ -288,7 +288,7 @@ export function connect(
     readonly headers?: SocketHeaders;
   },
 ) {
-  const contract = manifestOf(options.contracts).digest;
+  const contract = Manifest.manifestOf(options.contracts).digest;
   return untilSessionEnded(options.onSessionEnded, (end) =>
     session(pool, contract, end).pipe(Effect.provide(protocol(options.url, end, options.headers))),
   );

@@ -1,4 +1,4 @@
-import { toneColors, tokenize } from '@repo/design-system/ui/agent-kit';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
 import type { Tone } from '@repo/design-system/ui/agent-kit';
 
 export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
@@ -70,11 +70,11 @@ export const FOLLOW_UPS: ReadonlyArray<{ readonly q: string; readonly a: string 
 
 /** Every streamed piece, in the order it arrives: the summary, then each driver's title and detail. */
 export const SEGMENTS: ReadonlyArray<ReadonlyArray<string>> = [
-  tokenize(SUMMARY),
-  ...DRIVERS.flatMap((d) => [tokenize(d.title), tokenize(d.detail)]),
+  AgentKit.tokenize(SUMMARY),
+  ...DRIVERS.flatMap((d) => [AgentKit.tokenize(d.title), AgentKit.tokenize(d.detail)]),
 ];
 export const MAIN_TOTAL = SEGMENTS.reduce((sum, s) => sum + s.length, 0);
-export const FOLLOW_TOKENS = FOLLOW_UPS.map((f) => tokenize(f.a));
+export const FOLLOW_TOKENS = FOLLOW_UPS.map((f) => AgentKit.tokenize(f.a));
 
 /** The words of segment `i` shown after `tick` words have streamed. */
 export const wordsOf = (tick: number, i: number) => {
@@ -95,7 +95,7 @@ export const signed = (value: number) => `${value > 0 ? '+' : '-'}${Math.abs(val
 /** The widest bar is the biggest move, in either direction. */
 export const WIDEST = Math.max(...DRIVERS.map((d) => Math.abs(d.value)));
 
-export const driverColor = (driver: Driver) => toneColors[driver.tone].solid;
+export const driverColor = (driver: Driver) => AgentKit.toneColors[driver.tone].solid;
 
 export type Plot = {
   /** Where day `i` sits across the plot, in the plot's own units. */

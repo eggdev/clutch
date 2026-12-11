@@ -2,11 +2,11 @@ import { expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { flowOf } from '@tools/journeys/flow-parts';
+import * as FlowParts from '@tools/journeys/flow-parts';
 import { nativeMain } from '@tools/journeys/native';
 import type { NativeOptions } from '@tools/journeys/native';
-import { runParts } from '@tools/journeys/native-parts';
-import { DeviceHostError, recordInstalled } from '@tools/native/device-host';
+import * as NativeParts from '@tools/journeys/native-parts';
+import * as NativeDeviceHost from '@tools/native/device-host';
 import type { DeviceHost, Result } from '@tools/native/device-host';
 import { inRepo } from '@tools/testing/in-repo';
 import { parse } from 'yaml';
@@ -67,12 +67,14 @@ function run(files: Record<string, string>, setup: Setup = {}, raw = false) {
         ? {
             ...fake,
             id: () => {
-              throw new DeviceHostError('`AGENT_DEVICE` is not set, so no device is named.');
+              throw new NativeDeviceHost.DeviceHostError(
+                '`AGENT_DEVICE` is not set, so no device is named.',
+              );
             },
           }
         : fake;
     if (setup.installed !== null && setup.opened !== false) {
-      recordInstalled(root, fake, setup.installed ?? 'built');
+      NativeDeviceHost.recordInstalled(root, fake, setup.installed ?? 'built');
     }
     const lines: string[] = [];
     const links: unknown[] = [];
@@ -102,10 +104,12 @@ function run(files: Record<string, string>, setup: Setup = {}, raw = false) {
     // Raw flow error cases test the executor directly; discovery sees only shared declarations.
     if (raw) {
       try {
-        const flow = flowOf(files[flowFile] ?? '');
+        const flow = FlowParts.flowOf(files[flowFile] ?? '');
         const offline = { offline: (down: boolean) => network.push(down ? 'cut' : 'link') };
         const log = options.log ?? (() => {});
-        exitCode = runParts(device, flow, path.join(root, evidence), log, offline) ? 0 : 1;
+        exitCode = NativeParts.runParts(device, flow, path.join(root, evidence), log, offline)
+          ? 0
+          : 1;
       } catch (error) {
         lines.push(error instanceof Error ? error.message : String(error));
         exitCode = 1;

@@ -1,11 +1,5 @@
-import {
-  PLAN_COPY,
-  SEAT_STOPS,
-  fits,
-  recommendedPlan,
-  seatCents,
-} from '@repo/design-system/ui/block-pricing-calculator-data';
-import { PLANS } from '@repo/design-system/ui/block-usage-pricing-data';
+import * as BlockPricingCalculatorData from '@repo/design-system/ui/block-pricing-calculator-data';
+import * as BlockUsagePricingData from '@repo/design-system/ui/block-usage-pricing-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -37,12 +31,17 @@ const state = {
   })),
   update: definition.update({
     ChangedSeats: ($, { index }) =>
-      $.evolve({ index: Math.min(SEAT_STOPS.length - 1, Math.max(0, Math.round(index))) }),
+      $.evolve({
+        index: Math.min(
+          BlockPricingCalculatorData.SEAT_STOPS.length - 1,
+          Math.max(0, Math.round(index)),
+        ),
+      }),
     ChangedPeriod: ($, { yearly }) => $.evolve({ yearly }),
     ChosePlan: ($, { plan }) => $.evolve({ picked: plan }),
     UsedSeats: ($, { seats }) => {
       let index = 0;
-      for (const [i, s] of SEAT_STOPS.entries()) {
+      for (const [i, s] of BlockPricingCalculatorData.SEAT_STOPS.entries()) {
         if (s <= seats) {
           index = i;
         }
@@ -68,18 +67,22 @@ const blockPricingCalculatorStateRaw = {
 
 /** Derived view model for `BlockPricingCalculator`, shared by web and native. */
 export function blockPricingCalculatorView(model: Model) {
-  const seats = SEAT_STOPS[model.index] ?? SEAT_STOPS[0];
-  const rec = recommendedPlan(seats);
-  const pickedPlan = PLANS.find((p) => p.id === model.picked);
-  const chosen = pickedPlan !== undefined && fits(pickedPlan, seats) ? pickedPlan : rec;
-  const chosenCents = seatCents(chosen, model.yearly) * seats;
+  const seats =
+    BlockPricingCalculatorData.SEAT_STOPS[model.index] ?? BlockPricingCalculatorData.SEAT_STOPS[0];
+  const rec = BlockPricingCalculatorData.recommendedPlan(seats);
+  const pickedPlan = BlockUsagePricingData.PLANS.find((p) => p.id === model.picked);
+  const chosen =
+    pickedPlan !== undefined && BlockPricingCalculatorData.fits(pickedPlan, seats)
+      ? pickedPlan
+      : rec;
+  const chosenCents = BlockPricingCalculatorData.seatCents(chosen, model.yearly) * seats;
 
-  const cards = PLANS.map((plan) => {
-    const copy = PLAN_COPY[plan.id];
-    const fit = fits(plan, seats);
+  const cards = BlockUsagePricingData.PLANS.map((plan) => {
+    const copy = BlockPricingCalculatorData.PLAN_COPY[plan.id];
+    const fit = BlockPricingCalculatorData.fits(plan, seats);
     const isChosen = chosen.id === plan.id;
     const isRecommended = plan.id === rec.id;
-    const perSeat = seatCents(plan, model.yearly);
+    const perSeat = BlockPricingCalculatorData.seatCents(plan, model.yearly);
     const total = perSeat * seats;
     const features = [
       ...copy.features,

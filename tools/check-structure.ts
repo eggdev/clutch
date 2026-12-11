@@ -1,9 +1,9 @@
 import { readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-import { ignoredByGit } from '@tools/check-file-size';
-import { guidanceProblems } from '@tools/guidance-structure';
-import { sections } from '@tools/lint/import-policy.mjs';
+import * as CheckFileSize from '@tools/check-file-size';
+import * as GuidanceStructure from '@tools/guidance-structure';
+import * as ImportPolicyMjs from '@tools/lint/import-policy.mjs';
 
 /**
  * The shape of each package and feature. A package has only section folders
@@ -52,7 +52,7 @@ function entries(root: string, folder: string) {
   const all = readdirSync(path.join(root, folder), { withFileTypes: true }).filter(
     (entry) => !skipped.has(entry.name) && entry.name !== '.gitkeep',
   );
-  const ignored = ignoredByGit(
+  const ignored = CheckFileSize.ignoredByGit(
     root,
     all.map((entry) => `${folder}/${entry.name}`),
   );
@@ -60,10 +60,12 @@ function entries(root: string, folder: string) {
 }
 
 function packageProblems(root: string, folder: string): string[] {
-  const names = Object.keys(sections).join(', ');
+  const names = Object.keys(ImportPolicyMjs.sections).join(', ');
   return entries(root, folder)
     .filter((entry) =>
-      entry.isDirectory() ? !Object.hasOwn(sections, entry.name) : !packageFiles.has(entry.name),
+      entry.isDirectory()
+        ? !Object.hasOwn(ImportPolicyMjs.sections, entry.name)
+        : !packageFiles.has(entry.name),
     )
     .map((entry) =>
       entry.isDirectory()
@@ -102,7 +104,7 @@ export function checkStructure(root: string): string[] {
 if (import.meta.main) {
   const root = process.cwd();
   const shapes = checkStructure(root);
-  const guidance = guidanceProblems(root);
+  const guidance = GuidanceStructure.guidanceProblems(root);
   if (shapes.length + guidance.length > 0) {
     console.error(
       [

@@ -2,17 +2,10 @@ import path from 'node:path';
 
 import type { Tree } from '@nx/devkit';
 import { generateFiles, names, readJson } from '@nx/devkit';
-import { isNativeApp } from '@tools/apps';
-import { addGate } from '@tools/generators/shared/gates.ts';
-import {
-  addAppDependency,
-  addPrimitive,
-  afterWrite,
-  clientAppDirectories,
-  versionOf,
-  writeProject,
-} from '@tools/generators/shared/workspace.ts';
-import { journeyCommand, nativeJourneyCommands, verificationFile } from '@tools/journeys/journeys';
+import * as Apps from '@tools/apps';
+import * as GatesTs from '@tools/generators/shared/gates.ts';
+import * as WorkspaceTs from '@tools/generators/shared/workspace.ts';
+import * as Journeys from '@tools/journeys/journeys';
 import ts from 'typescript';
 
 export type FeatureOptions = { readonly name: string };
@@ -21,7 +14,7 @@ export type FeatureOptions = { readonly name: string };
  * Registers separate web and native evidence for the same data journey. A project without the config is skipped.
  */
 function addJourneyFlow(tree: Tree, id: string, directory: string, hasNative: boolean) {
-  const source = tree.read(verificationFile, 'utf-8');
+  const source = tree.read(Journeys.verificationFile, 'utf-8');
   if (source === null) {
     return;
   }
@@ -35,7 +28,7 @@ function addJourneyFlow(tree: Tree, id: string, directory: string, hasNative: bo
       ownsStack: true,
       timeoutSeconds: 300,
       artifactPaths: ['test-results/journeys', 'test-results/visual'],
-      commands: [journeyCommand(id)],
+      commands: [Journeys.journeyCommand(id)],
     },
   };
   if (hasNative) {
@@ -46,10 +39,10 @@ function addJourneyFlow(tree: Tree, id: string, directory: string, hasNative: bo
       ownsStack: true,
       timeoutSeconds: 600,
       artifactPaths: ['test-results/journeys/native', 'test-results/native'],
-      commands: nativeJourneyCommands(id),
+      commands: Journeys.nativeJourneyCommands(id),
     };
   }
-  tree.write(verificationFile, `${JSON.stringify(config, null, 2)}\n`);
+  tree.write(Journeys.verificationFile, `${JSON.stringify(config, null, 2)}\n`);
 }
 
 /** Reject a route key or URL collision before the generator writes any file. */
@@ -108,10 +101,10 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
   const name = names(options.name);
   const directory = `features/${name.fileName}`;
   const routes = featureRoutes(tree, name);
-  const apps = clientAppDirectories(tree);
-  const hasNative = apps.some((app) => isNativeApp(readJson(tree, `${app}/package.json`)));
+  const apps = WorkspaceTs.clientAppDirectories(tree);
+  const hasNative = apps.some((app) => Apps.isNativeApp(readJson(tree, `${app}/package.json`)));
   const title = name.fileName.replaceAll('-', ' ');
-  writeProject(tree, {
+  WorkspaceTs.writeProject(tree, {
     directory,
     name: `@features/${name.fileName}`,
     tag: 'type:feature',
@@ -120,8 +113,10 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
     dependencies: {
       '@repo/design-system': 'workspace:*',
       '@repo/application': 'workspace:*',
-      effect: versionOf(tree, 'effect'),
-      ...(hasNative ? { '@effect/ui-native': versionOf(tree, '@effect/ui-native') } : {}),
+      effect: WorkspaceTs.versionOf(tree, 'effect'),
+      ...(hasNative
+        ? { '@effect/ui-native': WorkspaceTs.versionOf(tree, '@effect/ui-native') }
+        : {}),
     },
     // The journey imports the accessibility check from @repo/journeys.
     devDependencies: {
@@ -130,7 +125,7 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
         ? Object.fromEntries(
             ['vitest', 'flow-remove-types', 'sucrase'].map((dependency) => [
               dependency,
-              versionOf(tree, dependency),
+              WorkspaceTs.versionOf(tree, dependency),
             ]),
           )
         : {}),
@@ -148,7 +143,7 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
     tree.delete(`${directory}/native/${name.fileName}-screen.test.ts`);
     tree.delete(`${directory}/vitest.config.ts`);
   }
-  addPrimitive(tree, {
+  WorkspaceTs.addPrimitive(tree, {
     id: `${name.fileName}-feature`,
     group: 'product',
     name: `${substitutions.heading} feature`,
@@ -171,7 +166,7 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
     if (source === null || !source.includes('NotFound:')) {
       throw new Error(`${app} needs src/app.ts with a NotFound route before generating a feature.`);
     }
-    const platform = isNativeApp(readJson(tree, `${app}/package.json`)) ? 'native' : 'web';
+    const platform = Apps.isNativeApp(readJson(tree, `${app}/package.json`)) ? 'native' : 'web';
     const screen = `${name.className}Screen`;
     const imported =
       platform === 'web'
@@ -191,9 +186,9 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
         ? withSkeleton.replace('const ', `${imported}\nconst `)
         : `${imported}\n${wired}`,
     );
-    addAppDependency(tree, `${app}/package.json`, `@features/${name.fileName}`);
+    WorkspaceTs.addAppDependency(tree, `${app}/package.json`, `@features/${name.fileName}`);
   }
-  addGate(
+  GatesTs.addGate(
     tree,
     `/${name.fileName}`,
     `${directory}/gate.ts`,
@@ -204,5 +199,5 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
 /** Adds a feature, and returns the step that installs and formats the result. */
 export function featureGenerator(tree: Tree, options: FeatureOptions) {
   addFeature(tree, options);
-  return afterWrite(tree, true);
+  return WorkspaceTs.afterWrite(tree, true);
 }

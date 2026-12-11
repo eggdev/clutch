@@ -1,16 +1,9 @@
-import { SPARK, sparkPath } from '@repo/design-system/ui/block-account-health-data';
+import * as BlockAccountHealthData from '@repo/design-system/ui/block-account-health-data';
 import type {
   AccountSignal,
   BlockAccountHealthOptions,
 } from '@repo/design-system/ui/block-account-health-options';
-import {
-  BlockAccountHealthMessage as Message,
-  blockAccountHealthEmit,
-  blockAccountHealthProps,
-  blockAccountHealthSpec,
-  blockAccountHealthState,
-  blockAccountHealthView,
-} from '@repo/design-system/ui/block-account-health-state';
+import * as BlockAccountHealthState from '@repo/design-system/ui/block-account-health-state';
 import type { Status } from '@repo/design-system/ui/block-colors';
 import {
   accountStatusDot,
@@ -30,11 +23,11 @@ import { ArrowDown, ArrowUp, Check, CircleAlert, Plus, RotateCw, Sparkles } from
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockAccountHealthSpec).make({
-  ...blockAccountHealthState,
+const Control = Html.component(BlockAccountHealthState.blockAccountHealthSpec).make({
+  ...BlockAccountHealthState.blockAccountHealthState,
   view: (h, model) => {
     const p = h.props;
-    const v = blockAccountHealthView(p, model);
+    const v = BlockAccountHealthState.blockAccountHealthView(p, model);
     const { labels: words, period, status, statusWord, elapsed } = v;
     const { summary, writing, taskAdded: added } = p;
     const titleId = h.id('account-health-title');
@@ -80,14 +73,14 @@ const Control = Html.component(blockAccountHealthSpec).make({
             .children(
               h.svg
                 .attrs({
-                  viewBox: `0 0 ${SPARK.width} ${SPARK.height}`,
-                  width: String(SPARK.width),
-                  height: String(SPARK.height),
+                  viewBox: `0 0 ${BlockAccountHealthData.SPARK.width} ${BlockAccountHealthData.SPARK.height}`,
+                  width: String(BlockAccountHealthData.SPARK.width),
+                  height: String(BlockAccountHealthData.SPARK.height),
                   class: css(web.sparkSvg),
                 })
                 .children(
                   h.path.attrs({
-                    d: sparkPath(s.trend),
+                    d: BlockAccountHealthData.sparkPath(s.trend),
                     fill: 'none',
                     class: css(web.sparkLine),
                     'stroke-width': '1.25',
@@ -135,7 +128,7 @@ const Control = Html.component(blockAccountHealthSpec).make({
                 p.addingTask && blockChromeWeb.disabled,
               ),
             )
-            .on('click', Message.AddedTask())
+            .on('click', BlockAccountHealthState.BlockAccountHealthMessage.AddedTask())
             .children(
               icon(h, { icon: Plus, size: 16 }),
               p.addingTask ? words.addingTask : words.addTask,
@@ -158,7 +151,8 @@ const Control = Html.component(blockAccountHealthSpec).make({
             label: words.period,
             options: p.periods,
             value: period,
-            onChange: (value) => Message.ChangedPeriod({ value }),
+            onChange: (value) =>
+              BlockAccountHealthState.BlockAccountHealthMessage.ChangedPeriod({ value }),
           }),
         ),
     );
@@ -172,7 +166,9 @@ const Control = Html.component(blockAccountHealthSpec).make({
           statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
-            retry: p.canRetry ? Message.Retried() : undefined,
+            retry: p.canRetry
+              ? BlockAccountHealthState.BlockAccountHealthMessage.Retried()
+              : undefined,
             empty: p.empty,
             isEmpty: p.signals.length === 0,
             labels: words,
@@ -279,7 +275,7 @@ const Control = Html.component(blockAccountHealthSpec).make({
                           writing && blockChromeWeb.disabled,
                         ),
                       )
-                      .on('click', Message.Rewrite())
+                      .on('click', BlockAccountHealthState.BlockAccountHealthMessage.Rewrite())
                       .children(
                         icon(h, {
                           icon: RotateCw,
@@ -322,7 +318,7 @@ const Control = Html.component(blockAccountHealthSpec).make({
 export function blockAccountHealth<M>(h: Html.H<M>, options: BlockAccountHealthOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockAccountHealthProps(options),
-    onEmit: blockAccountHealthEmit(options),
+    props: BlockAccountHealthState.blockAccountHealthProps(options),
+    onEmit: BlockAccountHealthState.blockAccountHealthEmit(options),
   });
 }

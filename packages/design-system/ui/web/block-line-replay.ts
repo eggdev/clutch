@@ -1,14 +1,7 @@
-import { fill } from '@repo/design-system/ui/block-analytics';
-import { REPLAY_SPEEDS } from '@repo/design-system/ui/block-line-replay-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockLineReplayData from '@repo/design-system/ui/block-line-replay-data';
 import type { BlockLineReplayOptions } from '@repo/design-system/ui/block-line-replay-options';
-import {
-  BlockLineReplayMessage as Message,
-  blockLineReplayEmit,
-  blockLineReplayProps,
-  blockLineReplaySpec,
-  blockLineReplayState,
-  blockLineReplayView,
-} from '@repo/design-system/ui/block-line-replay-state';
+import * as BlockLineReplayState from '@repo/design-system/ui/block-line-replay-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
@@ -25,11 +18,11 @@ import { Pause, Play } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockLineReplaySpec).make({
-  ...blockLineReplayState,
+const Control = Html.component(BlockLineReplayState.blockLineReplaySpec).make({
+  ...BlockLineReplayState.blockLineReplayState,
   view: (h, model) => {
     const p = h.props;
-    const v = blockLineReplayView(p, model);
+    const v = BlockLineReplayState.blockLineReplayView(p, model);
     const { labels: words, step, now, base, against, peak, peakVal, reached, current, status } = v;
     const { line, px, py, timeAt, int } = v;
     const titleId = h.id('line-replay-title');
@@ -41,7 +34,9 @@ const Control = Html.component(blockLineReplaySpec).make({
     const statCell = (
       label: string,
       last: boolean,
-      ...children: ReadonlyArray<View.Content<typeof Message.Type, never>>
+      ...children: ReadonlyArray<
+        View.Content<typeof BlockLineReplayState.BlockLineReplayMessage.Type, never>
+      >
     ) =>
       h.div
         .class(css(web.statCell, last && web.statCellLast))
@@ -77,7 +72,7 @@ const Control = Html.component(blockLineReplaySpec).make({
           statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
-            retry: p.canRetry ? Message.Retried() : undefined,
+            retry: p.canRetry ? BlockLineReplayState.BlockLineReplayMessage.Retried() : undefined,
             empty: p.empty,
             isEmpty: v.isEmpty,
             labels: words,
@@ -106,7 +101,9 @@ const Control = Html.component(blockLineReplaySpec).make({
               words.peak,
               true,
               rollingNumber(h, { key: 'lr-peak', text: int(peakVal) }),
-              h.span.class(css(web.statSub)).children(fill(words.peakAt, { time: timeAt(peak) })),
+              h.span
+                .class(css(web.statSub))
+                .children(BlockAnalytics.fill(words.peakAt, { time: timeAt(peak) })),
             ),
           ),
         h.p.attr('role', 'status').class(css(blockChromeWeb.srOnly)).children(status),
@@ -221,7 +218,7 @@ const Control = Html.component(blockLineReplaySpec).make({
             h.div.class(css(web.controlsRow)).children(
               button(h, {
                 size: 'icon',
-                onPress: Message.Toggled(),
+                onPress: BlockLineReplayState.BlockLineReplayMessage.Toggled(),
                 className: css(web.playBtn),
               })
                 .attr('aria-label', model.playing ? words.pause : words.play)
@@ -233,8 +230,9 @@ const Control = Html.component(blockLineReplaySpec).make({
                   min: 0,
                   max: v.last,
                   step: 1,
-                  onValueChange: (to) => Message.Seeked({ to: to[0] ?? 0 }),
-                  attrs: { 'aria-label': fill(words.scrub, { time: timeAt(step) }) },
+                  onValueChange: (to) =>
+                    BlockLineReplayState.BlockLineReplayMessage.Seeked({ to: to[0] ?? 0 }),
+                  attrs: { 'aria-label': BlockAnalytics.fill(words.scrub, { time: timeAt(step) }) },
                 }),
               ),
               h.div
@@ -242,7 +240,7 @@ const Control = Html.component(blockLineReplaySpec).make({
                 .attr('role', 'group')
                 .attr('aria-label', words.speed)
                 .children(
-                  REPLAY_SPEEDS.map((opt) =>
+                  BlockLineReplayData.REPLAY_SPEEDS.map((opt) =>
                     h.button
                       .key(opt.value)
                       .attr('type', 'button')
@@ -255,7 +253,10 @@ const Control = Html.component(blockLineReplaySpec).make({
                           model.speed === opt.value && blockChrome.pickerItemOn,
                         ),
                       )
-                      .on('click', Message.Sped({ speed: opt.value }))
+                      .on(
+                        'click',
+                        BlockLineReplayState.BlockLineReplayMessage.Sped({ speed: opt.value }),
+                      )
                       .children(opt.label),
                   ),
                 ),
@@ -280,7 +281,7 @@ const Control = Html.component(blockLineReplaySpec).make({
                           blockChromeWeb.hoverFill,
                         ),
                       )
-                      .on('click', Message.Jumped({ index: i }))
+                      .on('click', BlockLineReplayState.BlockLineReplayMessage.Jumped({ index: i }))
                       .children(
                         h.span
                           .attr('aria-hidden', 'true')
@@ -317,7 +318,7 @@ const Control = Html.component(blockLineReplaySpec).make({
 export function blockLineReplay<M>(h: Html.H<M>, options: BlockLineReplayOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockLineReplayProps(options),
-    onEmit: blockLineReplayEmit(options),
+    props: BlockLineReplayState.blockLineReplayProps(options),
+    onEmit: BlockLineReplayState.blockLineReplayEmit(options),
   });
 }

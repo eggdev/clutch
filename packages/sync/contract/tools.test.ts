@@ -1,41 +1,45 @@
 import { expect, test } from 'bun:test';
 
-import { command } from '@repo/sync/contract/command';
-import { defineContract } from '@repo/sync/contract/define';
-import { list, optional, oneOf, shape, text } from '@repo/sync/contract/fields';
+import * as ContractCommand from '@repo/sync/contract/command';
+import * as Define from '@repo/sync/contract/define';
+import * as ContractFields from '@repo/sync/contract/fields';
 import type { Fields } from '@repo/sync/contract/fields';
-import { defineGroup } from '@repo/sync/contract/groups';
-import { load, record } from '@repo/sync/contract/record';
-import { toolName, toolsOf } from '@repo/sync/contract/tools';
+import * as Groups from '@repo/sync/contract/groups';
+import * as ContractRecord from '@repo/sync/contract/record';
+import * as Tools from '@repo/sync/contract/tools';
 
 const base = { waits: 'local', access: 'group', refuses: [] } as const;
-const create = command('notes/create', {
+const create = ContractCommand.command('notes/create', {
   ...base,
   input: {
     id: 'new-id',
     spaceId: 'string',
-    title: text({ max: 200 }),
+    title: ContractFields.text({ max: 200 }),
     pinned: 'boolean?',
     at: 'now',
   },
   refuses: ['space-full'],
   tool: { does: 'adds', idempotent: true, closed: true, says: 'Add a note to a space.' },
 });
-const remove = command('notes/remove-all', {
+const remove = ContractCommand.command('notes/remove-all', {
   ...base,
   input: { spaceId: 'string', extra: 'json' },
   tool: { does: 'removes', idempotent: false, closed: false, says: 'Remove each note of a space.' },
 });
-const invite = command('notes/invite', { ...base, input: { email: 'string' }, tool: 'none' });
-const notes = defineContract('notes', {
+const invite = ContractCommand.command('notes/invite', {
+  ...base,
+  input: { email: 'string' },
+  tool: 'none',
+});
+const notes = Define.defineContract('notes', {
   records: [],
   commands: [remove, invite, create],
   loads: [],
 });
 
 test('a tool takes its name, its words and its input schema from its command', () => {
-  expect(toolName('access/create-space')).toBe('access_create_space');
-  const [first] = toolsOf([notes]);
+  expect(Tools.toolName('access/create-space')).toBe('access_create_space');
+  const [first] = Tools.toolsOf([notes]);
   expect(first).toEqual({
     name: 'notes_create',
     target: { kind: 'command', command: 'notes/create' },
@@ -73,7 +77,7 @@ test('a tool takes its name, its words and its input schema from its command', (
 });
 
 test('a command that removes, repeats or reaches outside says so in its annotations', () => {
-  const tools = toolsOf([notes]);
+  const tools = Tools.toolsOf([notes]);
   expect(tools[1]?.annotations).toEqual({
     readOnlyHint: false,
     destructiveHint: true,
@@ -84,27 +88,32 @@ test('a command that removes, repeats or reaches outside says so in its annotati
 });
 
 test('a command with no tool is not offered, and the list is sorted by name', () => {
-  expect(toolsOf([notes]).map((tool) => tool.name)).toEqual(['notes_create', 'notes_remove_all']);
+  expect(Tools.toolsOf([notes]).map((tool) => tool.name)).toEqual([
+    'notes_create',
+    'notes_remove_all',
+  ]);
 });
 
 test('each new field kind has its JSON Schema, and an optional kind may be null', () => {
-  const sell = command('notes/sell', {
+  const sell = ContractCommand.command('notes/sell', {
     input: {
       id: 'new-id',
-      status: oneOf('draft', 'sent'),
+      status: ContractFields.oneOf('draft', 'sent'),
       count: 'integer',
-      tags: list('string'),
-      label: text({ max: 8, min: 2 }),
-      lines: list(shape({ label: 'string', cents: 'integer' })),
-      note: optional('string'),
-      summary: optional(shape({ label: 'string' })),
+      tags: ContractFields.list('string'),
+      label: ContractFields.text({ max: 8, min: 2 }),
+      lines: ContractFields.list(ContractFields.shape({ label: 'string', cents: 'integer' })),
+      note: ContractFields.optional('string'),
+      summary: ContractFields.optional(ContractFields.shape({ label: 'string' })),
     },
     waits: 'local',
     access: 'group',
     refuses: [],
     tool: { does: 'adds', idempotent: true, closed: true, says: 'Sell.' },
   });
-  const [tool] = toolsOf([defineContract('notes', { records: [], commands: [sell], loads: [] })]);
+  const [tool] = Tools.toolsOf([
+    Define.defineContract('notes', { records: [], commands: [sell], loads: [] }),
+  ]);
   expect(tool?.inputSchema).toEqual({
     type: 'object',
     properties: {
@@ -144,22 +153,22 @@ test('each new field kind has its JSON Schema, and an optional kind may be null'
   });
 });
 
-const spaceGroup = defineGroup('space');
-const noteRecord = record('Note', {
+const spaceGroup = Groups.defineGroup('space');
+const noteRecord = ContractRecord.record('Note', {
   fields: { id: 'string', spaceId: 'string', title: 'string' },
   groups: [spaceGroup.by('spaceId')],
 });
-const readNotes = load('notes/of-space', noteRecord, spaceGroup, {
+const readNotes = ContractRecord.load('notes/of-space', noteRecord, spaceGroup, {
   tool: { says: 'List the notes of a space.', fields: ['title'] },
 });
-const reading = defineContract('notes', {
+const reading = Define.defineContract('notes', {
   records: [noteRecord],
   commands: [],
   loads: [readNotes],
 });
 
 test('a load function with a tool gives a list tool and a get tool, both read only', () => {
-  const [get, listing] = toolsOf([reading]);
+  const [get, listing] = Tools.toolsOf([reading]);
   const bound = {
     limit: {
       type: 'integer',
@@ -213,9 +222,11 @@ test('a load function with a tool gives a list tool and a get tool, both read on
 });
 
 test('a load function with the tool none gives no read tool', () => {
-  const hidden = load('notes/of-space', noteRecord, spaceGroup, { tool: 'none' });
+  const hidden = ContractRecord.load('notes/of-space', noteRecord, spaceGroup, { tool: 'none' });
   expect(
-    toolsOf([defineContract('notes', { records: [noteRecord], commands: [], loads: [hidden] })]),
+    Tools.toolsOf([
+      Define.defineContract('notes', { records: [noteRecord], commands: [], loads: [hidden] }),
+    ]),
   ).toEqual([]);
 });
 
@@ -224,17 +235,17 @@ test('unconstrained arrays and empty object shapes retain their JSON types throu
   const input = {
     array: 'array',
     nullableArray: 'array?',
-    empty: shape({}),
-    nested: list(optional(shape({}))),
-    arrays: list('array'),
+    empty: ContractFields.shape({}),
+    nested: ContractFields.list(ContractFields.optional(ContractFields.shape({}))),
+    arrays: ContractFields.list('array'),
   } as const;
-  const declared = command('notes/types', {
+  const declared = ContractCommand.command('notes/types', {
     ...base,
     input,
     tool: { does: 'adds', idempotent: true, closed: true, says: 'Check types.' },
   });
-  const [tool] = toolsOf([
-    defineContract('notes', { records: [], commands: [declared], loads: [] }),
+  const [tool] = Tools.toolsOf([
+    Define.defineContract('notes', { records: [], commands: [declared], loads: [] }),
   ]);
   expect(tool?.inputSchema['properties']).toEqual({
     array: { type: 'array' },
@@ -248,13 +259,13 @@ test('unconstrained arrays and empty object shapes retain their JSON types throu
 test('an empty caller input remains a closed object, including commands with only a time stamp', () => {
   const inputs: ReadonlyArray<Fields> = [{}, { at: 'now' }];
   for (const input of inputs) {
-    const declared = command('notes/empty', {
+    const declared = ContractCommand.command('notes/empty', {
       ...base,
       input,
       tool: { does: 'adds', idempotent: true, closed: true, says: 'No caller fields.' },
     });
-    const [tool] = toolsOf([
-      defineContract('notes', { records: [], commands: [declared], loads: [] }),
+    const [tool] = Tools.toolsOf([
+      Define.defineContract('notes', { records: [], commands: [declared], loads: [] }),
     ]);
     expect(tool?.inputSchema).toEqual({ type: 'object', additionalProperties: false });
   }

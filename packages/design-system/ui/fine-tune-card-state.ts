@@ -1,4 +1,4 @@
-import { defaultFineTuneType, fineTuneFields } from '@repo/design-system/ui/fine-tune-card-options';
+import * as FineTuneCardOptions from '@repo/design-system/ui/fine-tune-card-options';
 import type {
   FineTuneFieldName,
   FineTuneSnapshot,
@@ -64,27 +64,27 @@ type Update = Component.Update<
 
 /** Clamp a numeric value to a field's configured `[min, max]` integer range. */
 export const clampFineTuneField = (field: FineTuneFieldName, value: number) => {
-  const spec = fineTuneFields[field];
+  const spec = FineTuneCardOptions.fineTuneFields[field];
   return Math.min(spec.max, Math.max(spec.min, Math.round(value)));
 };
 
 /** True when any parameter differs from its initial value. */
 export const isFineTuneEdited = (model: Model) =>
   model.layout !== 'row' ||
-  model.width !== fineTuneFields.width.start ||
-  model.height !== fineTuneFields.height.start ||
-  model.radius !== fineTuneFields.radius.start ||
-  model.opacity !== fineTuneFields.opacity.start ||
-  model.typeValue !== defaultFineTuneType;
+  model.width !== FineTuneCardOptions.fineTuneFields.width.start ||
+  model.height !== FineTuneCardOptions.fineTuneFields.height.start ||
+  model.radius !== FineTuneCardOptions.fineTuneFields.radius.start ||
+  model.opacity !== FineTuneCardOptions.fineTuneFields.opacity.start ||
+  model.typeValue !== FineTuneCardOptions.defaultFineTuneType;
 
 const initialModel = (): Model => ({
   layout: 'row',
-  width: fineTuneFields.width.start,
-  height: fineTuneFields.height.start,
-  radius: fineTuneFields.radius.start,
-  opacity: fineTuneFields.opacity.start,
+  width: FineTuneCardOptions.fineTuneFields.width.start,
+  height: FineTuneCardOptions.fineTuneFields.height.start,
+  radius: FineTuneCardOptions.fineTuneFields.radius.start,
+  opacity: FineTuneCardOptions.fineTuneFields.opacity.start,
   menuOpen: false,
-  typeValue: defaultFineTuneType,
+  typeValue: FineTuneCardOptions.defaultFineTuneType,
   applied: false,
 });
 

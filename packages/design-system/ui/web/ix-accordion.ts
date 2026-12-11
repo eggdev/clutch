@@ -1,14 +1,6 @@
-import { disclosureChevron } from '@repo/design-system/ui/disclosure-state';
+import * as DisclosureState from '@repo/design-system/ui/disclosure-state';
 import type { IxAccordionOptions } from '@repo/design-system/ui/ix-accordion-options';
-import {
-  currentIxAccordionOpen,
-  initialIxAccordionOpen,
-  ixAccordionEvents,
-  ixAccordionMessage,
-  ixAccordionSpec,
-  nextIxAccordionFocusIndex,
-  toggleIxAccordion,
-} from '@repo/design-system/ui/ix-accordion-state';
+import * as IxAccordionState from '@repo/design-system/ui/ix-accordion-state';
 import { ixAccordion as ixAccordionStyles } from '@repo/design-system/ui/styles/ix-accordion';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixDisclosureWeb } from '@repo/design-system/ui/web/internal/ix-disclosure.stylex';
@@ -43,24 +35,24 @@ const rowFocus = Mount.make(
     }).pipe(Effect.scoped),
 );
 
-const IxAccordionControl = Html.component(ixAccordionSpec).make({
+const IxAccordionControl = Html.component(IxAccordionState.ixAccordionSpec).make({
   init: ($) => ({
-    internal: initialIxAccordionOpen($.props),
+    internal: IxAccordionState.initialIxAccordionOpen($.props),
     focusSeq: 0,
     focusIndex: 0,
   }),
   update: {
     Toggled: ($, { id }) => {
-      const next = toggleIxAccordion($.props, $.model, id);
+      const next = IxAccordionState.toggleIxAccordion($.props, $.model, id);
       if (!next) {
         return $.model;
       }
       return ($.props.open === undefined ? $.evolve({ internal: next }) : $).emit(
-        ixAccordionEvents.OpenChanged({ open: next }),
+        IxAccordionState.ixAccordionEvents.OpenChanged({ open: next }),
       );
     },
     PressedKey: ($, { id, key }) => {
-      const next = nextIxAccordionFocusIndex($.props.ids, id, key);
+      const next = IxAccordionState.nextIxAccordionFocusIndex($.props.ids, id, key);
       if (next === undefined) {
         return $.model;
       }
@@ -68,7 +60,7 @@ const IxAccordionControl = Html.component(ixAccordionSpec).make({
     },
   },
   parts: (p, model) => {
-    const open = currentIxAccordionOpen(p.props, model);
+    const open = IxAccordionState.currentIxAccordionOpen(p.props, model);
     return {
       open,
       isOpen: (id: string) => open.includes(id),
@@ -82,7 +74,7 @@ const IxAccordionControl = Html.component(ixAccordionSpec).make({
       header: p.part('button', (button, id: string) =>
         button
           .attr('data-ix-accordion-trigger', '')
-          .on('click', ixAccordionMessage.Toggled({ id }))
+          .on('click', IxAccordionState.ixAccordionMessage.Toggled({ id }))
           .on(
             'keydown',
             (event) =>
@@ -90,7 +82,7 @@ const IxAccordionControl = Html.component(ixAccordionSpec).make({
               event.key === 'ArrowUp' ||
               event.key === 'Home' ||
               event.key === 'End'
-                ? ixAccordionMessage.PressedKey({ id, key: event.key })
+                ? IxAccordionState.ixAccordionMessage.PressedKey({ id, key: event.key })
                 : undefined,
             { preventDefault: true },
           ),
@@ -178,7 +170,7 @@ export function ixAccordion<M, R = never>(
                           )
                           .children(item.meta),
                       icon(h, {
-                        icon: disclosureChevron,
+                        icon: DisclosureState.disclosureChevron,
                         size: 14,
                         strokeWidth: 1.75,
                         className: stylex.props(

@@ -2,27 +2,14 @@ import * as Native from '@effect/ui-native/Native';
 import { buildLivelineScene } from '@repo/design-system/ui/liveline-geometry';
 import type { LivelineScene } from '@repo/design-system/ui/liveline-geometry';
 import type { LivelineOptions } from '@repo/design-system/ui/liveline-options';
-import {
-  LivelineEvents,
-  LivelineMessage,
-  LivelineModel,
-  LivelineSharedProps,
-  normalizeLivelineProps,
-  toggleHiddenSeries,
-} from '@repo/design-system/ui/liveline-state';
+import * as LivelineState from '@repo/design-system/ui/liveline-state';
 import type { LivelineSharedPropsType } from '@repo/design-system/ui/liveline-state';
 import { button } from '@repo/design-system/ui/native/button';
-import {
-  chartDefs,
-  chartGradient,
-  chartPath,
-  chartSurface,
-  chartText,
-} from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import { liveline as livelineStyles } from '@repo/design-system/ui/native/styles/liveline';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { orbCirclePath } from '@repo/design-system/ui/orbs-state';
+import * as OrbsState from '@repo/design-system/ui/orbs-state';
 
 function nativeValueTone(
   enabled: boolean,
@@ -61,23 +48,23 @@ function renderNativePlot(
     readonly errorFg: string;
   },
 ) {
-  return chartSurface
+  return ChartSvg.chartSurface
     .style({ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 })
     .prop('vbWidth', scene.width)
     .prop('vbHeight', scene.height)
     .prop('bbWidth', '100%')
     .prop('bbHeight', '100%')
     .children(
-      chartDefs.children(
+      ChartSvg.chartDefs.children(
         scene.traces.map((trace) =>
-          chartGradient(`ll-fill-${p.chartKey}-${trace.id}`, false, [
+          ChartSvg.chartGradient(`ll-fill-${p.chartKey}-${trace.id}`, false, [
             [0, trace.color, 0.22],
             [1, trace.color, 0],
           ]),
         ),
       ),
       scene.status === 'loading' &&
-        chartPath
+        ChartSvg.chartPath
           .key('loading-wave')
           .prop('d', scene.loadingWaveD)
           .prop('fill', 'none')
@@ -85,7 +72,7 @@ function renderNativePlot(
           .prop('strokeOpacity', 0.45)
           .prop('strokeWidth', p.lineWidth),
       scene.gridLines.map((line, i) =>
-        chartPath
+        ChartSvg.chartPath
           .key(`grid-line-${i}`)
           .prop('d', `M ${scene.plotLeft},${line.y} L ${scene.plotRight},${line.y}`)
           .prop('fill', 'none')
@@ -94,12 +81,17 @@ function renderNativePlot(
           .prop('strokeWidth', 1),
       ),
       scene.gridLines.map((line, i) =>
-        chartText(scene.plotRight + 6, line.y + 3, line.label, theme.fgMuted, 'start', 10).key(
-          `grid-lbl-${i}`,
-        ),
+        ChartSvg.chartText(
+          scene.plotRight + 6,
+          line.y + 3,
+          line.label,
+          theme.fgMuted,
+          'start',
+          10,
+        ).key(`grid-lbl-${i}`),
       ),
       scene.reference &&
-        chartPath
+        ChartSvg.chartPath
           .key('ref-line')
           .prop(
             'd',
@@ -112,7 +104,7 @@ function renderNativePlot(
           .prop('strokeDasharray', [4, 4]),
       scene.reference?.label !== undefined &&
         scene.reference.label !== '' &&
-        chartText(
+        ChartSvg.chartText(
           scene.plotRight - 4,
           scene.reference.y - 4,
           scene.reference.label,
@@ -122,25 +114,25 @@ function renderNativePlot(
         ).key('ref-label'),
       scene.traces.flatMap((trace) => [
         trace.areaD
-          ? chartPath
+          ? ChartSvg.chartPath
               .key(`area-${trace.id}`)
               .prop('d', trace.areaD)
               .prop('fill', `url(#ll-fill-${p.chartKey}-${trace.id})`)
               .prop('stroke', 'none')
           : null,
-        chartPath
+        ChartSvg.chartPath
           .key(`line-${trace.id}`)
           .prop('d', trace.lineD)
           .prop('fill', 'none')
           .prop('stroke', trace.color)
           .prop('strokeWidth', p.lineWidth),
-        chartPath
+        ChartSvg.chartPath
           .key(`dot-${trace.id}`)
-          .prop('d', orbCirclePath(trace.endX, trace.endY, 3.2))
+          .prop('d', OrbsState.orbCirclePath(trace.endX, trace.endY, 3.2))
           .prop('fill', nativeDotColor(scene.momentum, theme.trendUp, theme.errorFg, trace.color)),
       ]),
       scene.badge &&
-        chartText(
+        ChartSvg.chartText(
           scene.badge.x + 2,
           scene.badge.y + 3,
           scene.badge.label,
@@ -154,17 +146,17 @@ function renderNativePlot(
 
 const Control = Native.component({
   name: 'Liveline',
-  props: LivelineSharedProps,
-  model: LivelineModel,
-  message: LivelineMessage,
-  events: LivelineEvents,
-  reads: nativeThemeReads,
+  props: LivelineState.LivelineSharedProps,
+  model: LivelineState.LivelineModel,
+  message: LivelineState.LivelineMessage,
+  events: LivelineState.LivelineEvents,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ hidden: [], hoverIndex: -1 }),
   update: {
     SeriesToggled: ($, { id }) => {
       const series = $.props.series ?? [];
-      const res = toggleHiddenSeries(
+      const res = LivelineState.toggleHiddenSeries(
         $.model.hidden,
         series.map((item) => item.id),
         id,
@@ -173,7 +165,7 @@ const Control = Native.component({
         return $.model;
       }
       return $.evolve({ hidden: [...res.next] }).emit(
-        LivelineEvents.SeriesToggle({ id, visible: res.visible }),
+        LivelineState.LivelineEvents.SeriesToggle({ id, visible: res.visible }),
       );
     },
     HoverMoved: ($, { index }) => $.evolve({ hoverIndex: index }),
@@ -236,7 +228,7 @@ const Control = Native.component({
                     label: item.label ?? item.id,
                     variant: visible ? 'secondary' : 'ghost',
                     size: 'sm',
-                    onPress: LivelineMessage.SeriesToggled({ id: item.id }),
+                    onPress: LivelineState.LivelineMessage.SeriesToggled({ id: item.id }),
                   })
                     .key(item.id)
                     .prop('accessibilityState', { selected: visible });
@@ -254,7 +246,7 @@ const Control = Native.component({
 export const liveline = <M = never>(h: ThemedH<M>, options: LivelineOptions<M> = {}) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: normalizeLivelineProps(options, h.reads.theme.accent),
+    props: LivelineState.normalizeLivelineProps(options, h.reads.theme.accent),
     onEmit: {
       SeriesToggle: ({ id, visible }) => options.onSeriesToggle?.(id, visible),
     },

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { coreJourneys } from '@repo/journeys/types/catalog';
+import * as Catalog from '@repo/journeys/types/catalog';
 
 import { validateClutchConfig } from '@/clutch-config/schema';
 
@@ -11,7 +11,7 @@ const valid = {
   capabilities: { root_agents_md: 'adopted' },
 };
 
-const allCore = Object.fromEntries(coreJourneys.map((name) => [name, 'adopted']));
+const allCore = Object.fromEntries(Catalog.coreJourneys.map((name) => [name, 'adopted']));
 
 test('an adopted core journey may leave out failure states, each with a reason', () => {
   const without = { 'weak-password-refused': 'Sign-in is an emailed code.' };

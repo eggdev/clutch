@@ -1,6 +1,6 @@
 import type { MarketRow } from '@repo/design-system/ui/block-market-terminal-format';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 
 export const MARKET_CHART_HEIGHT = 200;
 
@@ -74,7 +74,7 @@ export function marketCandlesSvg(args: {
   const ma10D = args.ma10 ? maPath('ma10') : '';
   const ma40D = args.ma40 ? maPath('ma40') : '';
 
-  return chartSurface
+  return ChartSvg.chartSurface
     .style({ width: safeW, height: MARKET_CHART_HEIGHT })
     .prop('vbWidth', safeW)
     .prop('vbHeight', MARKET_CHART_HEIGHT)
@@ -82,44 +82,48 @@ export function marketCandlesSvg(args: {
     .prop('bbHeight', MARKET_CHART_HEIGHT)
     .children(
       gridD !== '' &&
-        chartPath
+        ChartSvg.chartPath
           .key('grid')
           .prop('d', gridD)
           .prop('fill', 'none')
           .prop('stroke', args.lineColor)
           .prop('strokeWidth', 1),
       ma40D !== '' &&
-        chartPath
+        ChartSvg.chartPath
           .key('ma40')
           .prop('d', ma40D)
           .prop('fill', 'none')
           .prop('stroke', args.colors.ma40)
           .prop('strokeWidth', 1.5),
       ma10D !== '' &&
-        chartPath
+        ChartSvg.chartPath
           .key('ma10')
           .prop('d', ma10D)
           .prop('fill', 'none')
           .prop('stroke', args.colors.ma10)
           .prop('strokeWidth', 1.5),
       upPath !== '' &&
-        chartPath
+        ChartSvg.chartPath
           .key('up')
           .prop('d', upPath)
           .prop('fill', greenHex)
           .prop('stroke', greenHex)
           .prop('strokeWidth', 1),
       downPath !== '' &&
-        chartPath
+        ChartSvg.chartPath
           .key('down')
           .prop('d', downPath)
           .prop('fill', coralHex)
           .prop('stroke', coralHex)
           .prop('strokeWidth', 1),
       upVol !== '' &&
-        chartPath.key('up-vol').prop('d', upVol).prop('fill', greenHex).prop('fillOpacity', 0.35),
+        ChartSvg.chartPath
+          .key('up-vol')
+          .prop('d', upVol)
+          .prop('fill', greenHex)
+          .prop('fillOpacity', 0.35),
       downVol !== '' &&
-        chartPath
+        ChartSvg.chartPath
           .key('down-vol')
           .prop('d', downVol)
           .prop('fill', coralHex)
@@ -138,14 +142,14 @@ export function marketSparklineSvg(values: ReadonlyArray<number>, color: string)
     )
     .join(' ');
   const hex = nativeColor(color);
-  return chartSurface
+  return ChartSvg.chartSurface
     .style({ width: 64, height: 22 })
     .prop('vbWidth', 64)
     .prop('vbHeight', 22)
     .prop('bbWidth', 64)
     .prop('bbHeight', 22)
     .children(
-      chartPath
+      ChartSvg.chartPath
         .prop('d', d)
         .prop('fill', 'none')
         .prop('stroke', hex)

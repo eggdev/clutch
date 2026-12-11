@@ -3,9 +3,9 @@ import path from 'node:path';
 import { stripVTControlCharacters as plain } from 'node:util';
 
 import type { BrowserContext, Page, TestInfo } from '@playwright/test';
-import { binding, pageScript } from '@repo/journeys/testing/measure-page';
+import * as MeasurePage from '@repo/journeys/testing/measure-page';
 import type { Motion } from '@repo/journeys/testing/motion';
-import { budgetsFrom, clickBudgetAt, clickBudgetMessage } from '@repo/journeys/types/budget';
+import * as Budget from '@repo/journeys/types/budget';
 import type { Budgets } from '@repo/journeys/types/budget';
 
 /**
@@ -164,7 +164,7 @@ export function coreOf(source: string): string | null {
 
 /** The budgets of `JOURNEY_BUDGETS`, over the defaults. */
 export function budgetsOf(text?: string): Budgets {
-  return budgetsFrom((text ? JSON.parse(text) : {}) as Partial<Budgets>);
+  return Budget.budgetsFrom((text ? JSON.parse(text) : {}) as Partial<Budgets>);
 }
 
 /** Starts the measure of a journey run on the context: the binding, then the page script. */
@@ -193,8 +193,10 @@ export async function startMeasure(context: BrowserContext, info: MeasureInfo): 
     clickBudget: null,
     screen: null,
   };
-  await context.exposeBinding(binding, (_source, event: PageEvent) => count(measure, event));
-  await context.addInitScript(pageScript);
+  await context.exposeBinding(MeasurePage.binding, (_source, event: PageEvent) =>
+    count(measure, event),
+  );
+  await context.addInitScript(MeasurePage.pageScript);
   measures.set(context, measure);
   return measure;
 }
@@ -254,7 +256,7 @@ export function checkClickBudget(measure: Measure, name: string) {
   const { core } = measure;
   const mark = measure.outcomes.findLast((item) => item.name === name);
   const start = measure.outcomes.find((item) => item.name === 'signed-up');
-  const check = clickBudgetAt(
+  const check = Budget.clickBudgetAt(
     core,
     measure.budgets,
     name,
@@ -266,7 +268,7 @@ export function checkClickBudget(measure: Measure, name: string) {
   }
   measure.clickBudget = { budget: check.budget, used: check.used, from: check.from, to: name };
   if (check.over) {
-    const message = clickBudgetMessage(core, check);
+    const message = Budget.clickBudgetMessage(core, check);
     markFailure(measure, 'click-budget', message);
     throw new Error(message);
   }

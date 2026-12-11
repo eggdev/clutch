@@ -1,5 +1,5 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { filterBuilderMessage as Message } from '@repo/design-system/ui/filter-builder-options';
+import * as FilterBuilderOptions from '@repo/design-system/ui/filter-builder-options';
 import type {
   FilterBuilderMessage,
   FilterTone,
@@ -71,7 +71,7 @@ export function renderPicker(
         .value(picker.value)
         .style({ ...s.textInput.view, ...s.textInput.text })
         .on('input', ({ value }: { readonly value: string }) =>
-          Message.TypedValue({ uid: picker.uid, text: value }),
+          FilterBuilderOptions.filterBuilderMessage.TypedValue({ uid: picker.uid, text: value }),
         ),
     );
   }
@@ -90,7 +90,9 @@ export function renderPicker(
             .prop('returnKeyType', 'done')
             .value(query)
             .style({ ...s.searchInput.view, ...s.searchInput.text })
-            .on('input', ({ value }: { readonly value: string }) => Message.Searched({ value }))
+            .on('input', ({ value }: { readonly value: string }) =>
+              FilterBuilderOptions.filterBuilderMessage.Searched({ value }),
+            )
             .on('submit', () => first?.message),
         ),
       ...(picker.items.length === 0

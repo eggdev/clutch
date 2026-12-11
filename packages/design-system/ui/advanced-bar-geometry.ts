@@ -1,5 +1,5 @@
 import type { AdvancedBarProps } from '@repo/design-system/ui/advanced-bar-options';
-import { niceDomain } from '@repo/design-system/ui/advanced-cartesian/scales';
+import * as Scales from '@repo/design-system/ui/advanced-cartesian/scales';
 
 const depthMaxPx = 7;
 const depthPerspectiveRatio = 0.45;
@@ -42,7 +42,7 @@ export function computeValueDomain(props: AdvancedBarProps): readonly [number, n
   if (max === 0 && min === 0) {
     return [0, 100];
   }
-  return niceDomain([min < 0 ? min * 1.1 : 0, max > 0 ? max * 1.1 : 0], 5);
+  return Scales.niceDomain([min < 0 ? min * 1.1 : 0, max > 0 ? max * 1.1 : 0], 5);
 }
 
 function squarePositions(lengthPx: number, size: number, gap: number, fit: boolean) {

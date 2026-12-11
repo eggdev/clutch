@@ -1,7 +1,7 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { avatarFillAt, pendingInitials } from '@repo/design-system/ui/block-invite-people-data';
-import { BlockInvitePeopleMessage as Message } from '@repo/design-system/ui/block-invite-people-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockInvitePeopleData from '@repo/design-system/ui/block-invite-people-data';
+import * as BlockInvitePeopleState from '@repo/design-system/ui/block-invite-people-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
@@ -16,7 +16,7 @@ export type PendingInviteItem = {
 };
 
 export function renderNativeInviteHeader(
-  h: ThemedH<typeof Message.Type>,
+  h: ThemedH<typeof BlockInvitePeopleState.BlockInvitePeopleMessage.Type>,
   members: number,
   teamAvatars: ReadonlyArray<{ readonly id: string; readonly name: string }>,
   initials: (name: string) => string,
@@ -39,7 +39,7 @@ export function renderNativeInviteHeader(
       h.view.style({ flexDirection: 'column', minWidth: 0, flexShrink: 1 }).children(
         h.text
           .style({
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: 16,
             lineHeight: 24,
             fontWeight: '600',
@@ -48,7 +48,7 @@ export function renderNativeInviteHeader(
           .children('Invite to Harbour Street'),
         h.text
           .style({
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: 14,
             lineHeight: 20,
             color: theme.fgMuted,
@@ -69,7 +69,7 @@ export function renderNativeInviteHeader(
                 borderRadius: 14,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: nativeColor(avatarFillAt(i)),
+                backgroundColor: nativeColor(BlockInvitePeopleData.avatarFillAt(i)),
                 borderWidth: 2,
                 borderColor: theme.surface,
                 marginLeft: i > 0 ? -8 : 0,
@@ -77,7 +77,7 @@ export function renderNativeInviteHeader(
               .children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 10,
                     fontWeight: '600',
                     color: '#ffffff',
@@ -87,7 +87,7 @@ export function renderNativeInviteHeader(
           ),
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 12,
               lineHeight: 16,
               color: theme.fgMuted,
@@ -99,19 +99,19 @@ export function renderNativeInviteHeader(
 }
 
 export function renderNativeInvitePendingSection(
-  h: ThemedH<typeof Message.Type>,
+  h: ThemedH<typeof BlockInvitePeopleState.BlockInvitePeopleMessage.Type>,
   invites: ReadonlyArray<PendingInviteItem>,
 ) {
   const { theme } = h.reads;
   const bodyText = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 14,
     lineHeight: 20,
     color: theme.fg,
   };
   const mutedText = { ...bodyText, color: theme.fgMuted };
   const smallMuted = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 12,
     lineHeight: 16,
     color: theme.fgMuted,
@@ -135,18 +135,18 @@ export function renderNativeInvitePendingSection(
             borderRadius: 14,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: nativeColor(avatarFillAt(i + 3)),
+            backgroundColor: nativeColor(BlockInvitePeopleData.avatarFillAt(i + 3)),
             opacity: 0.7,
           })
           .children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 10,
                 fontWeight: '600',
                 color: '#ffffff',
               })
-              .children(pendingInitials(inv.email)),
+              .children(BlockInvitePeopleData.pendingInitials(inv.email)),
           ),
         h.view
           .style({ flex: 1, minWidth: 0 })
@@ -156,11 +156,11 @@ export function renderNativeInvitePendingSection(
           ),
         button(h, {
           variant: 'ghost',
-          onPress: Message.Resent({ id: inv.id }),
+          onPress: BlockInvitePeopleState.BlockInvitePeopleMessage.Resent({ id: inv.id }),
           label: 'Resend',
         }).prop('accessibilityLabel', `Resend the invite to ${inv.email}`),
         Pressable(h, {
-          onPress: Message.Revoked({ id: inv.id }),
+          onPress: BlockInvitePeopleState.BlockInvitePeopleMessage.Revoked({ id: inv.id }),
           props: { hitSlop: 6 },
         })
           .prop('accessible', true)

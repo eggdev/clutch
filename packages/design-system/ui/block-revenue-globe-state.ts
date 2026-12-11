@@ -1,19 +1,7 @@
-import { beatSubscription } from '@repo/design-system/ui/agent-kit';
-import {
-  blockStatusProps,
-  count,
-  fill,
-  statusProps,
-  withLabels,
-} from '@repo/design-system/ui/block-analytics';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import { globeOf } from '@repo/design-system/ui/block-revenue-globe-day';
-import {
-  LAND_DOTS,
-  clamp,
-  rotate,
-  slerp,
-  unit,
-} from '@repo/design-system/ui/block-revenue-globe-geo';
+import * as BlockRevenueGlobeGeo from '@repo/design-system/ui/block-revenue-globe-geo';
 import { revenueGlobeLabels } from '@repo/design-system/ui/block-revenue-globe-options';
 import type { BlockRevenueGlobeOptions } from '@repo/design-system/ui/block-revenue-globe-options';
 import { Schema } from 'effect';
@@ -63,7 +51,7 @@ export const blockRevenueGlobeSpec = {
     headOffice: Schema.Struct({ name: Schema.String, lon: Schema.Number, lat: Schema.Number }),
     now: Schema.Number,
     currency: Schema.String,
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: Schema.Struct({
     t: Schema.Number,
@@ -141,7 +129,7 @@ const state = {
         return $.evolve({
           city,
           yaw: (-c.lon * Math.PI) / 180,
-          pitch: (clamp(c.lat, -60, 60) * Math.PI) / 180,
+          pitch: (BlockRevenueGlobeGeo.clamp(c.lat, -60, 60) * Math.PI) / 180,
           zoom: FOCUS_ZOOM,
         }).emit(BlockRevenueGlobeEvents.CitySelected({ city }));
       },
@@ -154,17 +142,21 @@ const state = {
         const { now } = $.props;
         return next >= now ? $.evolve({ t: now, replaying: false }) : $.evolve({ t: next });
       },
-      Seek: ({ to }) => $.evolve({ t: clamp(Math.round(to), 0, $.props.now), replaying: false }),
+      Seek: ({ to }) =>
+        $.evolve({
+          t: BlockRevenueGlobeGeo.clamp(Math.round(to), 0, $.props.now),
+          replaying: false,
+        }),
       ToggleSpin: () => $.evolve({ spin: !$.model.spin }),
       Retried: () => $.emit(BlockRevenueGlobeEvents.RetryAsked()),
       Turned: ({ dyaw, dpitch }) =>
         $.evolve({
           yaw: $.model.yaw + dyaw,
-          pitch: clamp($.model.pitch + dpitch, -1.25, 1.25),
+          pitch: BlockRevenueGlobeGeo.clamp($.model.pitch + dpitch, -1.25, 1.25),
         }),
       Zoom: ({ dir }) =>
         $.evolve({
-          zoom: clamp($.model.zoom * (dir === 'in' ? 1.3 : 1 / 1.3), 0.8, 3),
+          zoom: BlockRevenueGlobeGeo.clamp($.model.zoom * (dir === 'in' ? 1.3 : 1 / 1.3), 0.8, 3),
         }),
       Reset: () =>
         $.evolve({
@@ -175,7 +167,7 @@ const state = {
         }),
     }),
   subscriptions: definition.subscriptions(({ model }) => [
-    beatSubscription(
+    AgentKit.beatSubscription(
       'block-revenue-globe-replay',
       model.replaying,
       [model.t],
@@ -215,13 +207,19 @@ export function buildGlobeScene(
   const cy = height / 2;
   const radius = Math.min(width, height) * 0.44 * model.zoom;
   const proj = (p: readonly [number, number, number], lift = 1) => {
-    const [rx, ry, rz] = rotate(p[0] * lift, p[1] * lift, p[2] * lift, model.yaw, model.pitch);
+    const [rx, ry, rz] = BlockRevenueGlobeGeo.rotate(
+      p[0] * lift,
+      p[1] * lift,
+      p[2] * lift,
+      model.yaw,
+      model.pitch,
+    );
     return { x: cx + rx * radius, y: cy - ry * radius, z: rz };
   };
 
   const dots: { readonly x: number; readonly y: number; readonly alpha: number }[] = [];
-  for (const d of LAND_DOTS) {
-    const [rx, ry, rz] = rotate(d[0], d[1], d[2], model.yaw, model.pitch);
+  for (const d of BlockRevenueGlobeGeo.LAND_DOTS) {
+    const [rx, ry, rz] = BlockRevenueGlobeGeo.rotate(d[0], d[1], d[2], model.yaw, model.pitch);
     if (rz <= 0.03) {
       continue;
     }
@@ -244,11 +242,14 @@ export function buildGlobeScene(
     if (c === undefined) {
       continue;
     }
-    const from = unit(c.lon, c.lat);
+    const from = BlockRevenueGlobeGeo.unit(c.lon, c.lat);
     const pts: string[] = [];
     for (let k = 0; k <= 12; k++) {
       const s = k / 12;
-      const pt = proj(slerp(from, globe.hqUnit, s), 1 + 0.16 * Math.sin(Math.PI * s));
+      const pt = proj(
+        BlockRevenueGlobeGeo.slerp(from, globe.hqUnit, s),
+        1 + 0.16 * Math.sin(Math.PI * s),
+      );
       if (pt.z > 0) {
         pts.push(`${pt.x.toFixed(1)},${pt.y.toFixed(1)}`);
       }
@@ -260,7 +261,7 @@ export function buildGlobeScene(
 
   const cityDots: GlobeScene['cities'][number][] = [];
   for (const [i, c] of props.cities.entries()) {
-    const p = proj(unit(c.lon, c.lat));
+    const p = proj(BlockRevenueGlobeGeo.unit(c.lon, c.lat));
     if (p.z <= 0.04) {
       continue;
     }
@@ -302,7 +303,7 @@ export const blockRevenueGlobeProps = <M>(options: BlockRevenueGlobeOptions<M>):
   headOffice: options.headOffice,
   now: options.now,
   currency: options.currency,
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -312,7 +313,7 @@ export const blockRevenueGlobeEmit = <M>(options: BlockRevenueGlobeOptions<M>) =
 });
 
 export function blockRevenueGlobeView(props: Props, model: Model) {
-  const labels = withLabels(revenueGlobeLabels, props.labels);
+  const labels = BlockAnalytics.withLabels(revenueGlobeLabels, props.labels);
   const globe = globeFor(props);
   const money = new Intl.NumberFormat(props.locale, {
     style: 'currency',
@@ -320,7 +321,7 @@ export function blockRevenueGlobeView(props: Props, model: Model) {
     maximumFractionDigits: 0,
   });
   const fmtMoney = (n: number) => money.format(Math.round(n));
-  const fmtCount = count(props.locale);
+  const fmtCount = BlockAnalytics.count(props.locale);
   const clockFmt = new Intl.DateTimeFormat(props.locale, { hour: '2-digit', minute: '2-digit' });
   const clock = (minutes: number) => {
     const m = ((Math.floor(minutes) % 1440) + 1440) % 1440;
@@ -358,20 +359,20 @@ export function blockRevenueGlobeView(props: Props, model: Model) {
   const chosen = props.cities.findIndex((c) => c.id === model.city);
   const inReplay = model.replaying || t < props.now;
   const chosenStats = totals.byCity[chosen];
-  let status = fill(labels.leading, {
+  let status = BlockAnalytics.fill(labels.leading, {
     city: top[0]?.c.name ?? '',
     revenue: fmtMoney(totals.revenue),
     time: clock(t),
   });
   if (chosen !== -1 && chosenStats !== undefined) {
-    status = fill(labels.selected, {
+    status = BlockAnalytics.fill(labels.selected, {
       city: props.cities[chosen]?.name ?? '',
       revenue: fmtMoney(chosenStats.revenue),
       count: fmtCount(chosenStats.count),
       time: clock(t),
     });
   } else if (totals.count === 0) {
-    status = fill(labels.none, { time: clock(t) });
+    status = BlockAnalytics.fill(labels.none, { time: clock(t) });
   }
   return {
     labels,

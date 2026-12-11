@@ -1,46 +1,37 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  DELIVERY_GREEN,
-  DELIVERY_GREEN_BORDER,
-  DELIVERY_ITEMS,
-  DELIVERY_NOTES,
-  DELIVERY_STEPS,
-  LAST_DELIVERY_STAGE,
-} from '@repo/design-system/ui/block-delivery-tracker-data';
+import * as BlockDeliveryTrackerData from '@repo/design-system/ui/block-delivery-tracker-data';
 import type { BlockDeliveryTrackerOptions } from '@repo/design-system/ui/block-delivery-tracker-options';
-import {
-  BlockDeliveryTrackerMessage as Message,
-  blockDeliveryTrackerSpec,
-  blockDeliveryTrackerState,
-  blockDeliveryTrackerView,
-} from '@repo/design-system/ui/block-delivery-tracker-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockDeliveryTrackerState from '@repo/design-system/ui/block-delivery-tracker-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { supplyArtNative } from '@repo/design-system/ui/native/internal/block-delivery-tracker-art';
 import { radioGroup } from '@repo/design-system/ui/native/radio-group';
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, MapPin, MessageSquare, Phone, RefreshCw, Truck, X } from 'lucide';
 
-const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThemeReads }).make({
-  ...blockDeliveryTrackerState,
+const Control = Native.component({
+  ...BlockDeliveryTrackerState.blockDeliveryTrackerSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockDeliveryTrackerState.blockDeliveryTrackerState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const { stage, shown } = blockDeliveryTrackerView(model);
+    const { stage, shown } = BlockDeliveryTrackerState.blockDeliveryTrackerView(model);
 
     const bodyText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 14,
       lineHeight: 20,
       color: theme.fg,
     };
     const mutedText = { ...bodyText, color: theme.fgMuted };
     const smallMuted = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 12,
       lineHeight: 16,
       color: theme.fgMuted,
@@ -64,7 +55,7 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
         h.view.style({ minWidth: 0, flexShrink: 1 }).children(
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 20,
               lineHeight: 28,
               fontWeight: '600',
@@ -104,13 +95,13 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
             paddingHorizontal: 12,
           })
           .children(
-            DELIVERY_STEPS.map((name, i) => {
+            BlockDeliveryTrackerData.DELIVERY_STEPS.map((name, i) => {
               const done = i < model.stage;
               const current = i === model.stage;
               return h.view
                 .key(`stop-${name}`)
                 .style({
-                  flex: i === 0 || i === DELIVERY_STEPS.length - 1 ? 0 : 1,
+                  flex: i === 0 || i === BlockDeliveryTrackerData.DELIVERY_STEPS.length - 1 ? 0 : 1,
                   flexDirection: 'row',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -124,12 +115,18 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
                           borderRadius: 999,
                           borderWidth: 2,
                           borderStyle: 'solid',
-                          borderColor: DELIVERY_GREEN_BORDER,
+                          borderColor: BlockDeliveryTrackerData.DELIVERY_GREEN_BORDER,
                           backgroundColor: theme.surface,
                           alignItems: 'center',
                           justifyContent: 'center',
                         })
-                        .children(icon(h, { icon: Truck, size: 16, color: DELIVERY_GREEN }))
+                        .children(
+                          icon(h, {
+                            icon: Truck,
+                            size: 16,
+                            color: BlockDeliveryTrackerData.DELIVERY_GREEN,
+                          }),
+                        )
                     : h.view
                         .style({
                           width: 16,
@@ -138,7 +135,9 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
                           borderWidth: done ? 0 : 2,
                           borderStyle: 'solid',
                           borderColor: theme.line,
-                          backgroundColor: done ? DELIVERY_GREEN : theme.surface,
+                          backgroundColor: done
+                            ? BlockDeliveryTrackerData.DELIVERY_GREEN
+                            : theme.surface,
                           alignItems: 'center',
                           justifyContent: 'center',
                         })
@@ -147,13 +146,13 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
             }),
           ),
         h.view.style({ flexDirection: 'row', justifyContent: 'space-between', gap: 4 }).children(
-          DELIVERY_STEPS.map((name, i) =>
+          BlockDeliveryTrackerData.DELIVERY_STEPS.map((name, i) =>
             h.text
               .key(name)
               .style({
                 flex: 1,
                 textAlign: 'center',
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 11,
                 lineHeight: 16,
                 fontWeight: i === model.stage ? '500' : '400',
@@ -178,15 +177,19 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
           button(h, {
             variant: 'outline',
             size: 'sm',
-            onPress: Message.PlayedNext(),
+            onPress: BlockDeliveryTrackerState.BlockDeliveryTrackerMessage.PlayedNext(),
           })
             .prop(
               'accessibilityLabel',
-              model.stage >= LAST_DELIVERY_STAGE ? 'Replay from the order' : 'Play the next update',
+              model.stage >= BlockDeliveryTrackerData.LAST_DELIVERY_STAGE
+                ? 'Replay from the order'
+                : 'Play the next update',
             )
             .children(
               icon(h, { icon: RefreshCw, size: 16, color: theme.fg }),
-              model.stage >= LAST_DELIVERY_STAGE ? 'Replay from the order' : 'Play the next update',
+              model.stage >= BlockDeliveryTrackerData.LAST_DELIVERY_STAGE
+                ? 'Replay from the order'
+                : 'Play the next update',
             ),
         ),
       h.view.style({ gap: 12 }).children(
@@ -201,7 +204,7 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
                   width: latest ? 12 : 10,
                   height: latest ? 12 : 10,
                   borderRadius: 999,
-                  backgroundColor: latest ? DELIVERY_GREEN : theme.line,
+                  backgroundColor: latest ? BlockDeliveryTrackerData.DELIVERY_GREEN : theme.line,
                 }),
               ),
               h.view
@@ -243,7 +246,7 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
             button(h, {
               variant: 'ghost',
               size: 'icon-sm',
-              onPress: Message.ClosedContact(),
+              onPress: BlockDeliveryTrackerState.BlockDeliveryTrackerMessage.ClosedContact(),
             })
               .prop('accessibilityLabel', 'Close contact options')
               .children(icon(h, { icon: X, size: 16, color: theme.fg })),
@@ -252,14 +255,14 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
           button(h, {
             variant: 'outline',
             size: 'sm',
-            onPress: Message.Called(),
+            onPress: BlockDeliveryTrackerState.BlockDeliveryTrackerMessage.Called(),
           })
             .key('call')
             .children(icon(h, { icon: Phone, size: 16, color: theme.fg }), 'Call'),
           button(h, {
             variant: 'outline',
             size: 'sm',
-            onPress: Message.Messaged(),
+            onPress: BlockDeliveryTrackerState.BlockDeliveryTrackerMessage.Messaged(),
           })
             .key('message')
             .children(icon(h, { icon: MessageSquare, size: 16, color: theme.fg }), 'Message'),
@@ -269,12 +272,13 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
           radioGroup(h, {
             key: 'delivery-tracker-note',
             value: model.note,
-            onValueChange: (note) => Message.PickedNote({ note }),
+            onValueChange: (note) =>
+              BlockDeliveryTrackerState.BlockDeliveryTrackerMessage.PickedNote({ note }),
             view: (g) =>
               g
                 .root({})
                 .children(
-                  DELIVERY_NOTES.map((n) =>
+                  BlockDeliveryTrackerData.DELIVERY_NOTES.map((n) =>
                     h.view
                       .key(n)
                       .style({ flexDirection: 'row', alignItems: 'center', gap: 8 })
@@ -295,7 +299,7 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
             button(h, {
               size: 'sm',
               disabled: model.sent,
-              onPress: Message.SentNote(),
+              onPress: BlockDeliveryTrackerState.BlockDeliveryTrackerMessage.SentNote(),
             })
               .prop('accessibilityLabel', model.sent ? 'Note sent' : 'Send note')
               .children(model.sent ? 'Note sent' : 'Send note'),
@@ -317,7 +321,7 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
             .style({ ...bodyText, fontWeight: '500' })
             .children('From Lindengrove Medical Supply'),
           h.view.style({ gap: 12 }).children(
-            DELIVERY_ITEMS.map((item) =>
+            BlockDeliveryTrackerData.DELIVERY_ITEMS.map((item) =>
               h.view
                 .key(item.name)
                 .style({ flexDirection: 'row', alignItems: 'center', gap: 12 })
@@ -369,7 +373,7 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
               ? contactPanel
               : button(h, {
                   variant: 'ghost',
-                  onPress: Message.OpenedContact(),
+                  onPress: BlockDeliveryTrackerState.BlockDeliveryTrackerMessage.OpenedContact(),
                 })
                   .key('contact-open')
                   .prop('accessibilityLabel', 'Contact the courier')

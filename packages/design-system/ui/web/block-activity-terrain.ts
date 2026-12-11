@@ -1,12 +1,5 @@
 import type { BlockActivityTerrainOptions } from '@repo/design-system/ui/block-activity-terrain-options';
-import {
-  BlockActivityTerrainMessage as Message,
-  blockActivityTerrainEmit,
-  blockActivityTerrainProps,
-  blockActivityTerrainSpec,
-  blockActivityTerrainState,
-  modeOf,
-} from '@repo/design-system/ui/block-activity-terrain-state';
+import * as BlockActivityTerrainState from '@repo/design-system/ui/block-activity-terrain-state';
 import { blockActivityTerrainView } from '@repo/design-system/ui/block-activity-terrain-view';
 import {
   blockActivityTerrain as blockActivityTerrainStyles,
@@ -28,8 +21,8 @@ import { ArrowUp, Maximize, Minus, Plus } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockActivityTerrainSpec).make({
-  ...blockActivityTerrainState,
+const Control = Html.component(BlockActivityTerrainState.blockActivityTerrainSpec).make({
+  ...BlockActivityTerrainState.blockActivityTerrainState,
   view: (h, model) => {
     const p = h.props;
     const v = blockActivityTerrainView(p, model);
@@ -37,7 +30,12 @@ const Control = Html.component(blockActivityTerrainSpec).make({
     const { view } = model;
     const titleId = h.id('activity-terrain-title');
 
-    const square = (key: string, label: string, message: typeof Message.Type, icon: typeof Plus) =>
+    const square = (
+      key: string,
+      label: string,
+      message: typeof BlockActivityTerrainState.BlockActivityTerrainMessage.Type,
+      icon: typeof Plus,
+    ) =>
       h.button
         .key(key)
         .attrs({ type: 'button', 'aria-label': label })
@@ -75,8 +73,10 @@ const Control = Html.component(blockActivityTerrainSpec).make({
         options: v.modeOptions,
         value: model.mode,
         onChange: (value) => {
-          const mode = modeOf(value);
-          return mode === undefined ? undefined : Message.SetMode({ mode });
+          const mode = BlockActivityTerrainState.modeOf(value);
+          return mode === undefined
+            ? undefined
+            : BlockActivityTerrainState.BlockActivityTerrainMessage.SetMode({ mode });
         },
       }),
     );
@@ -90,7 +90,9 @@ const Control = Html.component(blockActivityTerrainSpec).make({
           statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
-            retry: p.canRetry ? Message.Retried() : undefined,
+            retry: p.canRetry
+              ? BlockActivityTerrainState.BlockActivityTerrainMessage.Retried()
+              : undefined,
             empty: p.empty,
             isEmpty: v.isEmpty,
             labels: words,
@@ -111,7 +113,8 @@ const Control = Html.component(blockActivityTerrainSpec).make({
             label: words.figure,
             options: v.figureOptions,
             value: figure.id,
-            onChange: (value) => Message.SetFigure({ figure: value }),
+            onChange: (value) =>
+              BlockActivityTerrainState.BlockActivityTerrainMessage.SetFigure({ figure: value }),
           }),
           h.div
             .attr('aria-hidden', 'true')
@@ -162,9 +165,24 @@ const Control = Html.component(blockActivityTerrainSpec).make({
             .attrs({ role: 'group', 'aria-label': words.view })
             .class(css(blockActivityTerrainStyles.zoom))
             .children(
-              square('zoom-out', words.zoomOut, Message.ZoomBy({ factor: 1 / 1.3 }), Minus),
-              square('zoom-in', words.zoomIn, Message.ZoomBy({ factor: 1.3 }), Plus),
-              square('fit', words.fit, Message.Reset(), Maximize),
+              square(
+                'zoom-out',
+                words.zoomOut,
+                BlockActivityTerrainState.BlockActivityTerrainMessage.ZoomBy({ factor: 1 / 1.3 }),
+                Minus,
+              ),
+              square(
+                'zoom-in',
+                words.zoomIn,
+                BlockActivityTerrainState.BlockActivityTerrainMessage.ZoomBy({ factor: 1.3 }),
+                Plus,
+              ),
+              square(
+                'fit',
+                words.fit,
+                BlockActivityTerrainState.BlockActivityTerrainMessage.Reset(),
+                Maximize,
+              ),
             ),
         ),
         h.p.attr('role', 'status').class(css(blockActivityTerrainStyles.status)).children(status),
@@ -248,10 +266,10 @@ const Control = Html.component(blockActivityTerrainSpec).make({
 export function blockActivityTerrain<M>(h: Html.H<M>, options: BlockActivityTerrainOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockActivityTerrainProps(
+    props: BlockActivityTerrainState.blockActivityTerrainProps(
       options,
       typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
     ),
-    onEmit: blockActivityTerrainEmit(options),
+    onEmit: BlockActivityTerrainState.blockActivityTerrainEmit(options),
   });
 }

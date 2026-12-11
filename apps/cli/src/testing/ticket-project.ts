@@ -2,7 +2,7 @@ import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { gitRepo } from '@/testing/git-repo';
+import * as GitRepo from '@/testing/git-repo';
 
 /**
  * A project for the tests of `clutch tickets`: a git repo with a phase file,
@@ -60,7 +60,11 @@ async function jsonLines<T>(file: string) {
 
 /** A project with a phase file, a fake `t3` on the PATH and its own state and home folders. */
 export async function project(phases: string, files: globalThis.Record<string, string> = {}) {
-  const repo = await gitRepo({ 'clutch.yaml': config, '.clutch/phases.yaml': phases, ...files });
+  const repo = await GitRepo.gitRepo({
+    'clutch.yaml': config,
+    '.clutch/phases.yaml': phases,
+    ...files,
+  });
   const folder = await mkdtemp(path.join(tmpdir(), 'dispatch-'));
   const log = path.join(folder, 't3-calls.jsonl');
   await mkdir(path.join(folder, 'bin'));

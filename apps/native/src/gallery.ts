@@ -1,14 +1,14 @@
 import * as Native from '@effect/ui-native/Native';
-import { galleryNames, hasGallerySample } from '@repo/application/ui/gallery';
+import * as UiGallery from '@repo/application/ui/gallery';
 import { AppRoute } from '@repo/application/ui/routes';
 import { aspectRatio } from '@repo/design-system/ui/native/aspect-ratio';
 import { button } from '@repo/design-system/ui/native/button';
 import { heading } from '@repo/design-system/ui/native/heading';
 import { screen } from '@repo/design-system/ui/native/screen';
 import { separator } from '@repo/design-system/ui/native/separator';
-import { sidebarGroupLabel } from '@repo/design-system/ui/native/sidebar';
+import * as NativeSidebar from '@repo/design-system/ui/native/sidebar';
 import { text } from '@repo/design-system/ui/native/text';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Match, Schema } from 'effect';
 import { Command, Component, Router, UiSchema } from 'effect/ui';
 
@@ -40,7 +40,7 @@ export const Gallery = Native.component({
   name: 'ComponentGallery',
   props: Schema.Struct({ name: Schema.optional(Schema.String) }),
   model: Schema.Struct({ count: Schema.Number, pressed: Schema.Boolean }),
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   message: Message,
 })
   .make({
@@ -78,7 +78,9 @@ export const Gallery = Native.component({
               count > 0 && text(h).children(String(count)),
             ),
           ),
-          Match.when('sidebar-group-label', () => sidebarGroupLabel(h).children('Workspace')),
+          Match.when('sidebar-group-label', () =>
+            NativeSidebar.sidebarGroupLabel(h).children('Workspace'),
+          ),
           Match.when('separator', () =>
             h.view
               .style({ gap: 16 })
@@ -100,13 +102,15 @@ export const Gallery = Native.component({
           Match.when(undefined, () =>
             h.view.children(
               heading(h).children('Design system gallery'),
-              ...galleryNames.map((name) =>
+              ...UiGallery.galleryNames.map((name) =>
                 button(h, { label: name, onPress: Message.Open({ name }) }).key(name),
               ),
             ),
           ),
           Match.orElse((name) =>
-            hasGallerySample(samples, name) ? samples[name]() : text(h).children('Demo not found'),
+            UiGallery.hasGallerySample(samples, name)
+              ? samples[name]()
+              : text(h).children('Demo not found'),
           ),
         );
       return screen(h).children(h.scroll.children(sample()));

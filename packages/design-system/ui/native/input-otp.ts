@@ -6,24 +6,13 @@ import type {
   InputOTPOptions,
   InputOTPSlotOptions,
 } from '@repo/design-system/ui/input-otp-options';
-import { otpFocusRange } from '@repo/design-system/ui/input-otp-selection';
-import {
-  otpBindings,
-  otpDisplay,
-  otpGroups,
-  otpInputMode,
-  otpMessage,
-  otpNote,
-  otpSpec,
-  otpState,
-  otpStatus,
-  otpView,
-} from '@repo/design-system/ui/input-otp-state';
+import * as InputOtpSelection from '@repo/design-system/ui/input-otp-selection';
+import * as InputOtpState from '@repo/design-system/ui/input-otp-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { label } from '@repo/design-system/ui/native/label';
 import { field } from '@repo/design-system/ui/native/styles/field';
 import { inputOtp } from '@repo/design-system/ui/native/styles/input-otp';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Effect, Schema, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
@@ -67,18 +56,21 @@ const focusOnError = Mount.make(
  * slot after the last character, or the last slot once the code is full. That
  * is the range the web host's focus rule selects.
  */
-const Control = Native.component({ ...otpSpec, reads: nativeThemeReads }).make({
-  ...otpState,
+const Control = Native.component({ ...InputOtpState.otpSpec, reads: Theme.nativeThemeReads }).make({
+  ...InputOtpState.otpState,
   parts: (p, model) => {
     const { maxLength } = p.props;
-    const range = otpFocusRange(otpDisplay(p.props, model), maxLength);
+    const range = InputOtpSelection.otpFocusRange(
+      InputOtpState.otpDisplay(p.props, model),
+      maxLength,
+    );
     return {
-      ...otpView(p.props, { ...model, ...range }),
+      ...InputOtpState.otpView(p.props, { ...model, ...range }),
       input: p.part('input', (input) =>
         input
-          .on('input', ({ value }) => otpMessage.Typed({ value }))
-          .on('focus', () => otpMessage.Focused(range))
-          .on('blur', () => otpMessage.Blurred()),
+          .on('input', ({ value }) => InputOtpState.otpMessage.Typed({ value }))
+          .on('focus', () => InputOtpState.otpMessage.Focused(range))
+          .on('blur', () => InputOtpState.otpMessage.Blurred()),
       ),
     };
   },
@@ -130,7 +122,7 @@ export function inputOTPSeparator<M>(h: ThemedH<M>) {
 
 /** The slots of a field with no `view`: `groupEvery` slots a group, with a separator between. */
 function defaultSlots<M>(h: ThemedH<M>, otp: InputOTPContext, maxLength: number, every?: number) {
-  return otpGroups(maxLength, every).flatMap((indexes, group) => [
+  return InputOtpState.otpGroups(maxLength, every).flatMap((indexes, group) => [
     ...(group > 0 ? [inputOTPSeparator(h)] : []),
     inputOTPGroup(h, { fill: otp.fill }).children(
       indexes.map((index) => inputOTPSlot(h, otp, index)),
@@ -150,13 +142,13 @@ export function inputOTP<M, R = never>(h: ThemedH<M>, options: InputOTPOptions<M
   const { theme } = h.reads;
   const disabled = options.disabled === true;
   const { attrs = {} } = options;
-  const note = otpNote(options);
-  const status = otpStatus(options);
+  const note = InputOtpState.otpNote(options);
+  const status = InputOtpState.otpStatus(options);
   const error = status === 'error';
   const inputId = attrs['id'] ?? h.id('otp', options.key);
   const name = options.label ?? attrs['aria-label'] ?? attrs['placeholder'] ?? 'Code';
   return Control(h, {
-    ...otpBindings(options),
+    ...InputOtpState.otpBindings(options),
     view: (p) => {
       const otp: InputOTPContext = { slots: p.slots, status, fill: options.fill };
       const control = h.view
@@ -174,7 +166,10 @@ export function inputOTP<M, R = never>(h: ThemedH<M>, options: InputOTPOptions<M
             .value(p.value)
             .prop('editable', !disabled && options.pending !== true)
             .prop('maxLength', options.maxLength)
-            .prop('keyboardType', keyboards.get(otpInputMode(options)) ?? 'number-pad')
+            .prop(
+              'keyboardType',
+              keyboards.get(InputOtpState.otpInputMode(options)) ?? 'number-pad',
+            )
             .prop('autoFocus', options.autoFocus === true)
             .prop(
               'textContentType',

@@ -1,13 +1,5 @@
 import type { IxFilterGridOptions } from '@repo/design-system/ui/ix-filter-grid-options';
-import {
-  currentIxFilterGridActive,
-  initialIxFilterGridActive,
-  ixFilterGridEvents,
-  ixFilterGridMessage,
-  ixFilterGridSpec,
-  nextIxFilterGridIndex,
-  partitionIxFilterGridItems,
-} from '@repo/design-system/ui/ix-filter-grid-state';
+import * as IxFilterGridState from '@repo/design-system/ui/ix-filter-grid-state';
 import { ixFilterGrid as ixFilterGridStyles } from '@repo/design-system/ui/styles/ix-filter-grid';
 import { ixDataWeb } from '@repo/design-system/ui/web/internal/ix-data.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -39,9 +31,9 @@ const chipFocus = Mount.make(
     }).pipe(Effect.scoped),
 );
 
-const IxFilterGridControl = Html.component(ixFilterGridSpec).make({
+const IxFilterGridControl = Html.component(IxFilterGridState.ixFilterGridSpec).make({
   init: ($) => ({
-    active: initialIxFilterGridActive($.props),
+    active: IxFilterGridState.initialIxFilterGridActive($.props),
     focusSeq: 0,
     focusIndex: 0,
   }),
@@ -51,12 +43,14 @@ const IxFilterGridControl = Html.component(ixFilterGridSpec).make({
       if (id === undefined) {
         return $.model;
       }
-      const current = currentIxFilterGridActive($.props, $.model);
+      const current = IxFilterGridState.currentIxFilterGridActive($.props, $.model);
       const step = $.props.value === undefined ? $.evolve({ active: id }) : $;
-      return id === current ? step : step.emit(ixFilterGridEvents.ValueChanged({ id }));
+      return id === current
+        ? step
+        : step.emit(IxFilterGridState.ixFilterGridEvents.ValueChanged({ id }));
     },
     PressedKey: ($, { index, key }) => {
-      const nextIndex = nextIxFilterGridIndex($.props.ids.length, index, key);
+      const nextIndex = IxFilterGridState.nextIxFilterGridIndex($.props.ids.length, index, key);
       if (nextIndex === undefined) {
         return $.model;
       }
@@ -64,17 +58,19 @@ const IxFilterGridControl = Html.component(ixFilterGridSpec).make({
       if (id === undefined) {
         return $.model;
       }
-      const current = currentIxFilterGridActive($.props, $.model);
+      const current = IxFilterGridState.currentIxFilterGridActive($.props, $.model);
       const base = $.evolve({
         focusSeq: (n) => n + 1,
         focusIndex: nextIndex,
         ...($.props.value === undefined ? { active: id } : {}),
       });
-      return id === current ? base : base.emit(ixFilterGridEvents.ValueChanged({ id }));
+      return id === current
+        ? base
+        : base.emit(IxFilterGridState.ixFilterGridEvents.ValueChanged({ id }));
     },
   },
   parts: (p, model) => {
-    const active = currentIxFilterGridActive(p.props, model);
+    const active = IxFilterGridState.currentIxFilterGridActive(p.props, model);
     return {
       active,
       gridId: p.id('grid'),
@@ -83,13 +79,14 @@ const IxFilterGridControl = Html.component(ixFilterGridSpec).make({
       ),
       chip: p.part('button', (button, index: number) =>
         button
-          .on('click', ixFilterGridMessage.Chose({ index }))
+          .on('click', IxFilterGridState.ixFilterGridMessage.Chose({ index }))
           .on(
             'keydown',
             (event) =>
-              nextIxFilterGridIndex(p.props.ids.length, index, event.key) === undefined
+              IxFilterGridState.nextIxFilterGridIndex(p.props.ids.length, index, event.key) ===
+              undefined
                 ? undefined
-                : ixFilterGridMessage.PressedKey({ index, key: event.key }),
+                : IxFilterGridState.ixFilterGridMessage.PressedKey({ index, key: event.key }),
             { preventDefault: true },
           ),
       ),
@@ -107,7 +104,10 @@ export function ixFilterGrid<M, T, R = never>(
   const gap = options.gap ?? 8;
   const emptyLabel = options.emptyLabel ?? 'Nothing matches this filter';
   const total = options.items.length;
-  const { counts, visibleByFilter } = partitionIxFilterGridItems(options.items, options.filters);
+  const { counts, visibleByFilter } = IxFilterGridState.partitionIxFilterGridItems(
+    options.items,
+    options.filters,
+  );
 
   const totalRows = Math.max(1, Math.ceil(total / columns));
   const rows = Math.min(totalRows, maxRows);

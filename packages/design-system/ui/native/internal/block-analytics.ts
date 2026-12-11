@@ -3,7 +3,7 @@ import type {
   BlockStatus,
   BlockStatusLabels,
 } from '@repo/design-system/ui/block-analytics';
-import { alert } from '@repo/design-system/ui/native/alert';
+import * as NativeAlert from '@repo/design-system/ui/native/alert';
 import { button } from '@repo/design-system/ui/native/button';
 import { emptyState } from '@repo/design-system/ui/native/empty-state';
 import { skeleton } from '@repo/design-system/ui/native/skeleton';
@@ -52,7 +52,7 @@ export function statusBody<M, C>(h: ThemedH<M>, o: StatusBodyOptions<M, C>) {
       .key('error')
       .style(s.error.view)
       .children(
-        alert(h, {
+        NativeAlert.alert(h, {
           variant: 'destructive',
           icon: CircleAlert,
           title: o.errorMessage === '' ? o.labels.error : o.errorMessage,

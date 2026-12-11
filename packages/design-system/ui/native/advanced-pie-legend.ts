@@ -1,5 +1,5 @@
 import type { AdvancedPieLegendOptions } from '@repo/design-system/ui/chart-options';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 /** The legend of an advanced pie: a marker, a name and a value per slice. Pressing a row highlights its slice. */
@@ -36,7 +36,7 @@ export function advancedPieLegend<M>(h: ThemedH<M>, options: AdvancedPieLegendOp
             .style({
               flex: 1,
               color: t.fg,
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 14,
               fontWeight: '500',
               lineHeight: 20,
@@ -45,7 +45,7 @@ export function advancedPieLegend<M>(h: ThemedH<M>, options: AdvancedPieLegendOp
           h.text
             .style({
               color: t.fgMuted,
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 14,
               lineHeight: 20,
             })

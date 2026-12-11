@@ -1,16 +1,12 @@
 import * as Native from '@effect/ui-native/Native';
 import type { IxSkeletonSwapOptions } from '@repo/design-system/ui/ix-skeleton-swap-options';
-import {
-  ixSkeletonSwapSpec,
-  ixSkeletonSwapState,
-  skeletonLineWidth,
-} from '@repo/design-system/ui/ix-skeleton-swap-state';
+import * as IxSkeletonSwapState from '@repo/design-system/ui/ix-skeleton-swap-state';
 import { ixSkeletonSwap as ixSkeletonSwapStyles } from '@repo/design-system/ui/native/styles/ix-skeleton-swap';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
-const IxSkeletonSwapControl = Native.component(ixSkeletonSwapSpec).make({
-  ...ixSkeletonSwapState,
+const IxSkeletonSwapControl = Native.component(IxSkeletonSwapState.ixSkeletonSwapSpec).make({
+  ...IxSkeletonSwapState.ixSkeletonSwapState,
   parts: (p, model) => ({
     showSkeleton: model.visible,
     busy: !p.props.ready,
@@ -77,7 +73,7 @@ export function ixSkeletonSwap<M, R = never>(
                         h.view.style({
                           ...styles.bar.view,
                           height: barHeight,
-                          width: `${skeletonLineWidth(i, lines)}%`,
+                          width: `${IxSkeletonSwapState.skeletonLineWidth(i, lines)}%`,
                         }),
                       ),
                   ),

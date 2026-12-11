@@ -1,8 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { textFlip } from '@repo/design-system/ui/native/text-flip';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { shimmerIntensity } from '@repo/design-system/ui/shimmering-text-options';
+import * as Theme from '@repo/design-system/ui/native/theme';
+import * as ShimmeringTextOptions from '@repo/design-system/ui/shimmering-text-options';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -15,7 +15,7 @@ type Name = 'scramble-text' | 'shimmering-text' | 'text-flip';
 const route = (name: Name) => {
   const Inner = Native.component({
     name: `TextEffectsInner-${name}`,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
     model: Schema.Null,
     message: Schema.Never,
   }).make({ init: () => null, update: {}, view: (h) => galleryTextEffects(h)[name]() });
@@ -26,7 +26,7 @@ const route = (name: Name) => {
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
   });
 };
 
@@ -48,7 +48,7 @@ const run = (
 test('native gallery exposes the three text effect routes', () => {
   const Probe = Native.component({
     name: 'TextEffectsKeys',
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
     model: Schema.Null,
     message: Schema.Never,
   }).make({
@@ -63,7 +63,7 @@ test('native gallery exposes the three text effect routes', () => {
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Probe(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Probe(h, {}) }),
   });
   return run(
     Effect.gen(function* () {
@@ -111,9 +111,9 @@ test('native scramble text replays when Regenerate is pressed', () =>
   ));
 
 test('native shimmering text keeps its label and moves a band of light over the letters', () => {
-  expect(shimmerIntensity(0, 0, 0.0626, 0.66)).toBe(0);
-  expect(shimmerIntensity(0, 5.27, 0.0626, 0.66)).toBeCloseTo(1, 1);
-  expect(shimmerIntensity(14, 5, 0.0626, 0.66)).toBe(0);
+  expect(ShimmeringTextOptions.shimmerIntensity(0, 0, 0.0626, 0.66)).toBe(0);
+  expect(ShimmeringTextOptions.shimmerIntensity(0, 5.27, 0.0626, 0.66)).toBeCloseTo(1, 1);
+  expect(ShimmeringTextOptions.shimmerIntensity(14, 5, 0.0626, 0.66)).toBe(0);
   const peak = Locator.make('peak letters', (root) =>
     Locator.elements(root).filter((node) => typeof node.props?.['opacity'] === 'number'),
   );
@@ -133,7 +133,7 @@ test('native shimmering text keeps its label and moves a band of light over the 
 const Flip = (reducedMotion: boolean) => {
   const Inner = Native.component({
     name: `FlipInner-${reducedMotion}`,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
     model: Schema.Null,
     message: Schema.Never,
   }).make({
@@ -155,7 +155,7 @@ const Flip = (reducedMotion: boolean) => {
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
   });
 };
 const wordText = (play: { readonly root: { readonly text: () => string } }) => play.root.text();

@@ -2,34 +2,36 @@ import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { CommandNode, CommandParts } from '@repo/design-system/ui/command-options';
 import type { CommandConfig, CommandStore } from '@repo/design-system/ui/command-state';
-import {
-  commandMessage,
-  commandPass,
-  commandSpec,
-  commandState,
-} from '@repo/design-system/ui/command-state';
+import * as CommandState from '@repo/design-system/ui/command-state';
 import type { Tree } from '@repo/design-system/ui/command-tree';
-import { isCommandNode } from '@repo/design-system/ui/command-tree';
+import * as CommandTree from '@repo/design-system/ui/command-tree';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { command } from '@repo/design-system/ui/native/styles/command';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Match } from 'effect';
 import type { Component, View } from 'effect/ui';
 import { Search } from 'lucide';
 
-export const Control = Native.component({ ...commandSpec, reads: nativeThemeReads }).make({
-  ...commandState,
+export const Control = Native.component({
+  ...CommandState.commandSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...CommandState.commandState,
   parts: (p, model) => ({
     search: model.search,
     value: p.props.value ?? model.value,
     dom: model.dom,
     baseId: p.id('cmdk'),
     input: p.part('input', (b, compute: (search: string) => ReadonlyArray<string>) =>
-      b.on('input', ({ value }) => commandMessage.Searched({ search: value, dom: compute(value) })),
+      b.on('input', ({ value }) =>
+        CommandState.commandMessage.Searched({ search: value, dom: compute(value) }),
+      ),
     ),
     item: p.part('view', (b, value: string, disabled: boolean) =>
-      disabled ? b : Pressable({ view: b }, { onPress: commandMessage.Chosen({ value }) }),
+      disabled
+        ? b
+        : Pressable({ view: b }, { onPress: CommandState.commandMessage.Chosen({ value }) }),
     ),
   }),
 });
@@ -71,7 +73,7 @@ export function commandPart<M>(
 ) {
   const s = command(h.reads.theme);
   return (known: Tree | undefined) => {
-    const pass = commandPass<M, Native.NoTextInput<M>, NativeInline<M>>(
+    const pass = CommandState.commandPass<M, Native.NoTextInput<M>, NativeInline<M>>(
       storeOf(parts),
       config,
       known,
@@ -184,14 +186,18 @@ export function commandPart<M>(
           ),
         ),
       list: (_options, ...children) => {
-        const own = children.filter((child): child is NativeNode<M> => isCommandNode(child));
+        const own = children.filter((child): child is NativeNode<M> =>
+          CommandTree.isCommandNode(child),
+        );
         pass.listed(own);
         return h.scroll
           .prop('keyboardShouldPersistTaps', 'handled')
           .prop('accessibilityRole', 'list')
           .style(s.list.view)
           .children(
-            ...children.filter((child): child is Native.NoTextInput<M> => !isCommandNode(child)),
+            ...children.filter(
+              (child): child is Native.NoTextInput<M> => !CommandTree.isCommandNode(child),
+            ),
             ...renderNodes(own),
           );
       },

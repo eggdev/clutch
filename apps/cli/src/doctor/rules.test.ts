@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
 import path from 'node:path';
 
-import { trackedFiles } from '@/doctor/detect';
+import * as Detect from '@/doctor/detect';
 import type { Rule } from '@/doctor/registry';
-import { context, evaluate } from '@/doctor/rules';
-import { gitRepo } from '@/testing/git-repo';
+import * as Rules from '@/doctor/rules';
+import * as GitRepo from '@/testing/git-repo';
 
 const fixture = {
   'AGENTS.md': '# Agents\n',
@@ -34,9 +34,12 @@ const fixture = {
 };
 
 async function check(rule: Rule): Promise<[string, string[]]> {
-  await using repo = await gitRepo(fixture);
+  await using repo = await GitRepo.gitRepo(fixture);
   await repo.write({ 'UNTRACKED.md': 'x', 'apps/api/AGENTS.md': 'not committed' });
-  const result = await evaluate(rule, context(repo.root, await trackedFiles(repo.root)));
+  const result = await Rules.evaluate(
+    rule,
+    Rules.context(repo.root, await Detect.trackedFiles(repo.root)),
+  );
   return [result.outcome, result.evidence];
 }
 
@@ -147,12 +150,12 @@ async function factoryFixture(name: string, prefix: string) {
 }
 
 async function factory(files: globalThis.Record<string, string>) {
-  await using repo = await gitRepo(files);
-  const ctx = context(repo.root, await trackedFiles(repo.root));
+  await using repo = await GitRepo.gitRepo(files);
+  const ctx = Rules.context(repo.root, await Detect.trackedFiles(repo.root));
   // Await here: the repository is removed when the function returns.
   return await Promise.all([
-    evaluate({ factory: 'agents' }, ctx),
-    evaluate({ factory: 'check' }, ctx),
+    Rules.evaluate({ factory: 'agents' }, ctx),
+    Rules.evaluate({ factory: 'check' }, ctx),
   ]);
 }
 

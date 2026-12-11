@@ -4,7 +4,7 @@ import { input } from '@repo/design-system/ui/native/input';
 import { popover } from '@repo/design-system/ui/native/popover';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { tooltip, tooltipProvider } from '@repo/design-system/ui/native/tooltip';
+import * as NativeTooltip from '@repo/design-system/ui/native/tooltip';
 import type { PopoverPlacement } from '@repo/design-system/ui/popover-options';
 
 type Box<M> = ReturnType<ThemedH<M>['view']['attr']>;
@@ -77,7 +77,7 @@ export function galleryPopovers<M>(h: ThemedH<M>) {
     text: string,
     position: PopoverPlacement & { readonly slow?: boolean },
   ) =>
-    tooltip(h, {
+    NativeTooltip.tooltip(h, {
       key,
       ...position,
       view: (t) =>
@@ -174,7 +174,7 @@ export function galleryPopovers<M>(h: ThemedH<M>) {
           ),
       ),
     tooltip: () =>
-      tooltipProvider(h, {
+      NativeTooltip.tooltipProvider(h, {
         view: () =>
           h.view.style({ gap: 24 }).children(
             row().children(

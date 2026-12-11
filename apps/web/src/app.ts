@@ -1,22 +1,13 @@
 import { OpenAuth } from '@features/auth/gate';
-import { signInPage, signUpPage } from '@features/auth/web/pages';
-import { Home, notesPage } from '@features/notes/web/pages';
+import * as Pages from '@features/auth/web/pages';
+import * as WebPages from '@features/notes/web/pages';
 import { AppRoute } from '@repo/application/ui/routes';
 import { appShortcuts } from '@repo/application/ui/shortcuts';
-import { alert } from '@repo/design-system/ui/web/alert';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
 import { button } from '@repo/design-system/ui/web/button';
 import { emptyState } from '@repo/design-system/ui/web/empty-state';
 import { screen } from '@repo/design-system/ui/web/screen';
-import {
-  sidebar,
-  sidebarContent,
-  sidebarFooter,
-  sidebarGroup,
-  sidebarGroupLabel,
-  sidebarHeader,
-  sidebarItem,
-  sidebarTitle,
-} from '@repo/design-system/ui/web/sidebar';
+import * as WebSidebar from '@repo/design-system/ui/web/sidebar';
 import { skeleton } from '@repo/design-system/ui/web/skeleton';
 import { Reports } from '@repo/sync/ui/reports';
 import { Effect, Layer, Schema } from 'effect';
@@ -51,7 +42,7 @@ function gallery<M>(h: Html.H<M>, onRetry: M, name?: string) {
     fallback: (result) =>
       AsyncResult.isFailure(result)
         ? h.div.class('flex min-h-dvh flex-col items-start gap-3 p-10').children(
-            alert(h, {
+            WebAlert.alert(h, {
               variant: 'destructive',
               title: 'Could not load the gallery',
               className: 'max-w-md',
@@ -145,10 +136,10 @@ export const App = Html.component({
       const content = AppRoute.match(route, {
         Gallery: () => gallery(h, AppMessage.ClickedReload()),
         GalleryDemo: ({ params }) => gallery(h, AppMessage.ClickedReload(), params.name),
-        Home: () => Home(h, {}),
-        Notes: ({ search }) => notesPage(h, search.space),
-        SignIn: () => signInPage(h),
-        SignUp: () => signUpPage(h),
+        Home: () => WebPages.Home(h, {}),
+        Notes: ({ search }) => WebPages.notesPage(h, search.space),
+        SignIn: () => Pages.signInPage(h),
+        SignUp: () => Pages.signUpPage(h),
         NotFound: () =>
           screen(h).children(
             emptyState(h, {
@@ -206,8 +197,8 @@ export const App = Html.component({
           .attr('aria-label', 'Workspace navigation')
           .class('hidden desktop:sticky desktop:top-0 desktop:flex desktop:h-dvh desktop:shrink-0')
           .children(
-            sidebar(h).children(
-              sidebarHeader(h).children(
+            WebSidebar.sidebar(h).children(
+              WebSidebar.sidebarHeader(h).children(
                 h.a
                   .attr('href', '/')
                   .class(
@@ -217,13 +208,13 @@ export const App = Html.component({
                     h.span
                       .attr('aria-hidden', 'true')
                       .class('inline-block size-2.5 rounded-pill bg-accent'),
-                    sidebarTitle(h).children(appName),
+                    WebSidebar.sidebarTitle(h).children(appName),
                   ),
               ),
-              sidebarContent(h).children(
-                sidebarGroup(h).children(
-                  sidebarGroupLabel(h).children('Workspace'),
-                  sidebarItem(h, {
+              WebSidebar.sidebarContent(h).children(
+                WebSidebar.sidebarGroup(h).children(
+                  WebSidebar.sidebarGroupLabel(h).children('Workspace'),
+                  WebSidebar.sidebarItem(h, {
                     key: 'nav-home',
                     icon: HomeIcon,
                     label: 'Overview',
@@ -232,9 +223,9 @@ export const App = Html.component({
                     onPress: AppMessage.ClickedHome(),
                   }),
                 ),
-                sidebarGroup(h, { spaced: true }).children(
-                  sidebarGroupLabel(h).children('System'),
-                  sidebarItem(h, {
+                WebSidebar.sidebarGroup(h, { spaced: true }).children(
+                  WebSidebar.sidebarGroupLabel(h).children('System'),
+                  WebSidebar.sidebarItem(h, {
                     key: 'nav-gallery',
                     icon: LayoutGrid,
                     label: 'Gallery',
@@ -244,7 +235,7 @@ export const App = Html.component({
                   }),
                 ),
               ),
-              sidebarFooter(h).children(
+              WebSidebar.sidebarFooter(h).children(
                 h.p
                   .class('px-2.5 py-1 font-mono text-caption text-fg-muted')
                   .children(`${appShortcuts['auth.signIn'].display} Sign in`),

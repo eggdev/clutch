@@ -1,6 +1,6 @@
 import type { AreaChartOptions } from '@repo/design-system/ui/cartesian-chart-options';
-import { areaChartProps } from '@repo/design-system/ui/cartesian-traces';
-import { prefersReducedMotion } from '@repo/design-system/ui/web/internal/chart-observe';
+import * as CartesianTraces from '@repo/design-system/ui/cartesian-traces';
+import * as ChartObserve from '@repo/design-system/ui/web/internal/chart-observe';
 import { traceChart } from '@repo/design-system/ui/web/internal/trace-chart';
 import type { Html } from 'effect/ui/html';
 
@@ -10,5 +10,10 @@ import type { Html } from 'effect/ui/html';
  * chosen series and the period; the chart draws its loading, error and empty states.
  */
 export function areaChart<M>(h: Html.H<M>, options: AreaChartOptions<M>) {
-  return traceChart(h, options, areaChartProps(options, prefersReducedMotion()), 'Area chart');
+  return traceChart(
+    h,
+    options,
+    CartesianTraces.areaChartProps(options, ChartObserve.prefersReducedMotion()),
+    'Area chart',
+  );
 }

@@ -1,28 +1,17 @@
 import * as Native from '@effect/ui-native/Native';
-import { scatterCost } from '@repo/design-system/ui/block-connected-scatter-data';
+import * as BlockConnectedScatterData from '@repo/design-system/ui/block-connected-scatter-data';
 import type { BlockConnectedScatterOptions } from '@repo/design-system/ui/block-connected-scatter-options';
-import {
-  BlockConnectedScatterMessage as Message,
-  blockConnectedScatterEmit,
-  blockConnectedScatterProps,
-  blockConnectedScatterSpec,
-  blockConnectedScatterState,
-  blockConnectedScatterView,
-} from '@repo/design-system/ui/block-connected-scatter-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockConnectedScatterState from '@repo/design-system/ui/block-connected-scatter-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
-import {
-  chartPath,
-  chartSurface,
-  chartText,
-} from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { slider } from '@repo/design-system/ui/native/slider';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Pause, Play } from 'lucide';
 
@@ -36,13 +25,16 @@ const PAD_B = 26;
 const circlePath = (cx: number, cy: number, r: number) =>
   `M ${cx - r} ${cy} a ${r} ${r} 0 1 0 ${r * 2} 0 a ${r} ${r} 0 1 0 ${-r * 2} 0`;
 
-const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeThemeReads }).make({
-  ...blockConnectedScatterState,
+const Control = Native.component({
+  ...BlockConnectedScatterState.blockConnectedScatterSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockConnectedScatterState.blockConnectedScatterState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const p = h.props;
-    const v = blockConnectedScatterView(p, model);
+    const v = BlockConnectedScatterState.blockConnectedScatterView(p, model);
     const { labels: words, id, index, row, ok, points, monthLabel } = v;
     const { px, py, fmtMoney, fmtInt, fmtDec } = v;
     const sky = theme.data1Fill;
@@ -68,7 +60,7 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
     const zoneH = PAD_T + plotH - zoneY;
 
     const muted12 = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 12,
       lineHeight: 16,
       color: theme.fgMuted,
@@ -82,7 +74,7 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
           h.text.style(muted12).children(label),
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 20,
               lineHeight: 26,
               fontWeight: '600',
@@ -114,7 +106,8 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
             label: words.channel,
             options: v.channelOptions,
             value: id,
-            onChange: (value) => Message.PickedChannel({ value }),
+            onChange: (value) =>
+              BlockConnectedScatterState.BlockConnectedScatterMessage.PickedChannel({ value }),
           }),
       );
     if (p.status !== 'ready' || v.isEmpty) {
@@ -128,7 +121,9 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
           statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
-            retry: p.canRetry ? Message.Retried() : undefined,
+            retry: p.canRetry
+              ? BlockConnectedScatterState.BlockConnectedScatterMessage.Retried()
+              : undefined,
             empty: p.empty,
             isEmpty: v.isEmpty,
             labels: words,
@@ -151,7 +146,7 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
             .prop('accessibilityLabel', v.chartLabel)
             .style({ alignItems: 'center' })
             .children(
-              chartSurface
+              ChartSvg.chartSurface
                 .prop('vbWidth', SVG_W)
                 .prop('vbHeight', SVG_H)
                 .prop('bbWidth', SVG_W)
@@ -160,23 +155,37 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
                 .children(
                   ...v.yTicks.slice(0, -1).map((t) => {
                     const y = sy(py(t));
-                    return chartPath
+                    return ChartSvg.chartPath
                       .key(`grid-${t}`)
                       .prop('d', `M ${PAD_L} ${y} L ${SVG_W - PAD_R} ${y}`)
                       .prop('stroke', theme.line)
                       .prop('strokeWidth', 1)
                       .prop('fill', 'none');
                   }),
-                  chartPath
+                  ChartSvg.chartPath
                     .key('zone')
                     .prop('d', `M ${PAD_L} ${zoneY} h ${zoneW} v ${zoneH} h ${-zoneW} Z`)
                     .prop('fill', zoneBg)
                     .prop('stroke', theme.fgMuted)
                     .prop('strokeWidth', 1)
                     .prop('strokeDasharray', [4, 4]),
-                  chartText(PAD_L + 6, PAD_T + plotH - 8, words.targetZone, good, 'start', 10),
+                  ChartSvg.chartText(
+                    PAD_L + 6,
+                    PAD_T + plotH - 8,
+                    words.targetZone,
+                    good,
+                    'start',
+                    10,
+                  ),
                   ...v.yTicks.map((t) =>
-                    chartText(PAD_L - 6, sy(py(t)) + 3, fmtDec(t), theme.fgMuted, 'end', 10),
+                    ChartSvg.chartText(
+                      PAD_L - 6,
+                      sy(py(t)) + 3,
+                      fmtDec(t),
+                      theme.fgMuted,
+                      'end',
+                      10,
+                    ),
                   ),
                   ...v.xAxis.ticks.map((t, i) => {
                     let anchor: 'start' | 'middle' | 'end' = 'middle';
@@ -185,9 +194,16 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
                     } else if (i === v.xAxis.ticks.length - 1) {
                       anchor = 'end';
                     }
-                    return chartText(sx(px(t)), SVG_H - 6, fmtMoney(t), theme.fgMuted, anchor, 9);
+                    return ChartSvg.chartText(
+                      sx(px(t)),
+                      SVG_H - 6,
+                      fmtMoney(t),
+                      theme.fgMuted,
+                      anchor,
+                      9,
+                    );
                   }),
-                  chartPath
+                  ChartSvg.chartPath
                     .key('ghost')
                     .prop('d', pathFor(v.last))
                     .prop('fill', 'none')
@@ -195,7 +211,7 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
                     .prop('strokeOpacity', 0.45)
                     .prop('strokeWidth', 1)
                     .prop('strokeDasharray', [4, 4]),
-                  chartPath
+                  ChartSvg.chartPath
                     .key('trail')
                     .prop('d', pathFor(index))
                     .prop('fill', 'none')
@@ -204,13 +220,13 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
                   ...svgPoints.map((pt, i) =>
                     i === index
                       ? null
-                      : chartPath
+                      : ChartSvg.chartPath
                           .key(`dot-${i}`)
                           .prop('d', circlePath(pt.x, pt.y, i > index ? 2.5 : 3.5))
                           .prop('fill', i > index ? theme.fgMuted : sky)
                           .prop('fillOpacity', i > index ? 0.65 : 1),
                   ),
-                  chartPath
+                  ChartSvg.chartPath
                     .key('current')
                     .prop('d', circlePath(currentSvg.x, currentSvg.y, 6))
                     .prop('fill', sky),
@@ -220,7 +236,7 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
             button(h, {
               variant: 'outline',
               size: 'sm',
-              onPress: Message.TogglePlay(),
+              onPress: BlockConnectedScatterState.BlockConnectedScatterMessage.TogglePlay(),
             })
               .prop('accessibilityLabel', model.playing ? words.pause : words.play)
               .children(
@@ -231,7 +247,7 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
               h.view.style({ flexDirection: 'row', justifyContent: 'space-between' }).children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 13,
                     fontWeight: '500',
                     color: theme.fg,
@@ -246,7 +262,11 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
                 max: v.last,
                 step: 1,
                 onValueChange: ([next]) =>
-                  next === undefined ? undefined : Message.Scrubbed({ index: next }),
+                  next === undefined
+                    ? undefined
+                    : BlockConnectedScatterState.BlockConnectedScatterMessage.Scrubbed({
+                        index: next,
+                      }),
                 attrs: { 'aria-label': words.period },
               }),
             ),
@@ -269,7 +289,7 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
               .children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 14,
                     fontWeight: '500',
                     color: theme.fg,
@@ -278,7 +298,7 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
                 h.text
                   .prop('role', 'status')
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 13,
                     fontWeight: '500',
                     color: ok ? good : bad,
@@ -290,7 +310,7 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
               .children(
                 stat(words.spend, fmtMoney(row.spend), 'spend'),
                 stat(words.won, fmtInt(row.won), 'won'),
-                stat(words.cost, fmtMoney(scatterCost(row)), 'cost'),
+                stat(words.cost, fmtMoney(BlockConnectedScatterData.scatterCost(row)), 'cost'),
                 stat(words.months, fmtDec(row.months), 'months'),
               ),
           ),
@@ -305,7 +325,7 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
 export function blockConnectedScatter<M>(h: ThemedH<M>, options: BlockConnectedScatterOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockConnectedScatterProps(options),
-    onEmit: blockConnectedScatterEmit(options),
+    props: BlockConnectedScatterState.blockConnectedScatterProps(options),
+    onEmit: BlockConnectedScatterState.blockConnectedScatterEmit(options),
   });
 }

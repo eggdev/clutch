@@ -2,13 +2,7 @@ import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { NativeNode } from '@effect/ui-native/NativeHost';
 import type { FormOptions, FormValues } from '@repo/design-system/ui/field-options';
-import {
-  fieldIds,
-  formBindings,
-  formMessage,
-  formSpec,
-  formState,
-} from '@repo/design-system/ui/form-state';
+import * as FormState from '@repo/design-system/ui/form-state';
 import { label } from '@repo/design-system/ui/native/label';
 import { field } from '@repo/design-system/ui/native/styles/field';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -37,22 +31,22 @@ const focusError = Mount.make(
       return Component.noop;
     }),
 );
-const Control = Native.component(formSpec).make({
-  ...formState,
+const Control = Native.component(FormState.formSpec).make({
+  ...FormState.formState,
   parts: (p, model) => ({
     state: () => model,
     id: p.id('form'),
     submitting: p.props.submitting === true,
     input: p.part('input', (b, name: string) =>
       b
-        .on('input', ({ value }) => formMessage.Changed({ name, value }))
+        .on('input', ({ value }) => FormState.formMessage.Changed({ name, value }))
         .onMount(focusError({ tick: name === model.focusName ? model.focusTick : 0 })),
     ),
     submit: p.part('view', (view) =>
       Pressable(
         { view },
         {
-          onPress: p.props.submitting === true ? undefined : formMessage.Submitted(),
+          onPress: p.props.submitting === true ? undefined : FormState.formMessage.Submitted(),
           props: { disabled: p.props.submitting === true },
         },
       )
@@ -64,7 +58,7 @@ const Control = Native.component(formSpec).make({
         }),
     ),
     reset: p.part('view', (view) =>
-      Pressable({ view }, { onPress: formMessage.Reset() })
+      Pressable({ view }, { onPress: FormState.formMessage.Reset() })
         .prop('accessible', true)
         .prop('accessibilityRole', 'button'),
     ),
@@ -84,7 +78,7 @@ function context<M>(h: ThemedH<M>, p: Parts) {
     resetButton: (el: Box<M> = h.view) => p.reset(el),
     submitButton: (el: Box<M> = h.view) => p.submit(el),
     field: (name: string) => {
-      const ids = fieldIds(p.id, name);
+      const ids = FormState.fieldIds(p.id, name);
       const error = p.state().errors[name];
       const value = p.state().values[name];
       return {
@@ -127,5 +121,8 @@ export function form<M, V extends FormValues, R = never>(
   h: ThemedH<M>,
   options: FormOptions<M, V, ReturnType<typeof context<M>>, View.Content<M, R>>,
 ) {
-  return Control<M, R>(h, { ...formBindings(options), view: (p) => options.view(context(h, p)) });
+  return Control<M, R>(h, {
+    ...FormState.formBindings(options),
+    view: (p) => options.view(context(h, p)),
+  });
 }

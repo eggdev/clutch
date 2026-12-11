@@ -1,14 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import {
-  allRequiredPassed,
-  applyStepOutcome,
-  eligibleStepIds,
-  initialWorkflowState,
-  isStepEligible,
-  prerequisitesMet,
-  remainingRounds,
-} from '@/workflow/kernel.machine';
+import * as KernelMachine from '@/workflow/kernel.machine';
 import type { StepSpec } from '@/workflow/kernel.machine';
 import { validateWorkflowConfig } from '@/workflow/schema';
 
@@ -26,13 +18,13 @@ describe('workflow kernel machine', () => {
   ];
 
   test('orders eligible steps alphabetically and limits sequential mode to the first step', () => {
-    const state = initialWorkflowState(reviewSpecs, 2);
-    expect(eligibleStepIds(reviewSpecs, state, 'parallel')).toEqual([
+    const state = KernelMachine.initialWorkflowState(reviewSpecs, 2);
+    expect(KernelMachine.eligibleStepIds(reviewSpecs, state, 'parallel')).toEqual([
       'council',
       'security',
       'verify',
     ]);
-    expect(eligibleStepIds(reviewSpecs, state, 'sequential')).toEqual(['council']);
+    expect(KernelMachine.eligibleStepIds(reviewSpecs, state, 'sequential')).toEqual(['council']);
   });
 
   test('sorts by UTF-16 code units rather than locale or Unicode code point', () => {
@@ -41,74 +33,82 @@ describe('workflow kernel machine', () => {
       dependsOn: [],
       required: true,
     }));
-    const state = initialWorkflowState(specs, 1);
-    expect(eligibleStepIds(specs, state, 'parallel')).toEqual(['Z', 'a', 'a-1', '😀', '\uE000']);
+    const state = KernelMachine.initialWorkflowState(specs, 1);
+    expect(KernelMachine.eligibleStepIds(specs, state, 'parallel')).toEqual([
+      'Z',
+      'a',
+      'a-1',
+      '😀',
+      '\uE000',
+    ]);
   });
 
   test('gates completion until every required step passes on the current revision', () => {
-    let state = initialWorkflowState(reviewSpecs, 2);
-    state = applyStepOutcome(reviewSpecs, state, 'council', 'pass');
+    let state = KernelMachine.initialWorkflowState(reviewSpecs, 2);
+    state = KernelMachine.applyStepOutcome(reviewSpecs, state, 'council', 'pass');
     expect(state.status).toBe('running');
-    expect(allRequiredPassed(reviewSpecs, state)).toBe(false);
+    expect(KernelMachine.allRequiredPassed(reviewSpecs, state)).toBe(false);
 
-    state = applyStepOutcome(reviewSpecs, state, 'security', 'pass');
+    state = KernelMachine.applyStepOutcome(reviewSpecs, state, 'security', 'pass');
     expect(state.status).toBe('running');
 
-    state = applyStepOutcome(reviewSpecs, state, 'verify', 'pass');
+    state = KernelMachine.applyStepOutcome(reviewSpecs, state, 'verify', 'pass');
     expect(state.status).toBe('passed');
-    expect(allRequiredPassed(reviewSpecs, state)).toBe(true);
-    expect(eligibleStepIds(reviewSpecs, state, 'parallel')).toEqual([]);
+    expect(KernelMachine.allRequiredPassed(reviewSpecs, state)).toBe(true);
+    expect(KernelMachine.eligibleStepIds(reviewSpecs, state, 'parallel')).toEqual([]);
 
-    expect(applyStepOutcome(reviewSpecs, state, 'verify', 'fail')).toEqual(state);
+    expect(KernelMachine.applyStepOutcome(reviewSpecs, state, 'verify', 'fail')).toEqual(state);
   });
 
   test('resets all steps on rework failure so stale passes never satisfy the gate', () => {
-    let state = initialWorkflowState(reviewSpecs, 2);
-    state = applyStepOutcome(reviewSpecs, state, 'council', 'pass');
-    state = applyStepOutcome(reviewSpecs, state, 'security', 'pass');
-    expect(remainingRounds(state)).toBe(1);
+    let state = KernelMachine.initialWorkflowState(reviewSpecs, 2);
+    state = KernelMachine.applyStepOutcome(reviewSpecs, state, 'council', 'pass');
+    state = KernelMachine.applyStepOutcome(reviewSpecs, state, 'security', 'pass');
+    expect(KernelMachine.remainingRounds(state)).toBe(1);
 
-    state = applyStepOutcome(reviewSpecs, state, 'verify', 'fail');
+    state = KernelMachine.applyStepOutcome(reviewSpecs, state, 'verify', 'fail');
     expect(state.status).toBe('running');
     expect(state.round).toBe(2);
     expect(state.revision).toBe(2);
-    expect(remainingRounds(state)).toBe(0);
-    expect(allRequiredPassed(reviewSpecs, state)).toBe(false);
-    expect(eligibleStepIds(reviewSpecs, state, 'parallel')).toEqual([
+    expect(KernelMachine.remainingRounds(state)).toBe(0);
+    expect(KernelMachine.allRequiredPassed(reviewSpecs, state)).toBe(false);
+    expect(KernelMachine.eligibleStepIds(reviewSpecs, state, 'parallel')).toEqual([
       'council',
       'security',
       'verify',
     ]);
 
-    state = applyStepOutcome(reviewSpecs, state, 'verify', 'fail');
+    state = KernelMachine.applyStepOutcome(reviewSpecs, state, 'verify', 'fail');
     expect(state.status).toBe('failed');
-    expect(eligibleStepIds(reviewSpecs, state, 'parallel')).toEqual([]);
+    expect(KernelMachine.eligibleStepIds(reviewSpecs, state, 'parallel')).toEqual([]);
   });
 
   test('enforces step prerequisites and absorbing cancellation', () => {
-    let state = initialWorkflowState(implementSpecs, 2);
+    let state = KernelMachine.initialWorkflowState(implementSpecs, 2);
     const simplify = implementSpecs[1];
     expect(simplify).toBeDefined();
     if (simplify) {
-      expect(prerequisitesMet(simplify, state)).toBe(false);
-      expect(isStepEligible(simplify, state)).toBe(false);
+      expect(KernelMachine.prerequisitesMet(simplify, state)).toBe(false);
+      expect(KernelMachine.isStepEligible(simplify, state)).toBe(false);
     }
 
-    expect(applyStepOutcome(implementSpecs, state, 'simplify', 'pass')).toBe(state);
-    expect(applyStepOutcome(implementSpecs, state, 'unknown', 'pass')).toBe(state);
-    state = applyStepOutcome(implementSpecs, state, 'general', 'pass');
+    expect(KernelMachine.applyStepOutcome(implementSpecs, state, 'simplify', 'pass')).toBe(state);
+    expect(KernelMachine.applyStepOutcome(implementSpecs, state, 'unknown', 'pass')).toBe(state);
+    state = KernelMachine.applyStepOutcome(implementSpecs, state, 'general', 'pass');
     expect(state.steps).toEqual([
       { id: 'general', status: 'pass', revision: 1 },
       { id: 'simplify', status: 'pending', revision: 1 },
       { id: 'prep-for-prod', status: 'pending', revision: 1 },
     ]);
-    expect(applyStepOutcome(implementSpecs, state, 'general', 'pass')).toBe(state);
-    expect(eligibleStepIds(implementSpecs, state, 'parallel')).toEqual(['simplify']);
+    expect(KernelMachine.applyStepOutcome(implementSpecs, state, 'general', 'pass')).toBe(state);
+    expect(KernelMachine.eligibleStepIds(implementSpecs, state, 'parallel')).toEqual(['simplify']);
 
-    state = applyStepOutcome(implementSpecs, state, 'simplify', 'cancel');
+    state = KernelMachine.applyStepOutcome(implementSpecs, state, 'simplify', 'cancel');
     expect(state.status).toBe('cancelled');
-    expect(eligibleStepIds(implementSpecs, state, 'parallel')).toEqual([]);
-    expect(applyStepOutcome(implementSpecs, state, 'prep-for-prod', 'pass')).toEqual(state);
+    expect(KernelMachine.eligibleStepIds(implementSpecs, state, 'parallel')).toEqual([]);
+    expect(KernelMachine.applyStepOutcome(implementSpecs, state, 'prep-for-prod', 'pass')).toEqual(
+      state,
+    );
   });
 });
 

@@ -1,15 +1,8 @@
-import { fill } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { FieldId, ZoneId } from '@repo/design-system/ui/block-pivot-builder-data';
-import { ZONE_IDS, clamp, whereOf } from '@repo/design-system/ui/block-pivot-builder-data';
+import * as BlockPivotBuilderData from '@repo/design-system/ui/block-pivot-builder-data';
 import type { BlockPivotBuilderOptions } from '@repo/design-system/ui/block-pivot-builder-options';
-import {
-  BlockPivotBuilderMessage as Message,
-  blockPivotBuilderEmit,
-  blockPivotBuilderProps,
-  blockPivotBuilderSpec,
-  blockPivotBuilderView,
-  pivotMenuNodes,
-} from '@repo/design-system/ui/block-pivot-builder-state';
+import * as BlockPivotBuilderState from '@repo/design-system/ui/block-pivot-builder-state';
 import { blockPivotBuilderState } from '@repo/design-system/ui/block-pivot-builder-update';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
@@ -17,11 +10,7 @@ import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
 import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  pivotDownloadMount,
-  pivotDragMount,
-  pivotFocusChildMount,
-} from '@repo/design-system/ui/web/internal/block-pivot-builder-mount';
+import * as BlockPivotBuilderMount from '@repo/design-system/ui/web/internal/block-pivot-builder-mount';
 import { renderPivotTableWeb } from '@repo/design-system/ui/web/internal/block-pivot-builder-table';
 import { blockPivotBuilderWeb as web } from '@repo/design-system/ui/web/internal/block-pivot-builder.stylex';
 import { switchControl } from '@repo/design-system/ui/web/switch';
@@ -33,20 +22,20 @@ import { ChevronDown, Download, GripVertical, Shuffle, Trash2 } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockPivotBuilderSpec).make({
+const Control = Html.component(BlockPivotBuilderState.blockPivotBuilderSpec).make({
   ...blockPivotBuilderState,
   view: (h, model) => {
     const p = h.props;
-    const view = blockPivotBuilderView(p, model);
+    const view = BlockPivotBuilderState.blockPivotBuilderView(p, model);
     const { labels: words } = view;
-    const download = Message.Downloaded({ csv: view.csv });
+    const download = BlockPivotBuilderState.BlockPivotBuilderMessage.Downloaded({ csv: view.csv });
     const { FIELD_INFO, DIMENSIONS, MEASURES, DIM_VALUES, allowed, asDimId, asFieldId, labelOf } =
       view.cube;
     const { zones, hidden } = view;
 
     const chip = (where: 'pool' | ZoneId, field: FieldId) => {
       const info = FIELD_INFO[field] ?? { label: labelOf(field), kind: 'dimension' as const };
-      const placedIn = whereOf(zones, field);
+      const placedIn = BlockPivotBuilderData.whereOf(zones, field);
       const primary = where === 'pool' ? placedIn === undefined : true;
       const dragging = model.dragField === field;
       const dim = asDimId(field);
@@ -54,22 +43,27 @@ const Control = Html.component(blockPivotBuilderSpec).make({
       if (where === 'pool') {
         suffix = placedIn === undefined ? '' : words[placedIn].toLowerCase();
       } else if (where === 'filters' && dim !== undefined) {
-        suffix = fill(words.ofCount, {
+        suffix = BlockAnalytics.fill(words.ofCount, {
           n: String(view.selectedOf(dim).length),
           count: String((DIM_VALUES[dim] ?? []).length),
         });
       }
       const menuLabel =
         placedIn === undefined
-          ? fill(words.placeIt, { field: info.label })
-          : fill(words.moveIt, { field: info.label, zone: words[placedIn].toLowerCase() });
+          ? BlockAnalytics.fill(words.placeIt, { field: info.label })
+          : BlockAnalytics.fill(words.moveIt, {
+              field: info.label,
+              zone: words[placedIn].toLowerCase(),
+            });
 
       return h.div
         .key(`chip-${where}-${field}`)
         .attrs({ 'data-field': field, 'data-where': where })
         .class(css(web.chip, dragging && web.chipDragging))
         .onMount(
-          pivotFocusChildMount({ seq: primary && model.focusField === field ? model.focusSeq : 0 }),
+          BlockPivotBuilderMount.pivotFocusChildMount({
+            seq: primary && model.focusField === field ? model.focusSeq : 0,
+          }),
         )
         .children(
           uiIcon(h, { icon: GripVertical, size: 14, className: css(web.chipGrip) }),
@@ -83,7 +77,7 @@ const Control = Html.component(blockPivotBuilderSpec).make({
               .class(css(web.chipMenuBtn, blockChromeWeb.interactive, blockChromeWeb.buttonReset))
               .children(uiIcon(h, { icon: ChevronDown, size: 16 })),
             align: 'start',
-            nodes: pivotMenuNodes(p, zones, hidden, field),
+            nodes: BlockPivotBuilderState.pivotMenuNodes(p, zones, hidden, field),
           }),
         );
     };
@@ -98,7 +92,7 @@ const Control = Html.component(blockPivotBuilderSpec).make({
       const marker = h.span.key('drop-mark').attr('aria-hidden', 'true').class(css(web.dropMark));
       const cells: (ReturnType<typeof chip> | typeof marker)[] = rendered.map((f) => chip(zone, f));
       if (lit) {
-        cells.splice(clamp(model.dragIndex, 0, cells.length), 0, marker);
+        cells.splice(BlockPivotBuilderData.clamp(model.dragIndex, 0, cells.length), 0, marker);
       }
       const children: (ReturnType<typeof chip> | typeof marker)[] = lit
         ? cells
@@ -109,7 +103,7 @@ const Control = Html.component(blockPivotBuilderSpec).make({
         .attrs({
           'data-zone': zone,
           role: 'group',
-          'aria-label': fill(words.zoneList, {
+          'aria-label': BlockAnalytics.fill(words.zoneList, {
             zone: words[zone],
             fields: list.length === 0 ? words.empty : list.map(labelOf).join(', '),
           }),
@@ -132,7 +126,7 @@ const Control = Html.component(blockPivotBuilderSpec).make({
       label: string,
       note: string,
       icon: IconNode,
-      message: typeof Message.Type,
+      message: typeof BlockPivotBuilderState.BlockPivotBuilderMessage.Type,
       isDownload = false,
     ) => {
       const btn = button(h, {
@@ -146,7 +140,7 @@ const Control = Html.component(blockPivotBuilderSpec).make({
       );
       return isDownload
         ? btn.onMount(
-            pivotDownloadMount({
+            BlockPivotBuilderMount.pivotDownloadMount({
               seq: model.downloads,
               name: words.fileName,
               text: view.csv,
@@ -172,7 +166,9 @@ const Control = Html.component(blockPivotBuilderSpec).make({
           statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
-            retry: p.canRetry ? Message.Retried() : undefined,
+            retry: p.canRetry
+              ? BlockPivotBuilderState.BlockPivotBuilderMessage.Retried()
+              : undefined,
             empty: p.empty,
             isEmpty: view.isEmpty,
             labels: words,
@@ -193,15 +189,25 @@ const Control = Html.component(blockPivotBuilderSpec).make({
             h.div
               .class(css(web.headerActions))
               .children(
-                toolButton(words.swap, words.swapNote, Shuffle, Message.Swapped()),
-                toolButton(words.clear, words.clearNote, Trash2, Message.Cleared()),
+                toolButton(
+                  words.swap,
+                  words.swapNote,
+                  Shuffle,
+                  BlockPivotBuilderState.BlockPivotBuilderMessage.Swapped(),
+                ),
+                toolButton(
+                  words.clear,
+                  words.clearNote,
+                  Trash2,
+                  BlockPivotBuilderState.BlockPivotBuilderMessage.Cleared(),
+                ),
                 toolButton(words.download, words.downloadNote, Download, download, true),
               ),
           ),
         h.div
           .key('builder')
           .class(css(web.builder))
-          .onMount(pivotDragMount({ on: '1' }))
+          .onMount(BlockPivotBuilderMount.pivotDragMount({ on: '1' }))
           .children(
             h.div
               .key('pool')
@@ -229,7 +235,9 @@ const Control = Html.component(blockPivotBuilderSpec).make({
               .class(css(web.zonesPane))
               .children(
                 h.p.key('hint').class(css(blockChromeWeb.srOnly)).children(words.hint),
-                h.div.class(css(web.zonesGrid)).children(ZONE_IDS.map(zoneBox)),
+                h.div
+                  .class(css(web.zonesGrid))
+                  .children(BlockPivotBuilderData.ZONE_IDS.map(zoneBox)),
               ),
           ),
         h.div
@@ -245,7 +253,8 @@ const Control = Html.component(blockPivotBuilderSpec).make({
                 switchControl(h, {
                   key: 'pivot-shade',
                   checked: model.shade,
-                  onCheckedChange: (on) => Message.Shaded({ on }),
+                  onCheckedChange: (on) =>
+                    BlockPivotBuilderState.BlockPivotBuilderMessage.Shaded({ on }),
                   attrs: { 'aria-label': words.shade },
                 }),
               ),
@@ -293,7 +302,7 @@ const Control = Html.component(blockPivotBuilderSpec).make({
 export function blockPivotBuilder<M>(h: Html.H<M>, options: BlockPivotBuilderOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockPivotBuilderProps(options),
-    onEmit: blockPivotBuilderEmit(options),
+    props: BlockPivotBuilderState.blockPivotBuilderProps(options),
+    onEmit: BlockPivotBuilderState.blockPivotBuilderEmit(options),
   });
 }

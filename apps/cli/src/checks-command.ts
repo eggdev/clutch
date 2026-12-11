@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { git } from '@/git';
+import * as Git from '@/git';
 
 /**
  * `clutch checks --changed`: the fast check of only what the change affects.
@@ -17,7 +17,7 @@ export async function checksCommand(args: string[], cwd: string): Promise<number
     console.error('clutch checks runs with --changed. For every check, run: bun run validate');
     return 1;
   }
-  const top = await git(cwd, 'rev-parse', '--show-toplevel');
+  const top = await Git.git(cwd, 'rev-parse', '--show-toplevel');
   const root = top.ok ? top.out : cwd;
   const script = path.join(root, 'tools/validate.ts');
   if (!(await Bun.file(script).exists())) {

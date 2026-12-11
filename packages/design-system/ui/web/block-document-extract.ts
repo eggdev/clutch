@@ -1,34 +1,13 @@
-import {
-  EXTRACT_FIELDS,
-  EXTRACT_FIT,
-  EXTRACT_HEADER_FIELDS,
-  EXTRACT_LOW,
-  EXTRACT_SCHEMA,
-  EXTRACT_SUMMARY_FIELDS,
-  EXTRACT_ZOOMS,
-  extractIndexOf,
-  extractPct,
-  prettyExtractJson,
-} from '@repo/design-system/ui/block-document-extract-data';
+import * as BlockDocumentExtractData from '@repo/design-system/ui/block-document-extract-data';
 import type { BlockDocumentExtractOptions } from '@repo/design-system/ui/block-document-extract-options';
-import {
-  BlockDocumentExtractMessage as Message,
-  blockDocumentExtractSpec,
-  blockDocumentExtractState,
-  blockDocumentExtractView,
-  documentExtractClock,
-} from '@repo/design-system/ui/block-document-extract-state';
-import { formatBytes } from '@repo/design-system/ui/block-reply-data';
+import * as BlockDocumentExtractState from '@repo/design-system/ui/block-document-extract-state';
+import * as BlockReplyData from '@repo/design-system/ui/block-reply-data';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
-import { stopGlyph } from '@repo/design-system/ui/web/internal/agent-kit';
+import * as AgentKit from '@repo/design-system/ui/web/internal/agent-kit';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  FocusField,
-  ScrollToSource,
-  renderInvoicePage,
-} from '@repo/design-system/ui/web/internal/block-document-extract-parts';
+import * as BlockDocumentExtractParts from '@repo/design-system/ui/web/internal/block-document-extract-parts';
 import { blockDocumentExtractWeb as web } from '@repo/design-system/ui/web/internal/block-document-extract.stylex';
 import { tabs } from '@repo/design-system/ui/web/tabs';
 import * as stylex from '@stylexjs/stylex';
@@ -45,8 +24,8 @@ const extractButtonLabel = (live: boolean, phase: string) => {
   return phase === 'idle' ? 'Extract' : 'Extract again';
 };
 
-const Control = Html.component(blockDocumentExtractSpec).make({
-  ...blockDocumentExtractState,
+const Control = Html.component(BlockDocumentExtractState.blockDocumentExtractSpec).make({
+  ...BlockDocumentExtractState.blockDocumentExtractState,
   view: (h, model) => {
     const {
       live,
@@ -60,10 +39,12 @@ const Control = Html.component(blockDocumentExtractSpec).make({
       tab,
       allRead,
       allConfirmed,
-    } = blockDocumentExtractView(model);
+    } = BlockDocumentExtractState.blockDocumentExtractView(model);
 
     const confirmButton = (key: string) => {
-      const label = EXTRACT_FIELDS[extractIndexOf(key)]?.label ?? '';
+      const label =
+        BlockDocumentExtractData.EXTRACT_FIELDS[BlockDocumentExtractData.extractIndexOf(key)]
+          ?.label ?? '';
       const on = isConfirmed(key);
       return h.button
         .attrs({
@@ -73,7 +54,7 @@ const Control = Html.component(blockDocumentExtractSpec).make({
           disabled: has(key) ? undefined : '',
         })
         .class(css(web.confirmBtn, on && web.confirmBtnOn, !has(key) && web.confirmBtnHidden))
-        .on('click', Message.Confirmed({ key }))
+        .on('click', BlockDocumentExtractState.BlockDocumentExtractMessage.Confirmed({ key }))
         .children(icon(h, { icon: Check, size: 14 }));
     };
 
@@ -81,15 +62,26 @@ const Control = Html.component(blockDocumentExtractSpec).make({
       if (!has(key)) {
         return '';
       }
-      const spec = EXTRACT_FIELDS[extractIndexOf(key)];
+      const spec =
+        BlockDocumentExtractData.EXTRACT_FIELDS[BlockDocumentExtractData.extractIndexOf(key)];
       if (spec === undefined) {
         return '';
       }
       const edited = model.edits[key] !== undefined;
       return h.span
-        .class(css(web.confTag, !edited && spec.confidence < EXTRACT_LOW && web.confLow))
-        .attr('title', edited ? 'Edited by you' : `Confidence ${extractPct(spec.confidence)}`)
-        .children(edited ? 'Edited' : extractPct(spec.confidence));
+        .class(
+          css(
+            web.confTag,
+            !edited && spec.confidence < BlockDocumentExtractData.EXTRACT_LOW && web.confLow,
+          ),
+        )
+        .attr(
+          'title',
+          edited
+            ? 'Edited by you'
+            : `Confidence ${BlockDocumentExtractData.extractPct(spec.confidence)}`,
+        )
+        .children(edited ? 'Edited' : BlockDocumentExtractData.extractPct(spec.confidence));
     };
 
     const valueInput = (key: string, align: 'left' | 'right') =>
@@ -97,27 +89,34 @@ const Control = Html.component(blockDocumentExtractSpec).make({
         .key(`input-${key}`)
         .attrs({
           type: 'text',
-          'aria-label': EXTRACT_FIELDS[extractIndexOf(key)]?.label ?? key,
+          'aria-label':
+            BlockDocumentExtractData.EXTRACT_FIELDS[BlockDocumentExtractData.extractIndexOf(key)]
+              ?.label ?? key,
           autocomplete: 'off',
           disabled: has(key) ? undefined : '',
         })
         .class(css(web.valueInput, align === 'right' && web.valueInputRight))
         .value(valueOf(key))
-        .on('input', ({ value }: { readonly value: string }) => Message.Edited({ key, value }))
-        .on('focus', Message.Focused({ key }));
+        .on('input', ({ value }: { readonly value: string }) =>
+          BlockDocumentExtractState.BlockDocumentExtractMessage.Edited({ key, value }),
+        )
+        .on('focus', BlockDocumentExtractState.BlockDocumentExtractMessage.Focused({ key }));
 
     const rowShell = (key: string) =>
       h.div
         .key(`field-${key}`)
         .attr('data-field', key)
         .class(css(web.rowShell, model.active === key && has(key) && web.rowShellActive))
-        .on('pointerenter', Message.Pointed({ key }));
+        .on('pointerenter', BlockDocumentExtractState.BlockDocumentExtractMessage.Pointed({ key }));
 
     const pair = (key: string) =>
       rowShell(key).children(
         h.span
           .class(css(web.fieldLabel))
-          .children(EXTRACT_FIELDS[extractIndexOf(key)]?.label ?? ''),
+          .children(
+            BlockDocumentExtractData.EXTRACT_FIELDS[BlockDocumentExtractData.extractIndexOf(key)]
+              ?.label ?? '',
+          ),
         confidenceTag(key),
         valueInput(key, 'right'),
         confirmButton(key),
@@ -138,7 +137,7 @@ const Control = Html.component(blockDocumentExtractSpec).make({
       h.div
         .class(css(web.pairGrid))
         .children(
-          ...EXTRACT_HEADER_FIELDS.map((k) =>
+          ...BlockDocumentExtractData.EXTRACT_HEADER_FIELDS.map((k) =>
             h.div.key(`cell-${k}`).class(css(web.pairCell)).children(pair(k)),
           ),
         ),
@@ -159,7 +158,7 @@ const Control = Html.component(blockDocumentExtractSpec).make({
       h.div
         .class(css(web.summaryCol))
         .children(
-          ...EXTRACT_SUMMARY_FIELDS.map((k) =>
+          ...BlockDocumentExtractData.EXTRACT_SUMMARY_FIELDS.map((k) =>
             h.div.key(`sum-${k}`).class(css(web.pairCell)).children(pair(k)),
           ),
         ),
@@ -183,7 +182,7 @@ const Control = Html.component(blockDocumentExtractSpec).make({
         .children(
           icon(h, { icon: FileText, size: 16 }),
           h.span.class(css(web.fileName, blockChromeWeb.truncate)).children(model.file.name),
-          h.span.class(css(web.fileSize)).children(formatBytes(model.file.size)),
+          h.span.class(css(web.fileSize)).children(BlockReplyData.formatBytes(model.file.size)),
           icon(h, { icon: ChevronDown, size: 14 }),
           h.input
             .attrs({
@@ -199,10 +198,15 @@ const Control = Html.component(blockDocumentExtractSpec).make({
               }: {
                 readonly files: ReadonlyArray<{ readonly name: string; readonly size: number }>;
               }) => {
-                let msg: typeof Message.Type | undefined;
+                let msg:
+                  | typeof BlockDocumentExtractState.BlockDocumentExtractMessage.Type
+                  | undefined;
                 const file = files[0];
                 if (file !== undefined) {
-                  msg = Message.Chose({ name: file.name, size: file.size });
+                  msg = BlockDocumentExtractState.BlockDocumentExtractMessage.Chose({
+                    name: file.name,
+                    size: file.size,
+                  });
                 }
                 return msg;
               },
@@ -215,7 +219,7 @@ const Control = Html.component(blockDocumentExtractSpec).make({
             variant: 'ghost',
             size: 'icon-sm',
             disabled: model.zoom === 0,
-            onPress: Message.Zoomed({ delta: -1 }),
+            onPress: BlockDocumentExtractState.BlockDocumentExtractMessage.Zoomed({ delta: -1 }),
           })
             .attrs({ type: 'button', 'aria-label': 'Zoom out' })
             .children(icon(h, { icon: Minus, size: 14 })),
@@ -223,18 +227,21 @@ const Control = Html.component(blockDocumentExtractSpec).make({
           button(h, {
             variant: 'ghost',
             size: 'icon-sm',
-            disabled: model.zoom === EXTRACT_ZOOMS.length - 1,
-            onPress: Message.Zoomed({ delta: 1 }),
+            disabled: model.zoom === BlockDocumentExtractData.EXTRACT_ZOOMS.length - 1,
+            onPress: BlockDocumentExtractState.BlockDocumentExtractMessage.Zoomed({ delta: 1 }),
           })
             .attrs({ type: 'button', 'aria-label': 'Zoom in' })
             .children(icon(h, { icon: Plus, size: 14 })),
         ),
         button(h, {
-          variant: model.zoom === EXTRACT_FIT ? 'secondary' : 'ghost',
+          variant: model.zoom === BlockDocumentExtractData.EXTRACT_FIT ? 'secondary' : 'ghost',
           size: 'sm',
-          onPress: Message.Fitted(),
+          onPress: BlockDocumentExtractState.BlockDocumentExtractMessage.Fitted(),
         })
-          .attrs({ type: 'button', 'aria-pressed': model.zoom === EXTRACT_FIT ? 'true' : 'false' })
+          .attrs({
+            type: 'button',
+            'aria-pressed': model.zoom === BlockDocumentExtractData.EXTRACT_FIT ? 'true' : 'false',
+          })
           .children('Fit'),
       ),
     );
@@ -244,8 +251,13 @@ const Control = Html.component(blockDocumentExtractSpec).make({
         .attrs({ tabindex: '0', role: 'region', 'aria-label': 'Invoice page' })
         .class(css(web.viewport))
         .style({ fontSize: `${((11.83 * zoom) / 100).toFixed(2)}px` })
-        .onMount(ScrollToSource({ target: model.scrollTo, nonce: model.scrollN }))
-        .children(renderInvoicePage(h, has, model.active)),
+        .onMount(
+          BlockDocumentExtractParts.ScrollToSource({
+            target: model.scrollTo,
+            nonce: model.scrollN,
+          }),
+        )
+        .children(BlockDocumentExtractParts.renderInvoicePage(h, has, model.active)),
     );
 
     const toolbar = h.div.class(css(web.toolbar)).children(
@@ -253,7 +265,8 @@ const Control = Html.component(blockDocumentExtractSpec).make({
         key: 'document-extract-tabs',
         variant: 'underline',
         value: tab,
-        onValueChange: (value) => Message.Tab({ value }),
+        onValueChange: (value) =>
+          BlockDocumentExtractState.BlockDocumentExtractMessage.Tab({ value }),
         tabs: [{ value: 'fields' }, { value: 'json' }, { value: 'schema' }],
         view: (t) =>
           t
@@ -271,7 +284,9 @@ const Control = Html.component(blockDocumentExtractSpec).make({
       button(h, {
         variant: 'primary',
         size: 'sm',
-        onPress: live ? Message.Stopped() : Message.Extract(),
+        onPress: live
+          ? BlockDocumentExtractState.BlockDocumentExtractMessage.Stopped()
+          : BlockDocumentExtractState.BlockDocumentExtractMessage.Extract(),
       })
         .key('document-extract-run')
         .attrs({
@@ -280,7 +295,7 @@ const Control = Html.component(blockDocumentExtractSpec).make({
           title: live ? 'Stop (Escape)' : undefined,
         })
         .children(
-          live ? stopGlyph(h, 10) : icon(h, { icon: Sparkles, size: 14 }),
+          live ? AgentKit.stopGlyph(h, 10) : icon(h, { icon: Sparkles, size: 14 }),
           extractButtonLabel(live, model.phase),
         ),
     );
@@ -290,7 +305,7 @@ const Control = Html.component(blockDocumentExtractSpec).make({
         variant: 'ghost',
         size: 'sm',
         disabled: needReview === 0,
-        onPress: Message.Review(),
+        onPress: BlockDocumentExtractState.BlockDocumentExtractMessage.Review(),
       })
         .key('document-extract-review')
         .attr('type', 'button')
@@ -299,7 +314,7 @@ const Control = Html.component(blockDocumentExtractSpec).make({
         variant: 'primary',
         size: 'sm',
         disabled: !allRead || allConfirmed,
-        onPress: Message.AcceptAll(),
+        onPress: BlockDocumentExtractState.BlockDocumentExtractMessage.AcceptAll(),
       })
         .key('document-extract-accept')
         .attr('type', 'button')
@@ -311,19 +326,21 @@ const Control = Html.component(blockDocumentExtractSpec).make({
         ? fieldsView
         : codeView(
             tab === 'json' ? 'Extracted JSON' : 'JSON schema',
-            prettyExtractJson(tab === 'json' ? jsonValue : EXTRACT_SCHEMA),
+            BlockDocumentExtractData.prettyExtractJson(
+              tab === 'json' ? jsonValue : BlockDocumentExtractData.EXTRACT_SCHEMA,
+            ),
           );
 
     return h.section
       .attr('aria-label', 'Document extraction')
       .class(css(blockChrome.card))
-      .onMount(documentExtractClock({ running: live }))
+      .onMount(BlockDocumentExtractState.documentExtractClock({ running: live }))
       .on(
         'keydown',
         ({ key }: { readonly key: string }) => {
-          let msg: typeof Message.Type | undefined;
+          let msg: typeof BlockDocumentExtractState.BlockDocumentExtractMessage.Type | undefined;
           if (key === 'Escape' && live) {
-            msg = Message.Stopped();
+            msg = BlockDocumentExtractState.BlockDocumentExtractMessage.Stopped();
           }
           return msg;
         },
@@ -334,7 +351,9 @@ const Control = Html.component(blockDocumentExtractSpec).make({
         viewport,
         toolbar,
         h.div
-          .onMount(FocusField({ target: model.focusKey, nonce: model.focusN }))
+          .onMount(
+            BlockDocumentExtractParts.FocusField({ target: model.focusKey, nonce: model.focusN }),
+          )
           .children(activePanel),
         footer,
       );

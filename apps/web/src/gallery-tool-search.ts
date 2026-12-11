@@ -1,5 +1,5 @@
 import type { ToolRow } from '@repo/design-system/ui/tool-chips-options';
-import { toolChip, toolChips } from '@repo/design-system/ui/web/tool-chips';
+import * as ToolChips from '@repo/design-system/ui/web/tool-chips';
 import { webSearch } from '@repo/design-system/ui/web/web-search';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -31,8 +31,8 @@ export function galleryToolSearch<M>(h: Html.H<M>) {
   return {
     'tool-chips': () =>
       h.div.class(stylex.props(styles.stack).className).children(
-        toolChips(h, { key: 'default', autoplay: false }),
-        toolChips(h, {
+        ToolChips.toolChips(h, { key: 'default', autoplay: false }),
+        ToolChips.toolChips(h, {
           key: 'custom',
           summary: '2 tool calls',
           rows: customRows,
@@ -41,10 +41,10 @@ export function galleryToolSearch<M>(h: Html.H<M>) {
         h.div
           .class(stylex.props(styles.chips).className)
           .children(
-            toolChip(h, { label: 'search_docs', meta: '120ms', status: 'done' }),
-            toolChip(h, { label: 'edit_file', kind: 'edit', status: 'running' }),
-            toolChip(h, { label: 'read_file', kind: 'read', status: 'failed' }),
-            toolChip(h, { label: 'run_tests' }),
+            ToolChips.toolChip(h, { label: 'search_docs', meta: '120ms', status: 'done' }),
+            ToolChips.toolChip(h, { label: 'edit_file', kind: 'edit', status: 'running' }),
+            ToolChips.toolChip(h, { label: 'read_file', kind: 'read', status: 'failed' }),
+            ToolChips.toolChip(h, { label: 'run_tests' }),
           ),
       ),
     'web-search': () =>

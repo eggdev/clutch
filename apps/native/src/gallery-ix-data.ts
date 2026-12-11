@@ -5,7 +5,7 @@ import type { IxTreeNode } from '@repo/design-system/ui/ix-tree-view-options';
 import { ixFilterGrid } from '@repo/design-system/ui/native/ix-filter-grid';
 import { ixSortableTable } from '@repo/design-system/ui/native/ix-sortable-table';
 import { ixTreeView } from '@repo/design-system/ui/native/ix-tree-view';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -201,7 +201,7 @@ const TreeDemoMessage = UiSchema.TaggedEnum({ Selected: { id: Schema.String } })
 
 const TreeDemo = Native.component({
   name: 'GalleryIxTreeView',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ selected: Schema.String }),
   message: TreeDemoMessage,
 }).make({

@@ -1,15 +1,9 @@
 import { readFileSync } from 'node:fs';
 
-import { portlessCA } from '@tools/dev-proxy';
-import {
-  buildMachineOf,
-  devicePortOf,
-  deviceUrl,
-  remote,
-  sshOptions,
-} from '@tools/native/build-machine';
+import * as DevProxy from '@tools/dev-proxy';
+import * as NativeBuildMachine from '@tools/native/build-machine';
 import type { BuildMachine } from '@tools/native/build-machine';
-import { DeviceHostError } from '@tools/native/device-host';
+import * as DeviceHost from '@tools/native/device-host';
 
 // A pool device runs on the build machine, so it cannot reach the dev servers of this machine
 // by a `localhost` name. A simulator shares the network of its Mac, and the Mac resolves each
@@ -64,7 +58,7 @@ function portOf(servers: ReadonlyArray<DevServer>): string {
   );
   const [port] = ports;
   if (ports.size !== 1 || port === undefined) {
-    throw new DeviceHostError(
+    throw new DeviceHost.DeviceHostError(
       `The dev servers answer on the ports ${[...ports].join(', ')}, and the link forwards one port. Run each dev server behind the dev proxy, with \`mise exec -- bun run dev\`.`,
     );
   }
@@ -81,7 +75,7 @@ const quotable = (text: string) => !/["$`\\']/u.test(text);
 function targetOf({ url, health }: DevServer): string {
   const target = new URL(health, url).href;
   if (!quotable(url) || !quotable(health) || !quotable(target)) {
-    throw new DeviceHostError(
+    throw new DeviceHost.DeviceHostError(
       `The dev server URL ${url} or its health path ${health} holds a quote, \`$\`, a backtick or \`\\\`, so the probe cannot send it.`,
     );
   }
@@ -99,7 +93,7 @@ const transportFailures = new Set([6, 7, 28, 52, 56]);
 function probe(target: string, ssh: string, capture: Capture, ca?: string): number | null {
   const cert = ca && target.startsWith('https:') ? ca : undefined;
   const result = capture(
-    remote(
+    NativeBuildMachine.remote(
       ssh,
       `curl -sS -o /dev/null -w "%{http_code}" -m 5${cert ? ' --cacert /dev/stdin' : ''} "${target}"`,
     ),
@@ -112,7 +106,7 @@ function probe(target: string, ssh: string, capture: Capture, ca?: string): numb
     return null;
   }
   // ssh exits 255 for its own failure, and with the code of curl otherwise.
-  throw new DeviceHostError(
+  throw new DeviceHost.DeviceHostError(
     result.code === 255
       ? `The probe of ${target} could not reach the build machine: ${result.stderr.trim()}`
       : `The probe of ${target} failed with curl exit ${result.code}: ${result.stderr.trim()}`,
@@ -122,16 +116,16 @@ function probe(target: string, ssh: string, capture: Capture, ca?: string): numb
 /** What one link joins: the dev proxy port here, the device port there, and the probe of each server. */
 function linkOf(servers: ReadonlyArray<DevServer>, options: LinkOptions) {
   const local = portOf(servers);
-  const device = String(options.port ?? devicePortOf());
+  const device = String(options.port ?? NativeBuildMachine.devicePortOf());
   // Each server answers on the build machine at its own name and the device port.
   const targets = servers.map(({ url, health }) => {
-    const at = deviceUrl(url, Number(device));
+    const at = NativeBuildMachine.deviceUrl(url, Number(device));
     return { url: at, target: targetOf({ url: at, health }) };
   });
   const caPath = targets.some(({ url }) => url.startsWith('https:'))
-    ? (options.caFile ?? portlessCA)()
+    ? (options.caFile ?? DevProxy.portlessCA)()
     : undefined;
-  const { ssh } = (options.machine ?? buildMachineOf)();
+  const { ssh } = (options.machine ?? NativeBuildMachine.buildMachineOf)();
   return {
     local,
     device,
@@ -150,7 +144,7 @@ function forwardOf(device: string, local: string, ssh: string): string[] {
     'ssh',
     '-f',
     '-N',
-    ...sshOptions,
+    ...NativeBuildMachine.sshOptions,
     '-o',
     'ExitOnForwardFailure=yes',
     '-R',
@@ -190,7 +184,7 @@ export function linkDevServers(servers: ReadonlyArray<DevServer>, options: LinkO
         ...forwardOf(device, local, ssh),
       ]);
       if (started.code !== 0) {
-        throw new DeviceHostError(
+        throw new DeviceHost.DeviceHostError(
           `The build machine could not forward port ${device} to this machine: ${started.stderr.trim()}. Another listener holds that port there. Set another \`devicePort\` in the build machine setting. See docs/contributing/setup/native.md#the-dev-server-link.`,
         );
       }
@@ -198,7 +192,7 @@ export function linkDevServers(servers: ReadonlyArray<DevServer>, options: LinkO
     for (const { url, target } of targets) {
       const status = probe(target, ssh, capture, ca);
       if (status === null || status >= 400) {
-        throw new DeviceHostError(
+        throw new DeviceHost.DeviceHostError(
           `The build machine cannot reach ${url}${status === null ? '' : ` (HTTP ${status})`}. Start the dev servers with \`mise exec -- bun run dev\`, then run the command again.`,
         );
       }
@@ -230,7 +224,9 @@ export function cutDevLink(servers: ReadonlyArray<DevServer>, options: LinkOptio
   // pkill exits 1 when no process matched, which is the state it makes.
   const cut = capture(['pkill', '-f', '--', pattern]);
   if (cut.code > 1) {
-    throw new DeviceHostError(`Could not stop the forward of port ${port}: ${cut.stderr.trim()}`);
+    throw new DeviceHost.DeviceHostError(
+      `Could not stop the forward of port ${port}: ${cut.stderr.trim()}`,
+    );
   }
   // The forward ends a moment after the signal. A link that starts before then would find it.
   const alive = () => capture(['pgrep', '-f', '--', pattern]).code === 0;
@@ -238,12 +234,14 @@ export function cutDevLink(servers: ReadonlyArray<DevServer>, options: LinkOptio
     (options.sleep ?? Bun.sleepSync)(100);
   }
   if (alive()) {
-    throw new DeviceHostError(`The forward of port ${port} still runs 5 seconds after its stop.`);
+    throw new DeviceHost.DeviceHostError(
+      `The forward of port ${port} still runs 5 seconds after its stop.`,
+    );
   }
   // Any HTTP answer, also an error status, means that the port still serves the device.
   const up = targets.find(({ target }) => probe(target, ssh, capture, ca) !== null);
   if (up !== undefined) {
-    throw new DeviceHostError(
+    throw new DeviceHost.DeviceHostError(
       `The build machine still reaches ${up.url} after the forward stopped, so the device is not offline.`,
     );
   }

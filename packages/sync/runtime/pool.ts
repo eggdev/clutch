@@ -1,22 +1,9 @@
 import type { Replayable, Waits } from '@repo/sync/contract/command';
 import type { Contract } from '@repo/sync/contract/define';
-import { matches, stamped } from '@repo/sync/contract/fields';
+import * as ContractFields from '@repo/sync/contract/fields';
 import type { CallOf, Fields, Stamps } from '@repo/sync/contract/fields';
 import type { Model, RecordRow } from '@repo/sync/contract/record';
-import {
-  applyIncomingChange,
-  applyOutcomes,
-  buildView,
-  computeIds,
-  fireAll,
-  loadSnapshotState,
-  normalizeDeclared,
-  pruneUnloaded,
-  reconcileView,
-  recordKey,
-  sameIds,
-  subscribe,
-} from '@repo/sync/runtime/draft';
+import * as Draft from '@repo/sync/runtime/draft';
 import type { DeclaredContracts, TableMap } from '@repo/sync/runtime/draft';
 import { groupWaits } from '@repo/sync/runtime/group-waits';
 import type { Delta, Outcome, SyncActor, Transaction } from '@repo/sync/types/protocol';
@@ -80,7 +67,7 @@ export function createPool(
   contracts: DeclaredContracts | ReadonlyArray<Contract>,
   options: PoolOptions = {},
 ): Pool {
-  const declared = normalizeDeclared(contracts);
+  const declared = Draft.normalizeDeclared(contracts);
   const recordByName = new Map(declared.records.map((entry) => [entry.name, entry]));
   const commandByName = new Map(declared.commands.map((entry) => [entry.name, entry]));
   const handlerByName = new Map(localChanges.map((entry) => [entry.name, entry]));
@@ -115,25 +102,25 @@ export function createPool(
 
   const setRejection = (next: Rejection) => {
     rejection = next;
-    fireAll(rejectionWatchers);
+    Draft.fireAll(rejectionWatchers);
   };
 
   const recompute = () => {
-    const next = reconcileView(view, buildView(confirmed, pending, handlerByName));
+    const next = Draft.reconcileView(view, Draft.buildView(confirmed, pending, handlerByName));
     ({ view } = next);
     for (const key of next.changedRecords) {
       const listeners = recordWatchers.get(key);
       if (listeners) {
-        fireAll(listeners);
+        Draft.fireAll(listeners);
       }
     }
     for (const modelName of next.changedModels) {
       const listeners = modelWatchers.get(modelName);
       if (listeners) {
-        fireAll(listeners);
+        Draft.fireAll(listeners);
       }
     }
-    fireAll(changeWatchers);
+    Draft.fireAll(changeWatchers);
   };
 
   const dropSettledPending = (transactionIds: ReadonlySet<string>) => {
@@ -165,7 +152,7 @@ export function createPool(
     acceptedAt.clear();
     recompute();
     if (pending.length > 0) {
-      fireAll(pendingWatchers);
+      Draft.fireAll(pendingWatchers);
     }
   };
 
@@ -193,9 +180,9 @@ export function createPool(
       where?: Where<Row>,
     ): ReadonlyArray<string> => {
       const cacheKey = `${model.name}\u0000${order?.by ?? ''}\u0000${order?.direction ?? ''}\u0000${where?.field ?? ''}\u0000${where?.equals ?? ''}`;
-      const next = computeIds(view.get(model.name), model, order, where);
+      const next = Draft.computeIds(view.get(model.name), model, order, where);
       const prev = idCache.get(cacheKey);
-      if (prev && sameIds(prev, next)) {
+      if (prev && Draft.sameIds(prev, next)) {
         return prev;
       }
       idCache.set(cacheKey, next);
@@ -204,20 +191,20 @@ export function createPool(
     watchModel: (model, listener) => {
       const listeners = modelWatchers.get(model.name) ?? new Set<() => void>();
       modelWatchers.set(model.name, listeners);
-      return subscribe(listeners, listener);
+      return Draft.subscribe(listeners, listener);
     },
     watchRecord: (model, id, listener) => {
-      const key = recordKey(model.name, id);
+      const key = Draft.recordKey(model.name, id);
       const listeners = recordWatchers.get(key) ?? new Set<() => void>();
       recordWatchers.set(key, listeners);
-      return subscribe(listeners, listener);
+      return Draft.subscribe(listeners, listener);
     },
     lastRejection: () => rejection,
-    watchRejection: (listener) => subscribe(rejectionWatchers, listener),
+    watchRejection: (listener) => Draft.subscribe(rejectionWatchers, listener),
     run: (command, input) => {
       const transactionId = stamps.newId();
-      const full = stamped(command.input, input, stamps);
-      if (!matches(command.input, full)) {
+      const full = ContractFields.stamped(command.input, input, stamps);
+      if (!ContractFields.matches(command.input, full)) {
         setRejection({
           transactionId,
           command: command.name,
@@ -228,13 +215,13 @@ export function createPool(
       }
       pending = [...pending, { id: transactionId, command: command.name, input: full }];
       recompute();
-      fireAll(pendingWatchers);
+      Draft.fireAll(pendingWatchers);
       return transactionId;
     },
     isPending: (transactionId) => pending.some((entry) => entry.id === transactionId),
     queue: () => [...pending],
-    onPending: (listener) => subscribe(pendingWatchers, listener),
-    onChange: (listener) => subscribe(changeWatchers, listener),
+    onPending: (listener) => Draft.subscribe(pendingWatchers, listener),
+    onChange: (listener) => Draft.subscribe(changeWatchers, listener),
     loadGroup: (group, signal) =>
       loaded.has(group) ? Promise.resolve(true) : waits.wait(group, signal),
     refuseGroup: (group) => {
@@ -271,7 +258,7 @@ export function createPool(
         'The signed-in account changed, so the saved copy of the previous account was dropped.',
       );
       recompute();
-      fireAll(pendingWatchers);
+      Draft.fireAll(pendingWatchers);
       return false;
     },
     applyDeltas: (deltas) => {
@@ -283,7 +270,15 @@ export function createPool(
         }
         advanced = true;
         for (const change of delta.changes) {
-          applyIncomingChange(confirmed, meta, recordByName, report, change, delta.syncId, false);
+          Draft.applyIncomingChange(
+            confirmed,
+            meta,
+            recordByName,
+            report,
+            change,
+            delta.syncId,
+            false,
+          );
         }
         ({ syncId } = delta);
         if (delta.transactionId !== null) {
@@ -296,7 +291,7 @@ export function createPool(
       const pendingChanged = dropSettledPending(confirmedTransactions);
       recompute();
       if (pendingChanged) {
-        fireAll(pendingWatchers);
+        Draft.fireAll(pendingWatchers);
       }
     },
     applyPage: (group, backfill) => {
@@ -316,14 +311,22 @@ export function createPool(
       ];
       for (const delta of incoming) {
         for (const change of delta.changes) {
-          applyIncomingChange(confirmed, meta, recordByName, report, change, delta.syncId, true);
+          Draft.applyIncomingChange(
+            confirmed,
+            meta,
+            recordByName,
+            report,
+            change,
+            delta.syncId,
+            true,
+          );
         }
       }
       loaded.clear();
       for (const group of nextLoaded) {
         loaded.add(group);
       }
-      pruneUnloaded(confirmed, meta, loaded);
+      Draft.pruneUnloaded(confirmed, meta, loaded);
       waits.wake((group) => loaded.has(group));
       recompute();
     },
@@ -344,18 +347,18 @@ export function createPool(
     },
     settle: (outcomes) => {
       const state = { pending, sent, acceptedAt, syncId, setRejection };
-      const pendingChanged = applyOutcomes(outcomes, state);
+      const pendingChanged = Draft.applyOutcomes(outcomes, state);
       ({ pending } = state);
       recompute();
       if (pendingChanged) {
-        fireAll(pendingWatchers);
+        Draft.fireAll(pendingWatchers);
       }
     },
     load: (state) => {
       clearAll();
       buildContract = state.contract;
       ({ actor } = state);
-      const loadedState = loadSnapshotState(state, {
+      const loadedState = Draft.loadSnapshotState(state, {
         confirmed,
         meta,
         loaded,
@@ -368,7 +371,7 @@ export function createPool(
       ({ syncId, pending } = loadedState);
       recompute();
       if (pending.length > 0) {
-        fireAll(pendingWatchers);
+        Draft.fireAll(pendingWatchers);
       }
     },
     snapshot: (): PoolState => ({
@@ -386,7 +389,7 @@ export function createPool(
       actor = undefined;
       clearAll();
       recompute();
-      fireAll(pendingWatchers);
+      Draft.fireAll(pendingWatchers);
     },
   };
 }

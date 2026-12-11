@@ -1,8 +1,8 @@
 import type * as Native from '@effect/ui-native/Native';
-import { blockUnits, runUnits, totalUnits, words } from '@repo/design-system/ui/block-reply-data';
+import * as BlockReplyData from '@repo/design-system/ui/block-reply-data';
 import type { Block, Run, Source } from '@repo/design-system/ui/block-reply-data';
-import { caret as uiCaret } from '@repo/design-system/ui/native/internal/agent-kit';
-import { copyAction } from '@repo/design-system/ui/native/internal/block-reply-parts';
+import * as AgentKit from '@repo/design-system/ui/native/internal/agent-kit';
+import * as BlockReplyParts from '@repo/design-system/ui/native/internal/block-reply-parts';
 import { blockReply } from '@repo/design-system/ui/native/styles/block-reply';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
@@ -59,7 +59,7 @@ const runs = <M>(
       break;
     }
     if (typeof run === 'string') {
-      for (const word of words(run)) {
+      for (const word of BlockReplyData.words(run)) {
         if (used >= n) {
           break;
         }
@@ -97,7 +97,7 @@ const orderedList = <M>(
   let used = 0;
   const items: Native.NoTextInput<M>[] = [];
   for (const [ii, item] of block.items.entries()) {
-    const units = runUnits(item);
+    const units = BlockReplyData.runUnits(item);
     const shown = Math.max(0, Math.min(units, n - used));
     used += units;
     if (shown === 0) {
@@ -114,7 +114,7 @@ const orderedList = <M>(
             .style({ ...s.item.text, flexShrink: 1 })
             .children(
               ...runs(h, item, shown, o, `${key}-i${ii}`),
-              ...(lastItem ? [uiCaret(h)] : []),
+              ...(lastItem ? [AgentKit.caret(h)] : []),
             ),
         ),
     );
@@ -141,7 +141,7 @@ const codeBlock = <M>(
       h.view.style(s.codeHead.view).children(
         h.text.style(s.codeLabel.text).children(block.label),
         o.onCopy !== undefined &&
-          copyAction(h, {
+          BlockReplyParts.copyAction(h, {
             key: `${key}-copy`,
             label: `Copy ${block.label.toLowerCase()}`,
             copied: o.copied === `${key}-copy`,
@@ -156,7 +156,7 @@ const codeBlock = <M>(
             .style(s.codePre.text)
             .children(
               block.lines.slice(0, n).join('\n'),
-              ...(o.caret === true && last ? [uiCaret(h)] : []),
+              ...(o.caret === true && last ? [AgentKit.caret(h)] : []),
             ),
         ),
     );
@@ -174,9 +174,9 @@ export const renderBlocks = <M>(
   const s = blockReply(h.reads.theme);
   let before = 0;
   const out: Native.NoTextInput<M>[] = [];
-  const total = totalUnits(blocks);
+  const total = BlockReplyData.totalUnits(blocks);
   for (const [bi, block] of blocks.entries()) {
-    const size = blockUnits(block);
+    const size = BlockReplyData.blockUnits(block);
     const n = Math.max(0, Math.min(size, o.count - before));
     before += size;
     if (n === 0) {
@@ -185,7 +185,7 @@ export const renderBlocks = <M>(
     const key = `${o.key}-b${bi}`;
     const last = o.count < total && before >= o.count;
     if (block.kind === 'p') {
-      const caret = o.caret === true && last ? [uiCaret(h)] : [];
+      const caret = o.caret === true && last ? [AgentKit.caret(h)] : [];
       out.push(
         h.text
           .key(key)

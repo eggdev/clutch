@@ -1,15 +1,9 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import {
-  AGENT,
-  EXPORTS,
-  NAV,
-  STATE_BADGE,
-  plural,
-} from '@repo/design-system/ui/block-support-widget-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockSupportWidgetData from '@repo/design-system/ui/block-support-widget-data';
 import type { ExportArticle } from '@repo/design-system/ui/block-support-widget-data';
-import { BlockSupportWidgetMessage as Message } from '@repo/design-system/ui/block-support-widget-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockSupportWidgetState from '@repo/design-system/ui/block-support-widget-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 import { badge } from '@repo/design-system/ui/native/badge';
 import { icon } from '@repo/design-system/ui/native/icon';
@@ -19,31 +13,31 @@ import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronRight, MessageSquare, Search, X } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
-const sp = nativeMetrics.spacing;
+type H = ThemedH<typeof BlockSupportWidgetState.BlockSupportWidgetMessage.Type>;
+const sp = NativeTokens.nativeMetrics.spacing;
 
 export function nativeAgentAvatar(h: H, small = false) {
-  const agentTone = hueColors[AGENT.hue];
+  const agentTone = BlockColors.hueColors[BlockSupportWidgetData.AGENT.hue];
   const size = small ? sp * 6 : sp * 8;
   return h.view
     .prop('accessible', false)
     .style({
       width: size,
       height: size,
-      borderRadius: nativeMetrics.radiusPill,
+      borderRadius: NativeTokens.nativeMetrics.radiusPill,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: nativeColor(withAlpha(agentTone.fill, 0.2)),
+      backgroundColor: nativeColor(BlockColors.withAlpha(agentTone.fill, 0.2)),
     })
     .children(
       h.text
         .style({
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: small ? 10 : 12,
           fontWeight: '600',
           color: nativeColor(agentTone.ink),
         })
-        .children(AGENT.initials),
+        .children(BlockSupportWidgetData.AGENT.initials),
     );
 }
 
@@ -63,17 +57,17 @@ export function nativeWidgetPage(h: H, theme: NativePalette) {
       .children(
         h.text
           .style({
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: 14,
             fontWeight: '600',
             color: theme.fg,
           })
           .children('Fernhill'),
-        ...NAV.map((n) =>
+        ...BlockSupportWidgetData.NAV.map((n) =>
           h.text
             .key(`nav-${n}`)
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 14,
               fontWeight: n === 'Exports' ? '500' : '400',
               color: n === 'Exports' ? theme.fg : theme.fgMuted,
@@ -96,7 +90,7 @@ export function nativeWidgetPage(h: H, theme: NativePalette) {
             ),
         ),
       h.view.children(
-        EXPORTS.map((e) =>
+        BlockSupportWidgetData.EXPORTS.map((e) =>
           h.view
             .key(e.name)
             .style({
@@ -111,7 +105,7 @@ export function nativeWidgetPage(h: H, theme: NativePalette) {
                 h.text
                   .prop('numberOfLines', 1)
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 14,
                     fontWeight: '500',
                     color: theme.fg,
@@ -120,13 +114,17 @@ export function nativeWidgetPage(h: H, theme: NativePalette) {
                 h.text
                   .prop('numberOfLines', 1)
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 12,
                     color: theme.fgMuted,
                   })
                   .children(e.when),
               ),
-              badge(h, { variant: STATE_BADGE[e.state].variant, size: 'lg', label: e.state }),
+              badge(h, {
+                variant: BlockSupportWidgetData.STATE_BADGE[e.state].variant,
+                size: 'lg',
+                label: e.state,
+              }),
             ),
         ),
       ),
@@ -154,7 +152,7 @@ export function nativeWidgetHome(
         .children(
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 16,
               fontWeight: '600',
               color: theme.fg,
@@ -167,9 +165,11 @@ export function nativeWidgetHome(
               .prop('placeholder', 'Search, like export or pause')
               .prop('value', opts.query)
               .style({ flex: 1, backgroundColor: theme.bg })
-              .on('input', ({ value }) => Message.Typed({ value })),
+              .on('input', ({ value }) =>
+                BlockSupportWidgetState.BlockSupportWidgetMessage.Typed({ value }),
+              ),
             opts.searching &&
-              Pressable(h, { onPress: Message.Cleared() })
+              Pressable(h, { onPress: BlockSupportWidgetState.BlockSupportWidgetMessage.Cleared() })
                 .key('clear')
                 .prop('accessible', true)
                 .prop('accessibilityRole', 'button')
@@ -180,16 +180,20 @@ export function nativeWidgetHome(
           opts.searching &&
             h.text
               .prop('accessibilityLiveRegion', 'polite')
-              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color: theme.fgMuted })
+              .style({
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: 12,
+                color: theme.fgMuted,
+              })
               .children(
                 opts.hits.length === 0
                   ? `No articles match "${opts.query.trim()}".`
-                  : `${plural(opts.hits.length, 'article')} found`,
+                  : `${BlockSupportWidgetData.plural(opts.hits.length, 'article')} found`,
               ),
           h.view.children(
             opts.hits.map((a) =>
               Pressable(h, {
-                onPress: Message.Opened({ id: a.id }),
+                onPress: BlockSupportWidgetState.BlockSupportWidgetMessage.Opened({ id: a.id }),
                 props: { pressedStyle: { backgroundColor: theme.press } },
               })
                 .key(a.id)
@@ -210,7 +214,7 @@ export function nativeWidgetHome(
                     h.text
                       .prop('numberOfLines', 1)
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: 14,
                         fontWeight: '500',
                         color: theme.fg,
@@ -219,7 +223,7 @@ export function nativeWidgetHome(
                     h.text
                       .prop('numberOfLines', 1)
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: 12,
                         color: theme.fgMuted,
                       })
@@ -231,7 +235,7 @@ export function nativeWidgetHome(
           ),
         ),
       Pressable(h, {
-        onPress: Message.OpenedChat(),
+        onPress: BlockSupportWidgetState.BlockSupportWidgetMessage.OpenedChat(),
         props: { pressedStyle: { backgroundColor: theme.press } },
       })
         .prop('accessible', true)
@@ -256,7 +260,7 @@ export function nativeWidgetHome(
                 bottom: -4,
                 width: sp * 4,
                 height: sp * 4,
-                borderRadius: nativeMetrics.radiusPill,
+                borderRadius: NativeTokens.nativeMetrics.radiusPill,
                 backgroundColor: theme.surface,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -266,14 +270,18 @@ export function nativeWidgetHome(
           h.view.style({ flex: 1, minWidth: 0 }).children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 14,
                 fontWeight: '500',
                 color: theme.fg,
               })
               .children('Chat with the team'),
             h.text
-              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color: theme.fgMuted })
+              .style({
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: 12,
+                color: theme.fgMuted,
+              })
               .children('Usually replies in 4 minutes'),
           ),
           opts.unread > 0 &&
@@ -281,7 +289,7 @@ export function nativeWidgetHome(
               .style({
                 minWidth: sp * 5,
                 paddingHorizontal: sp * 1.5,
-                borderRadius: nativeMetrics.radiusPill,
+                borderRadius: NativeTokens.nativeMetrics.radiusPill,
                 backgroundColor: theme.errorTint,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -289,7 +297,7 @@ export function nativeWidgetHome(
               .children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 12,
                     fontWeight: '500',
                     color: theme.errorFg,

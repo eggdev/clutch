@@ -1,4 +1,4 @@
-import { logOf, logRoot } from '@tools/github/local-ci';
+import * as LocalCi from '@tools/github/local-ci';
 import type { Run } from '@tools/github/stack';
 import type { Check } from '@tools/github/status';
 import { Option } from 'effect';
@@ -140,7 +140,7 @@ export async function failures(
 ): Promise<Failure[]> {
   const found: Failure[] = [];
   for (const check of checks.filter((item) => item.state === 'fail')) {
-    const log = logOf(where.root ?? logRoot(), where.repo, where.sha, check.name);
+    const log = LocalCi.logOf(where.root ?? LocalCi.logRoot(), where.repo, where.sha, check.name);
     const file = Bun.file(log);
     const job = actionsJob.exec(check.url)?.[1];
     if (await file.exists()) {

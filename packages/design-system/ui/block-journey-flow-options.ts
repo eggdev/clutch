@@ -1,4 +1,4 @@
-import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockStatusLabels, BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 
 /** One source of people: how many reached each step, in step order. */
@@ -45,7 +45,7 @@ export type BlockJourneyFlowLabels = BlockStatusLabels & {
 };
 
 export const journeyFlowLabels: BlockJourneyFlowLabels = {
-  ...blockStatusLabels,
+  ...BlockAnalytics.blockStatusLabels,
   channel: 'Channel',
   all: 'All',
   conversion: 'Conversion',

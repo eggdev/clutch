@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { bunTests, excludePattern, quarantined } from '@tools/flaky';
+import * as Flaky from '@tools/flaky';
 import type { FlakyTest } from '@tools/flaky';
 import { testCases } from '@tools/junit';
 
@@ -55,7 +55,7 @@ const isBunTest = (command: string[]) => command[0] === 'bun' && command[1] === 
 
 /** `command` with a `-t` pattern that leaves out the quarantined tests, when it is a `bun test` run. */
 export function withQuarantine(command: string[], tests: ReadonlyArray<FlakyTest>) {
-  const pattern = excludePattern(tests);
+  const pattern = Flaky.excludePattern(tests);
   if (!pattern || !isBunTest(command)) {
     return command;
   }
@@ -119,7 +119,7 @@ export function timingReport(timings: Timings | null, limit = 10): string {
 
 if (import.meta.main) {
   const { budgetSeconds, command: plain, report } = parseArgs(Bun.argv.slice(2));
-  const tests = bunTests(quarantined(process.cwd()));
+  const tests = Flaky.bunTests(Flaky.quarantined(process.cwd()));
   const quarantine = withQuarantine(plain, tests);
   if (quarantine !== plain) {
     console.log(

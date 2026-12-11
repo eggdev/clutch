@@ -1,29 +1,11 @@
 import type { PieChartOptions } from '@repo/design-system/ui/chart-options';
-import {
-  labelAnchor,
-  monthOption,
-  monthOptions,
-  pieBehavior,
-  pieDescription,
-  PieMessage,
-  pieNote,
-  pieScene,
-  pieSpec,
-  pieTooltip,
-  pieTrend,
-} from '@repo/design-system/ui/pie-chart';
+import * as PieChart from '@repo/design-system/ui/pie-chart';
 import type { PieScene } from '@repo/design-system/ui/pie-chart';
-import { selectCheck } from '@repo/design-system/ui/select-state';
+import * as SelectState from '@repo/design-system/ui/select-state';
 import { card } from '@repo/design-system/ui/styles/card';
 import { select } from '@repo/design-system/ui/styles/select';
 import { selectInput } from '@repo/design-system/ui/styles/select-input';
-import {
-  card as uiCard,
-  cardDescription,
-  cardFooter,
-  cardHeader,
-  cardTitle,
-} from '@repo/design-system/ui/web/card';
+import * as WebCard from '@repo/design-system/ui/web/card';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { selectOpening } from '@repo/design-system/ui/web/internal/select-opening';
 import { selectList } from '@repo/design-system/ui/web/internal/select.stylex';
@@ -118,7 +100,7 @@ function monthSelect<M>(
   change: (key: string) => M,
   setOpen: (open: boolean) => M,
 ) {
-  const inner = (item: (typeof monthOptions)[number]) =>
+  const inner = (item: (typeof PieChart.monthOptions)[number]) =>
     h.span
       .class(stylex.props(styles.option).className)
       .children(
@@ -130,7 +112,7 @@ function monthSelect<M>(
     props: {
       value,
       open,
-      items: monthOptions,
+      items: PieChart.monthOptions,
       placeholder: 'Select month',
       // The source's popup hangs 4px under the trigger, flush with its right edge.
       alignItemWithTrigger: false,
@@ -156,7 +138,7 @@ function monthSelect<M>(
               .attr('aria-label', 'Select a value')
               .class(stylex.props(select.trigger, styles.select).className),
           )
-          .children(inner(monthOption(value)), icon(h, { icon: ChevronDown, size: 14 })),
+          .children(inner(PieChart.monthOption(value)), icon(h, { icon: ChevronDown, size: 14 })),
         s.mounted &&
           h.div
             .class(stylex.props(selectInput.scope).className)
@@ -168,7 +150,7 @@ function monthSelect<M>(
                   s
                     .list(h.div.class(stylex.props(selectInput.list, selectList.list).className))
                     .children(
-                      monthOptions.map((m) =>
+                      PieChart.monthOptions.map((m) =>
                         s
                           .item({
                             value: m.value,
@@ -182,7 +164,7 @@ function monthSelect<M>(
                               .children(
                                 s
                                   .itemIndicator({ element: h.span, value: m.value })
-                                  ?.children(icon(h, { icon: selectCheck, size: 16 })),
+                                  ?.children(icon(h, { icon: SelectState.selectCheck, size: 16 })),
                               ),
                             s.itemText(h.div).children(inner(m)),
                           ),
@@ -197,7 +179,7 @@ function monthSelect<M>(
 
 function plot<M>(h: Html.H<M>, scene: PieScene, focus: (index: number) => M) {
   const { size, center } = scene;
-  const tooltip = pieTooltip(scene);
+  const tooltip = PieChart.pieTooltip(scene);
   return h.div.class(stylex.props(styles.plot, size === 300 && styles.wide).className).children(
     h.svg
       .class(stylex.props(styles.svg).className)
@@ -243,7 +225,7 @@ function plot<M>(h: Html.H<M>, scene: PieScene, focus: (index: number) => M) {
                   .attrs({
                     x: String(pos.x),
                     y: String(pos.y),
-                    'text-anchor': labelAnchor(inside, pos.x, center.x),
+                    'text-anchor': PieChart.labelAnchor(inside, pos.x, center.x),
                     'alignment-baseline': scene.labelMode === 'line' ? 'middle' : undefined,
                     dy: inside ? '0.355em' : undefined,
                   })
@@ -312,14 +294,14 @@ function plot<M>(h: Html.H<M>, scene: PieScene, focus: (index: number) => M) {
   );
 }
 
-const Chart = Html.component(pieSpec).make({
-  ...pieBehavior,
+const Chart = Html.component(PieChart.pieSpec).make({
+  ...PieChart.pieBehavior,
   view: (h, model) => {
-    const scene = pieScene(h.props.name, model);
-    const title = cardTitle(h).children(scene.title);
-    const description = cardDescription(h).children(pieDescription);
-    return uiCard(h, { className: stylex.props(styles.card).className }).children(
-      cardHeader(h, {
+    const scene = PieChart.pieScene(h.props.name, model);
+    const title = WebCard.cardTitle(h).children(scene.title);
+    const description = WebCard.cardDescription(h).children(PieChart.pieDescription);
+    return WebCard.card(h, { className: stylex.props(styles.card).className }).children(
+      WebCard.cardHeader(h, {
         className: stylex.props(scene.interactive ? styles.interactiveHeader : styles.header)
           .className,
       }).children(
@@ -331,19 +313,22 @@ const Chart = Html.component(pieSpec).make({
             h,
             model.month,
             model.open,
-            (month) => PieMessage.Select({ month }),
-            (open) => PieMessage.Open({ open }),
+            (month) => PieChart.PieMessage.Select({ month }),
+            (open) => PieChart.PieMessage.Open({ open }),
           ),
       ),
       h.div
         .class(stylex.props(card.content, styles.content).className)
-        .children(plot(h, scene, (index) => PieMessage.Focus({ index }))),
+        .children(plot(h, scene, (index) => PieChart.PieMessage.Focus({ index }))),
       scene.footer &&
-        cardFooter(h, { className: stylex.props(styles.footer).className }).children(
+        WebCard.cardFooter(h, { className: stylex.props(styles.footer).className }).children(
           h.div
             .class(stylex.props(styles.trend).className)
-            .children(pieTrend, scene.trendIcon && icon(h, { icon: TrendingUp, size: 16 })),
-          h.div.class(stylex.props(styles.note).className).children(pieNote),
+            .children(
+              PieChart.pieTrend,
+              scene.trendIcon && icon(h, { icon: TrendingUp, size: 16 }),
+            ),
+          h.div.class(stylex.props(styles.note).className).children(PieChart.pieNote),
         ),
     );
   },

@@ -1,5 +1,5 @@
 import { dataState } from '@repo/design-system/ui/styles/data-state';
-import { alert } from '@repo/design-system/ui/web/alert';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
 import { button } from '@repo/design-system/ui/web/button';
 import { skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
@@ -19,7 +19,11 @@ export function dataError<M>(
     .attr('data-slot', 'data-error')
     .class(stylex.props(dataState.error).className)
     .children(
-      alert(h, { variant: 'destructive', icon: CircleAlert, description: options.message }),
+      WebAlert.alert(h, {
+        variant: 'destructive',
+        icon: CircleAlert,
+        description: options.message,
+      }),
       options.onRetry !== undefined &&
         button(h, {
           label: options.retryLabel,

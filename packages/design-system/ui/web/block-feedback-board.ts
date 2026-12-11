@@ -1,19 +1,8 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import {
-  FEEDBACK_AREAS,
-  FEEDBACK_FILTERS,
-  FEEDBACK_SORTS,
-  FEEDBACK_STATUS,
-  feedbackInitials,
-} from '@repo/design-system/ui/block-feedback-board-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockFeedbackBoardData from '@repo/design-system/ui/block-feedback-board-data';
 import type { FeedbackItem } from '@repo/design-system/ui/block-feedback-board-data';
 import type { BlockFeedbackBoardOptions } from '@repo/design-system/ui/block-feedback-board-options';
-import {
-  BlockFeedbackBoardMessage as Message,
-  blockFeedbackBoardSpec,
-  blockFeedbackBoardState,
-  blockFeedbackBoardView,
-} from '@repo/design-system/ui/block-feedback-board-state';
+import * as BlockFeedbackBoardState from '@repo/design-system/ui/block-feedback-board-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
@@ -30,10 +19,10 @@ import { ChevronUp, MessageSquare, Plus } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockFeedbackBoardSpec).make({
-  ...blockFeedbackBoardState,
+const Control = Html.component(BlockFeedbackBoardState.blockFeedbackBoardSpec).make({
+  ...BlockFeedbackBoardState.blockFeedbackBoardState,
   view: (h, model) => {
-    const { count, filterLabel, visible } = blockFeedbackBoardView(model);
+    const { count, filterLabel, visible } = BlockFeedbackBoardState.blockFeedbackBoardView(model);
 
     const header = h.header.class(css(web.header)).children(
       h.div
@@ -47,7 +36,10 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
             .class(css(blockChrome.subtitle))
             .children('What front desks and practitioners asked for, and where each one stands.'),
         ),
-      button(h, { size: 'sm', onPress: Message.FormToggled() })
+      button(h, {
+        size: 'sm',
+        onPress: BlockFeedbackBoardState.BlockFeedbackBoardMessage.FormToggled(),
+      })
         .attrs({
           'data-focus': 'new-request',
           'aria-expanded': model.composing ? 'true' : 'false',
@@ -60,13 +52,15 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
           .key('new-form')
           .class(css(web.form))
           .attr('aria-label', 'New request')
-          .on('submit', Message.Posted(), { preventDefault: true })
+          .on('submit', BlockFeedbackBoardState.BlockFeedbackBoardMessage.Posted(), {
+            preventDefault: true,
+          })
           .on(
             'keydown',
             ({ key }: { readonly key: string }) => {
-              let msg: typeof Message.Type | undefined;
+              let msg: typeof BlockFeedbackBoardState.BlockFeedbackBoardMessage.Type | undefined;
               if (key === 'Escape') {
-                msg = Message.Cancelled();
+                msg = BlockFeedbackBoardState.BlockFeedbackBoardMessage.Cancelled();
               }
               return msg;
             },
@@ -87,7 +81,7 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
                 })
                 .value(model.idea)
                 .on('input', ({ value }: { readonly value: string }) =>
-                  Message.IdeaTyped({ value }),
+                  BlockFeedbackBoardState.BlockFeedbackBoardMessage.IdeaTyped({ value }),
                 ),
             ),
             h.div.class(css(web.field)).children(
@@ -96,11 +90,13 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
                 .attrs({ role: 'radiogroup', 'aria-labelledby': 'feedback-board-area' })
                 .class(css(web.areaGroup))
                 .children(
-                  FEEDBACK_AREAS.map((area, i) => {
+                  BlockFeedbackBoardData.FEEDBACK_AREAS.map((area, i) => {
                     const on = area.id === model.area;
                     const step = (d: number) =>
-                      FEEDBACK_AREAS[(i + d + FEEDBACK_AREAS.length) % FEEDBACK_AREAS.length]?.id ??
-                      area.id;
+                      BlockFeedbackBoardData.FEEDBACK_AREAS[
+                        (i + d + BlockFeedbackBoardData.FEEDBACK_AREAS.length) %
+                          BlockFeedbackBoardData.FEEDBACK_AREAS.length
+                      ]?.id ?? area.id;
                     return h.button
                       .key(`area-${area.id}`)
                       .attrs({
@@ -111,17 +107,31 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
                         tabindex: on ? '0' : '-1',
                       })
                       .class(css(web.areaBtn, on && web.areaBtnOn))
-                      .on('click', Message.AreaPicked({ id: area.id, focus: false }))
+                      .on(
+                        'click',
+                        BlockFeedbackBoardState.BlockFeedbackBoardMessage.AreaPicked({
+                          id: area.id,
+                          focus: false,
+                        }),
+                      )
                       .on(
                         'keydown',
                         ({ key }: { readonly key: string }) => {
-                          let msg: typeof Message.Type | undefined;
+                          let msg:
+                            | typeof BlockFeedbackBoardState.BlockFeedbackBoardMessage.Type
+                            | undefined;
                           if (key === 'ArrowRight' || key === 'ArrowDown') {
-                            msg = Message.AreaPicked({ id: step(1), focus: true });
+                            msg = BlockFeedbackBoardState.BlockFeedbackBoardMessage.AreaPicked({
+                              id: step(1),
+                              focus: true,
+                            });
                           } else if (key === 'ArrowLeft' || key === 'ArrowUp') {
-                            msg = Message.AreaPicked({ id: step(-1), focus: true });
+                            msg = BlockFeedbackBoardState.BlockFeedbackBoardMessage.AreaPicked({
+                              id: step(-1),
+                              focus: true,
+                            });
                           } else if (key === 'Escape') {
-                            msg = Message.Cancelled();
+                            msg = BlockFeedbackBoardState.BlockFeedbackBoardMessage.Cancelled();
                           }
                           return msg;
                         },
@@ -131,17 +141,20 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
                         h.span
                           .attr('aria-hidden', 'true')
                           .class(css(web.areaDot))
-                          .style({ backgroundColor: hueColors[area.hue].fill }),
+                          .style({ backgroundColor: BlockColors.hueColors[area.hue].fill }),
                         area.label,
                       );
                   }),
                 ),
             ),
             h.div.class(css(web.formActions)).children(
-              button(h, { variant: 'ghost', onPress: Message.Cancelled() }).children('Cancel'),
+              button(h, {
+                variant: 'ghost',
+                onPress: BlockFeedbackBoardState.BlockFeedbackBoardMessage.Cancelled(),
+              }).children('Cancel'),
               button(h, {
                 disabled: model.idea.trim() === '',
-                onPress: Message.Posted(),
+                onPress: BlockFeedbackBoardState.BlockFeedbackBoardMessage.Posted(),
               })
                 .attr('type', 'submit')
                 .children('Post idea'),
@@ -158,13 +171,13 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
           onValueChange: (value) =>
             value === '' || globalThis.Array.isArray(value)
               ? undefined
-              : Message.Filtered({ value }),
+              : BlockFeedbackBoardState.BlockFeedbackBoardMessage.Filtered({ value }),
           attrs: { 'aria-label': 'Status' },
           view: (g) =>
             g
               .root()
               .children(
-                FEEDBACK_FILTERS.map((f) =>
+                BlockFeedbackBoardData.FEEDBACK_FILTERS.map((f) =>
                   g
                     .item(f.value)
                     .children(
@@ -186,20 +199,26 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
         type: 'single',
         value: model.sort,
         onValueChange: (value) =>
-          value === '' || globalThis.Array.isArray(value) ? undefined : Message.Sorted({ value }),
+          value === '' || globalThis.Array.isArray(value)
+            ? undefined
+            : BlockFeedbackBoardState.BlockFeedbackBoardMessage.Sorted({ value }),
         attrs: { 'aria-label': 'Sort requests' },
         view: (g) =>
-          g.root().children(FEEDBACK_SORTS.map((s) => g.item(s.value).children(s.label))),
+          g
+            .root()
+            .children(
+              BlockFeedbackBoardData.FEEDBACK_SORTS.map((s) => g.item(s.value).children(s.label)),
+            ),
       }),
     );
 
     const row = (item: FeedbackItem, index: number, total: number) => {
-      const status = FEEDBACK_STATUS[item.status];
-      const area = FEEDBACK_AREAS.find((a) => a.id === item.area);
+      const status = BlockFeedbackBoardData.FEEDBACK_STATUS[item.status];
+      const area = BlockFeedbackBoardData.FEEDBACK_AREAS.find((a) => a.id === item.area);
       const open = model.open.includes(item.id);
       const threadId = `feedback-board-thread-${item.id}`;
       const draft = model.drafts[item.id] ?? '';
-      const statusHue = status.hue === null ? null : hueColors[status.hue];
+      const statusHue = status.hue === null ? null : BlockColors.hueColors[status.hue];
 
       return h.li
         .key(`item-${item.id}`)
@@ -214,7 +233,10 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
                   'aria-label': `Vote for ${item.title}`,
                 })
                 .class(css(web.voteBtn, item.voted && web.voteBtnOn))
-                .on('click', Message.Voted({ id: item.id }))
+                .on(
+                  'click',
+                  BlockFeedbackBoardState.BlockFeedbackBoardMessage.Voted({ id: item.id }),
+                )
                 .children(
                   h.span
                     .class(css(web.voteChevron, item.voted && web.voteChevronOn))
@@ -236,7 +258,7 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
                     statusHue === null
                       ? {}
                       : {
-                          backgroundColor: withAlpha(statusHue.fill, 0.15),
+                          backgroundColor: BlockColors.withAlpha(statusHue.fill, 0.15),
                           color: statusHue.ink,
                         },
                   )
@@ -255,7 +277,11 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
                   h.span
                     .attr('aria-hidden', 'true')
                     .class(css(web.areaDot))
-                    .style(area === undefined ? {} : { backgroundColor: hueColors[area.hue].fill }),
+                    .style(
+                      area === undefined
+                        ? {}
+                        : { backgroundColor: BlockColors.hueColors[area.hue].fill },
+                    ),
                   area?.label ?? '',
                 ),
                 h.span
@@ -269,7 +295,9 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
                 button(h, {
                   variant: 'ghost',
                   size: 'sm',
-                  onPress: Message.ThreadToggled({ id: item.id }),
+                  onPress: BlockFeedbackBoardState.BlockFeedbackBoardMessage.ThreadToggled({
+                    id: item.id,
+                  }),
                 })
                   .attrs({ 'aria-expanded': open ? 'true' : 'false', 'aria-controls': threadId })
                   .children(
@@ -295,7 +323,7 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
                               h.span
                                 .attr('aria-hidden', 'true')
                                 .class(css(web.commentAvatar))
-                                .children(feedbackInitials(c.who)),
+                                .children(BlockFeedbackBoardData.feedbackInitials(c.who)),
                               h.div
                                 .class(css(web.commentBody))
                                 .children(
@@ -312,7 +340,13 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
                       ),
                   h.form
                     .class(css(web.commentForm))
-                    .on('submit', Message.CommentPosted({ id: item.id }), { preventDefault: true })
+                    .on(
+                      'submit',
+                      BlockFeedbackBoardState.BlockFeedbackBoardMessage.CommentPosted({
+                        id: item.id,
+                      }),
+                      { preventDefault: true },
+                    )
                     .children(
                       input(h, { className: css(web.commentInput) })
                         .attrs({
@@ -322,12 +356,17 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
                         })
                         .value(draft)
                         .on('input', ({ value }: { readonly value: string }) =>
-                          Message.CommentTyped({ id: item.id, value }),
+                          BlockFeedbackBoardState.BlockFeedbackBoardMessage.CommentTyped({
+                            id: item.id,
+                            value,
+                          }),
                         ),
                       button(h, {
                         variant: 'outline',
                         disabled: draft.trim() === '',
-                        onPress: Message.CommentPosted({ id: item.id }),
+                        onPress: BlockFeedbackBoardState.BlockFeedbackBoardMessage.CommentPosted({
+                          id: item.id,
+                        }),
                       })
                         .attr('type', 'submit')
                         .children('Comment'),

@@ -1,13 +1,5 @@
 import type { IxSnapCarouselOptions } from '@repo/design-system/ui/ix-snap-carousel-options';
-import {
-  clampIxSnapIndex,
-  initialIxSnapCarouselModel,
-  ixSnapCarouselEvents,
-  ixSnapCarouselMessage,
-  ixSnapCarouselScene,
-  ixSnapCarouselSpec,
-  resolveIxSnapRelease,
-} from '@repo/design-system/ui/ix-snap-carousel-state';
+import * as IxSnapCarouselState from '@repo/design-system/ui/ix-snap-carousel-state';
 import { ixSnapCarousel as ixSnapCarouselStyles } from '@repo/design-system/ui/styles/ix-snap-carousel';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixCardsWeb } from '@repo/design-system/ui/web/internal/ix-cards.stylex';
@@ -22,7 +14,7 @@ const snapCarouselInteraction = Mount.makeStream(
   'IxSnapCarouselInteraction',
   { args: { total: Schema.Number, peek: Schema.Number } },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof ixSnapCarouselMessage.Type>((queue) =>
+    Stream.callback<typeof IxSnapCarouselState.ixSnapCarouselMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -34,7 +26,7 @@ const snapCarouselInteraction = Mount.makeStream(
 
         const measure = () => {
           const width = Math.max(0, node.getBoundingClientRect().width - args.peek * 2);
-          Queue.offerUnsafe(queue, ixSnapCarouselMessage.Resized({ width }));
+          Queue.offerUnsafe(queue, IxSnapCarouselState.ixSnapCarouselMessage.Resized({ width }));
         };
         const observer = new ResizeObserver(measure);
         observer.observe(node);
@@ -45,16 +37,19 @@ const snapCarouselInteraction = Mount.makeStream(
           (event) => {
             if (event.key === 'ArrowRight') {
               event.preventDefault();
-              Queue.offerUnsafe(queue, ixSnapCarouselMessage.Move({ dir: 1 }));
+              Queue.offerUnsafe(queue, IxSnapCarouselState.ixSnapCarouselMessage.Move({ dir: 1 }));
             } else if (event.key === 'ArrowLeft') {
               event.preventDefault();
-              Queue.offerUnsafe(queue, ixSnapCarouselMessage.Move({ dir: -1 }));
+              Queue.offerUnsafe(queue, IxSnapCarouselState.ixSnapCarouselMessage.Move({ dir: -1 }));
             } else if (event.key === 'Home') {
               event.preventDefault();
-              Queue.offerUnsafe(queue, ixSnapCarouselMessage.GoTo({ to: 0 }));
+              Queue.offerUnsafe(queue, IxSnapCarouselState.ixSnapCarouselMessage.GoTo({ to: 0 }));
             } else if (event.key === 'End') {
               event.preventDefault();
-              Queue.offerUnsafe(queue, ixSnapCarouselMessage.GoTo({ to: args.total - 1 }));
+              Queue.offerUnsafe(
+                queue,
+                IxSnapCarouselState.ixSnapCarouselMessage.GoTo({ to: args.total - 1 }),
+              );
             }
           },
           opts,
@@ -100,7 +95,10 @@ const snapCarouselInteraction = Mount.makeStream(
             if (event.cancelable) {
               event.preventDefault();
             }
-            Queue.offerUnsafe(queue, ixSnapCarouselMessage.DragMoved({ delta: dx }));
+            Queue.offerUnsafe(
+              queue,
+              IxSnapCarouselState.ixSnapCarouselMessage.DragMoved({ delta: dx }),
+            );
           },
           { ...opts, passive: false },
         );
@@ -115,7 +113,10 @@ const snapCarouselInteraction = Mount.makeStream(
               const dt = Math.max(1, event.timeStamp - press.at);
               Queue.offerUnsafe(
                 queue,
-                ixSnapCarouselMessage.DragEnded({ delta: dx, velocity: dx / dt }),
+                IxSnapCarouselState.ixSnapCarouselMessage.DragEnded({
+                  delta: dx,
+                  velocity: dx / dt,
+                }),
               );
             }
             press = undefined;
@@ -127,7 +128,7 @@ const snapCarouselInteraction = Mount.makeStream(
           (event) => {
             if (press !== undefined && press.id === event.pointerId) {
               press = undefined;
-              Queue.offerUnsafe(queue, ixSnapCarouselMessage.DragCanceled());
+              Queue.offerUnsafe(queue, IxSnapCarouselState.ixSnapCarouselMessage.DragCanceled());
             }
           },
           opts,
@@ -154,16 +155,16 @@ const snapCarouselInteraction = Mount.makeStream(
     ),
 );
 
-const IxSnapCarouselControl = Html.component(ixSnapCarouselSpec).make({
-  init: ($) => initialIxSnapCarouselModel($.props),
+const IxSnapCarouselControl = Html.component(IxSnapCarouselState.ixSnapCarouselSpec).make({
+  init: ($) => IxSnapCarouselState.initialIxSnapCarouselModel($.props),
   update: {
     Resized: ($, { width }) =>
       Math.abs($.model.slideWidth - width) < 0.5 ? $.model : $.evolve({ slideWidth: width }),
     DragMoved: ($, { delta }) => $.evolve({ dragDelta: delta }),
     DragCanceled: ($) => ($.model.dragDelta === null ? $.model : $.evolve({ dragDelta: null })),
     DragEnded: ($, { delta, velocity }) => {
-      const target = resolveIxSnapRelease($.props, $.model, delta, velocity);
-      const current = ixSnapCarouselScene($.props, $.model).index;
+      const target = IxSnapCarouselState.resolveIxSnapRelease($.props, $.model, delta, velocity);
+      const current = IxSnapCarouselState.ixSnapCarouselScene($.props, $.model).index;
       if (target === current) {
         return $.evolve({ dragDelta: null });
       }
@@ -171,11 +172,11 @@ const IxSnapCarouselControl = Html.component(ixSnapCarouselSpec).make({
         dragDelta: null,
         index: $.props.index === undefined ? target : $.model.index,
       });
-      return next.emit(ixSnapCarouselEvents.IndexChanged({ index: target }));
+      return next.emit(IxSnapCarouselState.ixSnapCarouselEvents.IndexChanged({ index: target }));
     },
     GoTo: ($, { to }) => {
-      const target = clampIxSnapIndex(to, $.props.count);
-      const current = ixSnapCarouselScene($.props, $.model).index;
+      const target = IxSnapCarouselState.clampIxSnapIndex(to, $.props.count);
+      const current = IxSnapCarouselState.ixSnapCarouselScene($.props, $.model).index;
       if (target === current) {
         return $.evolve({ dragDelta: null });
       }
@@ -183,11 +184,11 @@ const IxSnapCarouselControl = Html.component(ixSnapCarouselSpec).make({
         dragDelta: null,
         index: $.props.index === undefined ? target : $.model.index,
       });
-      return next.emit(ixSnapCarouselEvents.IndexChanged({ index: target }));
+      return next.emit(IxSnapCarouselState.ixSnapCarouselEvents.IndexChanged({ index: target }));
     },
     Move: ($, { dir }) => {
-      const scene = ixSnapCarouselScene($.props, $.model);
-      const target = clampIxSnapIndex(scene.index + dir, scene.total);
+      const scene = IxSnapCarouselState.ixSnapCarouselScene($.props, $.model);
+      const target = IxSnapCarouselState.clampIxSnapIndex(scene.index + dir, scene.total);
       if (target === scene.index) {
         return $.model;
       }
@@ -195,11 +196,11 @@ const IxSnapCarouselControl = Html.component(ixSnapCarouselSpec).make({
         dragDelta: null,
         index: $.props.index === undefined ? target : $.model.index,
       });
-      return next.emit(ixSnapCarouselEvents.IndexChanged({ index: target }));
+      return next.emit(IxSnapCarouselState.ixSnapCarouselEvents.IndexChanged({ index: target }));
     },
   },
   parts: (p, model) => {
-    const scene = ixSnapCarouselScene(p.props, model);
+    const scene = IxSnapCarouselState.ixSnapCarouselScene(p.props, model);
     return {
       scene,
       hintId: p.id('hint'),
@@ -207,13 +208,13 @@ const IxSnapCarouselControl = Html.component(ixSnapCarouselSpec).make({
         element.onMount(snapCarouselInteraction({ total: scene.total, peek: p.props.peek })),
       ),
       dot: p.part('button', (button, index: number) =>
-        button.on('click', ixSnapCarouselMessage.GoTo({ to: index })),
+        button.on('click', IxSnapCarouselState.ixSnapCarouselMessage.GoTo({ to: index })),
       ),
       prev: p.part('button', (button) =>
-        button.on('click', ixSnapCarouselMessage.Move({ dir: -1 })),
+        button.on('click', IxSnapCarouselState.ixSnapCarouselMessage.Move({ dir: -1 })),
       ),
       next: p.part('button', (button) =>
-        button.on('click', ixSnapCarouselMessage.Move({ dir: 1 })),
+        button.on('click', IxSnapCarouselState.ixSnapCarouselMessage.Move({ dir: 1 })),
       ),
     };
   },

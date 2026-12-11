@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-import { guardrailList } from '@tools/agent-hooks/guard-guardrails';
+import * as GuardGuardrails from '@tools/agent-hooks/guard-guardrails';
 import { Option } from 'effect';
 
 /**
@@ -87,13 +87,17 @@ export function filesRead(root: string): Map<string, Set<string>> {
 }
 
 export function checkGuardrailCoverage(root: string): string[] {
-  const list: GuardrailList = JSON.parse(readFileSync(path.join(root, guardrailList), 'utf-8'));
+  const list: GuardrailList = JSON.parse(
+    readFileSync(path.join(root, GuardGuardrails.guardrailList), 'utf-8'),
+  );
   const globs = list.patterns.map((pattern) => new Bun.Glob(pattern));
   const exempt = list.exempt ?? {};
   const problems: string[] = [];
   for (const [file, reason] of Object.entries(exempt)) {
     if (!reason.trim()) {
-      problems.push(`${guardrailList}: \`exempt.${file}\` has no reason. Say why it sets no rule.`);
+      problems.push(
+        `${GuardGuardrails.guardrailList}: \`exempt.${file}\` has no reason. Say why it sets no rule.`,
+      );
     }
   }
   for (const [file, readers] of [...filesRead(root)].toSorted(([a], [b]) => a.localeCompare(b))) {
@@ -102,7 +106,7 @@ export function checkGuardrailCoverage(root: string): string[] {
     }
     const by = [...readers].toSorted().join(', ');
     problems.push(
-      `${file}: ${by} reads it, but no guardrail pattern covers it. Add a pattern to ${guardrailList} and .github/CODEOWNERS, or list it under \`exempt\` with a reason if it sets no rule.`,
+      `${file}: ${by} reads it, but no guardrail pattern covers it. Add a pattern to ${GuardGuardrails.guardrailList} and .github/CODEOWNERS, or list it under \`exempt\` with a reason if it sets no rule.`,
     );
   }
   return problems;

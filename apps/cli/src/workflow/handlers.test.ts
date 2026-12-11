@@ -5,12 +5,12 @@ import path from 'node:path';
 import { Effect } from 'effect';
 
 import type { Gh } from '@/doctor/remote';
-import { gitRepo } from '@/testing/git-repo';
-import { addTicket } from '@/tickets/change';
-import { openStore } from '@/tickets/store';
-import { buildDefaultHandlers, buildWorkflowHooks } from '@/workflow/handlers';
+import * as GitRepo from '@/testing/git-repo';
+import * as Change from '@/tickets/change';
+import * as Store from '@/tickets/store';
+import * as Handlers from '@/workflow/handlers';
 import type { WorkflowStatus } from '@/workflow/kernel.machine';
-import { runWorkflow } from '@/workflow/runner';
+import * as Runner from '@/workflow/runner';
 import type { WorkflowDefinition } from '@/workflow/schema';
 
 const agent = [
@@ -25,7 +25,7 @@ const agent = [
 ].join('\n');
 
 function project() {
-  return gitRepo({
+  return GitRepo.gitRepo({
     'factory/models.yaml': 'models:\n  - id: claude-opus-5-5\n    harness: claude\n',
     'factory/runners/spark.yaml':
       'description: Local runner.\nmachine: spark\nworkspace: worktree\n',
@@ -60,13 +60,13 @@ test.each([
   async (line, exitCode, expected) => {
     await using repo = await project();
     await harness(repo.parent, `printf '%s\\n' '${line}'\nexit ${exitCode}`);
-    const handlers = buildDefaultHandlers(definition, {
+    const handlers = Handlers.buildDefaultHandlers(definition, {
       factoryRoot: path.join(repo.root, 'factory'),
       projectRoot: repo.root,
       env: { PATH: repo.parent },
     });
     const result = await Effect.runPromise(
-      runWorkflow({ definition, handlers, root: repo.root, issue: 'CL-1002' }),
+      Runner.runWorkflow({ definition, handlers, root: repo.root, issue: 'CL-1002' }),
     );
     expect(result.status).toBe(expected);
   },
@@ -114,10 +114,10 @@ test('pins the PR once per round and hands failed findings to rework before read
     env: { PATH: `${repo.parent}:${process.env['PATH']}` },
   };
   const result = await Effect.runPromise(
-    runWorkflow({
+    Runner.runWorkflow({
       definition: review,
-      handlers: buildDefaultHandlers(review, options),
-      ...buildWorkflowHooks(review, options),
+      handlers: Handlers.buildDefaultHandlers(review, options),
+      ...Handlers.buildWorkflowHooks(review, options),
       root: repo.root,
       pr: 7,
     }),
@@ -143,8 +143,8 @@ test('pins the PR once per round and hands failed findings to rework before read
 
 test('workflow command and agent handlers receive ticket id and ticket record', async () => {
   await using repo = await project();
-  using store = await openStore(repo.root);
-  const created = addTicket(store, 'tester', {
+  using store = await Store.openStore(repo.root);
+  const created = Change.addTicket(store, 'tester', {
     prefix: 'CL',
     kind: 'chore',
     hold: false,
@@ -183,9 +183,9 @@ test('workflow command and agent handlers receive ticket id and ticket record', 
     env: { ...process.env, PATH: `${repo.parent}:${process.env['PATH']}` },
   };
   const result = await Effect.runPromise(
-    runWorkflow({
+    Runner.runWorkflow({
       definition: ticketWorkflow,
-      handlers: buildDefaultHandlers(ticketWorkflow, options),
+      handlers: Handlers.buildDefaultHandlers(ticketWorkflow, options),
       root: repo.root,
       ticket: ticketId,
     }),

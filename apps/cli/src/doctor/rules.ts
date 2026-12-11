@@ -5,7 +5,7 @@ import { parse } from 'yaml';
 
 import { loadClutchConfig } from '@/clutch-config/load';
 import type { Rule, WorkflowMatch } from '@/doctor/registry';
-import { checkFactoryTree, factoryTreeRoot } from '@/factory/check';
+import * as Check from '@/factory/check';
 
 type Outcome = 'pass' | 'fail' | 'unknown';
 export type RuleResult = { outcome: Outcome; evidence: string[] };
@@ -157,7 +157,7 @@ async function factoryRoot(ctx: Context): Promise<string | RuleResult> {
   if (loaded.kind === 'invalid') {
     return { outcome: 'unknown', evidence: ['clutch.yaml is not valid'] };
   }
-  return factoryTreeRoot(loaded.kind === 'loaded' ? loaded.config : undefined);
+  return Check.factoryTreeRoot(loaded.kind === 'loaded' ? loaded.config : undefined);
 }
 
 /** `agents`: git tracks an agent file in the tree. `check`: the tree in the working tree passes `clutch factory --check`. */
@@ -170,7 +170,7 @@ async function factoryRule(rule: { factory: 'agents' | 'check' }, ctx: Context) 
     const found = matching(ctx.files, path.posix.join(root, 'agents/*/agent.md'));
     return found.length > 0 ? pass(found) : fail;
   }
-  const { counts, problems } = await checkFactoryTree(path.join(ctx.root, root), ctx.root);
+  const { counts, problems } = await Check.checkFactoryTree(path.join(ctx.root, root), ctx.root);
   if (counts.agents === 0) {
     return fail;
   }

@@ -1,23 +1,17 @@
 import * as Native from '@effect/ui-native/Native';
 import type { IxTextRevealOptions } from '@repo/design-system/ui/ix-text-reveal-options';
-import {
-  ixTextRevealInitial,
-  ixTextRevealMessage,
-  ixTextRevealSpec,
-  ixTextRevealSubscriptions,
-  textRevealGroups,
-} from '@repo/design-system/ui/ix-text-reveal-state';
+import * as IxTextRevealState from '@repo/design-system/ui/ix-text-reveal-state';
 import { button } from '@repo/design-system/ui/native/button';
 import { ixTextReveal as ixTextRevealStyles } from '@repo/design-system/ui/native/styles/ix-text-reveal';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const IxTextRevealControl = Native.component({
-  ...ixTextRevealSpec,
-  reads: nativeThemeReads,
+  ...IxTextRevealState.ixTextRevealSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: ($) => ({
-    ...ixTextRevealInitial($.props),
+    ...IxTextRevealState.ixTextRevealInitial($.props),
     inView: true,
   }),
   update: {
@@ -27,18 +21,18 @@ const IxTextRevealControl = Native.component({
       $.evolve({
         inView: true,
         generation: $.model.generation + 1,
-        revealed: $.props.reducedMotion ? textRevealGroups($.props).count : 0,
+        revealed: $.props.reducedMotion ? IxTextRevealState.textRevealGroups($.props).count : 0,
       }),
     Stepped: ($, { generation, from }) =>
       generation === $.model.generation && from === $.model.revealed
         ? $.evolve({ revealed: from + 1 })
         : $.model,
   },
-  subscriptions: ({ model, props }) => ixTextRevealSubscriptions(model, props),
+  subscriptions: ({ model, props }) => IxTextRevealState.ixTextRevealSubscriptions(model, props),
   view: (h, model) => {
     const { props } = h;
     const s = ixTextRevealStyles(h.reads.theme);
-    const { groups, count } = textRevealGroups(props);
+    const { groups, count } = IxTextRevealState.textRevealGroups(props);
     const started = props.play && (!props.startOnView || model.inView);
     let shown = 0;
     if (props.reducedMotion) {
@@ -77,7 +71,7 @@ const IxTextRevealControl = Native.component({
               variant: 'outline',
               size: 'sm',
               label: props.replayLabel,
-              onPress: ixTextRevealMessage.Replayed(),
+              onPress: IxTextRevealState.ixTextRevealMessage.Replayed(),
             }),
           ),
       );

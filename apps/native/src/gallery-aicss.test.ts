@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { aiCssCodeBlock } from '@repo/design-system/ui/native/aicss-code-block';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -18,7 +18,7 @@ const Sample = (name: Name | 'copy') =>
     name: `AicssSample-${name}`,
     model: Schema.Null,
     message: Schema.Never,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
   }).make({
     init: () => null,
     update: {},
@@ -44,7 +44,7 @@ const Root = (name: Name | 'copy') => {
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
   });
 };
 const accessible = (label: string) =>
@@ -66,7 +66,7 @@ test('native gallery exposes the three aicss components', () => {
     name: 'AicssKeys',
     model: Schema.Null,
     message: Schema.Never,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
   }).make({
     init: () => null,
     update: {},
@@ -79,7 +79,7 @@ test('native gallery exposes the three aicss components', () => {
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Probe(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Probe(h, {}) }),
   });
   return run(
     Effect.gen(function* () {

@@ -1,10 +1,5 @@
 import { simulator } from '@repo/application/ui/gallery-simulator';
-import {
-  LOGIN_BRAND,
-  LOGIN_QUOTE,
-  LOGIN_RESEND_SECONDS,
-  LOGIN_SAMPLE_CODE,
-} from '@repo/design-system/fixtures/login';
+import * as Login from '@repo/design-system/fixtures/login';
 import type { LoginLayout, LoginPending } from '@repo/design-system/ui/block-login-options';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -50,26 +45,26 @@ const answer = (data: Data, intent: Intent): { data: Data; next?: Intent | undef
       const next: Data = {
         ...data,
         codeSentTo: email,
-        resendIn: LOGIN_RESEND_SECONDS,
+        resendIn: Login.LOGIN_RESEND_SECONDS,
         clock: data.clock + 1,
         notice: '',
       };
       return { data: next, next: tick(next) };
     },
     VerifyCode: ({ code }) =>
-      code === LOGIN_SAMPLE_CODE
+      code === Login.LOGIN_SAMPLE_CODE
         ? { data: signedIn(data) }
         : {
             data: {
               ...data,
               codeStatus: 'error' as const,
-              codeError: `That code does not match. Check the latest email and try again. Try ${LOGIN_SAMPLE_CODE}.`,
+              codeError: `That code does not match. Check the latest email and try again. Try ${Login.LOGIN_SAMPLE_CODE}.`,
             },
           },
     ResendCode: ({ email }) => {
       const next: Data = {
         ...data,
-        resendIn: LOGIN_RESEND_SECONDS,
+        resendIn: Login.LOGIN_RESEND_SECONDS,
         clock: data.clock + 1,
         notice: `We sent a new code to ${email}.`,
       };
@@ -167,4 +162,4 @@ export const LOGIN_LAYOUTS: ReadonlyArray<LoginLayout> = [
   'immersive',
   'signup',
 ];
-export const loginBrand = { brandName: LOGIN_BRAND, quote: LOGIN_QUOTE };
+export const loginBrand = { brandName: Login.LOGIN_BRAND, quote: Login.LOGIN_QUOTE };

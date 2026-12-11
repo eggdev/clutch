@@ -1,11 +1,4 @@
-import {
-  agentReview,
-  commentUrl,
-  commentsOf,
-  fake,
-  reviewsOf,
-  trunk,
-} from '@tools/github/fake-run';
+import * as FakeRun from '@tools/github/fake-run';
 import type { Reviewed } from '@tools/github/fake-run';
 import type { Result } from '@tools/github/stack';
 
@@ -20,7 +13,7 @@ export const statusesOf = (state: string, number: string) =>
       id: 2,
       context: 'agent-review',
       state: 'success',
-      description: `0 blocking findings; ${commentUrl(number, 1)}`,
+      description: `0 blocking findings; ${FakeRun.commentUrl(number, 1)}`,
       creator: 'eggdev',
     },
   ]
@@ -59,7 +52,7 @@ export const trusted = (sha: string, state = 'success'): [string, Partial<Result
   ['gh api user', { out: 'eggdev\n' }],
   ['gh api repos/acme/shop/rules/branches/main', { out: '["validate"]' }],
   [`gh api --paginate repos/acme/shop/commits/${sha}/statuses`, { out: statusesOf(state, '17') }],
-  commentsOf('17', agentReview(sha)),
+  FakeRun.commentsOf('17', FakeRun.agentReview(sha)),
 ];
 
 /** A merge of PR 17 at `headSha`, and the reviews that the owner has left. */
@@ -67,14 +60,14 @@ export function mergingWithFinding(
   reviews: Reviewed[],
   first: [string, Partial<Result> | Partial<Result>[]][] = [],
 ) {
-  return fake([
+  return FakeRun.fake([
     ...first,
     ...trusted(headSha),
-    trunk,
+    FakeRun.trunk,
     ['gh pr view 17 --json mergeCommit', { out: 'm3rge' }],
     openPr('17', headSha),
     ['gh pr list --state open --base cl-027', { out: '[]' }],
-    reviewsOf('17', ...reviews),
+    FakeRun.reviewsOf('17', ...reviews),
   ]);
 }
 

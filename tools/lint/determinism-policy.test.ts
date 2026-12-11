@@ -3,9 +3,9 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { isClientApp } from '@tools/apps';
+import * as Apps from '@tools/apps';
 import type { Manifest } from '@tools/apps';
-import { isClientManifest } from '@tools/lint/determinism-policy.mjs';
+import * as DeterminismPolicyMjs from '@tools/lint/determinism-policy.mjs';
 
 const root = path.resolve(import.meta.dir, '../..');
 
@@ -29,9 +29,9 @@ const agreeing: Manifest[] = [
 
 test('the lint plugin and the shared rule agree on each client-app manifest', () => {
   for (const manifest of agreeing) {
-    expect({ manifest, plugin: isClientManifest(manifest) }).toEqual({
+    expect({ manifest, plugin: DeterminismPolicyMjs.isClientManifest(manifest) }).toEqual({
       manifest,
-      plugin: isClientApp(manifest),
+      plugin: Apps.isClientApp(manifest),
     });
   }
 });

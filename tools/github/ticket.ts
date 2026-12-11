@@ -1,4 +1,4 @@
-import { clutch, must } from '@tools/github/github';
+import * as Github from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 import { Option } from 'effect';
 
@@ -24,7 +24,7 @@ async function branchTicket(run: Run, branch: string): Promise<Ticket | undefine
   if (!id) {
     return undefined;
   }
-  const shown = await run(clutch('tickets', 'show', id));
+  const shown = await run(Github.clutch('tickets', 'show', id));
   if (!shown.ok) {
     console.log(`Note: ${id} is not in the ticket store, so no pull request is linked to it.`);
     return undefined;
@@ -61,6 +61,9 @@ export async function stampTicket(run: Run, branch: string, file: string) {
 /** Links the pull request to the ticket, when there is one. A second link of the same URL changes nothing. */
 export async function linkPullRequest(run: Run, ticket: Ticket | undefined, url: string) {
   if (ticket) {
-    await must(run, clutch('tickets', 'link', ticket.id, '--kind', 'pull_request', url));
+    await Github.must(
+      run,
+      Github.clutch('tickets', 'link', ticket.id, '--kind', 'pull_request', url),
+    );
   }
 }

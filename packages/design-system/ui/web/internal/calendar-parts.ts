@@ -12,7 +12,7 @@ import type {
 import type { CalendarMessage } from '@repo/design-system/ui/calendar-state';
 import { calendar as styles } from '@repo/design-system/ui/styles/calendar';
 import { icon } from '@repo/design-system/ui/web/icon';
-import { focusDayButton } from '@repo/design-system/ui/web/internal/calendar-behavior';
+import * as CalendarBehavior from '@repo/design-system/ui/web/internal/calendar-behavior';
 import * as stylex from '@stylexjs/stylex';
 import type { Component, Mount, View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
@@ -148,7 +148,7 @@ export function renderPart<N extends HTMLElement, T extends string>(
 const dayButton: PartView<DayPartProps> = (h, props) =>
   renderPart(h.button.attr('type', 'button'), {
     ...props,
-    mount: focusDayButton({ focused: props.modifiers['focused'] === true }),
+    mount: CalendarBehavior.focusDayButton({ focused: props.modifiers['focused'] === true }),
   });
 
 const chevronPaths = {

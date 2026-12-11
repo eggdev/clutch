@@ -1,31 +1,26 @@
 import type { GithubStarsOptions } from '@repo/design-system/ui/github-stars-options';
-import {
-  deriveGithubStars,
-  githubMarkIcon,
-  githubStarsEvents,
-  githubStarsInit,
-  githubStarsMessage,
-  githubStarsSpec,
-  starIcon,
-  toggleGithubStars,
-} from '@repo/design-system/ui/github-stars-state';
+import * as GithubStarsState from '@repo/design-system/ui/github-stars-state';
 import { githubStars as githubStarsStyles } from '@repo/design-system/ui/styles/micro-craft';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { microCraftWeb } from '@repo/design-system/ui/web/internal/micro-craft.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
-const GithubStarsControl = Html.component(githubStarsSpec).make({
-  init: ($) => githubStarsInit($.props),
+const GithubStarsControl = Html.component(GithubStarsState.githubStarsSpec).make({
+  init: ($) => GithubStarsState.githubStarsInit($.props),
   update: {
     Pressed: ($) => {
-      const next = toggleGithubStars($.model);
-      return $.evolve(next).emit(githubStarsEvents.Toggled({ starred: next.starred }));
+      const next = GithubStarsState.toggleGithubStars($.model);
+      return $.evolve(next).emit(
+        GithubStarsState.githubStarsEvents.Toggled({ starred: next.starred }),
+      );
     },
   },
   parts: (p, model) => ({
-    ...deriveGithubStars(p.props, model),
-    button: p.part('button', (button) => button.on('click', () => githubStarsMessage.Pressed())),
+    ...GithubStarsState.deriveGithubStars(p.props, model),
+    button: p.part('button', (button) =>
+      button.on('click', () => GithubStarsState.githubStarsMessage.Pressed()),
+    ),
   }),
 });
 
@@ -68,7 +63,7 @@ export function githubStars<M>(h: Html.H<M>, options: GithubStarsOptions<M>) {
                 .key('mark')
                 .attr('aria-hidden', 'true')
                 .class(stylex.props(githubStarsStyles.iconBox).className)
-                .children(icon(h, { icon: githubMarkIcon, size: 16 })),
+                .children(icon(h, { icon: GithubStarsState.githubMarkIcon, size: 16 })),
               h.span
                 .key('label')
                 .attr('aria-hidden', 'true')
@@ -86,7 +81,7 @@ export function githubStars<M>(h: Html.H<M>, options: GithubStarsOptions<M>) {
                     parts.starred && microCraftWeb.starPressed,
                   ).className,
                 )
-                .children(icon(h, { icon: starIcon(parts.starred), size: 16 })),
+                .children(icon(h, { icon: GithubStarsState.starIcon(parts.starred), size: 16 })),
             ),
           h.span
             .key('count')

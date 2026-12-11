@@ -1,26 +1,16 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { SPARK, sparkPath } from '@repo/design-system/ui/block-account-health-data';
+import * as BlockAccountHealthData from '@repo/design-system/ui/block-account-health-data';
 import type {
   AccountSignal,
   BlockAccountHealthOptions,
 } from '@repo/design-system/ui/block-account-health-options';
-import {
-  BlockAccountHealthMessage as Message,
-  blockAccountHealthEmit,
-  blockAccountHealthProps,
-  blockAccountHealthSpec,
-  blockAccountHealthState,
-  blockAccountHealthView,
-} from '@repo/design-system/ui/block-account-health-state';
+import * as BlockAccountHealthState from '@repo/design-system/ui/block-account-health-state';
 import type { Status } from '@repo/design-system/ui/block-colors';
 import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
-import {
-  chartPath as path,
-  chartSurface as surface,
-} from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import {
   accountStatusDot,
@@ -28,12 +18,15 @@ import {
   blockAccountHealthNative,
 } from '@repo/design-system/ui/native/styles/block-account-health';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowDown, ArrowUp, Check, CircleAlert, Plus, RotateCw, Sparkles } from 'lucide';
 
-const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeThemeReads }).make({
-  ...blockAccountHealthState,
+const Control = Native.component({
+  ...BlockAccountHealthState.blockAccountHealthSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockAccountHealthState.blockAccountHealthState,
   view: (h, model) => {
     const { theme } = h.reads;
     const own = blockAccountHealthStyles(theme);
@@ -48,7 +41,7 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
       cellRule: { ...own.cellRule, view: { ...own.cellRule.view, ...over.cellRule.view } },
     };
     const p = h.props;
-    const v = blockAccountHealthView(p, model);
+    const v = BlockAccountHealthState.blockAccountHealthView(p, model);
     const { labels: words, period, status, statusWord, elapsed } = v;
     const { summary, writing, taskAdded: added } = p;
     const dots = accountStatusDot(theme);
@@ -56,15 +49,15 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
       h.view.prop('accessible', false).style({ ...s.dot.view, ...dots[value].view });
 
     const spark = (signal: AccountSignal) =>
-      surface
-        .style({ ...s.spark.view, height: SPARK.height })
-        .prop('vbWidth', SPARK.width)
-        .prop('vbHeight', SPARK.height)
-        .prop('bbWidth', SPARK.width)
-        .prop('bbHeight', SPARK.height)
+      ChartSvg.chartSurface
+        .style({ ...s.spark.view, height: BlockAccountHealthData.SPARK.height })
+        .prop('vbWidth', BlockAccountHealthData.SPARK.width)
+        .prop('vbHeight', BlockAccountHealthData.SPARK.height)
+        .prop('bbWidth', BlockAccountHealthData.SPARK.width)
+        .prop('bbHeight', BlockAccountHealthData.SPARK.height)
         .children(
-          path
-            .prop('d', sparkPath(signal.trend))
+          ChartSvg.chartPath
+            .prop('d', BlockAccountHealthData.sparkPath(signal.trend))
             .prop('fill', 'none')
             .prop('stroke', theme.fgMuted)
             .prop('strokeWidth', 1.25),
@@ -144,7 +137,8 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
         label: words.period,
         options: p.periods,
         value: period,
-        onChange: (value) => Message.ChangedPeriod({ value }),
+        onChange: (value) =>
+          BlockAccountHealthState.BlockAccountHealthMessage.ChangedPeriod({ value }),
       }),
     );
     if (p.status !== 'ready' || p.signals.length === 0) {
@@ -157,7 +151,9 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
           statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
-            retry: p.canRetry ? Message.Retried() : undefined,
+            retry: p.canRetry
+              ? BlockAccountHealthState.BlockAccountHealthMessage.Retried()
+              : undefined,
             empty: p.empty,
             isEmpty: p.signals.length === 0,
             labels: words,
@@ -224,7 +220,7 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
                 (writing
                   ? h.view
                   : Pressable(h, {
-                      onPress: Message.Rewrite(),
+                      onPress: BlockAccountHealthState.BlockAccountHealthMessage.Rewrite(),
                       props: { pressedStyle: { opacity: 0.85 } },
                     })
                 )
@@ -258,7 +254,9 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
                         h.text.style(addedLook.text).children(words.taskAdded),
                       )
                   : Pressable(h, {
-                      onPress: p.addingTask ? undefined : Message.AddedTask(),
+                      onPress: p.addingTask
+                        ? undefined
+                        : BlockAccountHealthState.BlockAccountHealthMessage.AddedTask(),
                       props: { pressedStyle: { opacity: 0.85 } },
                     })
                       .key('add')
@@ -297,7 +295,7 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
 export function blockAccountHealth<M>(h: ThemedH<M>, options: BlockAccountHealthOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockAccountHealthProps(options),
-    onEmit: blockAccountHealthEmit(options),
+    props: BlockAccountHealthState.blockAccountHealthProps(options),
+    onEmit: BlockAccountHealthState.blockAccountHealthEmit(options),
   });
 }

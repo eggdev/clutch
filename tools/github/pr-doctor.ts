@@ -1,16 +1,16 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { ghVersion, pinnedGh } from '@tools/github/stack';
+import * as Stack from '@tools/github/stack';
 import type { Run } from '@tools/github/stack';
 
 /** Checks the pinned GitHub CLI and its sign-in. */
 export async function prDoctor(run: Run, root: string) {
   const problems: string[] = [];
   const mise = await readFile(path.join(root, 'mise.toml'), 'utf-8');
-  const pinned = pinnedGh(mise);
+  const pinned = Stack.pinnedGh(mise);
   const gh = await run(['gh', '--version']);
-  const version = ghVersion(gh.out);
+  const version = Stack.ghVersion(gh.out);
   if (!pinned) {
     problems.push('mise.toml does not pin gh. Add a line such as gh = "2.103.3" under [tools].');
   } else if (version !== pinned) {

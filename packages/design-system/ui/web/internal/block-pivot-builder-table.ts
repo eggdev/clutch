@@ -1,7 +1,7 @@
-import { fill } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { MeasureId, RowNode } from '@repo/design-system/ui/block-pivot-builder-data';
 import type { BlockPivotBuilderLabels } from '@repo/design-system/ui/block-pivot-builder-options';
-import { BlockPivotBuilderMessage as Message } from '@repo/design-system/ui/block-pivot-builder-state';
+import * as BlockPivotBuilderState from '@repo/design-system/ui/block-pivot-builder-state';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
@@ -36,7 +36,7 @@ type TableViewData = {
 };
 
 export function renderPivotTableWeb(
-  h: Html.H<typeof Message.Type>,
+  h: Html.H<typeof BlockPivotBuilderState.BlockPivotBuilderMessage.Type>,
   data: TableViewData,
   hasAnyRowsOrCols: boolean,
 ) {
@@ -51,7 +51,7 @@ export function renderPivotTableWeb(
         button(h, {
           variant: 'outline',
           size: 'sm',
-          onPress: Message.Restored(),
+          onPress: BlockPivotBuilderState.BlockPivotBuilderMessage.Restored(),
         }).children(data.labels.restore),
       );
   }
@@ -186,13 +186,18 @@ export function renderPivotTableWeb(
               h.button
                 .attrs({
                   type: 'button',
-                  'aria-label': fill(isFolded ? data.labels.unfold : data.labels.fold, {
-                    name: node.label,
-                  }),
+                  'aria-label': BlockAnalytics.fill(
+                    isFolded ? data.labels.unfold : data.labels.fold,
+                    {
+                      name: node.label,
+                    },
+                  ),
                   'aria-expanded': isFolded ? 'false' : 'true',
                 })
                 .class(css(web.foldBtn, blockChromeWeb.interactive, blockChromeWeb.hoverInk))
-                .on('click', () => Message.Folded({ key: node.key }))
+                .on('click', () =>
+                  BlockPivotBuilderState.BlockPivotBuilderMessage.Folded({ key: node.key }),
+                )
                 .children(
                   icon(h, {
                     icon: ChevronDown,

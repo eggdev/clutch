@@ -1,5 +1,5 @@
 import { calendarLocales } from '@repo/design-system/ui/calendar-locales';
-import { CalendarSelectionSchema } from '@repo/design-system/ui/calendar-state';
+import * as CalendarState from '@repo/design-system/ui/calendar-state';
 import { calendar } from '@repo/design-system/ui/web/calendar';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
@@ -12,17 +12,17 @@ import { asDate, asDates, asRange, demo, label, today } from '@/src/gallery-cale
 // Every react-day-picker mode and prop the shadcn calendar passes through.
 
 const Message = UiSchema.TaggedEnum({
-  PickedMultiple: { dates: CalendarSelectionSchema },
-  PickedRange: { range: CalendarSelectionSchema },
-  PickedSingle: { date: CalendarSelectionSchema },
+  PickedMultiple: { dates: CalendarState.CalendarSelectionSchema },
+  PickedRange: { range: CalendarState.CalendarSelectionSchema },
+  PickedSingle: { date: CalendarState.CalendarSelectionSchema },
 });
 
 export const CalendarVariantsDemo = Html.component({
   name: 'CalendarVariantsGallery',
   model: Schema.Struct({
-    dates: CalendarSelectionSchema,
-    range: CalendarSelectionSchema,
-    single: CalendarSelectionSchema,
+    dates: CalendarState.CalendarSelectionSchema,
+    range: CalendarState.CalendarSelectionSchema,
+    single: CalendarState.CalendarSelectionSchema,
   }),
   message: Message,
 }).make({

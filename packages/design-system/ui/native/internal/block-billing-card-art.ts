@@ -1,10 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
-import { CARD_ART } from '@repo/design-system/ui/block-billing-overview-data';
-import {
-  chartDefs,
-  chartPath,
-  chartSurface,
-} from '@repo/design-system/ui/native/internal/chart-svg';
+import * as BlockBillingOverviewData from '@repo/design-system/ui/block-billing-overview-data';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import { formatHex } from 'culori';
 
 const gradientNode = Native.defineView(
@@ -18,7 +14,7 @@ const CARD_HEIGHT = 144;
 
 /** Fabric's gradient prop is alternating offsets and signed ARGB colors; this one runs corner to corner. */
 function diagonalGradient(name: string) {
-  const gradient = CARD_ART.stops.flatMap(([color, offset, opacity]) => {
+  const gradient = BlockBillingOverviewData.CARD_ART.stops.flatMap(([color, offset, opacity]) => {
     const hex = formatHex(color);
     if (!hex) {
       throw new Error(`Invalid SVG gradient color ${color}`);
@@ -39,7 +35,7 @@ function diagonalGradient(name: string) {
 /** The gradient behind the card: one rectangle filled corner to corner, drawn under the card's text. */
 export const cardArtSurface = (id: string) => {
   const name = `${id}-card-art`;
-  return chartSurface
+  return ChartSvg.chartSurface
     .key(name)
     .style({ position: 'absolute', top: 0, left: 0, width: CARD_WIDTH, height: CARD_HEIGHT })
     .prop('vbWidth', CARD_WIDTH)
@@ -47,8 +43,8 @@ export const cardArtSurface = (id: string) => {
     .prop('bbWidth', CARD_WIDTH)
     .prop('bbHeight', CARD_HEIGHT)
     .children(
-      chartDefs.children(diagonalGradient(name)),
-      chartPath
+      ChartSvg.chartDefs.children(diagonalGradient(name)),
+      ChartSvg.chartPath
         .key(`${name}-fill`)
         .prop('d', `M0 0H${CARD_WIDTH}V${CARD_HEIGHT}H0Z`)
         .prop('fill', `url(#${name})`),

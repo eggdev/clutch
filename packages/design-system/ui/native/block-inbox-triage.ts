@@ -1,42 +1,41 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import { INBOX_FOLDERS, initialsOf, stampOf } from '@repo/design-system/ui/block-inbox-triage-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockInboxTriageData from '@repo/design-system/ui/block-inbox-triage-data';
 import type { InboxThread } from '@repo/design-system/ui/block-inbox-triage-data';
 import type { BlockInboxTriageOptions } from '@repo/design-system/ui/block-inbox-triage-options';
-import {
-  BlockInboxTriageMessage as Message,
-  blockInboxTriageSpec,
-  blockInboxTriageState,
-  blockInboxTriageView,
-} from '@repo/design-system/ui/block-inbox-triage-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockInboxTriageState from '@repo/design-system/ui/block-inbox-triage-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { switchControl } from '@repo/design-system/ui/native/switch';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Archive, Clock, Inbox } from 'lucide';
 
-const Control = Native.component({ ...blockInboxTriageSpec, reads: nativeThemeReads }).make({
-  ...blockInboxTriageState,
+const Control = Native.component({
+  ...BlockInboxTriageState.blockInboxTriageSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockInboxTriageState.blockInboxTriageState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const { list, active, unread, count, emptyTitle, emptyText } = blockInboxTriageView(model);
+    const { list, active, unread, count, emptyTitle, emptyText } =
+      BlockInboxTriageState.blockInboxTriageView(model);
 
     const bodyText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 14,
       lineHeight: 20,
       color: theme.fg,
     };
     const mutedText = { ...bodyText, color: theme.fgMuted };
     const smallMuted = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 12,
       lineHeight: 16,
       color: theme.fgMuted,
@@ -45,9 +44,11 @@ const Control = Native.component({ ...blockInboxTriageSpec, reads: nativeThemeRe
     const row = (t: InboxThread) => {
       const on = t.id === active?.id;
       const open = model.open === t.id;
-      const tone = hueColors[t.hue];
+      const tone = BlockColors.hueColors[t.hue];
       return h.view.key(t.id).children(
-        Pressable(h, { onPress: Message.Toggled({ id: t.id }) })
+        Pressable(h, {
+          onPress: BlockInboxTriageState.BlockInboxTriageMessage.Toggled({ id: t.id }),
+        })
           .prop('accessible', true)
           .prop('accessibilityLabel', `${t.who}: ${t.subject}`)
           .style({
@@ -73,17 +74,17 @@ const Control = Native.component({ ...blockInboxTriageSpec, reads: nativeThemeRe
                 borderRadius: 16,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: nativeColor(withAlpha(tone.fill, 0.2)),
+                backgroundColor: nativeColor(BlockColors.withAlpha(tone.fill, 0.2)),
               })
               .children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 12,
                     fontWeight: '600',
                     color: nativeColor(tone.ink),
                   })
-                  .children(initialsOf(t.who)),
+                  .children(BlockInboxTriageData.initialsOf(t.who)),
               ),
             h.view
               .style({ flex: 1, minWidth: 0 })
@@ -93,7 +94,7 @@ const Control = Native.component({ ...blockInboxTriageSpec, reads: nativeThemeRe
                   .style({ ...bodyText, color: t.unread ? theme.fg : theme.fgMuted })
                   .children(t.subject),
               ),
-            h.text.style(smallMuted).children(stampOf(t.day, t.at)),
+            h.text.style(smallMuted).children(BlockInboxTriageData.stampOf(t.day, t.at)),
           ),
         open &&
           h.view
@@ -106,7 +107,7 @@ const Control = Native.component({ ...blockInboxTriageSpec, reads: nativeThemeRe
                   button(h, {
                     variant: 'outline',
                     size: 'sm',
-                    onPress: Message.Archive({ id: t.id }),
+                    onPress: BlockInboxTriageState.BlockInboxTriageMessage.Archive({ id: t.id }),
                     label: 'Archive',
                   }).children(
                     h.view
@@ -120,7 +121,7 @@ const Control = Native.component({ ...blockInboxTriageSpec, reads: nativeThemeRe
                   button(h, {
                     variant: 'outline',
                     size: 'sm',
-                    onPress: Message.Snooze({ id: t.id }),
+                    onPress: BlockInboxTriageState.BlockInboxTriageMessage.Snooze({ id: t.id }),
                     label: 'Snooze until Monday',
                   }).children(
                     h.view
@@ -165,7 +166,8 @@ const Control = Native.component({ ...blockInboxTriageSpec, reads: nativeThemeRe
               key: 'inbox-triage-unread',
               id: 'inbox-triage-unread',
               checked: model.unreadOnly,
-              onCheckedChange: (on) => Message.UnreadOnly({ on }),
+              onCheckedChange: (on) =>
+                BlockInboxTriageState.BlockInboxTriageMessage.UnreadOnly({ on }),
             }),
           ),
         ),
@@ -181,9 +183,11 @@ const Control = Native.component({ ...blockInboxTriageSpec, reads: nativeThemeRe
           borderColor: theme.line,
         })
         .children(
-          INBOX_FOLDERS.map((f) => {
+          BlockInboxTriageData.INBOX_FOLDERS.map((f) => {
             const selected = model.folder === f.id;
-            return Pressable(h, { onPress: Message.Folder({ id: f.id, delta: 0 }) })
+            return Pressable(h, {
+              onPress: BlockInboxTriageState.BlockInboxTriageMessage.Folder({ id: f.id, delta: 0 }),
+            })
               .key(f.id)
               .prop('accessible', true)
               .prop('accessibilityLabel', f.label)
@@ -245,7 +249,9 @@ const Control = Native.component({ ...blockInboxTriageSpec, reads: nativeThemeRe
             model.toastMove !== '' &&
               button(h, {
                 size: 'sm',
-                onPress: Message.Undo({ id: model.toastMove }),
+                onPress: BlockInboxTriageState.BlockInboxTriageMessage.Undo({
+                  id: model.toastMove,
+                }),
                 label: 'Undo',
               }),
           ),

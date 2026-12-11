@@ -1,24 +1,14 @@
-import { cellGeometry } from '@repo/design-system/ui/block-small-multiples-data';
+import * as BlockSmallMultiplesData from '@repo/design-system/ui/block-small-multiples-data';
 import type { Clinic } from '@repo/design-system/ui/block-small-multiples-data';
 import type { BlockSmallMultiplesOptions } from '@repo/design-system/ui/block-small-multiples-options';
-import {
-  BlockSmallMultiplesMessage as Message,
-  blockSmallMultiplesEmit,
-  blockSmallMultiplesProps,
-  blockSmallMultiplesSpec,
-  blockSmallMultiplesState,
-  blockSmallMultiplesView,
-} from '@repo/design-system/ui/block-small-multiples-state';
+import * as BlockSmallMultiplesState from '@repo/design-system/ui/block-small-multiples-state';
 import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  plotPointer,
-  reorderGrid,
-} from '@repo/design-system/ui/web/internal/block-small-multiples-mount';
+import * as BlockSmallMultiplesMount from '@repo/design-system/ui/web/internal/block-small-multiples-mount';
 import { blockSmallMultiplesWeb as web } from '@repo/design-system/ui/web/internal/block-small-multiples.stylex';
 import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import { switchControl } from '@repo/design-system/ui/web/switch';
@@ -35,26 +25,36 @@ const onGridKeys =
   ({ key, shift }: { readonly key: string; readonly shift: boolean }) => {
     const step = shift ? 4 : 1;
     return Match.value(key).pipe(
-      Match.whenOr('ArrowLeft', 'ArrowDown', () => Message.Nudged({ delta: -step })),
-      Match.whenOr('ArrowRight', 'ArrowUp', () => Message.Nudged({ delta: step })),
-      Match.when('Home', () => Message.Hovered({ week: 0 })),
-      Match.when('End', () => Message.Hovered({ week: last })),
-      Match.when('Escape', () => Message.Hovered({ week: -1 })),
+      Match.whenOr('ArrowLeft', 'ArrowDown', () =>
+        BlockSmallMultiplesState.BlockSmallMultiplesMessage.Nudged({ delta: -step }),
+      ),
+      Match.whenOr('ArrowRight', 'ArrowUp', () =>
+        BlockSmallMultiplesState.BlockSmallMultiplesMessage.Nudged({ delta: step }),
+      ),
+      Match.when('Home', () =>
+        BlockSmallMultiplesState.BlockSmallMultiplesMessage.Hovered({ week: 0 }),
+      ),
+      Match.when('End', () =>
+        BlockSmallMultiplesState.BlockSmallMultiplesMessage.Hovered({ week: last }),
+      ),
+      Match.when('Escape', () =>
+        BlockSmallMultiplesState.BlockSmallMultiplesMessage.Hovered({ week: -1 }),
+      ),
       Match.option,
       Option.getOrUndefined,
     );
   };
 
-const Control = Html.component(blockSmallMultiplesSpec).make({
-  ...blockSmallMultiplesState,
+const Control = Html.component(BlockSmallMultiplesState.blockSmallMultiplesSpec).make({
+  ...BlockSmallMultiplesState.blockSmallMultiplesState,
   view: (h, model) => {
     const p = h.props;
-    const v = blockSmallMultiplesView(p, model);
+    const v = BlockSmallMultiplesState.blockSmallMultiplesView(p, model);
     const { labels, order, at, total, shared } = v;
     const titleId = h.id('small-multiples-title');
 
     const renderCell = (c: Clinic) => {
-      const geom = cellGeometry(c, v.all, shared, 100, 100);
+      const geom = BlockSmallMultiplesData.cellGeometry(c, v.all, shared, 100, 100);
       const value = c.values[at] ?? 0;
       const flat = Math.abs(c.growth) < p.flatBelow;
       const slot = v.slot(c.index);
@@ -83,7 +83,7 @@ const Control = Html.component(blockSmallMultiplesSpec).make({
           h.div.class(css(web.plotRow)).children(
             h.div
               .class(css(web.plotWrap))
-              .onMount(plotPointer({ weeks: v.last + 1 }))
+              .onMount(BlockSmallMultiplesMount.plotPointer({ weeks: v.last + 1 }))
               .children(
                 h.svg
                   .attrs({
@@ -176,11 +176,11 @@ const Control = Html.component(blockSmallMultiplesSpec).make({
           })
           .class(css(web.gridFocus))
           .on('keydown', onGridKeys(v.last), { preventDefault: true })
-          .on('blur', Message.Hovered({ week: -1 }))
+          .on('blur', BlockSmallMultiplesState.BlockSmallMultiplesMessage.Hovered({ week: -1 }))
           .children(
             h.div
               .class(css(web.grid))
-              .onMount(reorderGrid({ order: model.sort }))
+              .onMount(BlockSmallMultiplesMount.reorderGrid({ order: model.sort }))
               .children(
                 ...order.map((c, i) =>
                   h.div
@@ -220,28 +220,33 @@ const Control = Html.component(blockSmallMultiplesSpec).make({
             label: labels.sortBy,
             options: v.sorts,
             value: model.sort,
-            onChange: (sort) => Message.PickedSort({ sort }),
+            onChange: (sort) =>
+              BlockSmallMultiplesState.BlockSmallMultiplesMessage.PickedSort({ sort }),
           }),
           blockRangePicker(h, {
             key: 'small-multiples-scale',
             label: labels.scale,
             options: v.scales,
             value: model.scale,
-            onChange: (scale) => Message.PickedScale({ scale }),
+            onChange: (scale) =>
+              BlockSmallMultiplesState.BlockSmallMultiplesMessage.PickedScale({ scale }),
           }),
           h.label.class(css(web.dimLabel)).children(
             labels.dimFlat,
             switchControl(h, {
               key: 'small-multiples-dim',
               checked: model.dim,
-              onCheckedChange: (on) => Message.DimmedFlat({ on }),
+              onCheckedChange: (on) =>
+                BlockSmallMultiplesState.BlockSmallMultiplesMessage.DimmedFlat({ on }),
             }),
           ),
         ),
         statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
-          retry: p.canRetry ? Message.Retried() : undefined,
+          retry: p.canRetry
+            ? BlockSmallMultiplesState.BlockSmallMultiplesMessage.Retried()
+            : undefined,
           empty: p.empty,
           isEmpty: order.length === 0 || p.periods.length === 0,
           labels,
@@ -259,7 +264,7 @@ const Control = Html.component(blockSmallMultiplesSpec).make({
 export function blockSmallMultiples<M>(h: Html.H<M>, options: BlockSmallMultiplesOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockSmallMultiplesProps(options),
-    onEmit: blockSmallMultiplesEmit(options),
+    props: BlockSmallMultiplesState.blockSmallMultiplesProps(options),
+    onEmit: BlockSmallMultiplesState.blockSmallMultiplesEmit(options),
   });
 }

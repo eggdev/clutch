@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { startCacheServer } from '@/cache-server';
+import * as CacheServer from '@/cache-server';
 
 const code = async (p: Promise<Response>) => {
   const r = await p;
@@ -13,7 +13,7 @@ const code = async (p: Promise<Response>) => {
 test('cache server enforces auth, hash format, immutable PUT/409, GET/HEAD, /health, and LRU eviction', async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'nx-cache-srv-'));
   let clock = 10_000;
-  const srv = await startCacheServer({
+  const srv = await CacheServer.startCacheServer({
     host: '127.0.0.1',
     port: 0,
     dir,

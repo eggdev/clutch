@@ -1,22 +1,12 @@
-import { hueColors } from '@repo/design-system/ui/block-colors';
-import { STAGES } from '@repo/design-system/ui/block-project-board-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockProjectBoardData from '@repo/design-system/ui/block-project-board-data';
 import type { BlockProjectBoardOptions } from '@repo/design-system/ui/block-project-board-options';
-import {
-  BlockProjectBoardMessage as Message,
-  blockProjectBoardSpec,
-  blockProjectBoardState,
-  blockProjectBoardView,
-} from '@repo/design-system/ui/block-project-board-state';
+import * as BlockProjectBoardState from '@repo/design-system/ui/block-project-board-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  addTaskForm,
-  avatarRow,
-  pillSwitch,
-  taskCard,
-} from '@repo/design-system/ui/web/internal/block-project-board-views';
+import * as BlockProjectBoardViews from '@repo/design-system/ui/web/internal/block-project-board-views';
 import { blockProjectBoardWeb as web } from '@repo/design-system/ui/web/internal/block-project-board.stylex';
 import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
@@ -26,10 +16,10 @@ import { Plus } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockProjectBoardSpec).make({
-  ...blockProjectBoardState,
+const Control = Html.component(BlockProjectBoardState.blockProjectBoardSpec).make({
+  ...BlockProjectBoardState.blockProjectBoardState,
   view: (h, model) => {
-    const { total, done, fraction, visible } = blockProjectBoardView(model);
+    const { total, done, fraction, visible } = BlockProjectBoardState.blockProjectBoardView(model);
 
     const column = (stage: number) => {
       const tasks = visible.filter((t) => t.stage === stage);
@@ -43,15 +33,15 @@ const Control = Html.component(blockProjectBoardSpec).make({
             .attr('id', headingId)
             .class(css(web.columnHeading))
             .children(
-              STAGES[stage] ?? '',
+              BlockProjectBoardData.STAGES[stage] ?? '',
               h.span
                 .class(css(web.stageBadge, blockChromeWeb.tabular))
                 .children(String(tasks.length)),
             ),
-          stage === 0 && model.adding ? addTaskForm(h, model.draft) : '',
+          stage === 0 && model.adding ? BlockProjectBoardViews.addTaskForm(h, model.draft) : '',
           h.ul
             .class(css(web.taskList, tasks.length === 0 && web.taskListEmpty))
-            .children(tasks.map((task) => taskCard(h, task, model))),
+            .children(tasks.map((task) => BlockProjectBoardViews.taskCard(h, task, model))),
         );
     };
 
@@ -74,11 +64,13 @@ const Control = Html.component(blockProjectBoardSpec).make({
                   ),
               ),
             h.div.class(css(web.headerControls)).children(
-              avatarRow(h),
-              pillSwitch(h, model.filter, (value) => Message.Filtered({ value })),
+              BlockProjectBoardViews.avatarRow(h),
+              BlockProjectBoardViews.pillSwitch(h, model.filter, (value) =>
+                BlockProjectBoardState.BlockProjectBoardMessage.Filtered({ value }),
+              ),
               button(h, {
                 size: 'sm',
-                onPress: Message.OpenedAdd(),
+                onPress: BlockProjectBoardState.BlockProjectBoardMessage.OpenedAdd(),
               })
                 .attr('aria-expanded', model.adding ? 'true' : 'false')
                 .children(icon(h, { icon: Plus, size: 16 }), 'Add task'),
@@ -96,7 +88,7 @@ const Control = Html.component(blockProjectBoardSpec).make({
                 .attr('aria-hidden', 'true')
                 .class(css(web.progressFill))
                 .style({
-                  backgroundColor: hueColors.green.fill,
+                  backgroundColor: BlockColors.hueColors.green.fill,
                   transform: `scaleX(${fraction})`,
                 }),
             ),
@@ -106,7 +98,7 @@ const Control = Html.component(blockProjectBoardSpec).make({
           .attr('role', 'status')
           .attr('aria-live', 'polite')
           .children(model.announcement),
-        h.div.class(css(web.board)).children(STAGES.map((_, i) => column(i))),
+        h.div.class(css(web.board)).children(BlockProjectBoardData.STAGES.map((_, i) => column(i))),
       );
   },
 });

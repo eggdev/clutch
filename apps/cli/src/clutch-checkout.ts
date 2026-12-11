@@ -2,10 +2,10 @@ import { mkdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { build } from '@/build';
-import { builtInRegistry, loadRegistry } from '@/doctor/registry';
-import { cliRoot, inClone } from '@/format';
-import { gitOrThrow } from '@/git';
+import * as Build from '@/build';
+import * as Registry from '@/doctor/registry';
+import * as Format from '@/format';
+import * as Git from '@/git';
 
 const defaultRepo = 'eggdev/clutch';
 
@@ -20,7 +20,7 @@ export function cacheFolder(env: globalThis.Record<string, string | undefined> =
  */
 export async function cachedClone(url: string, folder: string) {
   if (await Bun.file(path.join(folder, 'HEAD')).exists()) {
-    await gitOrThrow(
+    await Git.gitOrThrow(
       folder,
       'fetch',
       '--quiet',
@@ -31,7 +31,7 @@ export async function cachedClone(url: string, folder: string) {
     );
   } else {
     await mkdir(path.dirname(folder), { recursive: true });
-    await gitOrThrow(path.dirname(folder), 'clone', '--quiet', '--bare', url, folder);
+    await Git.gitOrThrow(path.dirname(folder), 'clone', '--quiet', '--bare', url, folder);
   }
   return folder;
 }
@@ -41,8 +41,8 @@ export async function cachedClone(url: string, folder: string) {
  * binary, a cached clone of `repo` from GitHub that is fetched on each run.
  */
 export async function clutchCheckout(repo = defaultRepo) {
-  if (await inClone()) {
-    return cliRoot;
+  if (await Format.inClone()) {
+    return Format.cliRoot;
   }
   const folder = path.join(cacheFolder(), `${repo.replace('/', '__')}.git`);
   return cachedClone(`https://github.com/${repo}.git`, folder);
@@ -50,5 +50,7 @@ export async function clutchCheckout(repo = defaultRepo) {
 
 /** The capability registry: the one built into the binary, or the clone's with its pages checked. */
 export function capabilityRegistry() {
-  return build ? builtInRegistry(build.registry) : loadRegistry(cliRoot);
+  return Build.build
+    ? Registry.builtInRegistry(Build.build.registry)
+    : Registry.loadRegistry(Format.cliRoot);
 }

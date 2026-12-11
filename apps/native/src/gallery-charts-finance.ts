@@ -1,19 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
-import { groupedInteger } from '@repo/design-system/ui/advanced-cartesian/format';
-import {
-  candlestickDemoDatasets,
-  candlestickDemoLegend,
-} from '@repo/design-system/ui/candlestick-chart-options';
-import {
-  composedDemoBars,
-  composedDemoData,
-  composedDemoLegend,
-  composedDemoLines,
-} from '@repo/design-system/ui/composed-chart-options';
-import {
-  liveLineWindows,
-  makeLiveLineSeries,
-} from '@repo/design-system/ui/live-line-chart-options';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
+import * as CandlestickChartOptions from '@repo/design-system/ui/candlestick-chart-options';
+import * as ComposedChartOptions from '@repo/design-system/ui/composed-chart-options';
+import * as LiveLineChartOptions from '@repo/design-system/ui/live-line-chart-options';
 import { button } from '@repo/design-system/ui/native/button';
 import { candlestickChart } from '@repo/design-system/ui/native/candlestick-chart';
 import { composedChart } from '@repo/design-system/ui/native/composed-chart';
@@ -22,8 +11,8 @@ import { sparklineChart } from '@repo/design-system/ui/native/sparkline-chart';
 import { statFlowChart } from '@repo/design-system/ui/native/stat-flow-chart';
 import { chartsFinance } from '@repo/design-system/ui/native/styles/charts-finance';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { sparklineDemoDatasets } from '@repo/design-system/ui/sparkline-chart-options';
+import * as Theme from '@repo/design-system/ui/native/theme';
+import * as SparklineChartOptions from '@repo/design-system/ui/sparkline-chart-options';
 import { statFlowDemoDatasets } from '@repo/design-system/ui/stat-flow-chart-options';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -50,13 +39,13 @@ function financeLegend<M>(
         })
         .prop('accessible', true)
         .prop('accessibilityRole', 'button')
-        .prop('accessibilityLabel', `${item.label}: ${groupedInteger(item.value)}`)
+        .prop('accessibilityLabel', `${item.label}: ${Format.groupedInteger(item.value)}`)
         .prop('accessibilityState', { selected: hoveredIndex === index })
         .on('press', () => onHover(hoveredIndex === index ? null : index))
         .children(
           h.view.style({ ...s.legendMarker.view, backgroundColor: item.color }),
           h.text.style(s.legendLabel.text).children(item.label),
-          h.text.style(s.legendValue.text).children(groupedInteger(item.value)),
+          h.text.style(s.legendValue.text).children(Format.groupedInteger(item.value)),
         ),
     ),
   );
@@ -71,7 +60,7 @@ const syncSparkHover = (index: number | null) => SelectHoverMsg.Hovered({ index 
 
 const CandlestickDemo = Native.component({
   name: 'GalleryChartsCandlestick',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
     key: Schema.String,
     replay: Schema.Number,
@@ -106,11 +95,13 @@ const CandlestickDemo = Native.component({
       candlestickChart(h, {
         title: 'Daily OHLC price action',
         data:
-          model.key === 'shuffle' ? candlestickDemoDatasets.shuffle : candlestickDemoDatasets.base,
+          model.key === 'shuffle'
+            ? CandlestickChartOptions.candlestickDemoDatasets.shuffle
+            : CandlestickChartOptions.candlestickDemoDatasets.base,
         revealSignature: String(model.replay),
         legendHoveredIndex: model.hovered,
       }),
-      financeLegend(h, candlestickDemoLegend, model.hovered, (index) =>
+      financeLegend(h, CandlestickChartOptions.candlestickDemoLegend, model.hovered, (index) =>
         SelectHoverMsg.Hovered({ index }),
       ),
     ),
@@ -118,7 +109,7 @@ const CandlestickDemo = Native.component({
 
 const ComposedDemo = Native.component({
   name: 'GalleryChartsComposed',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
     key: Schema.String,
     replay: Schema.Number,
@@ -152,15 +143,15 @@ const ComposedDemo = Native.component({
       ),
       composedChart(h, {
         title: 'Desktop, mobile, and trend traffic',
-        data: composedDemoData,
-        bars: composedDemoBars,
-        lines: composedDemoLines,
+        data: ComposedChartOptions.composedDemoData,
+        bars: ComposedChartOptions.composedDemoBars,
+        lines: ComposedChartOptions.composedDemoLines,
         stacked: model.key === 'stacked',
         stackGap: 2,
         revealSignature: String(model.replay),
         legendHoveredIndex: model.hovered,
       }),
-      financeLegend(h, composedDemoLegend, model.hovered, (index) =>
+      financeLegend(h, ComposedChartOptions.composedDemoLegend, model.hovered, (index) =>
         SelectHoverMsg.Hovered({ index }),
       ),
     ),
@@ -175,7 +166,7 @@ const LiveMsg = UiSchema.TaggedEnum({
 
 const LiveLineDemo = Native.component({
   name: 'GalleryChartsLiveLine',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
     ticks: Schema.Number,
     spikes: Schema.Array(Schema.Number),
@@ -193,7 +184,7 @@ const LiveLineDemo = Native.component({
     WindowChanged: ($, { seconds }) => $.evolve({ windowSeconds: seconds }),
   },
   view: (h, model) => {
-    const data = makeLiveLineSeries(model.ticks, model.spikes);
+    const data = LiveLineChartOptions.makeLiveLineSeries(model.ticks, model.spikes);
     return h.view.style(rootStyle).children(
       h.view.style(controlsStyle).children(
         button(h, { size: 'sm', variant: 'outline', label: 'Tick', onPress: LiveMsg.Tick() }).key(
@@ -208,7 +199,7 @@ const LiveLineDemo = Native.component({
           label: model.paused ? 'Resume' : 'Pause',
           onPress: LiveMsg.Toggled(),
         }).key('toggle'),
-        ...liveLineWindows.map((seconds) =>
+        ...LiveLineChartOptions.liveLineWindows.map((seconds) =>
           button(h, {
             size: 'sm',
             variant: model.windowSeconds === seconds ? 'primary' : 'outline',
@@ -230,7 +221,7 @@ const LiveLineDemo = Native.component({
 
 const SparklineDemo = Native.component({
   name: 'GalleryChartsSparkline',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ key: Schema.String, hovered: Schema.NullOr(Schema.Number) }),
   message: SelectHoverMsg,
 }).make({
@@ -242,7 +233,9 @@ const SparklineDemo = Native.component({
   view: (h, model) => {
     const s = chartsFinance(h.reads.theme);
     const data =
-      model.key === 'shuffle' ? sparklineDemoDatasets.shuffle : sparklineDemoDatasets.base;
+      model.key === 'shuffle'
+        ? SparklineChartOptions.sparklineDemoDatasets.shuffle
+        : SparklineChartOptions.sparklineDemoDatasets.base;
     const active = model.hovered === null ? null : (data[model.hovered] ?? null);
     return h.view.style(rootStyle).children(
       h.view.style(controlsStyle).children(
@@ -321,7 +314,7 @@ const StatFlowMsg = UiSchema.TaggedEnum({ Selected: { key: Schema.String } });
 
 const StatFlowDemo = Native.component({
   name: 'GalleryChartsStatFlow',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ key: Schema.String }),
   message: StatFlowMsg,
 }).make({

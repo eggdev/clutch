@@ -2,10 +2,10 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import type { Gh } from '@/doctor/remote';
-import { checkReferences } from '@/factory/references';
+import * as References from '@/factory/references';
 import { readTree } from '@/factory/tree';
-import { frontmatter } from '@/issues/parse';
-import { openStore } from '@/tickets/store';
+import * as Parse from '@/issues/parse';
+import * as Store from '@/tickets/store';
 import type { Ticket } from '@/tickets/store';
 
 /** The settings and prompt of one agent in the factory tree. */
@@ -36,7 +36,7 @@ export type Pull = {
  */
 export async function loadAgent(root: string, projectRoot: string, name: string): Promise<Agent> {
   const tree = await readTree(root, projectRoot);
-  checkReferences(tree);
+  References.checkReferences(tree);
   const entry = tree.agents.find((agent) => agent.name === name);
   if (!entry) {
     const names = tree.agents.map((agent) => agent.name).join(', ') || 'none';
@@ -52,7 +52,7 @@ export async function loadAgent(root: string, projectRoot: string, name: string)
     throw new Error(`${lines.join('\n')}\nRun \`clutch factory --check\` after the fix.`);
   }
   const text = await readFile(path.join(root, entry.file), 'utf-8');
-  const block = frontmatter(text);
+  const block = Parse.frontmatter(text);
   return {
     name,
     role: String(entry.data['role']),
@@ -104,7 +104,7 @@ export async function readPull(gh: Gh, repo: string, pr: number): Promise<Pull> 
 
 /** Reads one ticket record from the project's shared SQLite ticket store. */
 export async function readTicketRecord(project: string, id: string): Promise<Ticket> {
-  using store = await openStore(project);
+  using store = await Store.openStore(project);
   return store.ticket(id);
 }
 

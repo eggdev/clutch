@@ -1,4 +1,4 @@
-import { popperEvent, popperFields } from '@repo/design-system/ui/popover-state';
+import * as PopoverState from '@repo/design-system/ui/popover-state';
 import type { Cause } from 'effect';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import type { Component } from 'effect/ui';
@@ -13,19 +13,19 @@ const message = UiSchema.TaggedEnum({
 });
 const spec = {
   name: 'DesignSystemTooltip',
-  props: Schema.Struct(popperFields),
+  props: Schema.Struct(PopoverState.popperFields),
   model: Schema.Struct({
     open: Schema.Boolean,
     /** The exit animation is running. */
     exiting: Schema.Boolean,
   }),
   message,
-  events: popperEvent,
+  events: PopoverState.popperEvent,
 } as const;
 type Update = Component.Update<
   typeof spec.model.Type,
   typeof message.Type,
-  typeof popperEvent.Type,
+  typeof PopoverState.popperEvent.Type,
   typeof spec.props.Type
 >;
 
@@ -76,7 +76,7 @@ const trackExit = Mount.makeStream(
 
 function change($: Update, open: boolean) {
   const step = $.props.open === undefined ? $.evolve({ open }) : $;
-  return step.emit(popperEvent.Changed({ open }));
+  return step.emit(PopoverState.popperEvent.Changed({ open }));
 }
 
 /**

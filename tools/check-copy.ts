@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { formatFinding, writeFindings } from '@tools/findings';
+import * as Findings from '@tools/findings';
 import type { Finding } from '@tools/findings';
 import ts from 'typescript';
 import { parse } from 'yaml';
@@ -340,14 +340,14 @@ export async function checkCopy(root: string): Promise<Finding[]> {
 
 if (import.meta.main) {
   const findings = await checkCopy(process.cwd());
-  writeFindings(process.cwd(), check, findings);
+  Findings.writeFindings(process.cwd(), check, findings);
   if (findings.length > 0) {
     console.error(
       [
         `Copy check failed (${findings.length}).`,
         `Product copy says what happened and what to do. Rules: ${managedRules} and ${projectRules}. See docs/contributing/setup/checks.md.`,
         '',
-        ...findings.map(formatFinding),
+        ...findings.map(Findings.formatFinding),
       ].join('\n'),
     );
     process.exitCode = 1;

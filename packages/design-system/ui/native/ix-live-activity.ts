@@ -4,42 +4,29 @@ import type {
   IxActivityPhase,
   IxLiveActivityOptions,
 } from '@repo/design-system/ui/ix-live-activity-options';
-import {
-  activityCompactLabel,
-  activityPercent,
-  currentIxLiveActivityExpanded,
-  describeActivityPhase,
-  ixActivityAlertIcon,
-  ixActivityCheckIcon,
-  ixActivityChevronIcon,
-  ixActivityCloseIcon,
-  ixActivitySpinnerIcon,
-  ixLiveActivityEvents,
-  ixLiveActivityMessage,
-  ixLiveActivitySpec,
-} from '@repo/design-system/ui/ix-live-activity-state';
+import * as IxLiveActivityState from '@repo/design-system/ui/ix-live-activity-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { ixLiveActivity as ixLiveActivityStyles } from '@repo/design-system/ui/native/styles/ix-live-activity';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const IxLiveActivityControl = Native.component({
-  ...ixLiveActivitySpec,
-  reads: nativeThemeReads,
+  ...IxLiveActivityState.ixLiveActivitySpec,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: ($) => ({ internalExpanded: $.props.defaultExpanded }),
   update: {
     Toggled: ($) => {
-      const next = !currentIxLiveActivityExpanded($.props, $.model);
+      const next = !IxLiveActivityState.currentIxLiveActivityExpanded($.props, $.model);
       const step = ($.props.expanded === undefined ? $.evolve({ internalExpanded: next }) : $).emit(
-        ixLiveActivityEvents.ExpandedChanged({ expanded: next }),
+        IxLiveActivityState.ixLiveActivityEvents.ExpandedChanged({ expanded: next }),
       );
       return $.reads.theme.reducedMotion ? step : step.viewTransition([LayoutAnimation.spring]);
     },
     Collapsed: ($) => {
       const step = (
         $.props.expanded === undefined ? $.evolve({ internalExpanded: false }) : $
-      ).emit(ixLiveActivityEvents.ExpandedChanged({ expanded: false }));
+      ).emit(IxLiveActivityState.ixLiveActivityEvents.ExpandedChanged({ expanded: false }));
       return $.reads.theme.reducedMotion ? step : step.viewTransition([LayoutAnimation.spring]);
     },
     Escaped: ($) => {
@@ -47,33 +34,33 @@ const IxLiveActivityControl = Native.component({
       if (phase === 'running') {
         const step = (
           $.props.expanded === undefined ? $.evolve({ internalExpanded: false }) : $
-        ).emit(ixLiveActivityEvents.ExpandedChanged({ expanded: false }));
+        ).emit(IxLiveActivityState.ixLiveActivityEvents.ExpandedChanged({ expanded: false }));
         return $.reads.theme.reducedMotion ? step : step.viewTransition([LayoutAnimation.spring]);
       }
-      return $.props.dismissible ? $.emit(ixLiveActivityEvents.Dismissed()) : $;
+      return $.props.dismissible ? $.emit(IxLiveActivityState.ixLiveActivityEvents.Dismissed()) : $;
     },
-    ClickedAction: ($) => $.emit(ixLiveActivityEvents.ActionClicked()),
-    ClickedDismiss: ($) => $.emit(ixLiveActivityEvents.Dismissed()),
+    ClickedAction: ($) => $.emit(IxLiveActivityState.ixLiveActivityEvents.ActionClicked()),
+    ClickedDismiss: ($) => $.emit(IxLiveActivityState.ixLiveActivityEvents.Dismissed()),
   },
   parts: (p, model) => {
-    const expanded = currentIxLiveActivityExpanded(p.props, model);
+    const expanded = IxLiveActivityState.currentIxLiveActivityExpanded(p.props, model);
     return {
       expanded,
       toggle: p.part('view', (view, label: string, isExpanded: boolean) =>
-        Pressable({ view }, { onPress: ixLiveActivityMessage.Toggled() })
+        Pressable({ view }, { onPress: IxLiveActivityState.ixLiveActivityMessage.Toggled() })
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
           .prop('accessibilityLabel', label)
           .prop('accessibilityState', { expanded: isExpanded }),
       ),
       action: p.part('view', (view, label: string) =>
-        Pressable({ view }, { onPress: ixLiveActivityMessage.ClickedAction() })
+        Pressable({ view }, { onPress: IxLiveActivityState.ixLiveActivityMessage.ClickedAction() })
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
           .prop('accessibilityLabel', label),
       ),
       dismiss: p.part('view', (view, label: string) =>
-        Pressable({ view }, { onPress: ixLiveActivityMessage.ClickedDismiss() })
+        Pressable({ view }, { onPress: IxLiveActivityState.ixLiveActivityMessage.ClickedDismiss() })
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
           .prop('accessibilityLabel', label),
@@ -93,9 +80,9 @@ function phaseGlyph<M>(
     error: h.reads.theme.errorFg,
   } as const;
   const icons = {
-    running: ixActivitySpinnerIcon,
-    success: ixActivityCheckIcon,
-    error: ixActivityAlertIcon,
+    running: IxLiveActivityState.ixActivitySpinnerIcon,
+    success: IxLiveActivityState.ixActivityCheckIcon,
+    error: IxLiveActivityState.ixActivityAlertIcon,
   } as const;
   return h.view
     .prop('accessibilityElementsHidden', true)
@@ -126,8 +113,8 @@ export function ixLiveActivity<M>(h: ThemedH<M>, options: IxLiveActivityOptions<
     view: (parts) => {
       const { activity } = options;
       const expanded = activity !== null && parts.expanded;
-      const percent = activityPercent(activity);
-      const spoken = describeActivityPhase(activity);
+      const percent = IxLiveActivityState.activityPercent(activity);
+      const spoken = IxLiveActivityState.describeActivityPhase(activity);
 
       return h.view
         .prop('accessibilityLabel', label)
@@ -159,7 +146,7 @@ export function ixLiveActivity<M>(h: ThemedH<M>, options: IxLiveActivityOptions<
                               })
                               .children(
                                 icon(h, {
-                                  icon: ixActivityChevronIcon,
+                                  icon: IxLiveActivityState.ixActivityChevronIcon,
                                   size: 12,
                                   strokeWidth: 2,
                                   color: h.reads.theme.fgMuted,
@@ -182,7 +169,7 @@ export function ixLiveActivity<M>(h: ThemedH<M>, options: IxLiveActivityOptions<
                             .style(styles.dismissButton.view)
                             .children(
                               icon(h, {
-                                icon: ixActivityCloseIcon,
+                                icon: IxLiveActivityState.ixActivityCloseIcon,
                                 size: 11,
                                 strokeWidth: 2,
                                 color: h.reads.theme.fgMuted,
@@ -222,10 +209,10 @@ export function ixLiveActivity<M>(h: ThemedH<M>, options: IxLiveActivityOptions<
                               ? styles.compactPercent.text
                               : styles.compactTitle.text,
                           )
-                          .children(activityCompactLabel(activity)),
+                          .children(IxLiveActivityState.activityCompactLabel(activity)),
                         h.view.style(styles.caret.view).children(
                           icon(h, {
-                            icon: ixActivityChevronIcon,
+                            icon: IxLiveActivityState.ixActivityChevronIcon,
                             size: 12,
                             strokeWidth: 2,
                             color: h.reads.theme.fgMuted,

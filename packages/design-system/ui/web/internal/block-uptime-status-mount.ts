@@ -1,5 +1,5 @@
-import { clamp } from '@repo/design-system/ui/block-uptime-status-format';
-import { BlockUptimeStatusMessage as Message } from '@repo/design-system/ui/block-uptime-status-state';
+import * as BlockUptimeStatusFormat from '@repo/design-system/ui/block-uptime-status-format';
+import * as BlockUptimeStatusState from '@repo/design-system/ui/block-uptime-status-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
 
@@ -21,7 +21,7 @@ export const uptimeBarTrack = Mount.makeStream(
   'BlockUptimeBarTrack',
   { args: { on: Schema.String } },
   (node: unknown, _first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) =>
+    Stream.callback<typeof BlockUptimeStatusState.BlockUptimeStatusMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -40,20 +40,26 @@ export const uptimeBarTrack = Mount.makeStream(
           Queue.offerUnsafe(
             queue,
             hit === undefined
-              ? Message.BarHovered({ service: -1, day: -1 })
-              : Message.BarHovered(hit),
+              ? BlockUptimeStatusState.BlockUptimeStatusMessage.BarHovered({ service: -1, day: -1 })
+              : BlockUptimeStatusState.BlockUptimeStatusMessage.BarHovered(hit),
           );
         };
         const onLeave = () => {
           if (lastKey !== '') {
             lastKey = '';
-            Queue.offerUnsafe(queue, Message.BarHovered({ service: -1, day: -1 }));
+            Queue.offerUnsafe(
+              queue,
+              BlockUptimeStatusState.BlockUptimeStatusMessage.BarHovered({ service: -1, day: -1 }),
+            );
           }
         };
         const onClick = (event: MouseEvent) => {
           const hit = parseHit(event.target, node);
           if (hit !== undefined) {
-            Queue.offerUnsafe(queue, Message.BarClicked(hit));
+            Queue.offerUnsafe(
+              queue,
+              BlockUptimeStatusState.BlockUptimeStatusMessage.BarClicked(hit),
+            );
           }
         };
 
@@ -73,7 +79,7 @@ export const uptimeChartTrack = Mount.makeStream(
   'BlockUptimeChartTrack',
   { args: { points: Schema.Number } },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) =>
+    Stream.callback<typeof BlockUptimeStatusState.BlockUptimeStatusMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -88,17 +94,27 @@ export const uptimeChartTrack = Mount.makeStream(
           if (box.width <= 0) {
             return;
           }
-          const x = clamp(event.clientX - box.left, 0, box.width);
-          const index = clamp(Math.round((x / box.width) * (points - 1)), 0, points - 1);
+          const x = BlockUptimeStatusFormat.clamp(event.clientX - box.left, 0, box.width);
+          const index = BlockUptimeStatusFormat.clamp(
+            Math.round((x / box.width) * (points - 1)),
+            0,
+            points - 1,
+          );
           if (index !== last) {
             last = index;
-            Queue.offerUnsafe(queue, Message.ChartHovered({ index }));
+            Queue.offerUnsafe(
+              queue,
+              BlockUptimeStatusState.BlockUptimeStatusMessage.ChartHovered({ index }),
+            );
           }
         };
         const onLeave = () => {
           if (last !== -1) {
             last = -1;
-            Queue.offerUnsafe(queue, Message.ChartHovered({ index: -1 }));
+            Queue.offerUnsafe(
+              queue,
+              BlockUptimeStatusState.BlockUptimeStatusMessage.ChartHovered({ index: -1 }),
+            );
           }
         };
 

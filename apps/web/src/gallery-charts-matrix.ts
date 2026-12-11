@@ -1,17 +1,6 @@
-import {
-  funnelDemoDatasets,
-  funnelDemoKeys,
-  funnelGradientStages,
-} from '@repo/design-system/ui/funnel-chart-options';
-import { heatmapDemoDatasets } from '@repo/design-system/ui/heatmap-chart-options';
-import {
-  scatterDemoDatasets,
-  scatterDemoKeys,
-  scatterDemoLegend,
-  scatterDemoSeries,
-  scatterJitterData,
-  scatterJitterSeries,
-} from '@repo/design-system/ui/scatter-chart-options';
+import * as FunnelChartOptions from '@repo/design-system/ui/funnel-chart-options';
+import * as HeatmapChartOptions from '@repo/design-system/ui/heatmap-chart-options';
+import * as ScatterChartOptions from '@repo/design-system/ui/scatter-chart-options';
 import { space } from '@repo/design-system/ui/tokens.stylex';
 import { button } from '@repo/design-system/ui/web/button';
 import { funnelChart } from '@repo/design-system/ui/web/funnel-chart';
@@ -46,8 +35,12 @@ const styles = stylex.create({
 
 const ToggleMsg = UiSchema.TaggedEnum({ Toggled: {} });
 const KeyMsg = UiSchema.TaggedEnum({ Selected: { key: Schema.String } });
-const ScatterKeyMsg = UiSchema.TaggedEnum({ Selected: { key: Schema.Literals(scatterDemoKeys) } });
-const FunnelKeyMsg = UiSchema.TaggedEnum({ Selected: { key: Schema.Literals(funnelDemoKeys) } });
+const ScatterKeyMsg = UiSchema.TaggedEnum({
+  Selected: { key: Schema.Literals(ScatterChartOptions.scatterDemoKeys) },
+});
+const FunnelKeyMsg = UiSchema.TaggedEnum({
+  Selected: { key: Schema.Literals(FunnelChartOptions.funnelDemoKeys) },
+});
 
 const ChartsHeatmapDemo = Html.component({
   name: 'GalleryChartsHeatmap',
@@ -68,7 +61,9 @@ const ChartsHeatmapDemo = Html.component({
       ),
       heatmapChart(h, {
         title: 'Activity heatmap',
-        data: heatmapDemoDatasets[model.seed] ?? heatmapDemoDatasets[0],
+        data:
+          HeatmapChartOptions.heatmapDemoDatasets[model.seed] ??
+          HeatmapChartOptions.heatmapDemoDatasets[0],
         showLegend: true,
       }),
     ),
@@ -93,7 +88,7 @@ const ChartsHeatmapHoverDemo = Html.component({
       ),
       heatmapChart(h, {
         title: 'Activity heatmap hover',
-        data: heatmapDemoDatasets[0],
+        data: HeatmapChartOptions.heatmapDemoDatasets[0],
         showLegend: true,
         activeScale: 1.6,
         inactiveScale: 0.8,
@@ -131,7 +126,7 @@ const ChartsHeatmapLoadingDemo = Html.component({
       ),
       heatmapChart(h, {
         title: 'Activity heatmap loading',
-        data: heatmapDemoDatasets[0],
+        data: HeatmapChartOptions.heatmapDemoDatasets[0],
         loadingLabel: 'Loading',
         status: model.status === 'ready' ? 'ready' : 'loading',
       }),
@@ -140,7 +135,7 @@ const ChartsHeatmapLoadingDemo = Html.component({
 
 const ChartsScatterDemo = Html.component({
   name: 'GalleryChartsScatter',
-  model: Schema.Struct({ key: Schema.Literals(scatterDemoKeys) }),
+  model: Schema.Struct({ key: Schema.Literals(ScatterChartOptions.scatterDemoKeys) }),
   message: ScatterKeyMsg,
 }).make({
   init: () => ({ key: 'base' as const }),
@@ -166,9 +161,9 @@ const ChartsScatterDemo = Html.component({
       scatterChart(h, {
         title: 'Scatter plot',
         aspectRatio: 3,
-        data: scatterDemoDatasets[model.key],
-        series: scatterDemoSeries,
-        legend: scatterDemoLegend,
+        data: ScatterChartOptions.scatterDemoDatasets[model.key],
+        series: ScatterChartOptions.scatterDemoSeries,
+        legend: ScatterChartOptions.scatterDemoLegend,
         showGrid: true,
       }),
     ),
@@ -186,8 +181,8 @@ const ChartsScatterJitterDemo = Html.component({
       scatterChart(h, {
         title: 'Jitter scatter plot',
         aspectRatio: 3,
-        data: scatterJitterData,
-        series: scatterJitterSeries,
+        data: ScatterChartOptions.scatterJitterData,
+        series: ScatterChartOptions.scatterJitterSeries,
         jitter: { x: 0.6, y: 4, seed: 3 },
         xLabelFormat: 'month',
         showGrid: true,
@@ -197,13 +192,13 @@ const ChartsScatterJitterDemo = Html.component({
 
 const ChartsFunnelDemo = Html.component({
   name: 'GalleryChartsFunnel',
-  model: Schema.Struct({ key: Schema.Literals(funnelDemoKeys) }),
+  model: Schema.Struct({ key: Schema.Literals(FunnelChartOptions.funnelDemoKeys) }),
   message: FunnelKeyMsg,
 }).make({
   init: () => ({ key: 'base' as const }),
   update: { Selected: ($, { key }) => $.evolve({ key }) },
   view: (h, model) => {
-    const data = funnelDemoDatasets[model.key];
+    const data = FunnelChartOptions.funnelDemoDatasets[model.key];
     return h.div.class(stylex.props(styles.root).className).children(
       h.div.class(stylex.props(styles.controls).className).children(
         (
@@ -229,7 +224,7 @@ const ChartsFunnelDemo = Html.component({
           }),
           funnelChart(h, {
             title: 'Pipeline funnel',
-            data: funnelGradientStages,
+            data: FunnelChartOptions.funnelGradientStages,
             edges: 'straight',
             grid: true,
             striped: true,

@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
-import { checkbox } from '@repo/design-system/ui/native/checkbox';
+import * as NativeCheckbox from '@repo/design-system/ui/native/checkbox';
 import { radioGroup } from '@repo/design-system/ui/native/radio-group';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 
@@ -17,7 +17,7 @@ const panel = (surface: string) => ({
 // the card toggles its checkbox.
 const CheckboxCardsGallery = Native.component({
   name: 'CheckboxCardsGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -26,7 +26,7 @@ const CheckboxCardsGallery = Native.component({
   view: (h) =>
     h.view.style(panel(h.reads.theme.surface)).children(
       h.view.style({ gap: 8 }).children(
-        checkbox(h, {
+        NativeCheckbox.checkbox(h, {
           key: 'cc-push',
           id: 'cc-push',
           card: true,
@@ -34,7 +34,7 @@ const CheckboxCardsGallery = Native.component({
           description: 'Alerts & updates',
           defaultChecked: true,
         }),
-        checkbox(h, {
+        NativeCheckbox.checkbox(h, {
           key: 'cc-email',
           id: 'cc-email',
           card: true,
@@ -50,7 +50,7 @@ const CheckboxCardsGallery = Native.component({
 // selects it, and the group keeps one card selected.
 const RadioCardsGallery = Native.component({
   name: 'RadioCardsGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({

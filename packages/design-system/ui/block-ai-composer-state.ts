@@ -1,15 +1,9 @@
-import { beatSubscription } from '@repo/design-system/ui/agent-kit';
-import {
-  DICTATED,
-  itemsFor,
-  leadFor,
-  replyFor,
-  tokenAt,
-} from '@repo/design-system/ui/block-ai-composer-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAiComposerData from '@repo/design-system/ui/block-ai-composer-data';
 import { defaultComposerWordMs } from '@repo/design-system/ui/block-ai-composer-options';
-import { COPIED_MS, makeReplyCopy } from '@repo/design-system/ui/block-reply-copy';
-import { totalUnits } from '@repo/design-system/ui/block-reply-data';
-import { ClipboardWriter } from '@repo/design-system/ui/copy-state';
+import * as BlockReplyCopy from '@repo/design-system/ui/block-reply-copy';
+import * as BlockReplyData from '@repo/design-system/ui/block-reply-data';
+import * as CopyState from '@repo/design-system/ui/copy-state';
 import { Effect, Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
 
@@ -42,7 +36,7 @@ export const composerSpec = {
   props: Schema.Struct({
     className: Schema.optional(Schema.String),
     wordMs: Schema.optional(Schema.Number),
-    writeText: Schema.optional(ClipboardWriter),
+    writeText: Schema.optional(CopyState.ClipboardWriter),
   }),
   model: Schema.Struct({
     draft: Schema.String,
@@ -72,7 +66,9 @@ export const composerSpec = {
 export type ComposerModel = typeof composerSpec.model.Type;
 const Message = ComposerMessage;
 const definition = Component.define(composerSpec);
-const copyReply = makeReplyCopy('BlockAiComposerCopy', (id) => Message.Copied({ id }));
+const copyReply = BlockReplyCopy.makeReplyCopy('BlockAiComposerCopy', (id) =>
+  Message.Copied({ id }),
+);
 
 const state = {
   init: definition.init(() => ({
@@ -105,7 +101,9 @@ const state = {
       });
     },
     Moved: ($, { delta }) => {
-      const items = itemsFor(tokenAt($.model.draft, $.model.caret));
+      const items = BlockAiComposerData.itemsFor(
+        BlockAiComposerData.tokenAt($.model.draft, $.model.caret),
+      );
       if (items.length === 0) {
         return $.model;
       }
@@ -115,8 +113,8 @@ const state = {
     },
     Chose: ($, { index }) => {
       const m = $.model;
-      const token = tokenAt(m.draft, m.caret);
-      const item = itemsFor(token)[index];
+      const token = BlockAiComposerData.tokenAt(m.draft, m.caret);
+      const item = BlockAiComposerData.itemsFor(token)[index];
       if (token === null || item === undefined) {
         return m;
       }
@@ -140,7 +138,10 @@ const state = {
         return $.evolve({ listening: true });
       }
       // Sample dictation: there is no speech engine here, so stopping hands back one fixed phrase.
-      const draft = m.draft === '' ? DICTATED : `${m.draft.trimEnd()} ${DICTATED}`;
+      const draft =
+        m.draft === ''
+          ? BlockAiComposerData.DICTATED
+          : `${m.draft.trimEnd()} ${BlockAiComposerData.DICTATED}`;
       return $.evolve({ listening: false, draft, caret: draft.length });
     },
     Suggested: ($, { text }) => $.evolve({ draft: text, caret: text.length, dismissed: true }),
@@ -169,7 +170,7 @@ const state = {
       }
       return $.evolve({
         phase: 'stopped' as const,
-        shown: Math.max(0, m.tick - leadFor(m.effort, m.thinking)),
+        shown: Math.max(0, m.tick - BlockAiComposerData.leadFor(m.effort, m.thinking)),
       });
     },
     Tick: ($) => {
@@ -177,7 +178,9 @@ const state = {
       if (m.phase !== 'live') {
         return m;
       }
-      const total = leadFor(m.effort, m.thinking) + totalUnits(replyFor(m.sent));
+      const total =
+        BlockAiComposerData.leadFor(m.effort, m.thinking) +
+        BlockReplyData.totalUnits(BlockAiComposerData.replyFor(m.sent));
       const tick = m.tick + 1;
       return tick >= total ? $.evolve({ phase: 'done' as const, tick: total }) : $.evolve({ tick });
     },
@@ -190,7 +193,7 @@ const state = {
   }),
   /** One word at a time while a reply streams: Stop or Escape ends the beats at once. */
   subscriptions: definition.subscriptions(({ model, props }) => [
-    beatSubscription(
+    AgentKit.beatSubscription(
       'block-ai-composer-word',
       model.phase === 'live',
       [model.run, model.tick],
@@ -199,7 +202,7 @@ const state = {
     ),
     model.copied !== '' &&
       Subscription.make('block-ai-composer-copied', model.copyGeneration, (generation) =>
-        Stream.fromEffect(Effect.sleep(COPIED_MS)).pipe(
+        Stream.fromEffect(Effect.sleep(BlockReplyCopy.COPIED_MS)).pipe(
           Stream.as(Message.CopyReset({ generation })),
         ),
       ),
@@ -222,11 +225,11 @@ export const composerState = {
 /** What a view draws from the model. */
 export function composerView(model: ComposerModel) {
   const busy = model.phase === 'live';
-  const token = model.dismissed ? null : tokenAt(model.draft, model.caret);
-  const items = itemsFor(token);
-  const lead = leadFor(model.effort, model.thinking);
-  const blocks = replyFor(model.sent);
-  const units = totalUnits(blocks);
+  const token = model.dismissed ? null : BlockAiComposerData.tokenAt(model.draft, model.caret);
+  const items = BlockAiComposerData.itemsFor(token);
+  const lead = BlockAiComposerData.leadFor(model.effort, model.thinking);
+  const blocks = BlockAiComposerData.replyFor(model.sent);
+  const units = BlockReplyData.totalUnits(blocks);
   let count = units;
   if (model.phase === 'live') {
     count = Math.max(0, model.tick - lead);

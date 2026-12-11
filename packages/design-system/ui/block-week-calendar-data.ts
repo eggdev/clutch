@@ -1,4 +1,4 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import type { Hue } from '@repo/design-system/ui/block-colors';
 import { Schema } from 'effect';
 
@@ -81,14 +81,14 @@ export const CALENDARS: ReadonlyArray<{ readonly name: string; readonly hue: Hue
   { name: 'Clinic admin', hue: 'violet' },
 ];
 
-export const NOW_COLOR = hueColors.pink.fill;
+export const NOW_COLOR = BlockColors.hueColors.pink.fill;
 
 export const calendarColors = (calIndex: number) => {
   const cal = CALENDARS[calIndex] ?? CALENDARS[0];
-  const hue = cal ? hueColors[cal.hue] : hueColors.sky;
+  const hue = cal ? BlockColors.hueColors[cal.hue] : BlockColors.hueColors.sky;
   return {
     solid: hue.fill,
-    tint: withAlpha(hue.fill, 0.2),
+    tint: BlockColors.withAlpha(hue.fill, 0.2),
     name: cal?.name ?? 'Clinic',
   };
 };

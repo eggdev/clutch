@@ -1,19 +1,10 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxTagInputOptions } from '@repo/design-system/ui/ix-tag-input-options';
-import {
-  armedIxTagIndex,
-  currentIxTags,
-  ixTagBindings,
-  ixTagMessage,
-  ixTagRejectionMessage,
-  ixTagSpec,
-  ixTagSplitter,
-  ixTagState,
-} from '@repo/design-system/ui/ix-tag-input-state';
+import * as IxTagInputState from '@repo/design-system/ui/ix-tag-input-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { ixTagInput as ixTagInputStyles } from '@repo/design-system/ui/native/styles/ix-tag-input';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Effect, Option } from 'effect';
 import { Command, Component, Renderer } from 'effect/ui';
@@ -31,38 +22,41 @@ const focusInput = Command.make('IxTagInput.focus', {}, () =>
   }),
 );
 
-const Control = Native.component({ ...ixTagSpec, reads: nativeThemeReads }).make({
-  init: ixTagState.init,
+const Control = Native.component({
+  ...IxTagInputState.ixTagSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  init: IxTagInputState.ixTagState.init,
   update: {
-    Typed: ixTagState.update,
-    Key: ixTagState.update,
-    Pasted: ixTagState.update,
-    Blurred: ixTagState.update,
-    Focused: ixTagState.update,
-    Added: ixTagState.update,
+    Typed: IxTagInputState.ixTagState.update,
+    Key: IxTagInputState.ixTagState.update,
+    Pasted: IxTagInputState.ixTagState.update,
+    Blurred: IxTagInputState.ixTagState.update,
+    Focused: IxTagInputState.ixTagState.update,
+    Added: IxTagInputState.ixTagState.update,
     Removed: ($, message) => {
-      const next = ixTagState.update($, message);
+      const next = IxTagInputState.ixTagState.update($, message);
       if (!message.refocus) {
         return next;
       }
       return 'run' in next ? next.run(focusInput.make()) : $.set(next).run(focusInput.make());
     },
-    RejectExpired: ixTagState.update,
-    FlashExpired: ixTagState.update,
+    RejectExpired: IxTagInputState.ixTagState.update,
+    FlashExpired: IxTagInputState.ixTagState.update,
   },
   view: (h, model) => {
     const { label, placeholder, hint, separators, max } = h.props;
     const styles = ixTagInputStyles(h.reads.theme);
-    const tags = currentIxTags(h.props, model);
-    const armedIndex = armedIxTagIndex(model, tags);
-    const rejectionText = ixTagRejectionMessage(model.rejection, max);
+    const tags = IxTagInputState.currentIxTags(h.props, model);
+    const armedIndex = IxTagInputState.armedIxTagIndex(model, tags);
+    const rejectionText = IxTagInputState.ixTagRejectionMessage(model.rejection, max);
     const showRejection = model.rejection?.visible === true && rejectionText.length > 0;
-    const splitter = ixTagSplitter(separators);
+    const splitter = IxTagInputState.ixTagSplitter(separators);
     const seen = new Map<string, number>();
 
     return h.view.style(styles.root.view).children(
       label !== undefined && h.text.style(styles.label.text).children(label),
-      Pressable(h, { onPress: ixTagMessage.Focused() })
+      Pressable(h, { onPress: IxTagInputState.ixTagMessage.Focused() })
         .prop('accessible', false)
         .style({
           ...styles.list.view,
@@ -88,7 +82,7 @@ const Control = Native.component({ ...ixTagSpec, reads: nativeThemeReads }).make
                   })
                   .children(tag),
                 Pressable(h, {
-                  onPress: ixTagMessage.Removed({ index, refocus: true }),
+                  onPress: IxTagInputState.ixTagMessage.Removed({ index, refocus: true }),
                   props: { hitSlop: 5 },
                 })
                   .prop('accessible', true)
@@ -121,18 +115,23 @@ const Control = Native.component({ ...ixTagSpec, reads: nativeThemeReads }).make
                 .prop('returnKeyType', 'done')
                 .prop('submitBehavior', 'submit')
                 .style({ ...styles.input.view, ...styles.input.text, padding: 0 })
-                .on('focus', ixTagMessage.Focused())
-                .on('blur', ixTagMessage.Blurred())
+                .on('focus', IxTagInputState.ixTagMessage.Focused())
+                .on('blur', IxTagInputState.ixTagMessage.Blurred())
                 .on('input', ({ value }) => {
                   if (splitter.test(value)) {
-                    return ixTagMessage.Added({ raws: value.split(splitter) });
+                    return IxTagInputState.ixTagMessage.Added({ raws: value.split(splitter) });
                   }
-                  return ixTagMessage.Typed({ value });
+                  return IxTagInputState.ixTagMessage.Typed({ value });
                 })
-                .on('submit', ({ value }) => ixTagMessage.Added({ raws: [value] }))
+                .on('submit', ({ value }) => IxTagInputState.ixTagMessage.Added({ raws: [value] }))
                 .on('keyPress', ({ key }) =>
                   key === 'Backspace' && model.draft === ''
-                    ? ixTagMessage.Key({ key: 'Backspace', repeat: false, start: 0, end: 0 })
+                    ? IxTagInputState.ixTagMessage.Key({
+                        key: 'Backspace',
+                        repeat: false,
+                        start: 0,
+                        end: 0,
+                      })
                     : undefined,
                 ),
             ),
@@ -155,5 +154,5 @@ const Control = Native.component({ ...ixTagSpec, reads: nativeThemeReads }).make
 
 export function ixTagInput<M>(h: ThemedH<M>, options: IxTagInputOptions<M> = {}) {
   const uid = h.id('ix-tag-input', options.key ?? 'default');
-  return Control(h, ixTagBindings(uid, options));
+  return Control(h, IxTagInputState.ixTagBindings(uid, options));
 }

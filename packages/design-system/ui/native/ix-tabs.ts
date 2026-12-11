@@ -1,25 +1,30 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxTabsOptions } from '@repo/design-system/ui/ix-tabs-options';
-import { ixTabsMessage, ixTabsSpec, ixTabsState } from '@repo/design-system/ui/ix-tabs-state';
+import * as IxTabsState from '@repo/design-system/ui/ix-tabs-state';
 import { ixTabs as ixTabsStyles } from '@repo/design-system/ui/native/styles/ix-tabs';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 
-const Control = Native.component({ ...ixTabsSpec, reads: nativeThemeReads }).make({
-  ...ixTabsState,
-  parts: (p, model) => {
-    const value = p.props.value ?? model.internal;
-    return {
-      value,
-      tab: p.part('view', (view, index: number, disabled: boolean) =>
-        (disabled ? view : Pressable({ view }, { onPress: ixTabsMessage.Selected({ index }) }))
-          .prop('accessible', true)
-          .prop('accessibilityRole', 'tab'),
-      ),
-    };
+const Control = Native.component({ ...IxTabsState.ixTabsSpec, reads: Theme.nativeThemeReads }).make(
+  {
+    ...IxTabsState.ixTabsState,
+    parts: (p, model) => {
+      const value = p.props.value ?? model.internal;
+      return {
+        value,
+        tab: p.part('view', (view, index: number, disabled: boolean) =>
+          (disabled
+            ? view
+            : Pressable({ view }, { onPress: IxTabsState.ixTabsMessage.Selected({ index }) })
+          )
+            .prop('accessible', true)
+            .prop('accessibilityRole', 'tab'),
+        ),
+      };
+    },
   },
-});
+);
 
 /**
  * Interactive tabs on native with an active tab indicator, disabled tab

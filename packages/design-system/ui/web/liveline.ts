@@ -1,14 +1,7 @@
 import { buildLivelineScene } from '@repo/design-system/ui/liveline-geometry';
 import type { LivelineScene } from '@repo/design-system/ui/liveline-geometry';
 import type { LivelineMomentum, LivelineOptions } from '@repo/design-system/ui/liveline-options';
-import {
-  LivelineEvents,
-  LivelineMessage,
-  LivelineModel,
-  LivelineSharedProps,
-  normalizeLivelineProps,
-  toggleHiddenSeries,
-} from '@repo/design-system/ui/liveline-state';
+import * as LivelineState from '@repo/design-system/ui/liveline-state';
 import type { LivelineSharedPropsType } from '@repo/design-system/ui/liveline-state';
 import { liveline as livelineStyles } from '@repo/design-system/ui/styles/liveline';
 import { button } from '@repo/design-system/ui/web/button';
@@ -16,7 +9,7 @@ import { livelineWeb } from '@repo/design-system/ui/web/internal/liveline.stylex
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
-type H = Html.H<typeof LivelineMessage.Type>;
+type H = Html.H<typeof LivelineState.LivelineMessage.Type>;
 
 function momentumDotColor(momentum: LivelineMomentum, fallback: string): string {
   if (momentum === 'up') {
@@ -52,7 +45,7 @@ function renderSvgPlot(h: H, p: LivelineSharedPropsType, scene: LivelineScene, h
     }
     const base = hoverIndex < 0 ? scene.pointCount - 1 : hoverIndex;
     const next = Math.max(0, Math.min(scene.pointCount - 1, base + delta));
-    return LivelineMessage.HoverMoved({ index: next });
+    return LivelineState.LivelineMessage.HoverMoved({ index: next });
   };
 
   return h.svg
@@ -63,7 +56,7 @@ function renderSvgPlot(h: H, p: LivelineSharedPropsType, scene: LivelineScene, h
       'aria-label': p.label,
       tabindex: p.scrub && scene.status === 'ready' ? '0' : undefined,
     })
-    .on('blur', LivelineMessage.HoverCleared())
+    .on('blur', LivelineState.LivelineMessage.HoverCleared())
     .on('keydown', (e) => {
       if (e.key === 'ArrowLeft') {
         return stepHover(-1);
@@ -71,7 +64,7 @@ function renderSvgPlot(h: H, p: LivelineSharedPropsType, scene: LivelineScene, h
       if (e.key === 'ArrowRight') {
         return stepHover(1);
       }
-      return e.key === 'Escape' ? LivelineMessage.HoverCleared() : undefined;
+      return e.key === 'Escape' ? LivelineState.LivelineMessage.HoverCleared() : undefined;
     })
     .children(
       h.defs.children(
@@ -235,16 +228,16 @@ function renderSvgPlot(h: H, p: LivelineSharedPropsType, scene: LivelineScene, h
 
 const Control = Html.component({
   name: 'Liveline',
-  props: LivelineSharedProps,
-  model: LivelineModel,
-  message: LivelineMessage,
-  events: LivelineEvents,
+  props: LivelineState.LivelineSharedProps,
+  model: LivelineState.LivelineModel,
+  message: LivelineState.LivelineMessage,
+  events: LivelineState.LivelineEvents,
 }).make({
   init: () => ({ hidden: [], hoverIndex: -1 }),
   update: {
     SeriesToggled: ($, { id }) => {
       const series = $.props.series ?? [];
-      const res = toggleHiddenSeries(
+      const res = LivelineState.toggleHiddenSeries(
         $.model.hidden,
         series.map((item) => item.id),
         id,
@@ -253,7 +246,7 @@ const Control = Html.component({
         return $.model;
       }
       return $.evolve({ hidden: [...res.next] }).emit(
-        LivelineEvents.SeriesToggle({ id, visible: res.visible }),
+        LivelineState.LivelineEvents.SeriesToggle({ id, visible: res.visible }),
       );
     },
     HoverMoved: ($, { index }) => $.evolve({ hoverIndex: index }),
@@ -316,7 +309,7 @@ const Control = Html.component({
                     label: s.label ?? s.id,
                     variant: visible ? 'secondary' : 'ghost',
                     size: 'sm',
-                    onPress: LivelineMessage.SeriesToggled({ id: s.id }),
+                    onPress: LivelineState.LivelineMessage.SeriesToggled({ id: s.id }),
                   })
                     .key(s.id)
                     .attr('aria-pressed', visible ? 'true' : 'false');
@@ -345,7 +338,7 @@ const Control = Html.component({
 export const liveline = <M = never>(h: Html.H<M>, options: LivelineOptions<M> = {}) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: normalizeLivelineProps(options, '#5e6ad2'),
+    props: LivelineState.normalizeLivelineProps(options, '#5e6ad2'),
     onEmit: {
       SeriesToggle: ({ id, visible }) => options.onSeriesToggle?.(id, visible),
     },

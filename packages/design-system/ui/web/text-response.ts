@@ -1,16 +1,5 @@
 import { textResponse as textResponseStyles } from '@repo/design-system/ui/styles/text-response';
-import {
-  failedLine,
-  parseBlocks,
-  refusalLine,
-  stoppedLine,
-  textResponseEmit,
-  textResponseEvent,
-  textResponseMessage,
-  textResponseProps,
-  textResponseSpec,
-  thanksLine,
-} from '@repo/design-system/ui/text-response-options';
+import * as UiTextResponseOptions from '@repo/design-system/ui/text-response-options';
 import type { Inline, TextResponseOptions } from '@repo/design-system/ui/text-response-options';
 import { button } from '@repo/design-system/ui/web/button';
 import { textResponseWeb } from '@repo/design-system/ui/web/internal/text-response.stylex';
@@ -37,16 +26,18 @@ function inline<M>(h: Html.H<M>, run: Inline, index: number) {
   return h.span.key(key).children(run.text);
 }
 
-const Control = Html.component(textResponseSpec).make({
+const Control = Html.component(UiTextResponseOptions.textResponseSpec).make({
   init: () => ({ rated: null }),
   update: {
-    Retried: ($) => $.emit(textResponseEvent.Retry()),
+    Retried: ($) => $.emit(UiTextResponseOptions.textResponseEvent.Retry()),
     Rated: ($, { rating }) =>
-      $.evolve({ rated: rating }).emit(textResponseEvent.Feedback({ rating })),
+      $.evolve({ rated: rating }).emit(
+        UiTextResponseOptions.textResponseEvent.Feedback({ rating }),
+      ),
   },
   view: (h, model) => {
     const { status, label, text, hasRetry, hasFeedback } = h.props;
-    const blocks = parseBlocks(text);
+    const blocks = UiTextResponseOptions.parseBlocks(text);
     const prose = [];
     for (let index = 0; index < blocks.length; index++) {
       const block = blocks[index];
@@ -92,7 +83,7 @@ const Control = Html.component(textResponseSpec).make({
               .children(
                 h.p
                   .class(cls(textResponseStyles.noticeText, textResponseWeb.reset))
-                  .children(refusalLine(h.props)),
+                  .children(UiTextResponseOptions.refusalLine(h.props)),
                 h.props.refusalAlternative &&
                   h.p
                     .key('hint')
@@ -107,7 +98,7 @@ const Control = Html.component(textResponseSpec).make({
               cls(textResponseStyles.notice, textResponseStyles.noticeText, textResponseWeb.reset),
             )
             .attr('role', 'status')
-            .children(stoppedLine),
+            .children(UiTextResponseOptions.stoppedLine),
         status === 'failed' &&
           h.div
             .key('failed')
@@ -116,7 +107,7 @@ const Control = Html.component(textResponseSpec).make({
             .children(
               h.p
                 .class(cls(textResponseStyles.noticeText, textResponseWeb.reset))
-                .children(failedLine),
+                .children(UiTextResponseOptions.failedLine),
               hasRetry &&
                 h.div
                   .key('retry')
@@ -126,7 +117,7 @@ const Control = Html.component(textResponseSpec).make({
                       variant: 'outline',
                       size: 'sm',
                       label: 'Try again',
-                      onPress: textResponseMessage.Retried(),
+                      onPress: UiTextResponseOptions.textResponseMessage.Retried(),
                     }),
                   ),
             ),
@@ -143,19 +134,23 @@ const Control = Html.component(textResponseSpec).make({
                     .key('thanks')
                     .class(cls(textResponseStyles.hint, textResponseWeb.reset))
                     .attr('role', 'status')
-                    .children(thanksLine)
+                    .children(UiTextResponseOptions.thanksLine)
                 : [
                     button(h, {
                       variant: 'outline',
                       size: 'sm',
                       label: 'Helpful',
-                      onPress: textResponseMessage.Rated({ rating: 'helpful' }),
+                      onPress: UiTextResponseOptions.textResponseMessage.Rated({
+                        rating: 'helpful',
+                      }),
                     }).key('helpful'),
                     button(h, {
                       variant: 'outline',
                       size: 'sm',
                       label: 'Not helpful',
-                      onPress: textResponseMessage.Rated({ rating: 'not-helpful' }),
+                      onPress: UiTextResponseOptions.textResponseMessage.Rated({
+                        rating: 'not-helpful',
+                      }),
                     }).key('not-helpful'),
                   ],
             ),
@@ -170,6 +165,6 @@ const Control = Html.component(textResponseSpec).make({
 export const textResponse = <M>(h: Html.H<M>, options: TextResponseOptions<M> = {}) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: textResponseProps(options),
-    onEmit: textResponseEmit(options),
+    props: UiTextResponseOptions.textResponseProps(options),
+    onEmit: UiTextResponseOptions.textResponseEmit(options),
   });

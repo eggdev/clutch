@@ -1,5 +1,5 @@
-import { clamp } from '@repo/design-system/ui/block-cohort-retention-data';
-import { BlockCohortRetentionMessage as Message } from '@repo/design-system/ui/block-cohort-retention-state';
+import * as BlockCohortRetentionData from '@repo/design-system/ui/block-cohort-retention-data';
+import * as BlockCohortRetentionState from '@repo/design-system/ui/block-cohort-retention-state';
 import { Effect, Match, Option, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
@@ -8,7 +8,7 @@ export const cohortGridKeys = Mount.makeStream(
   'BlockCohortGridKeys',
   { args: { months: Schema.Number } },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof Message.Type>(() =>
+    Stream.callback<typeof BlockCohortRetentionState.BlockCohortRetentionMessage.Type>(() =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -65,7 +65,7 @@ export const cohortCurveHover = Mount.makeStream(
   'BlockCohortCurveHover',
   { args: { geo: Schema.Array(Schema.Array(Schema.Number)) } },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) =>
+    Stream.callback<typeof BlockCohortRetentionState.BlockCohortRetentionMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -77,10 +77,10 @@ export const cohortCurveHover = Mount.makeStream(
           if (box.width <= 0 || box.height <= 0) {
             return;
           }
-          const fx = clamp((event.clientX - box.left) / box.width, 0, 1);
+          const fx = BlockCohortRetentionData.clamp((event.clientX - box.left) / box.width, 0, 1);
           const fy = (event.clientY - box.top) / box.height;
           const last = Math.max(1, ...geo.map((row) => row.length)) - 1;
-          const month = clamp(Math.round(fx * last), 0, last);
+          const month = BlockCohortRetentionData.clamp(Math.round(fx * last), 0, last);
           let best = -1;
           let gap = Infinity;
           for (const [i, row] of geo.entries()) {
@@ -95,12 +95,21 @@ export const cohortCurveHover = Mount.makeStream(
             }
           }
           if (best >= 0) {
-            Queue.offerUnsafe(queue, Message.CurveFocus({ cohort: best, month }));
+            Queue.offerUnsafe(
+              queue,
+              BlockCohortRetentionState.BlockCohortRetentionMessage.CurveFocus({
+                cohort: best,
+                month,
+              }),
+            );
           }
         };
         const onLeave = () => {
           if (geo.length > 0) {
-            Queue.offerUnsafe(queue, Message.CurveLeft());
+            Queue.offerUnsafe(
+              queue,
+              BlockCohortRetentionState.BlockCohortRetentionMessage.CurveLeft(),
+            );
           }
         };
         yield* Effect.acquireRelease(

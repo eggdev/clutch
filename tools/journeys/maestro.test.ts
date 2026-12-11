@@ -1,26 +1,7 @@
 import { expect, test } from 'bun:test';
 import path from 'node:path';
 
-import {
-  accessible,
-  advance,
-  button,
-  field,
-  fieldWith,
-  fill,
-  gone,
-  heading,
-  offline,
-  onSecond,
-  open,
-  outcome,
-  see,
-  shot,
-  submit,
-  tap,
-  text,
-  webOnly,
-} from '@repo/journeys/testing/steps';
+import * as Steps from '@repo/journeys/testing/steps';
 import type { JourneyData } from '@repo/journeys/types/steps';
 import { toMaestro } from '@tools/journeys/maestro';
 import { parse } from 'yaml';
@@ -30,15 +11,15 @@ const journey = (steps: JourneyData['steps']): JourneyData => ({ title: 'a visit
 test('a journey compiles to a Maestro flow with one command per step', () => {
   const result = toMaestro(
     journey([
-      open('/'),
-      see(button('Open notes')),
-      tap(button('Open notes')),
-      see(heading('General', 1)),
-      fill(field('New note'), 'Milk'),
-      submit(field('New note')),
-      gone(text('Empty')),
-      offline(true),
-      shot('home'),
+      Steps.open('/'),
+      Steps.see(Steps.button('Open notes')),
+      Steps.tap(Steps.button('Open notes')),
+      Steps.see(Steps.heading('General', 1)),
+      Steps.fill(Steps.field('New note'), 'Milk'),
+      Steps.submit(Steps.field('New note')),
+      Steps.gone(Steps.text('Empty')),
+      Steps.offline(true),
+      Steps.shot('home'),
     ]),
     'com.example',
   );
@@ -78,14 +59,14 @@ test('a journey compiles to a Maestro flow with one command per step', () => {
 test('each outcome counts the taps and submits since the one before it', () => {
   const result = toMaestro(
     journey([
-      open('/'),
-      tap(button('Sign up')),
-      tap(button('Create account')),
-      outcome('signed-up', { url: '/home', text: 'Welcome' }),
-      tap(button('Verify email')),
-      submit(field('Code')),
-      outcome('email-verified', { text: 'Email verified' }),
-      outcome('signed-out', { text: 'Signed out' }),
+      Steps.open('/'),
+      Steps.tap(Steps.button('Sign up')),
+      Steps.tap(Steps.button('Create account')),
+      Steps.outcome('signed-up', { url: '/home', text: 'Welcome' }),
+      Steps.tap(Steps.button('Verify email')),
+      Steps.submit(Steps.field('Code')),
+      Steps.outcome('email-verified', { text: 'Email verified' }),
+      Steps.outcome('signed-out', { text: 'Signed out' }),
     ]),
     'com.example',
   );
@@ -102,11 +83,11 @@ test('each outcome counts the taps and submits since the one before it', () => {
 test('a web-only step is left out of the flow, and one sentence names it', () => {
   const result = toMaestro(
     journey([
-      open('/'),
-      webOnly(accessible('home'), 'axe reads a web page'),
-      webOnly(onSecond(open('/')), 'a native run has one device'),
-      tap(button('Open notes')),
-      see(heading('General', 1)),
+      Steps.open('/'),
+      Steps.webOnly(Steps.accessible('home'), 'axe reads a web page'),
+      Steps.webOnly(Steps.onSecond(Steps.open('/')), 'a native run has one device'),
+      Steps.tap(Steps.button('Open notes')),
+      Steps.see(Steps.heading('General', 1)),
     ]),
     'com.example',
   );
@@ -118,26 +99,32 @@ test('a web-only step is left out of the flow, and one sentence names it', () =>
 });
 
 test('a web-only step with no reason does not compile', () => {
-  const unexplained = { ...accessible('home'), only: 'web' as const };
+  const unexplained = { ...Steps.accessible('home'), only: 'web' as const };
   expect(() =>
-    toMaestro(journey([open('/'), unexplained, see(button('Add'))]), 'com.example'),
+    toMaestro(
+      journey([Steps.open('/'), unexplained, Steps.see(Steps.button('Add'))]),
+      'com.example',
+    ),
   ).toThrow('Step 2 (accessible) is web only with no reason.');
 });
 
 test('a native flow with no check does not compile, since it would prove nothing', () => {
-  expect(() => toMaestro(journey([open('/')]), 'com.example')).toThrow(
+  expect(() => toMaestro(journey([Steps.open('/')]), 'com.example')).toThrow(
     'The native flow has no `see`, `gone` or `outcome` step',
   );
   expect(() =>
     toMaestro(
-      journey([open('/'), webOnly(see(button('Add')), 'a native run has one device')]),
+      journey([
+        Steps.open('/'),
+        Steps.webOnly(Steps.see(Steps.button('Add')), 'a native run has one device'),
+      ]),
       'com.example',
     ),
   ).toThrow('The native flow has no `see`, `gone` or `outcome` step');
 });
 
 test('a step that opens a path uses the URL scheme of the app, and needs one', () => {
-  const steps = journey([open('/notes'), see(heading('General', 1))]);
+  const steps = journey([Steps.open('/notes'), Steps.see(Steps.heading('General', 1))]);
   expect(toMaestro(steps, 'com.example', { scheme: 'example' }).flow).toContain(
     'openLink: example://notes',
   );
@@ -147,11 +134,16 @@ test('a step that opens a path uses the URL scheme of the app, and needs one', (
 });
 
 test('a step with no native form and no webOnly mark fails the compile, and names the step', () => {
-  expect(() => toMaestro(journey([open('/'), accessible('home')]), 'com.example')).toThrow(
+  expect(() =>
+    toMaestro(journey([Steps.open('/'), Steps.accessible('home')]), 'com.example'),
+  ).toThrow(
     'Step 2 (accessible) has no native form. Mark it with webOnly(...) if the native flow does not need it.',
   );
   expect(() =>
-    toMaestro(journey([open('/'), onSecond(tap(button('Add')))]), 'com.example'),
+    toMaestro(
+      journey([Steps.open('/'), Steps.onSecond(Steps.tap(Steps.button('Add')))]),
+      'com.example',
+    ),
   ).toThrow('Step 2 (tap) runs on the second device, which has no native form.');
 });
 
@@ -160,10 +152,10 @@ test('a native flow that ends on an act with no check after it does not compile'
   expect(() =>
     toMaestro(
       journey([
-        open('/'),
-        see(button('Add')),
-        tap(button('Add')),
-        webOnly(see(text('Added')), 'a native run has one device'),
+        Steps.open('/'),
+        Steps.see(Steps.button('Add')),
+        Steps.tap(Steps.button('Add')),
+        Steps.webOnly(Steps.see(Steps.text('Added')), 'a native run has one device'),
       ]),
       'com.example',
     ),
@@ -173,25 +165,34 @@ test('a native flow that ends on an act with no check after it does not compile'
 });
 
 test('a clock step has no native form, so it needs the web mark', () => {
-  expect(() => toMaestro(journey([open('/'), advance(5000)]), 'com.example')).toThrow(
+  expect(() => toMaestro(journey([Steps.open('/'), Steps.advance(5000)]), 'com.example')).toThrow(
     'Step 2 (advance) has no native form.',
   );
   const marked = toMaestro(
-    journey([open('/'), webOnly(advance(5000), 'the clock of the browser'), see(button('Add'))]),
+    journey([
+      Steps.open('/'),
+      Steps.webOnly(Steps.advance(5000), 'the clock of the browser'),
+      Steps.see(Steps.button('Add')),
+    ]),
     'com.example',
   );
   expect(marked.left).toHaveLength(1);
 });
 
 test('an outcome with a path and no text has no native form', () => {
-  expect(() => toMaestro(journey([outcome('signed-up', { url: '/home' })]), 'com.example')).toThrow(
-    'Step 1 (outcome) has no native form.',
-  );
+  expect(() =>
+    toMaestro(journey([Steps.outcome('signed-up', { url: '/home' })]), 'com.example'),
+  ).toThrow('Step 1 (outcome) has no native form.');
 });
 
 test('the first launch clears the state of the app, and each launch passes the arguments of the run with a leading dash', () => {
   const result = toMaestro(
-    journey([open('/'), see(button('Open notes')), open('/'), see(button('Open notes'))]),
+    journey([
+      Steps.open('/'),
+      Steps.see(Steps.button('Open notes')),
+      Steps.open('/'),
+      Steps.see(Steps.button('Open notes')),
+    ]),
     'com.example',
     { arguments: { devOrganization: 'run-1', RCT_jsLocation: 'app.localhost:1355' } },
   );
@@ -219,7 +220,12 @@ test('the first launch clears the state of the app, and each launch passes the a
 
 test('an offline step cuts the dev link through the network of the runner, on each platform', () => {
   const result = toMaestro(
-    journey([open('/'), offline(true), see(button('Open notes')), offline(false)]),
+    journey([
+      Steps.open('/'),
+      Steps.offline(true),
+      Steps.see(Steps.button('Open notes')),
+      Steps.offline(false),
+    ]),
     'com.example',
   );
   expect(result.left).toEqual([]);
@@ -231,11 +237,11 @@ test('an offline step cuts the dev link through the network of the runner, on ea
 test('a later launch is a relaunch, and a see right after one waits for a debug bundle unless it names a wait', () => {
   const result = toMaestro(
     journey([
-      open('/'),
-      see(text('Home')),
-      see(text('Ready')),
-      open('/'),
-      see(text('Home'), { within: 1000 }),
+      Steps.open('/'),
+      Steps.see(Steps.text('Home')),
+      Steps.see(Steps.text('Ready')),
+      Steps.open('/'),
+      Steps.see(Steps.text('Home'), { within: 1000 }),
     ]),
     'com.example',
   );
@@ -248,23 +254,23 @@ test('a later launch is a relaunch, and a see right after one waits for a debug 
 
 test('a value with quotes and pattern characters is quoted and escaped', () => {
   const result = toMaestro(
-    journey([tap(text('Save (draft) "now"')), see(text('Saved'))]),
+    journey([Steps.tap(Steps.text('Save (draft) "now"')), Steps.see(Steps.text('Saved'))]),
     'com.example',
   );
   expect(result.flow).toContain('text: Save \\(draft\\) "now"');
 });
 
 test('a step on a field with a value calls a native command of agent-device from a script', () => {
-  const target = fieldWith('Note title', 'Say "hi" \\ bye');
+  const target = Steps.fieldWith('Note title', 'Say "hi" \\ bye');
   const { flow } = toMaestro(
     journey([
-      open('/'),
-      see(target),
-      see(target, { within: 3000 }),
-      fill(target, 'New "title"'),
-      tap(target),
-      submit(target),
-      gone(target),
+      Steps.open('/'),
+      Steps.see(target),
+      Steps.see(target, { within: 3000 }),
+      Steps.fill(target, 'New "title"'),
+      Steps.tap(target),
+      Steps.submit(target),
+      Steps.gone(target),
     ]),
     'com.example',
   );
@@ -321,7 +327,7 @@ test('each data journey of this repository compiles to a native flow', async () 
 
 test('a tool step calls the API from the machine that drives the device, and a refusal fails the flow', () => {
   const { flow } = toMaestro(
-    journey([open('/'), createTool, see(text("Agent's note"))]),
+    journey([Steps.open('/'), createTool, Steps.see(Steps.text("Agent's note"))]),
     'com.example',
     { tools },
   );
@@ -347,10 +353,14 @@ test('a tool step calls the API from the machine that drives the device, and a r
 
 test('a tool step needs the API of the run, and a check on the device after it', () => {
   expect(() =>
-    toMaestro(journey([open('/'), createTool, see(text('Note'))]), 'com.example'),
+    toMaestro(journey([Steps.open('/'), createTool, Steps.see(Steps.text('Note'))]), 'com.example'),
   ).toThrow('Step 2 (tool) calls notes_create, and the run names no API to call.');
   expect(() =>
-    toMaestro(journey([open('/'), see(text('Notes')), createTool]), 'com.example', { tools }),
+    toMaestro(
+      journey([Steps.open('/'), Steps.see(Steps.text('Notes')), createTool]),
+      'com.example',
+      { tools },
+    ),
   ).toThrow('Step 3 (tool) is the last act of the native flow');
 });
 
@@ -363,9 +373,13 @@ const heldTitles = {
 } as const;
 
 test('a serverHolds step asks the list tool until the sorted values match, and then checks them', () => {
-  const { flow } = toMaestro(journey([open('/'), tap(button('Add')), heldTitles]), 'com.example', {
-    tools,
-  });
+  const { flow } = toMaestro(
+    journey([Steps.open('/'), Steps.tap(Steps.button('Add')), heldTitles]),
+    'com.example',
+    {
+      tools,
+    },
+  );
   const commands: Record<string, unknown>[] = parse(flow.split('---\n')[1] ?? '');
   const script = String(commands[2]?.['evalScript']);
   // The values that the script compares with: the sorted list, as JSON text, as a script string.
@@ -391,9 +405,13 @@ test('a serverHolds step asks the list tool until the sorted values match, and t
 test('the server proves an act of the device, and a tool call still needs a check on the device', () => {
   // The tap is proven by what the server holds, so the flow compiles.
   expect(
-    toMaestro(journey([open('/'), tap(button('Add')), heldTitles]), 'com.example', { tools }).left,
+    toMaestro(
+      journey([Steps.open('/'), Steps.tap(Steps.button('Add')), heldTitles]),
+      'com.example',
+      { tools },
+    ).left,
   ).toEqual([]);
   expect(() =>
-    toMaestro(journey([open('/'), createTool, heldTitles]), 'com.example', { tools }),
+    toMaestro(journey([Steps.open('/'), createTool, heldTitles]), 'com.example', { tools }),
   ).toThrow('Step 2 (tool) is the last act of the native flow');
 });

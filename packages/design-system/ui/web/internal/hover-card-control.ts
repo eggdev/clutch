@@ -1,4 +1,4 @@
-import { popperEvent, popperFields } from '@repo/design-system/ui/popover-state';
+import * as PopoverState from '@repo/design-system/ui/popover-state';
 import { Effect, Schema } from 'effect';
 import type { Component } from 'effect/ui';
 import { Command, UiSchema } from 'effect/ui';
@@ -13,7 +13,7 @@ const message = UiSchema.TaggedEnum({
 });
 const spec = {
   name: 'DesignSystemHoverCard',
-  props: Schema.Struct(popperFields),
+  props: Schema.Struct(PopoverState.popperFields),
   model: Schema.Struct({
     open: Schema.Boolean,
     /** Counts focus and blur of the trigger, so the wait of an earlier one is ignored. */
@@ -22,12 +22,12 @@ const spec = {
     focusOpened: Schema.Boolean,
   }),
   message,
-  events: popperEvent,
+  events: PopoverState.popperEvent,
 } as const;
 type Update = Component.Update<
   typeof spec.model.Type,
   typeof message.Type,
-  typeof popperEvent.Type,
+  typeof PopoverState.popperEvent.Type,
   typeof spec.props.Type
 >;
 
@@ -42,7 +42,7 @@ const wait = Command.make(
 function change($: Update, open: boolean, focusOpened: boolean) {
   const step =
     $.props.open === undefined ? $.evolve({ open, focusOpened }) : $.evolve({ focusOpened });
-  return step.emit(popperEvent.Changed({ open }));
+  return step.emit(PopoverState.popperEvent.Changed({ open }));
 }
 
 /**

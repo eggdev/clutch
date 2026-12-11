@@ -1,10 +1,4 @@
-import {
-  HELIX_VARIANTS,
-  LATTICE_VARIANTS,
-  MORPH_VARIANTS,
-  ORB_TASKS,
-  RING_VARIANTS,
-} from '@repo/design-system/ui/orbs-options';
+import * as OrbsOptions from '@repo/design-system/ui/orbs-options';
 import type {
   HelixVariant,
   LatticeVariant,
@@ -20,10 +14,10 @@ export const ORB_STAGE = 28;
 /** Default rendered size: 20x20 indicator box. */
 export const ORB_DEFAULT_SIZE = 20;
 
-const LATTICE_SET: ReadonlySet<string> = new Set(LATTICE_VARIANTS);
-const RING_SET: ReadonlySet<string> = new Set(RING_VARIANTS);
-const HELIX_SET: ReadonlySet<string> = new Set(HELIX_VARIANTS);
-const MORPH_SET: ReadonlySet<string> = new Set(MORPH_VARIANTS);
+const LATTICE_SET: ReadonlySet<string> = new Set(OrbsOptions.LATTICE_VARIANTS);
+const RING_SET: ReadonlySet<string> = new Set(OrbsOptions.RING_VARIANTS);
+const HELIX_SET: ReadonlySet<string> = new Set(OrbsOptions.HELIX_VARIANTS);
+const MORPH_SET: ReadonlySet<string> = new Set(OrbsOptions.MORPH_VARIANTS);
 
 export const isLatticeVariant = (v: OrbVariant): v is LatticeVariant => LATTICE_SET.has(v);
 export const isRingVariant = (v: OrbVariant): v is RingVariant => RING_SET.has(v);
@@ -44,7 +38,7 @@ export function orbFamily(v: OrbVariant): OrbFamily {
 }
 
 export const orbLabel = (variant: OrbVariant, label?: string): string =>
-  label ?? `${ORB_TASKS[variant]}…`;
+  label ?? `${OrbsOptions.ORB_TASKS[variant]}…`;
 
 // --- Lattice (3x3 grid) ---
 const N = 3;

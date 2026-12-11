@@ -1,4 +1,4 @@
-import { hueColors } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import { Effect, Match, Schema } from 'effect';
 
 const DeliveryState = Schema.Literals(['ok', 'failed', 'retrying']);
@@ -43,8 +43,8 @@ export const RETRY_AT = at(16, 58);
 /** How long a manual retry takes before the endpoint answers. */
 export const RETRY_MS = 1100;
 
-export const BAR_DELIVERED = hueColors.sky.fill;
-export const BAR_FAILED = hueColors.orange.fill;
+export const BAR_DELIVERED = BlockColors.hueColors.sky.fill;
+export const BAR_FAILED = BlockColors.hueColors.orange.fill;
 
 /** Spread `total` over `base`'s shape, whole numbers, summing exactly. */
 const fit = (base: ReadonlyArray<number>, total: number): number[] => {

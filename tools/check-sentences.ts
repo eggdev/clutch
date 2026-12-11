@@ -1,4 +1,4 @@
-import { listDocs, readDoc, unitsOf } from '@tools/docs-files';
+import * as DocsFiles from '@tools/docs-files';
 
 /**
  * Sentences in `docs/` have 25 words or fewer, as Simplified Technical English
@@ -23,7 +23,7 @@ export function findLongSentences(file: string, content: string): string[] {
     return [];
   }
   const problems: string[] = [];
-  for (const unit of unitsOf(content)) {
+  for (const unit of DocsFiles.unitsOf(content)) {
     const sentences = unit.text
       .replace(/^(?:[-*+]|\d+\.)\s+/u, '')
       .split(/(?<=[.!?][*_`)"]*)\s+(?=[^\p{Ll}\s])/u);
@@ -40,8 +40,8 @@ export function findLongSentences(file: string, content: string): string[] {
 
 export async function checkSentences(root: string): Promise<string[]> {
   const problems: string[] = [];
-  for (const file of await listDocs(root)) {
-    problems.push(...findLongSentences(file, await readDoc(root, file)));
+  for (const file of await DocsFiles.listDocs(root)) {
+    problems.push(...findLongSentences(file, await DocsFiles.readDoc(root, file)));
   }
   return problems;
 }

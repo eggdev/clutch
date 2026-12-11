@@ -1,5 +1,5 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { tileInk, toneColors } from '@repo/design-system/ui/agent-kit';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
 import type { App } from '@repo/design-system/ui/agent-kit';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { spinner } from '@repo/design-system/ui/native/spinner';
@@ -74,10 +74,10 @@ export const appTile = <M>(h: ThemedH<M>, app: App, px: 5 | 6 = 6, dim = false) 
     .style({
       ...s.tile.view,
       ...(px === 5 ? s.tile5.view : s.tile6.view),
-      backgroundColor: toneColors[app.tone].solid,
+      backgroundColor: AgentKit.toneColors[app.tone].solid,
       opacity: dim ? 0.4 : 1,
     })
-    .children(icon(h, { icon: app.icon, size: px * 4 * 0.58, color: tileInk }));
+    .children(icon(h, { icon: app.icon, size: px * 4 * 0.58, color: AgentKit.tileInk }));
 };
 
 /** A small solid square: Stop. */

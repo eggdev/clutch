@@ -1,31 +1,24 @@
 import * as Native from '@effect/ui-native/Native';
 import { textEffects } from '@repo/design-system/ui/native/styles/text-effects';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { ScrambleTextOptions } from '@repo/design-system/ui/scramble-text-options';
-import {
-  ScrambleMessage,
-  ScrambleModel,
-  scrambleAdvance,
-  scrambleProps,
-  scrambleShown,
-  scrambleStart,
-  scrambleSubscriptions,
-} from '@repo/design-system/ui/scramble-text-state';
+import * as ScrambleTextState from '@repo/design-system/ui/scramble-text-state';
 
 const Control = Native.component({
   name: 'ScrambleText',
-  props: scrambleProps,
-  model: ScrambleModel,
-  message: ScrambleMessage,
-  reads: nativeThemeReads,
+  props: ScrambleTextState.scrambleProps,
+  model: ScrambleTextState.ScrambleModel,
+  message: ScrambleTextState.ScrambleMessage,
+  reads: Theme.nativeThemeReads,
 }).make({
-  init: ($) => scrambleStart($.props.text),
+  init: ($) => ScrambleTextState.scrambleStart($.props.text),
   update: {
-    Restarted: ($, { text }) => $.evolve(scrambleStart(text)),
-    Stepped: ($, { text, from }) => $.evolve(scrambleAdvance($.model, text, from)),
+    Restarted: ($, { text }) => $.evolve(ScrambleTextState.scrambleStart(text)),
+    Stepped: ($, { text, from }) =>
+      $.evolve(ScrambleTextState.scrambleAdvance($.model, text, from)),
   },
-  subscriptions: ({ model, props }) => scrambleSubscriptions(model, props),
+  subscriptions: ({ model, props }) => ScrambleTextState.scrambleSubscriptions(model, props),
   view: (h, model) => {
     const s = textEffects(h.reads.theme);
     const node = h.text
@@ -34,7 +27,7 @@ const Control = Native.component({
       .prop('accessibilityLiveRegion', 'polite');
     return (
       h.props.className === undefined ? node : node.prop('className', h.props.className)
-    ).children(scrambleShown(model, h.props.text, h.props.reducedMotion));
+    ).children(ScrambleTextState.scrambleShown(model, h.props.text, h.props.reducedMotion));
   },
 });
 

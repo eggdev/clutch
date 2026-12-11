@@ -1,13 +1,10 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  commandSearchSample,
-  commandSearchTasks,
-} from '@repo/application/ui/gallery-command-search';
+import * as GalleryCommandSearch from '@repo/application/ui/gallery-command-search';
 import { button } from '@repo/design-system/ui/native/button';
-import { command, commandDialog, commandShortcut } from '@repo/design-system/ui/native/command';
+import * as NativeCommand from '@repo/design-system/ui/native/command';
 import { commandSearch } from '@repo/design-system/ui/native/command-search';
 import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -20,7 +17,7 @@ const Message = UiSchema.TaggedEnum({
 });
 const Demo = Native.component({
   name: 'CommandGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ open: Schema.Boolean, picked: Schema.String }),
   message: Message,
 }).make({
@@ -35,7 +32,7 @@ const Demo = Native.component({
     const row = (size: number, icon: typeof Calendar, label: string, shortcut?: string) => [
       h.view.style({ marginRight: 8 }).children(uiIcon(h, { icon, size })),
       h.text.style({ color: theme.fg }).children(label),
-      ...(shortcut === undefined ? [] : [commandShortcut(h).children(shortcut)]),
+      ...(shortcut === undefined ? [] : [NativeCommand.commandShortcut(h).children(shortcut)]),
     ];
     return h.view.style({ gap: 24, width: '100%', maxWidth: 450, padding: 16 }).children(
       h.view
@@ -46,7 +43,7 @@ const Demo = Native.component({
           overflow: 'hidden',
         })
         .children(
-          command(h, {
+          NativeCommand.command(h, {
             key: 'inline',
             view: (c) => [
               c.input({ placeholder: 'Type a command or search...' }),
@@ -98,7 +95,7 @@ const Demo = Native.component({
           onPress: Message.SetOpen({ open: true }),
         }),
       ),
-      commandDialog(h, {
+      NativeCommand.commandDialog(h, {
         key: 'palette',
         open: model.open,
         onOpenChange: (open) => Message.SetOpen({ open }),
@@ -139,8 +136,8 @@ export function galleryCommand<M>(h: ThemedH<M>) {
       h.view
         .style({ gap: 24, padding: 16, alignItems: 'center' })
         .children(
-          commandSearch(h, { key: 'default', ...commandSearchSample }),
-          commandSearch(h, { key: 'custom', ...commandSearchTasks }),
+          commandSearch(h, { key: 'default', ...GalleryCommandSearch.commandSearchSample }),
+          commandSearch(h, { key: 'custom', ...GalleryCommandSearch.commandSearchTasks }),
         ),
   };
 }

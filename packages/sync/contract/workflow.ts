@@ -1,9 +1,9 @@
-import { oneOf } from '@repo/sync/contract/fields';
+import * as Fields from '@repo/sync/contract/fields';
 import type { EnumField, RecordField } from '@repo/sync/contract/fields';
 import type { GroupRef } from '@repo/sync/contract/groups';
 import { job } from '@repo/sync/contract/job';
 import type { JobDeclaration } from '@repo/sync/contract/job';
-import { record } from '@repo/sync/contract/record';
+import * as ContractRecord from '@repo/sync/contract/record';
 import type { RecordDeclaration, RecordFields } from '@repo/sync/contract/record';
 
 /** One declared edge in an application workflow's transition graph. */
@@ -285,8 +285,8 @@ export function workflowStateRecord(
 ) {
   const baseFields: WorkflowStateBaseFields<string, string> = {
     id: 'string',
-    workflow: oneOf(declared.name),
-    state: oneOf(...declared.states),
+    workflow: Fields.oneOf(declared.name),
+    state: Fields.oneOf(...declared.states),
     version: 'integer',
     terminal: 'boolean',
     updatedAt: 'string',
@@ -294,7 +294,7 @@ export function workflowStateRecord(
   const fields: RecordFields = definition.extraFields
     ? { ...baseFields, ...definition.extraFields }
     : baseFields;
-  return record(recordName, {
+  return ContractRecord.record(recordName, {
     fields,
     groups: definition.groups,
   });
@@ -337,10 +337,10 @@ export function workflowEffectJob<
     payload: {
       instanceId: 'string',
       eventId: 'string',
-      event: oneOf(...declared.events),
-      fromState: oneOf(...declared.states),
-      toState: oneOf(...declared.states),
-      effect: oneOf(...declared.effects),
+      event: Fields.oneOf(...declared.events),
+      fromState: Fields.oneOf(...declared.states),
+      toState: Fields.oneOf(...declared.states),
+      effect: Fields.oneOf(...declared.effects),
       version: 'integer',
       data: 'object',
     },

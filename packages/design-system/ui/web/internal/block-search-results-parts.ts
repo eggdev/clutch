@@ -1,11 +1,4 @@
-import {
-  BlockSearchResultsMessage as Message,
-  SEARCH_KINDS,
-  SEARCH_RECENT,
-  SEARCH_SUGGESTIONS,
-  highlightParts,
-  searchAge,
-} from '@repo/design-system/ui/block-search-results-state';
+import * as BlockSearchResultsState from '@repo/design-system/ui/block-search-results-state';
 import type { SearchItem, SearchKind } from '@repo/design-system/ui/block-search-results-state';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
@@ -16,7 +9,7 @@ import { Component, Mount } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 import { Clock, FileText, Folder, Search, Users } from 'lucide';
 
-type M = typeof Message.Type;
+type M = typeof BlockSearchResultsState.BlockSearchResultsMessage.Type;
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className ?? '';
@@ -68,7 +61,7 @@ export const searchKindIcon = (h: Html.H<M>, k: SearchKind, size = 16) => {
 };
 
 export const renderHighlight = (h: Html.H<M>, text: string, query: string, keyPrefix: string) =>
-  highlightParts(text, query).map((part, i) =>
+  BlockSearchResultsState.highlightParts(text, query).map((part, i) =>
     part.hit
       ? h.mark.key(`${keyPrefix}-${i}`).class(css(web.markHit)).children(part.text)
       : part.text,
@@ -80,7 +73,10 @@ export function renderWebSearchPreview(
   query: string,
   opened: string,
 ) {
-  const kind = active === undefined ? undefined : SEARCH_KINDS.find((k) => k.id === active.kind);
+  const kind =
+    active === undefined
+      ? undefined
+      : BlockSearchResultsState.SEARCH_KINDS.find((k) => k.id === active.kind);
   if (active === undefined || kind === undefined) {
     return '';
   }
@@ -99,13 +95,15 @@ export function renderWebSearchPreview(
           h.p.class(css(web.previewBody)).children(renderHighlight(h, active.body, query, 'pb')),
           h.p
             .class(css(web.mutedXs))
-            .children(`${active.team}. Edited by ${active.editor} ${searchAge(active.days)}.`),
+            .children(
+              `${active.team}. Edited by ${active.editor} ${BlockSearchResultsState.searchAge(active.days)}.`,
+            ),
           h.div.class(css(web.previewActions)).children(
             button(h, {
               variant: 'outline',
               size: 'sm',
               className: css(web.openBtn),
-              onPress: Message.Opened({ id: active.id }),
+              onPress: BlockSearchResultsState.BlockSearchResultsMessage.Opened({ id: active.id }),
             }).children(kind.open),
             opened === active.id
               ? h.span.attr('role', 'status').class(css(web.mutedXs)).children('Opened.')
@@ -123,17 +121,21 @@ export function renderWebSuggestions(h: Html.H<M>, suggest: number) {
     .attr('aria-label', 'Searches')
     .class(css(web.suggestions))
     .children(
-      SEARCH_SUGGESTIONS.map((s, i) =>
+      BlockSearchResultsState.SEARCH_SUGGESTIONS.map((s, i) =>
         h.li
           .key(`s-${i}`)
           .attr('id', `search-suggestion-${i}`)
           .attr('role', 'option')
           .attr('aria-selected', suggest === i ? 'true' : 'false')
           .class(css(web.suggestionItem, suggest === i && web.suggestionOn))
-          .on('mousedown', Message.PickedSuggestion({ text: s.text }), { preventDefault: true })
+          .on(
+            'mousedown',
+            BlockSearchResultsState.BlockSearchResultsMessage.PickedSuggestion({ text: s.text }),
+            { preventDefault: true },
+          )
           .children(
             icon(h, {
-              icon: i < SEARCH_RECENT.length ? Clock : Search,
+              icon: i < BlockSearchResultsState.SEARCH_RECENT.length ? Clock : Search,
               size: 16,
               className: css(web.mutedIcon),
             }),

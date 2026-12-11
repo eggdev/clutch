@@ -1,10 +1,10 @@
 import * as Native from '@effect/ui-native/Native';
-import { ixBannerStateSchema } from '@repo/design-system/ui/ix-collapsible-banner-state';
+import * as IxCollapsibleBannerState from '@repo/design-system/ui/ix-collapsible-banner-state';
 import { button } from '@repo/design-system/ui/native/button';
 import { ixAccordion } from '@repo/design-system/ui/native/ix-accordion';
 import { ixCollapsibleBanner } from '@repo/design-system/ui/native/ix-collapsible-banner';
 import { ixShowMore } from '@repo/design-system/ui/native/ix-show-more';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -60,13 +60,13 @@ const specs = [
 
 const BannerDemoMessage = UiSchema.TaggedEnum({
   Restored: {},
-  StateChanged: { state: ixBannerStateSchema },
+  StateChanged: { state: IxCollapsibleBannerState.ixBannerStateSchema },
 });
 
 const NativeBannerDemo = Native.component({
   name: 'NativeGalleryIxCollapsibleBannerDemo',
-  reads: nativeThemeReads,
-  model: Schema.Struct({ state: ixBannerStateSchema }),
+  reads: Theme.nativeThemeReads,
+  model: Schema.Struct({ state: IxCollapsibleBannerState.ixBannerStateSchema }),
   message: BannerDemoMessage,
 }).make({
   init: () => ({ state: 'open' as const }),

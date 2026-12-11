@@ -9,47 +9,31 @@
  * Proof: visible fields, the Add press motion, and server contents before and after deletion.
  * Limits: one device; authorization and rollback are checked by command integration tests.
  */
-import { journey } from '@repo/journeys/testing/journey';
-import {
-  button,
-  field,
-  fieldWith,
-  fill,
-  gone,
-  heading,
-  link,
-  motion,
-  open,
-  see,
-  serverHolds,
-  shot,
-  submit,
-  tap,
-  text,
-} from '@repo/journeys/testing/steps';
-import { notesOf } from '@repo/notes/contract/notes';
+import * as Journey from '@repo/journeys/testing/journey';
+import * as Steps from '@repo/journeys/testing/steps';
+import * as Notes from '@repo/notes/contract/notes';
 
-export const notesCrud = journey('a member creates, reads, edits and deletes a note', [
-  open('/'),
-  see(link('Open notes')),
-  tap(link('Open notes')),
-  see(heading('General', 1)),
-  motion('the Add press feedback', button('Add'), 'width'),
-  fill(field('New note'), 'CRUD note'),
-  tap(button('Add')),
-  see(fieldWith('Note title', 'CRUD note')),
-  fill(field('New note'), 'Keep note'),
-  tap(button('Add')),
-  see(fieldWith('Note title', 'Keep note')),
-  see(text('2 notes')),
-  fill(fieldWith('Note title', 'CRUD note'), 'Edited note'),
-  submit(fieldWith('Note title', 'Edited note')),
-  see(fieldWith('Note title', 'Edited note')),
-  serverHolds(notesOf, 'general', 'title', ['Edited note', 'Keep note']),
-  tap(button('Delete note Edited note')),
-  gone(fieldWith('Note title', 'Edited note')),
-  see(fieldWith('Note title', 'Keep note')),
-  serverHolds(notesOf, 'general', 'title', ['Keep note']),
-  see(text('1 note')),
-  shot('after-delete'),
+export const notesCrud = Journey.journey('a member creates, reads, edits and deletes a note', [
+  Steps.open('/'),
+  Steps.see(Steps.link('Open notes')),
+  Steps.tap(Steps.link('Open notes')),
+  Steps.see(Steps.heading('General', 1)),
+  Steps.motion('the Add press feedback', Steps.button('Add'), 'width'),
+  Steps.fill(Steps.field('New note'), 'CRUD note'),
+  Steps.tap(Steps.button('Add')),
+  Steps.see(Steps.fieldWith('Note title', 'CRUD note')),
+  Steps.fill(Steps.field('New note'), 'Keep note'),
+  Steps.tap(Steps.button('Add')),
+  Steps.see(Steps.fieldWith('Note title', 'Keep note')),
+  Steps.see(Steps.text('2 notes')),
+  Steps.fill(Steps.fieldWith('Note title', 'CRUD note'), 'Edited note'),
+  Steps.submit(Steps.fieldWith('Note title', 'Edited note')),
+  Steps.see(Steps.fieldWith('Note title', 'Edited note')),
+  Steps.serverHolds(Notes.notesOf, 'general', 'title', ['Edited note', 'Keep note']),
+  Steps.tap(Steps.button('Delete note Edited note')),
+  Steps.gone(Steps.fieldWith('Note title', 'Edited note')),
+  Steps.see(Steps.fieldWith('Note title', 'Keep note')),
+  Steps.serverHolds(Notes.notesOf, 'general', 'title', ['Keep note']),
+  Steps.see(Steps.text('1 note')),
+  Steps.shot('after-delete'),
 ]);

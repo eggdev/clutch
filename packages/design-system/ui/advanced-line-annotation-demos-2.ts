@@ -1,4 +1,4 @@
-import { chartPalette } from '@repo/design-system/ui/advanced-line-annotation-options';
+import * as UiAdvancedLineAnnotationOptions from '@repo/design-system/ui/advanced-line-annotation-options';
 import type {
   AdvancedLineAnnotationOptions,
   AnnotationPoint,
@@ -20,21 +20,27 @@ export const referenceAreaDemo: AdvancedLineAnnotationOptions = {
   title: 'Reference area bands',
   aspectRatio: '2 / 1',
   data: revenueRows(24),
-  series: [{ key: 'revenue', label: 'Revenue', color: chartPalette.primary }],
+  series: [
+    {
+      key: 'revenue',
+      label: 'Revenue',
+      color: UiAdvancedLineAnnotationOptions.chartPalette.primary,
+    },
+  ],
   showGrid: true,
   showYAxis: true,
   referenceAreas: [
     {
       y1: 1000,
       y2: 1200,
-      color: chartPalette.secondary,
+      color: UiAdvancedLineAnnotationOptions.chartPalette.secondary,
       pattern: 'solid',
       showMarkers: true,
     },
     {
       y1: 700,
       y2: 850,
-      color: chartPalette.primary,
+      color: UiAdvancedLineAnnotationOptions.chartPalette.primary,
       pattern: 'diagonal',
       showMarkers: false,
     },
@@ -57,7 +63,9 @@ export const tooltipEntranceDemos: readonly [
     title: 'Animated tooltip entrance',
     aspectRatio: '3 / 1',
     data: tooltipData,
-    series: [{ key: 'value', label: 'Value', color: chartPalette.primary }],
+    series: [
+      { key: 'value', label: 'Value', color: UiAdvancedLineAnnotationOptions.chartPalette.primary },
+    ],
     showGrid: true,
     showYAxis: false,
     tooltipMode: 'animate',
@@ -67,7 +75,9 @@ export const tooltipEntranceDemos: readonly [
     title: 'Static tooltip entrance',
     aspectRatio: '3 / 1',
     data: tooltipData,
-    series: [{ key: 'value', label: 'Value', color: chartPalette.primary }],
+    series: [
+      { key: 'value', label: 'Value', color: UiAdvancedLineAnnotationOptions.chartPalette.primary },
+    ],
     showGrid: true,
     showYAxis: false,
     tooltipMode: 'static',
@@ -96,22 +106,22 @@ export function trendLineDemoChart(datasetIndex: number): AdvancedLineAnnotation
     aspectRatio: '2 / 1',
     data: trendDatasets[datasetIndex % trendDatasets.length] ?? trendDatasets[0],
     series: [
-      { key: 'value', label: 'Value', color: chartPalette.primary },
-      { key: 'cost', label: 'Cost', color: chartPalette.secondary },
+      { key: 'value', label: 'Value', color: UiAdvancedLineAnnotationOptions.chartPalette.primary },
+      { key: 'cost', label: 'Cost', color: UiAdvancedLineAnnotationOptions.chartPalette.secondary },
     ],
     showGrid: true,
     showYAxis: true,
     trendLines: [
       {
         seriesKey: 'value',
-        color: chartPalette.primary,
-        gradientEnd: chartPalette.tertiary,
+        color: UiAdvancedLineAnnotationOptions.chartPalette.primary,
+        gradientEnd: UiAdvancedLineAnnotationOptions.chartPalette.tertiary,
         strokeWidth: 2,
         dashed: true,
       },
       {
         seriesKey: 'cost',
-        color: chartPalette.secondary,
+        color: UiAdvancedLineAnnotationOptions.chartPalette.secondary,
         strokeWidth: 1.5,
         dashed: false,
       },
@@ -129,7 +139,13 @@ export const weekendsDemos: readonly [
     title: 'Calendar weekend shading',
     aspectRatio: '3 / 1',
     data: weekendsData,
-    series: [{ key: 'revenue', label: 'Revenue', color: chartPalette.primary }],
+    series: [
+      {
+        key: 'revenue',
+        label: 'Revenue',
+        color: UiAdvancedLineAnnotationOptions.chartPalette.primary,
+      },
+    ],
     showGrid: true,
     showYAxis: true,
     weekends: { align: 'calendar', weekendDays: [0, 6], fillType: 'gradient' },
@@ -138,13 +154,19 @@ export const weekendsDemos: readonly [
     title: 'Centered Fri-Sat weekend shading',
     aspectRatio: '3 / 1',
     data: weekendsData,
-    series: [{ key: 'revenue', label: 'Revenue', color: chartPalette.secondary }],
+    series: [
+      {
+        key: 'revenue',
+        label: 'Revenue',
+        color: UiAdvancedLineAnnotationOptions.chartPalette.secondary,
+      },
+    ],
     showGrid: true,
     showYAxis: true,
     weekends: {
       align: 'centered',
       weekendDays: [5, 6],
-      color: chartPalette.secondary,
+      color: UiAdvancedLineAnnotationOptions.chartPalette.secondary,
       fillType: 'solid',
     },
   },
@@ -154,7 +176,13 @@ export const milestoneMarkersDemo: AdvancedLineAnnotationOptions = {
   title: 'Milestone markers timeline',
   aspectRatio: '2 / 1',
   data: revenueRows(24),
-  series: [{ key: 'revenue', label: 'Revenue', color: chartPalette.primary }],
+  series: [
+    {
+      key: 'revenue',
+      label: 'Revenue',
+      color: UiAdvancedLineAnnotationOptions.chartPalette.primary,
+    },
+  ],
   showGrid: true,
   showYAxis: true,
   milestones: [
@@ -165,18 +193,48 @@ export const milestoneMarkersDemo: AdvancedLineAnnotationOptions = {
       date: isoDay(2025, 0, 14),
       icon: 'D',
       title: 'Outage',
-      color: chartPalette.coral,
+      color: UiAdvancedLineAnnotationOptions.chartPalette.coral,
     },
-    { date: isoDay(2025, 0, 20), icon: 'E', title: 'Pricing', color: chartPalette.tertiary },
+    {
+      date: isoDay(2025, 0, 20),
+      icon: 'E',
+      title: 'Pricing',
+      color: UiAdvancedLineAnnotationOptions.chartPalette.tertiary,
+    },
   ],
 };
 
 export const patternSwatchItems: ReadonlyArray<PatternSwatchItem> = [
-  { id: 'p-lines', label: 'Lines', kind: 'lines', color: chartPalette.primary },
-  { id: 'p-circles', label: 'Circles', kind: 'circles', color: chartPalette.primary },
-  { id: 'p-waves', label: 'Waves', kind: 'waves', color: chartPalette.primary },
-  { id: 'p-hex', label: 'Hexagons', kind: 'hexagons', color: chartPalette.primary },
-  { id: 'p-path', label: 'Path', kind: 'path', color: chartPalette.primary },
+  {
+    id: 'p-lines',
+    label: 'Lines',
+    kind: 'lines',
+    color: UiAdvancedLineAnnotationOptions.chartPalette.primary,
+  },
+  {
+    id: 'p-circles',
+    label: 'Circles',
+    kind: 'circles',
+    color: UiAdvancedLineAnnotationOptions.chartPalette.primary,
+  },
+  {
+    id: 'p-waves',
+    label: 'Waves',
+    kind: 'waves',
+    color: UiAdvancedLineAnnotationOptions.chartPalette.primary,
+  },
+  {
+    id: 'p-hex',
+    label: 'Hexagons',
+    kind: 'hexagons',
+    color: UiAdvancedLineAnnotationOptions.chartPalette.primary,
+  },
+  {
+    id: 'p-path',
+    label: 'Path',
+    kind: 'path',
+    color: UiAdvancedLineAnnotationOptions.chartPalette.primary,
+  },
 ];
 
 const patternAreaData: ReadonlyArray<AnnotationPoint> = globalThis.Array.from(
@@ -195,7 +253,7 @@ export const patternAreaDemo: AdvancedLineAnnotationOptions = {
     {
       key: 'value',
       label: 'Value',
-      color: chartPalette.primary,
+      color: UiAdvancedLineAnnotationOptions.chartPalette.primary,
       kind: 'area',
       patternFill: 'diagonal',
       fillOpacity: 0.16,
@@ -209,13 +267,19 @@ export const segmentDemo: AdvancedLineAnnotationOptions = {
   title: 'Highlighted segment window',
   aspectRatio: '3 / 1',
   data: revenueRows(28),
-  series: [{ key: 'revenue', label: 'Revenue', color: chartPalette.primary }],
+  series: [
+    {
+      key: 'revenue',
+      label: 'Revenue',
+      color: UiAdvancedLineAnnotationOptions.chartPalette.primary,
+    },
+  ],
   showGrid: true,
   showYAxis: true,
   segment: {
     fromIndex: 7,
     toIndex: 18,
-    color: chartPalette.cyan,
+    color: UiAdvancedLineAnnotationOptions.chartPalette.cyan,
     label: 'Selected segment',
   },
 };

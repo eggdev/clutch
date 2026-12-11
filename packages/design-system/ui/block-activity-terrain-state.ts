@@ -1,20 +1,7 @@
-import { ALL_DAY, figureStats } from '@repo/design-system/ui/block-activity-terrain-data';
+import * as BlockActivityTerrainData from '@repo/design-system/ui/block-activity-terrain-data';
 import type { BlockActivityTerrainOptions } from '@repo/design-system/ui/block-activity-terrain-options';
-import { blockStatusProps, statusProps } from '@repo/design-system/ui/block-analytics';
-import {
-  cellKey,
-  clamp,
-  FLY_ZOOM,
-  HEAT_VIEW,
-  parseCell,
-  PITCH_RANGE,
-  pickCell,
-  terrainScene,
-  TERRAIN_VIEW,
-  worldX,
-  worldZ,
-  ZOOM_RANGE,
-} from '@repo/design-system/ui/block-terrain-scene';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockTerrainScene from '@repo/design-system/ui/block-terrain-scene';
 import type { ScenePaint, View } from '@repo/design-system/ui/block-terrain-scene';
 import { Clock, Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
@@ -83,7 +70,7 @@ export const blockActivityTerrainSpec = {
     open: Schema.Array(Schema.Tuple([Schema.Number, Schema.Number])),
     defaultFigure: Schema.String,
     defaultMode: Schema.Literals(Modes),
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: Schema.Struct({
     mode: Schema.Literals(Modes),
@@ -119,7 +106,8 @@ const TAP = 6;
 const VIEW_KEYS = ['yaw', 'pitch', 'zoom', 'x', 'y'] as const;
 const EPSILON = { yaw: 0.0004, pitch: 0.0004, zoom: 0.0008, x: 0.002, y: 0.002 } as const;
 
-const homeView = (mode: Model['mode']): View => (mode === 'heatmap' ? HEAT_VIEW : TERRAIN_VIEW);
+const homeView = (mode: Model['mode']): View =>
+  mode === 'heatmap' ? BlockTerrainScene.HEAT_VIEW : BlockTerrainScene.TERRAIN_VIEW;
 const flatOf = (mode: Model['mode']) => (mode === 'heatmap' ? 1 : 0);
 
 /** True while the view or the flattening still has somewhere to go. */
@@ -139,8 +127,16 @@ function aim($: Ctx, patch: Partial<Model>, next: Partial<View>) {
   const target: View = { ...$.model.target, ...next };
   const clamped: View = {
     ...target,
-    pitch: clamp(target.pitch, PITCH_RANGE[0], PITCH_RANGE[1]),
-    zoom: clamp(target.zoom, ZOOM_RANGE[0], ZOOM_RANGE[1]),
+    pitch: BlockTerrainScene.clamp(
+      target.pitch,
+      BlockTerrainScene.PITCH_RANGE[0],
+      BlockTerrainScene.PITCH_RANGE[1],
+    ),
+    zoom: BlockTerrainScene.clamp(
+      target.zoom,
+      BlockTerrainScene.ZOOM_RANGE[0],
+      BlockTerrainScene.ZOOM_RANGE[1],
+    ),
   };
   return $.props.reduced === true
     ? $.evolve({
@@ -158,7 +154,11 @@ function turn($: Ctx, dx: number, dy: number, patch: Partial<Model>) {
     return $.evolve(patch);
   }
   const yaw = $.model.view.yaw + dx * 0.008;
-  const pitch = clamp($.model.view.pitch + dy * 0.006, PITCH_RANGE[0], PITCH_RANGE[1]);
+  const pitch = BlockTerrainScene.clamp(
+    $.model.view.pitch + dy * 0.006,
+    BlockTerrainScene.PITCH_RANGE[0],
+    BlockTerrainScene.PITCH_RANGE[1],
+  );
   return $.evolve({
     ...patch,
     view: { ...$.model.view, yaw, pitch },
@@ -167,8 +167,14 @@ function turn($: Ctx, dx: number, dy: number, patch: Partial<Model>) {
 }
 
 const fly = (cell: string): Partial<View> => {
-  const at = parseCell(cell);
-  return at === null ? {} : { zoom: FLY_ZOOM, x: worldX(at.hour), y: worldZ(at.day) };
+  const at = BlockTerrainScene.parseCell(cell);
+  return at === null
+    ? {}
+    : {
+        zoom: BlockTerrainScene.FLY_ZOOM,
+        x: BlockTerrainScene.worldX(at.hour),
+        y: BlockTerrainScene.worldZ(at.day),
+      };
 };
 
 /** Flies in to an hour, or only highlights it on the heatmap. */
@@ -192,9 +198,9 @@ export const blockActivityTerrainScene = (
   paint?: ScenePaint,
 ) => {
   const counts = figureIn(props, model.figure)?.counts ?? [];
-  return terrainScene({
+  return BlockTerrainScene.terrainScene({
     counts,
-    max: figureStats(counts).max,
+    max: BlockActivityTerrainData.figureStats(counts).max,
     open: props.open,
     paint,
     view: model.view,
@@ -234,7 +240,11 @@ const state = {
     Reset: ($) => resetView($, {}),
     ZoomBy: ($, { factor }) => aim($, {}, { zoom: $.model.target.zoom * factor }),
     Pinch: ($, { factor }) => {
-      const zoom = clamp($.model.view.zoom * factor, ZOOM_RANGE[0], ZOOM_RANGE[1]);
+      const zoom = BlockTerrainScene.clamp(
+        $.model.view.zoom * factor,
+        BlockTerrainScene.ZOOM_RANGE[0],
+        BlockTerrainScene.ZOOM_RANGE[1],
+      );
       return $.evolve({
         view: { ...$.model.view, zoom },
         target: { ...$.model.target, zoom },
@@ -259,7 +269,7 @@ const state = {
       if (!tapped) {
         return $.evolve({ press: null });
       }
-      const hit = pickCell(
+      const hit = BlockTerrainScene.pickCell(
         blockActivityTerrainScene($.props, $.model, size.width, size.height).hits,
         x,
         y,
@@ -267,7 +277,7 @@ const state = {
       if (hit === null) {
         return $.model.flown ? resetView($, { press: null }) : $.evolve({ press: null });
       }
-      const cell = cellKey(hit.day, hit.hour);
+      const cell = BlockTerrainScene.cellKey(hit.day, hit.hour);
       return flyIn($, cell, { press: null });
     },
     Frame: ($) => {
@@ -324,10 +334,10 @@ export const blockActivityTerrainProps = <M>(
   title: options.title,
   subtitle: options.subtitle ?? '',
   figures: options.figures,
-  open: options.openHours ?? ALL_DAY,
+  open: options.openHours ?? BlockActivityTerrainData.ALL_DAY,
   defaultFigure: options.defaultFigure ?? options.figures[0]?.id ?? '',
   defaultMode: options.defaultMode ?? 'terrain',
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */

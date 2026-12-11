@@ -1,5 +1,5 @@
-import { SonnerMessage } from '@repo/design-system/ui/sonner-state';
-import { toast } from '@repo/design-system/ui/sonner-store';
+import * as SonnerState from '@repo/design-system/ui/sonner-state';
+import * as SonnerStore from '@repo/design-system/ui/sonner-store';
 import { button } from '@repo/design-system/ui/web/button';
 import { sonner } from '@repo/design-system/ui/web/sonner';
 import type { SonnerHost } from '@repo/design-system/ui/web/sonner';
@@ -89,24 +89,25 @@ const PINNED = { duration: 30_000 } as const;
 
 /** Each button raises one toast, as the library's own demo does. */
 const raiseByKind: globalThis.Record<(typeof kinds)[number], () => unknown> = {
-  default: () => toast('Event has been created'),
-  pinned: () => toast('Pinned', PINNED),
-  success: () => toast.success('Saved', { description: 'Your changes were saved.', ...PINNED }),
+  default: () => SonnerStore.toast('Event has been created'),
+  pinned: () => SonnerStore.toast('Pinned', PINNED),
+  success: () =>
+    SonnerStore.toast.success('Saved', { description: 'Your changes were saved.', ...PINNED }),
   error: () =>
-    toast.error('Something went wrong', {
+    SonnerStore.toast.error('Something went wrong', {
       description: 'There was a problem with your request.',
       ...PINNED,
     }),
   action: () =>
-    toast('File deleted', {
+    SonnerStore.toast('File deleted', {
       description: 'Monday, January 3rd at 6:00pm',
       ...PINNED,
       action: { label: 'Undo' },
     }),
-  loading: () => toast.loading('Uploading'),
-  info: () => toast.info('Heads up', PINNED),
+  loading: () => SonnerStore.toast.loading('Uploading'),
+  info: () => SonnerStore.toast.info('Heads up', PINNED),
   rich: () =>
-    toast(
+    SonnerStore.toast(
       (h: SonnerHost) =>
         h.span
           .class(stylex.props(styles.inline).className)
@@ -125,7 +126,7 @@ const raiseByKind: globalThis.Record<(typeof kinds)[number], () => unknown> = {
       },
     ),
   custom: () =>
-    toast.custom(
+    SonnerStore.toast.custom(
       (id) => (h: SonnerHost) =>
         h.div.class(stylex.props(styles.custom).className).children(
           h.span.children('Custom toast'),
@@ -133,13 +134,13 @@ const raiseByKind: globalThis.Record<(typeof kinds)[number], () => unknown> = {
             variant: 'outline',
             size: 'sm',
             label: 'Dismiss custom',
-            onPress: SonnerMessage.Dismissed({ id }),
+            onPress: SonnerState.SonnerMessage.Dismissed({ id }),
           }).style(mini),
         ),
       PINNED,
     ),
   buttons: () =>
-    toast('Element buttons', {
+    SonnerStore.toast('Element buttons', {
       description: 'Both drawn by the caller.',
       ...PINNED,
       action: (h: SonnerHost) =>
@@ -147,14 +148,14 @@ const raiseByKind: globalThis.Record<(typeof kinds)[number], () => unknown> = {
           size: 'sm',
           label: 'Retry',
           className: stylex.props(styles.auto).className,
-          onPress: SonnerMessage.Dismissed({ id: undefined }),
+          onPress: SonnerState.SonnerMessage.Dismissed({ id: undefined }),
         }).style(primary),
       cancel: (h: SonnerHost) =>
         button(h, { variant: 'outline', size: 'sm', label: 'Skip' }).style(mini),
     }),
-  warning: () => toast.warning('Careful', PINNED),
-  close: () => toast('With close', { closeButton: true, ...PINNED }),
-  dismiss: () => toast.dismiss(),
+  warning: () => SonnerStore.toast.warning('Careful', PINNED),
+  close: () => SonnerStore.toast('With close', { closeButton: true, ...PINNED }),
+  dismiss: () => SonnerStore.toast.dismiss(),
 };
 
 const raise = (kind: (typeof kinds)[number]) => raiseByKind[kind]();

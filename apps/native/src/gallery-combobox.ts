@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { combobox } from '@repo/design-system/ui/native/combobox';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 
@@ -19,7 +19,7 @@ const frameworks = [
 ];
 const Demo = Native.component({
   name: 'ComboboxGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({

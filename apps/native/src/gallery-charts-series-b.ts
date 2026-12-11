@@ -1,33 +1,9 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  dateRangeCalendarSummary,
-  dateRangeCenteredSummary,
-  dateRangePresets,
-  dateRangesDemoChart,
-  deadlineDemos,
-  lineMarkersDemos,
-  loadingDemos,
-  phaseDemoChart,
-  profitLossDemoChart,
-  projectionDemos,
-} from '@repo/design-system/ui/advanced-line-annotation-demos-1';
-import {
-  milestoneMarkersDemo,
-  patternAreaDemo,
-  patternSwatchItems,
-  referenceAreaDemo,
-  segmentDemo,
-  tooltipEntranceDemos,
-  trendLineDemoChart,
-  weekendsDemos,
-} from '@repo/design-system/ui/advanced-line-annotation-demos-2';
-import {
-  advancedLineAnnotationChart,
-  advancedLineAnnotationLoading,
-  advancedLinePatternSwatches,
-} from '@repo/design-system/ui/native/advanced-line-annotation';
+import * as AdvancedLineAnnotationDemos1 from '@repo/design-system/ui/advanced-line-annotation-demos-1';
+import * as AdvancedLineAnnotationDemos2 from '@repo/design-system/ui/advanced-line-annotation-demos-2';
+import * as AdvancedLineAnnotation from '@repo/design-system/ui/native/advanced-line-annotation';
 import { button } from '@repo/design-system/ui/native/button';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -38,7 +14,7 @@ const rowStyle = { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap',
 const DateRangeMsg = UiSchema.TaggedEnum({ Select: { days: Schema.Number } });
 const DateRangesDemo = Native.component({
   name: 'GalleryLineDateRanges',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ days: Schema.Number }),
   message: DateRangeMsg,
 }).make({
@@ -49,7 +25,7 @@ const DateRangesDemo = Native.component({
     const caption = { color: t.fgMuted, fontSize: 11 };
     return h.view.style(stackStyle).children(
       h.view.style(rowStyle).children(
-        dateRangePresets.map((preset) =>
+        AdvancedLineAnnotationDemos1.dateRangePresets.map((preset) =>
           button(h, {
             size: 'sm',
             variant: model.days === preset.days ? 'primary' : 'outline',
@@ -58,12 +34,19 @@ const DateRangesDemo = Native.component({
           }),
         ),
       ),
-      advancedLineAnnotationChart(h, dateRangesDemoChart(model.days)),
+      AdvancedLineAnnotation.advancedLineAnnotationChart(
+        h,
+        AdvancedLineAnnotationDemos1.dateRangesDemoChart(model.days),
+      ),
       h.view
         .style({ gap: 4 })
         .children(
-          ...dateRangeCalendarSummary.map((line) => h.text.key(line).style(caption).children(line)),
-          ...dateRangeCenteredSummary.map((line) => h.text.key(line).style(caption).children(line)),
+          ...AdvancedLineAnnotationDemos1.dateRangeCalendarSummary.map((line) =>
+            h.text.key(line).style(caption).children(line),
+          ),
+          ...AdvancedLineAnnotationDemos1.dateRangeCenteredSummary.map((line) =>
+            h.text.key(line).style(caption).children(line),
+          ),
         ),
     );
   },
@@ -72,7 +55,7 @@ const DateRangesDemo = Native.component({
 const PhaseMsg = UiSchema.TaggedEnum({ Toggled: {} });
 const PhaseDemo = Native.component({
   name: 'GalleryLinePhase',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
     status: Schema.Literals(['ready', 'loading']),
     phase: Schema.String,
@@ -104,7 +87,10 @@ const PhaseDemo = Native.component({
           .style({ color: h.reads.theme.fgMuted, fontSize: 13 })
           .children(`phase ${model.phase}, pulse cycles ${model.cycles}`),
       ),
-      advancedLineAnnotationChart(h, phaseDemoChart(model.status)),
+      AdvancedLineAnnotation.advancedLineAnnotationChart(
+        h,
+        AdvancedLineAnnotationDemos1.phaseDemoChart(model.status),
+      ),
     ),
 });
 
@@ -113,7 +99,7 @@ const PnlMsg = UiSchema.TaggedEnum({
 });
 const ProfitLossDemo = Native.component({
   name: 'GalleryLineProfitLoss',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ highlightSide: Schema.NullOr(Schema.Literals(['profit', 'loss'])) }),
   message: PnlMsg,
 }).make({
@@ -124,7 +110,10 @@ const ProfitLossDemo = Native.component({
   },
   view: (h, model) =>
     h.view.style(stackStyle).children(
-      advancedLineAnnotationChart(h, profitLossDemoChart(model.highlightSide)),
+      AdvancedLineAnnotation.advancedLineAnnotationChart(
+        h,
+        AdvancedLineAnnotationDemos1.profitLossDemoChart(model.highlightSide),
+      ),
       h.view.style(rowStyle).children(
         button(h, {
           size: 'sm',
@@ -145,7 +134,7 @@ const ProfitLossDemo = Native.component({
 const TrendMsg = UiSchema.TaggedEnum({ ChangedData: {} });
 const TrendLineDemo = Native.component({
   name: 'GalleryLineTrendLine',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ dataset: Schema.Number }),
   message: TrendMsg,
 }).make({
@@ -153,7 +142,10 @@ const TrendLineDemo = Native.component({
   update: { ChangedData: ($) => $.evolve({ dataset: ($.model.dataset + 1) % 2 }) },
   view: (h, model) =>
     h.view.style(stackStyle).children(
-      advancedLineAnnotationChart(h, trendLineDemoChart(model.dataset)),
+      AdvancedLineAnnotation.advancedLineAnnotationChart(
+        h,
+        AdvancedLineAnnotationDemos2.trendLineDemoChart(model.dataset),
+      ),
       h.view.style(rowStyle).children(
         button(h, {
           size: 'sm',
@@ -172,22 +164,40 @@ export function galleryChartsSeriesB<M>(h: ThemedH<M>) {
       h.view
         .style(stackStyle)
         .children(
-          advancedLineAnnotationChart(h, deadlineDemos[0]),
-          advancedLineAnnotationChart(h, deadlineDemos[1]),
+          AdvancedLineAnnotation.advancedLineAnnotationChart(
+            h,
+            AdvancedLineAnnotationDemos1.deadlineDemos[0],
+          ),
+          AdvancedLineAnnotation.advancedLineAnnotationChart(
+            h,
+            AdvancedLineAnnotationDemos1.deadlineDemos[1],
+          ),
         ),
     'charts-line-loading': () =>
       h.view
         .style(stackStyle)
         .children(
-          advancedLineAnnotationLoading(h, loadingDemos[0]),
-          advancedLineAnnotationLoading(h, loadingDemos[1]),
+          AdvancedLineAnnotation.advancedLineAnnotationLoading(
+            h,
+            AdvancedLineAnnotationDemos1.loadingDemos[0],
+          ),
+          AdvancedLineAnnotation.advancedLineAnnotationLoading(
+            h,
+            AdvancedLineAnnotationDemos1.loadingDemos[1],
+          ),
         ),
     'charts-line-markers': () =>
       h.view
         .style(stackStyle)
         .children(
-          advancedLineAnnotationChart(h, lineMarkersDemos[0]),
-          advancedLineAnnotationChart(h, lineMarkersDemos[1]),
+          AdvancedLineAnnotation.advancedLineAnnotationChart(
+            h,
+            AdvancedLineAnnotationDemos1.lineMarkersDemos[0],
+          ),
+          AdvancedLineAnnotation.advancedLineAnnotationChart(
+            h,
+            AdvancedLineAnnotationDemos1.lineMarkersDemos[1],
+          ),
         ),
     'charts-line-phase': () => PhaseDemo(h, { key: 'charts-line-phase' }),
     'charts-line-profit-loss': () => ProfitLossDemo(h, { key: 'charts-line-profit-loss' }),
@@ -195,33 +205,66 @@ export function galleryChartsSeriesB<M>(h: ThemedH<M>) {
       h.view
         .style(stackStyle)
         .children(
-          advancedLineAnnotationChart(h, projectionDemos[0]),
-          advancedLineAnnotationChart(h, projectionDemos[1]),
+          AdvancedLineAnnotation.advancedLineAnnotationChart(
+            h,
+            AdvancedLineAnnotationDemos1.projectionDemos[0],
+          ),
+          AdvancedLineAnnotation.advancedLineAnnotationChart(
+            h,
+            AdvancedLineAnnotationDemos1.projectionDemos[1],
+          ),
         ),
-    'charts-line-reference-area': () => advancedLineAnnotationChart(h, referenceAreaDemo),
+    'charts-line-reference-area': () =>
+      AdvancedLineAnnotation.advancedLineAnnotationChart(
+        h,
+        AdvancedLineAnnotationDemos2.referenceAreaDemo,
+      ),
     'charts-line-tooltip-entrance': () =>
       h.view
         .style(stackStyle)
         .children(
-          advancedLineAnnotationChart(h, tooltipEntranceDemos[0]),
-          advancedLineAnnotationChart(h, tooltipEntranceDemos[1]),
+          AdvancedLineAnnotation.advancedLineAnnotationChart(
+            h,
+            AdvancedLineAnnotationDemos2.tooltipEntranceDemos[0],
+          ),
+          AdvancedLineAnnotation.advancedLineAnnotationChart(
+            h,
+            AdvancedLineAnnotationDemos2.tooltipEntranceDemos[1],
+          ),
         ),
     'charts-line-trend-line': () => TrendLineDemo(h, { key: 'charts-line-trend-line' }),
     'charts-line-weekends': () =>
       h.view
         .style(stackStyle)
         .children(
-          advancedLineAnnotationChart(h, weekendsDemos[0]),
-          advancedLineAnnotationChart(h, weekendsDemos[1]),
+          AdvancedLineAnnotation.advancedLineAnnotationChart(
+            h,
+            AdvancedLineAnnotationDemos2.weekendsDemos[0],
+          ),
+          AdvancedLineAnnotation.advancedLineAnnotationChart(
+            h,
+            AdvancedLineAnnotationDemos2.weekendsDemos[1],
+          ),
         ),
-    'charts-markers': () => advancedLineAnnotationChart(h, milestoneMarkersDemo),
+    'charts-markers': () =>
+      AdvancedLineAnnotation.advancedLineAnnotationChart(
+        h,
+        AdvancedLineAnnotationDemos2.milestoneMarkersDemo,
+      ),
     'charts-patterns': () =>
-      h.view
-        .style(stackStyle)
-        .children(
-          advancedLinePatternSwatches(h, { items: patternSwatchItems }),
-          advancedLineAnnotationChart(h, patternAreaDemo),
+      h.view.style(stackStyle).children(
+        AdvancedLineAnnotation.advancedLinePatternSwatches(h, {
+          items: AdvancedLineAnnotationDemos2.patternSwatchItems,
+        }),
+        AdvancedLineAnnotation.advancedLineAnnotationChart(
+          h,
+          AdvancedLineAnnotationDemos2.patternAreaDemo,
         ),
-    'charts-segment': () => advancedLineAnnotationChart(h, segmentDemo),
+      ),
+    'charts-segment': () =>
+      AdvancedLineAnnotation.advancedLineAnnotationChart(
+        h,
+        AdvancedLineAnnotationDemos2.segmentDemo,
+      ),
   };
 }

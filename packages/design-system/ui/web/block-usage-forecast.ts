@@ -1,16 +1,7 @@
-import { withLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import { usageForecastLabels } from '@repo/design-system/ui/block-usage-forecast-options';
 import type { BlockUsageForecastOptions } from '@repo/design-system/ui/block-usage-forecast-options';
-import {
-  BlockUsageForecastMessage as Message,
-  blockUsageForecastEmit,
-  blockUsageForecastProps,
-  blockUsageForecastSpec,
-  budgetFailed,
-  budgetNoteShown,
-  blockUsageForecastState,
-  blockUsageForecastView,
-} from '@repo/design-system/ui/block-usage-forecast-state';
+import * as BlockUsageForecastState from '@repo/design-system/ui/block-usage-forecast-state';
 import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
@@ -26,13 +17,13 @@ import { CircleAlert } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockUsageForecastSpec).make({
-  ...blockUsageForecastState,
+const Control = Html.component(BlockUsageForecastState.blockUsageForecastSpec).make({
+  ...BlockUsageForecastState.blockUsageForecastState,
   view: (h, model) => {
     const p = h.props;
-    const v = blockUsageForecastView(p, model);
+    const v = BlockUsageForecastState.blockUsageForecastView(p, model);
     const t = v?.t;
-    const labels = withLabels(usageForecastLabels, p.labels);
+    const labels = BlockAnalytics.withLabels(usageForecastLabels, p.labels);
     const titleId = h.id('usage-forecast-title');
     const stat = (
       id: string,
@@ -93,9 +84,9 @@ const Control = Html.component(blockUsageForecastSpec).make({
           h,
           x,
           p.pendingBudget === x.usage.id,
-          budgetFailed(p, x.usage.id) ? errorId : undefined,
+          BlockUsageForecastState.budgetFailed(p, x.usage.id) ? errorId : undefined,
         ),
-        budgetNoteShown(p) &&
+        BlockUsageForecastState.budgetNoteShown(p) &&
           h.p
             .key('budget-error')
             .attr('id', errorId)
@@ -123,13 +114,16 @@ const Control = Html.component(blockUsageForecastSpec).make({
               label: labels.meter,
               options: p.meters.map((m) => ({ value: m.id, label: m.label })),
               value: v?.usage.id ?? model.tab,
-              onChange: (value) => Message.PickedTab({ tab: value }),
+              onChange: (value) =>
+                BlockUsageForecastState.BlockUsageForecastMessage.PickedTab({ tab: value }),
             }),
         ),
         statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
-          retry: p.canRetry ? Message.Retried() : undefined,
+          retry: p.canRetry
+            ? BlockUsageForecastState.BlockUsageForecastMessage.Retried()
+            : undefined,
           empty: p.empty,
           isEmpty: v === null || t === undefined,
           labels,
@@ -148,7 +142,7 @@ const Control = Html.component(blockUsageForecastSpec).make({
 export function blockUsageForecast<M>(h: Html.H<M>, options: BlockUsageForecastOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockUsageForecastProps(options),
-    onEmit: blockUsageForecastEmit(options),
+    props: BlockUsageForecastState.blockUsageForecastProps(options),
+    onEmit: BlockUsageForecastState.blockUsageForecastEmit(options),
   });
 }

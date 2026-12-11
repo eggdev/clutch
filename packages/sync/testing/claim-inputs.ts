@@ -1,6 +1,6 @@
 import type { Fields, InputField } from '@repo/sync/contract/fields';
 import type { RecordDeclaration, RecordRow } from '@repo/sync/contract/record';
-import { between, pick } from '@repo/sync/testing/seeded';
+import * as Seeded from '@repo/sync/testing/seeded';
 import type { Random } from '@repo/sync/testing/seeded';
 import { Match } from 'effect';
 
@@ -69,7 +69,7 @@ const letters = 'abcdefghijklmnopqrstuvwxyz';
 function textOf(random: Random, length: number): string {
   let made = '';
   for (let index = 0; index < length; index += 1) {
-    made += pick(random, [...letters]);
+    made += Seeded.pick(random, [...letters]);
   }
   return made;
 }
@@ -81,13 +81,17 @@ function plainValue(random: Random, kind: string): unknown {
   }
   return Match.value(kind.replace('?', '')).pipe(
     Match.withReturnType<unknown>(),
-    Match.when('string', () => pick(random, words)),
-    Match.when('number', () => pick(random, [0, -1.5, 3.25, Math.round(random() * 100_000) / 100])),
-    Match.when('integer', () => pick(random, [0, 1, -7, between(random, -1000, 1000)])),
+    Match.when('string', () => Seeded.pick(random, words)),
+    Match.when('number', () =>
+      Seeded.pick(random, [0, -1.5, 3.25, Math.round(random() * 100_000) / 100]),
+    ),
+    Match.when('integer', () =>
+      Seeded.pick(random, [0, 1, -7, Seeded.between(random, -1000, 1000)]),
+    ),
     Match.when('boolean', () => random() < 0.5),
-    Match.when('array', () => pick(random, [[], [1, 'a']])),
-    Match.when('object', () => pick(random, [{}, { a: 1 }])),
-    Match.when('json', () => pick(random, [null, 1, 'x', { a: [1] }])),
+    Match.when('array', () => Seeded.pick(random, [[], [1, 'a']])),
+    Match.when('object', () => Seeded.pick(random, [{}, { a: 1 }])),
+    Match.when('json', () => Seeded.pick(random, [null, 1, 'x', { a: [1] }])),
     Match.orElse(() => {
       throw new NoValidInputError(`The kind \`${kind}\` is not a kind that a contract declares.`);
     }),
@@ -117,16 +121,19 @@ function validValue(random: Random, kind: InputField): unknown {
           );
         }
         // The shortest and the longest length each come up, as edges break most often.
-        return textOf(random, pick(random, [min, field.max, between(random, min, field.max)]));
+        return textOf(
+          random,
+          Seeded.pick(random, [min, field.max, Seeded.between(random, min, field.max)]),
+        );
       },
       enum: (field) => {
         if (field.values.length === 0) {
           throw new NoValidInputError('`oneOf` names no value.');
         }
-        return pick(random, field.values);
+        return Seeded.pick(random, field.values);
       },
       list: (field) => {
-        const count = between(random, 0, 3);
+        const count = Seeded.between(random, 0, 3);
         return globalThis.Array.from({ length: count }, () => validValue(random, field.of));
       },
       shape: (field) =>

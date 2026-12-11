@@ -1,25 +1,25 @@
 import { expect, test } from 'bun:test';
 
-import { ClientApplication, clientLifetime } from '@repo/application/ui/client';
-import { createPool } from '@repo/sync/runtime/pool';
-import { ClientSync } from '@repo/sync/ui/client';
-import { createReportLog, ReportLog } from '@repo/sync/ui/report-log';
+import * as Client from '@repo/application/ui/client';
+import * as Pool from '@repo/sync/runtime/pool';
+import * as UiClient from '@repo/sync/ui/client';
+import * as UiReportLog from '@repo/sync/ui/report-log';
 import { Effect, Layer } from 'effect';
 import { KeyValueStore } from 'effect/persistence';
 
-const pool = () => createPool([], { records: [], commands: [] });
+const pool = () => Pool.createPool([], { records: [], commands: [] });
 
 test('client application builds cleanly over KeyValueStore and exposes sync and reports', async () => {
-  const layer = ClientApplication.layer([], {
+  const layer = Client.ClientApplication.layer([], {
     url: 'ws://127.0.0.1:1',
     connectionReady: Effect.never,
   }).pipe(Layer.provide(KeyValueStore.layerMemory));
   const built = await Effect.runPromise(
     Effect.scoped(
       Effect.gen(function* () {
-        const client = yield* ClientApplication;
-        const sync = yield* ClientSync;
-        const reports = yield* ReportLog;
+        const client = yield* Client.ClientApplication;
+        const sync = yield* UiClient.ClientSync;
+        const reports = yield* UiReportLog.ReportLog;
         return {
           samePool: client.pool === sync,
           sameReports: client.reports === reports,
@@ -33,9 +33,9 @@ test('client application builds cleanly over KeyValueStore and exposes sync and 
 test('session termination unmounts views before clearing and disposing resources', async () => {
   const events: string[] = [];
   const model = pool();
-  const reports = createReportLog();
+  const reports = UiReportLog.createReportLog();
   const application = Layer.effect(
-    ClientApplication,
+    Client.ClientApplication,
     Effect.acquireRelease(
       Effect.succeed({
         pool: model,
@@ -53,9 +53,13 @@ test('session termination unmounts views before clearing and disposing resources
           events.push('dispose');
         }),
     ),
-  ).pipe(Layer.merge(Layer.mergeAll(ClientSync.layer(model), ReportLog.layer(reports))));
+  ).pipe(
+    Layer.merge(
+      Layer.mergeAll(UiClient.ClientSync.layer(model), UiReportLog.ReportLog.layer(reports)),
+    ),
+  );
   const result = await Effect.runPromise(
-    clientLifetime(
+    Client.clientLifetime(
       application,
       Effect.acquireRelease(
         Effect.sync(() => {
@@ -81,9 +85,9 @@ test('startup retry closes each failed scope before showing retry UI', async () 
   const events: string[] = [];
   let attempts = 0;
   const model = pool();
-  const reports = createReportLog();
+  const reports = UiReportLog.createReportLog();
   const application = Layer.effect(
-    ClientApplication,
+    Client.ClientApplication,
     Effect.gen(function* () {
       yield* Effect.addFinalizer(() =>
         Effect.sync(() => {
@@ -100,10 +104,14 @@ test('startup retry closes each failed scope before showing retry UI', async () 
         session: { ended: Effect.succeed('ended' as const), finish: () => Effect.void },
       };
     }),
-  ).pipe(Layer.merge(Layer.mergeAll(ClientSync.layer(model), ReportLog.layer(reports))));
+  ).pipe(
+    Layer.merge(
+      Layer.mergeAll(UiClient.ClientSync.layer(model), UiReportLog.ReportLog.layer(reports)),
+    ),
+  );
   expect(
     await Effect.runPromise(
-      clientLifetime(application, Effect.never, (_, retry) =>
+      Client.clientLifetime(application, Effect.never, (_, retry) =>
         Effect.sync(() => {
           events.push('retry');
           retry();

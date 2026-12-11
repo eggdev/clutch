@@ -1,13 +1,5 @@
-import { beatSubscription } from '@repo/design-system/ui/agent-kit';
-import {
-  DAYS,
-  DRIVERS,
-  FOLLOW_TOKENS,
-  FOLLOW_UPS,
-  MAIN_TOTAL,
-  complete,
-  wordsOf,
-} from '@repo/design-system/ui/block-ai-insight-card-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAiInsightCardData from '@repo/design-system/ui/block-ai-insight-card-data';
 import { defaultInsightWordMs } from '@repo/design-system/ui/block-ai-insight-card-options';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
@@ -68,7 +60,7 @@ const state = {
         return $.model;
       }
       return $.props.reducedMotion === true
-        ? $.evolve({ phase: 'done', tick: MAIN_TOTAL, ...closed })
+        ? $.evolve({ phase: 'done', tick: BlockAiInsightCardData.MAIN_TOTAL, ...closed })
         : $.evolve({ phase: 'streaming', tick: 0, ...closed });
     },
     Stopped: ($) => {
@@ -82,11 +74,13 @@ const state = {
       const m = $.model;
       if (m.phase === 'streaming') {
         return $.evolve(
-          m.tick + 1 >= MAIN_TOTAL ? { tick: MAIN_TOTAL, phase: 'done' } : { tick: m.tick + 1 },
+          m.tick + 1 >= BlockAiInsightCardData.MAIN_TOTAL
+            ? { tick: BlockAiInsightCardData.MAIN_TOTAL, phase: 'done' }
+            : { tick: m.tick + 1 },
         );
       }
       if (m.followOn) {
-        const total = FOLLOW_TOKENS[m.follow]?.length ?? 0;
+        const total = BlockAiInsightCardData.FOLLOW_TOKENS[m.follow]?.length ?? 0;
         return $.evolve(
           m.followTick + 1 >= total
             ? { followTick: total, followOn: false }
@@ -102,7 +96,7 @@ const state = {
       return $.props.reducedMotion === true
         ? $.evolve({
             follow: index,
-            followTick: FOLLOW_TOKENS[index]?.length ?? 0,
+            followTick: BlockAiInsightCardData.FOLLOW_TOKENS[index]?.length ?? 0,
             followOn: false,
           })
         : $.evolve({ follow: index, followTick: 0, followOn: true });
@@ -115,7 +109,7 @@ const state = {
   }),
   /** The explanation's clock: one word at a time while a reply is arriving. It restarts at every word and stops the moment the reply does. */
   subscriptions: definition.subscriptions(({ model, props }) => [
-    beatSubscription(
+    AgentKit.beatSubscription(
       'block-ai-insight-card-beat',
       model.phase === 'streaming' || model.followOn,
       [model.tick, model.followTick, model.follow],
@@ -146,7 +140,8 @@ const STATUS: globalThis.Record<string, string> = {
 /** What a view draws from the model. */
 export function insightView(model: InsightModel) {
   const streaming = model.phase === 'streaming';
-  const followTokens = model.follow >= 0 ? (FOLLOW_TOKENS[model.follow] ?? []) : [];
+  const followTokens =
+    model.follow >= 0 ? (BlockAiInsightCardData.FOLLOW_TOKENS[model.follow] ?? []) : [];
   const status = STATUS[model.phase] ?? '';
   return {
     streaming,
@@ -154,12 +149,15 @@ export function insightView(model: InsightModel) {
     busy: streaming || model.followOn,
     status,
     followText: followTokens.slice(0, model.followTick).join(''),
-    followUp: model.follow >= 0 ? FOLLOW_UPS[model.follow] : undefined,
+    followUp: model.follow >= 0 ? BlockAiInsightCardData.FOLLOW_UPS[model.follow] : undefined,
     /** A driver's number shows, and its marker turns into a dot, once its detail has arrived. */
-    started: (i: number) => model.phase !== 'idle' && wordsOf(model.tick, 1 + i * 2) > 0,
-    done: (i: number) => model.phase !== 'idle' && complete(model.tick, 2 + i * 2),
+    started: (i: number) =>
+      model.phase !== 'idle' && BlockAiInsightCardData.wordsOf(model.tick, 1 + i * 2) > 0,
+    done: (i: number) =>
+      model.phase !== 'idle' && BlockAiInsightCardData.complete(model.tick, 2 + i * 2),
     askable: model.phase === 'done' && !model.followOn,
-    hoverDay: model.hover >= 0 && model.hover < DAYS.length ? model.hover : -1,
-    drivers: DRIVERS,
+    hoverDay:
+      model.hover >= 0 && model.hover < BlockAiInsightCardData.DAYS.length ? model.hover : -1,
+    drivers: BlockAiInsightCardData.DRIVERS,
   };
 }

@@ -3,32 +3,29 @@ import * as Native from '@effect/ui-native/Native';
 import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import { accentTint } from '@repo/design-system/ui/native/internal/accent-tint';
 import { sidebarNav as styles } from '@repo/design-system/ui/native/styles/sidebar-nav';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { IconShape } from '@repo/design-system/ui/options';
 import { sidebarNavIcons } from '@repo/design-system/ui/sidebar-nav-icons';
 import type { SidebarNavOptions } from '@repo/design-system/ui/sidebar-nav-options';
-import {
-  sidebarNavBindings,
-  sidebarNavCurrent,
-  sidebarNavMessage,
-  sidebarNavSpec,
-  sidebarNavState,
-} from '@repo/design-system/ui/sidebar-nav-state';
+import * as SidebarNavState from '@repo/design-system/ui/sidebar-nav-state';
 
-const Control = Native.component({ ...sidebarNavSpec, reads: nativeThemeReads }).make({
-  ...sidebarNavState,
+const Control = Native.component({
+  ...SidebarNavState.sidebarNavSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...SidebarNavState.sidebarNavState,
   view: (h, model) => {
     const s = styles(h.reads.theme);
     const activeBackground = accentTint(h.reads.theme.accent);
-    const { active, query } = sidebarNavCurrent(h.props, model);
+    const { active, query } = SidebarNavState.sidebarNavCurrent(h.props, model);
     const glyph = (
       icon: ReadonlyArray<IconShape>,
       size: number,
       strokeWidth: number,
       color: string,
     ) => uiIcon(h, { icon, size, strokeWidth, color });
-    const button = (label: string, onPress?: typeof sidebarNavMessage.Type) =>
+    const button = (label: string, onPress?: typeof SidebarNavState.sidebarNavMessage.Type) =>
       (onPress === undefined ? Pressable(h, {}) : Pressable(h, { onPress }))
         .prop('accessible', true)
         .prop('accessibilityRole', 'button')
@@ -41,7 +38,7 @@ const Control = Native.component({ ...sidebarNavSpec, reads: nativeThemeReads })
         (h.props.switchable
           ? button(
               h.props.detail ? `${h.props.workspace}, ${h.props.detail}` : h.props.workspace,
-              sidebarNavMessage.PressedWorkspace(),
+              SidebarNavState.sidebarNavMessage.PressedWorkspace(),
             )
           : h.view.prop('accessibilityRole', 'header')
         )
@@ -72,10 +69,10 @@ const Control = Native.component({ ...sidebarNavSpec, reads: nativeThemeReads })
             .prop('accessibilityLabel', h.props.searchLabel)
             .style({ ...s.searchInput.view, ...s.searchInput.text })
             .value(query)
-            .on('input', ({ value }) => sidebarNavMessage.Typed({ query: value })),
+            .on('input', ({ value }) => SidebarNavState.sidebarNavMessage.Typed({ query: value })),
         ),
         h.props.actionLabel !== undefined &&
-          button(h.props.actionLabel, sidebarNavMessage.PressedAction())
+          button(h.props.actionLabel, SidebarNavState.sidebarNavMessage.PressedAction())
             .style({ ...s.action.view, ...s.action.text })
             .children(
               h.text
@@ -100,7 +97,10 @@ const Control = Native.component({ ...sidebarNavSpec, reads: nativeThemeReads })
                       const current = item.key === active;
                       const itemStyle = current ? s.itemLabelActive : s.itemLabelIdle;
                       const glyphStyle = current ? s.itemGlyphActive : s.itemGlyphIdle;
-                      const entry = button(item.label, sidebarNavMessage.Chose({ key: item.key }))
+                      const entry = button(
+                        item.label,
+                        SidebarNavState.sidebarNavMessage.Chose({ key: item.key }),
+                      )
                         .prop('accessibilityRole', item.href === undefined ? 'button' : 'link')
                         .prop('accessibilityState', { selected: current })
                         .style({
@@ -137,7 +137,10 @@ const Control = Native.component({ ...sidebarNavSpec, reads: nativeThemeReads })
                           entry,
                           item.addLabel !== undefined &&
                             current &&
-                            button(item.addLabel, sidebarNavMessage.Added({ key: item.key }))
+                            button(
+                              item.addLabel,
+                              SidebarNavState.sidebarNavMessage.Added({ key: item.key }),
+                            )
                               .style({ ...s.plus.view, ...s.plusShown.view })
                               .children(glyph(sidebarNavIcons.plus, 10, 2.5, s.plus.text.color)),
                         );
@@ -152,5 +155,5 @@ const Control = Native.component({ ...sidebarNavSpec, reads: nativeThemeReads })
 
 /** A compact app navigation: the workspace switcher, a quick search, one primary action and the sections of destinations. */
 export function sidebarNav<M>(h: ThemedH<M>, options: SidebarNavOptions<M>) {
-  return Control(h, sidebarNavBindings(options));
+  return Control(h, SidebarNavState.sidebarNavBindings(options));
 }

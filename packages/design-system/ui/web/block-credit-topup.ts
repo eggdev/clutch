@@ -1,21 +1,6 @@
-import {
-  CREDITS_PER_DAY,
-  PACKS,
-  SLIDER_MAX,
-  SLIDER_MIN,
-  TOPUP_BLUE,
-  TOPUP_GREEN,
-  USAGE,
-  int,
-  usd,
-} from '@repo/design-system/ui/block-credit-topup-data';
+import * as BlockCreditTopupData from '@repo/design-system/ui/block-credit-topup-data';
 import type { BlockCreditTopupOptions } from '@repo/design-system/ui/block-credit-topup-options';
-import {
-  BlockCreditTopupMessage as Message,
-  blockCreditTopupSpec,
-  blockCreditTopupState,
-  blockCreditTopupView,
-} from '@repo/design-system/ui/block-credit-topup-state';
+import * as BlockCreditTopupState from '@repo/design-system/ui/block-credit-topup-state';
 import { badge } from '@repo/design-system/ui/web/badge';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
@@ -31,16 +16,17 @@ import { CreditCard, TriangleAlert } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockCreditTopupSpec).make({
-  ...blockCreditTopupState,
+const Control = Html.component(BlockCreditTopupState.blockCreditTopupSpec).make({
+  ...BlockCreditTopupState.blockCreditTopupState,
   view: (h, model) => {
-    const { currentQuote, daysLeft, low, cardLabel } = blockCreditTopupView(model);
+    const { currentQuote, daysLeft, low, cardLabel } =
+      BlockCreditTopupState.blockCreditTopupView(model);
 
     const packs = h.div
       .attrs({ role: 'radiogroup', 'aria-labelledby': 'topup-choose' })
       .class(css(web.packGrid))
       .children(
-        ...PACKS.map((pack) => {
+        ...BlockCreditTopupData.PACKS.map((pack) => {
           const selected = model.pack === pack.id;
           return h.button
             .key(pack.id)
@@ -50,12 +36,22 @@ const Control = Html.component(blockCreditTopupSpec).make({
               'aria-checked': selected ? 'true' : 'false',
             })
             .class(css(web.packCard, selected && web.packCardSelected))
-            .on('click', Message.PickedPack({ pack: pack.id }))
+            .on(
+              'click',
+              BlockCreditTopupState.BlockCreditTopupMessage.PickedPack({ pack: pack.id }),
+            )
             .children(
-              h.span.class(css(web.packCredits)).children(`${int(pack.credits)} credits`),
+              h.span
+                .class(css(web.packCredits))
+                .children(`${BlockCreditTopupData.int(pack.credits)} credits`),
               pack.bonus > 0 &&
-                badge(h, { variant: 'success-light', label: `+${int(pack.bonus)} bonus` }),
-              h.span.class(css(web.packPrice)).children(usd(pack.price).replace('.00', '')),
+                badge(h, {
+                  variant: 'success-light',
+                  label: `+${BlockCreditTopupData.int(pack.bonus)} bonus`,
+                }),
+              h.span
+                .class(css(web.packPrice))
+                .children(BlockCreditTopupData.usd(pack.price).replace('.00', '')),
             );
         }),
       );
@@ -68,13 +64,15 @@ const Control = Html.component(blockCreditTopupSpec).make({
           'aria-label': 'Reminders sent per day over the last 14 days, weekends in a second colour',
         })
         .children(
-          ...USAGE.map((day, idx) =>
+          ...BlockCreditTopupData.USAGE.map((day, idx) =>
             h.div
               .key(`bar-${idx}`)
               .class(css(web.bar))
               .style({
                 height: `${day.height}%`,
-                backgroundColor: day.weekend ? TOPUP_GREEN : TOPUP_BLUE,
+                backgroundColor: day.weekend
+                  ? BlockCreditTopupData.TOPUP_GREEN
+                  : BlockCreditTopupData.TOPUP_BLUE,
               }),
           ),
         ),
@@ -88,13 +86,17 @@ const Control = Html.component(blockCreditTopupSpec).make({
               h.span
                 .class(css(web.legendItem))
                 .children(
-                  h.span.class(css(web.legendDot)).style({ backgroundColor: TOPUP_BLUE }),
+                  h.span
+                    .class(css(web.legendDot))
+                    .style({ backgroundColor: BlockCreditTopupData.TOPUP_BLUE }),
                   'Weekday',
                 ),
               h.span
                 .class(css(web.legendItem))
                 .children(
-                  h.span.class(css(web.legendDot)).style({ backgroundColor: TOPUP_GREEN }),
+                  h.span
+                    .class(css(web.legendDot))
+                    .style({ backgroundColor: BlockCreditTopupData.TOPUP_GREEN }),
                   'Weekend',
                 ),
             ),
@@ -120,9 +122,12 @@ const Control = Html.component(blockCreditTopupSpec).make({
                 .class(css(web.balanceValueRow))
                 .attr('aria-live', 'polite')
                 .children(
-                  h.span
-                    .class(css(web.balanceBig))
-                    .children(rollingNumber(h, { key: 'balance', text: int(model.balance) })),
+                  h.span.class(css(web.balanceBig)).children(
+                    rollingNumber(h, {
+                      key: 'balance',
+                      text: BlockCreditTopupData.int(model.balance),
+                    }),
+                  ),
                   h.span.class(css(web.muted14)).children('credits'),
                 ),
               low
@@ -141,7 +146,7 @@ const Control = Html.component(blockCreditTopupSpec).make({
               h.span
                 .class(css(web.daysBold))
                 .children(`${daysLeft} ${daysLeft === 1 ? 'day' : 'days'}`),
-              ` left at ${CREDITS_PER_DAY} credits a day.`,
+              ` left at ${BlockCreditTopupData.CREDITS_PER_DAY} credits a day.`,
             ),
           chart,
         ),
@@ -156,28 +161,29 @@ const Control = Html.component(blockCreditTopupSpec).make({
               packs,
             ),
           h.div.class(css(web.stack3)).children(
-            h.div
-              .class(css(web.sliderHead))
-              .children(
-                h.label
-                  .attr('id', 'topup-custom')
-                  .class(css(web.sectionHeading))
-                  .children('Or set your own amount'),
-                h.span
-                  .class(css(web.sliderVal))
-                  .children(
-                    rollingNumber(h, { key: 'custom-amount', text: int(model.custom) }),
-                    ' credits',
-                  ),
+            h.div.class(css(web.sliderHead)).children(
+              h.label
+                .attr('id', 'topup-custom')
+                .class(css(web.sectionHeading))
+                .children('Or set your own amount'),
+              h.span.class(css(web.sliderVal)).children(
+                rollingNumber(h, {
+                  key: 'custom-amount',
+                  text: BlockCreditTopupData.int(model.custom),
+                }),
+                ' credits',
               ),
+            ),
             slider(h, {
               key: 'topup-amount',
               value: [model.custom],
-              min: SLIDER_MIN,
-              max: SLIDER_MAX,
+              min: BlockCreditTopupData.SLIDER_MIN,
+              max: BlockCreditTopupData.SLIDER_MAX,
               step: 500,
               onValueChange: ([credits]) =>
-                credits === undefined ? undefined : Message.SlidAmount({ credits }),
+                credits === undefined
+                  ? undefined
+                  : BlockCreditTopupState.BlockCreditTopupMessage.SlidAmount({ credits }),
               attrs: { 'aria-labelledby': 'topup-custom' },
             }),
           ),
@@ -195,7 +201,8 @@ const Control = Html.component(blockCreditTopupSpec).make({
               key: 'topup-auto',
               id: 'topup-auto',
               checked: model.auto,
-              onCheckedChange: (on) => Message.ToggledAuto({ on }),
+              onCheckedChange: (on) =>
+                BlockCreditTopupState.BlockCreditTopupMessage.ToggledAuto({ on }),
             }),
           ),
           h.div.class(css(web.cardRow)).children(
@@ -203,7 +210,7 @@ const Control = Html.component(blockCreditTopupSpec).make({
             h.span.class(css(web.cardName)).children(cardLabel),
             button(h, {
               variant: 'ghost',
-              onPress: Message.ChangedCard(),
+              onPress: BlockCreditTopupState.BlockCreditTopupMessage.ChangedCard(),
               label: 'Change',
             }),
           ),
@@ -215,26 +222,31 @@ const Control = Html.component(blockCreditTopupSpec).make({
                 .class(css(web.muted12))
                 .children(
                   currentQuote.bonus > 0
-                    ? `${int(currentQuote.credits)} credits plus ${int(currentQuote.bonus)} bonus, no tax on credits`
-                    : `${int(currentQuote.credits)} credits, no tax on credits`,
+                    ? `${BlockCreditTopupData.int(currentQuote.credits)} credits plus ${BlockCreditTopupData.int(currentQuote.bonus)} bonus, no tax on credits`
+                    : `${BlockCreditTopupData.int(currentQuote.credits)} credits, no tax on credits`,
                 ),
             ),
             h.p
               .class(css(web.totalBig))
               .attr('aria-live', 'polite')
-              .children(rollingNumber(h, { key: 'quote-total', text: usd(currentQuote.total) })),
+              .children(
+                rollingNumber(h, {
+                  key: 'quote-total',
+                  text: BlockCreditTopupData.usd(currentQuote.total),
+                }),
+              ),
           ),
           button(h, {
             size: 'lg',
             className: css(web.fullBtn),
-            onPress: Message.Bought(),
-            label: `Buy ${int(currentQuote.credits + currentQuote.bonus)} credits`,
+            onPress: BlockCreditTopupState.BlockCreditTopupMessage.Bought(),
+            label: `Buy ${BlockCreditTopupData.int(currentQuote.credits + currentQuote.bonus)} credits`,
           }),
           model.auto &&
             h.p
               .class(css(web.autoNote))
               .children(
-                `Auto top-up is on: ${int(currentQuote.credits)} credits will be bought again when the balance runs low.`,
+                `Auto top-up is on: ${BlockCreditTopupData.int(currentQuote.credits)} credits will be bought again when the balance runs low.`,
               ),
           model.notice !== null &&
             h.p.class(css(web.notice)).attr('role', 'status').children(model.notice),

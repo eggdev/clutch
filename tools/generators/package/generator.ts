@@ -2,16 +2,8 @@ import path from 'node:path';
 
 import type { Tree } from '@nx/devkit';
 import { generateFiles, names } from '@nx/devkit';
-import { addRecord, parseGroup } from '@tools/generators/record/generator.ts';
-import {
-  addAppDependency,
-  addDependencies,
-  addPrimitive,
-  afterWrite,
-  clientAppDirectories,
-  versionOf,
-  writeProject,
-} from '@tools/generators/shared/workspace.ts';
+import * as GeneratorTs from '@tools/generators/record/generator.ts';
+import * as WorkspaceTs from '@tools/generators/shared/workspace.ts';
 
 export const sections = [
   'types',
@@ -64,8 +56,8 @@ function addRepo(tree: Tree, directory: string, name: ReturnType<typeof names>) 
     ...name,
     title: name.fileName.replaceAll('-', ' '),
   });
-  addDependencies(tree, directory, { '@repo/sync': 'workspace:*' }, ['../sync']);
-  addAppDependency(tree, 'apps/api/package.json', `@repo/${name.fileName}`);
+  WorkspaceTs.addDependencies(tree, directory, { '@repo/sync': 'workspace:*' }, ['../sync']);
+  WorkspaceTs.addAppDependency(tree, 'apps/api/package.json', `@repo/${name.fileName}`);
 }
 
 /**
@@ -94,9 +86,9 @@ function addContract(tree: Tree, directory: string, name: ReturnType<typeof name
       '',
     ].join('\n'),
   );
-  addDependencies(tree, directory, { '@repo/sync': 'workspace:*' }, ['../sync']);
-  for (const app of [...clientAppDirectories(tree), 'apps/api']) {
-    addAppDependency(tree, `${app}/package.json`, `@repo/${name.fileName}`);
+  WorkspaceTs.addDependencies(tree, directory, { '@repo/sync': 'workspace:*' }, ['../sync']);
+  for (const app of [...WorkspaceTs.clientAppDirectories(tree), 'apps/api']) {
+    WorkspaceTs.addAppDependency(tree, `${app}/package.json`, `@repo/${name.fileName}`);
   }
 }
 
@@ -159,13 +151,13 @@ export function addPackage(tree: Tree, options: PackageOptions) {
     throw new Error(problem);
   }
   if (options.group !== undefined) {
-    parseGroup(options.group);
+    GeneratorTs.parseGroup(options.group);
   }
-  writeProject(tree, {
+  WorkspaceTs.writeProject(tree, {
     directory,
     name: `@repo/${name.fileName}`,
     tag: 'type:package',
-    dependencies: { effect: versionOf(tree, 'effect') },
+    dependencies: { effect: WorkspaceTs.versionOf(tree, 'effect') },
     references: [],
   });
   const title = name.fileName.replaceAll('-', ' ');
@@ -182,14 +174,18 @@ export function addPackage(tree: Tree, options: PackageOptions) {
     addRepo(tree, directory, name);
   }
   if (options.record && options.group) {
-    addRecord(tree, { package: name.fileName, name: options.record, group: options.group });
+    GeneratorTs.addRecord(tree, {
+      package: name.fileName,
+      name: options.record,
+      group: options.group,
+    });
   }
   for (const section of chosen) {
     if (!tree.children(`${directory}/${section}`).length) {
       tree.write(`${directory}/${section}/.gitkeep`, '');
     }
   }
-  addPrimitive(tree, {
+  WorkspaceTs.addPrimitive(tree, {
     id: name.fileName,
     group: 'product',
     name: `${title.charAt(0).toUpperCase()}${title.slice(1)}`,
@@ -203,5 +199,5 @@ export function addPackage(tree: Tree, options: PackageOptions) {
 /** Adds a package, and returns the step that installs and formats the result. */
 export function packageGenerator(tree: Tree, options: PackageOptions) {
   addPackage(tree, options);
-  return afterWrite(tree, true);
+  return WorkspaceTs.afterWrite(tree, true);
 }

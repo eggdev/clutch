@@ -11,15 +11,8 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 
-import { acquireLock } from '@tools/dev-lock';
-import {
-  finishOwnedRun,
-  runRecordPath,
-  saveRunRecord,
-  stopRun,
-  sweepRuns,
-  writeRunRecord,
-} from '@tools/dev-run';
+import * as DevLock from '@tools/dev-lock';
+import * as DevRun from '@tools/dev-run';
 import { inRepo } from '@tools/testing/in-repo';
 
 /** A `tailscale` on PATH that serves a Serve config from a file and turns ports off in it. */
@@ -76,9 +69,9 @@ const routes = (repo: string, ...entries: ReturnType<typeof shared>[]) => ({
 });
 
 test.each([
-  ['stop', false, (root: string) => stopRun(root)],
-  ['a finished run', false, (root: string) => finishOwnedRun(root, [])],
-  ['sweep of a deleted checkout', true, (root: string) => sweepRuns(path.dirname(root))],
+  ['stop', false, (root: string) => DevRun.stopRun(root)],
+  ['a finished run', false, (root: string) => DevRun.finishOwnedRun(root, [])],
+  ['sweep of a deleted checkout', true, (root: string) => DevRun.sweepRuns(path.dirname(root))],
 ])(
   '%s removes the Serve rule still on its app and keeps a replaced one',
   async (_, deleted, cleanUp) => {
@@ -92,7 +85,7 @@ test.each([
         FAKE_SERVE_CONFIG: `${repo}/serve.json`,
       };
       await withEnv(env, async () => {
-        saveRunRecord(root, {
+        DevRun.saveRunRecord(root, {
           pid: 0,
           children: [],
           routes: routes(repo, shared(3000, 8443), shared(4000, 8444)),
@@ -112,17 +105,17 @@ test('stop kills its owned processes before a failed Serve cleanup and keeps the
   await inRepo({ 'bin/.keep': '' }, async (repo) => {
     expect(Bun.spawnSync(['git', 'init', repo]).exitCode).toBe(0);
     const child = Bun.spawn(['sleep', '30']);
-    saveRunRecord(repo, { pid: 0, children: [], routes: routes(repo, shared(3000, 8443)) });
-    writeRunRecord(repo, [child], { portlessStateDir: repo });
+    DevRun.saveRunRecord(repo, { pid: 0, children: [], routes: routes(repo, shared(3000, 8443)) });
+    DevRun.writeRunRecord(repo, [child], { portlessStateDir: repo });
     const identify = () => `${repo}/node_modules/.bin/portless`;
     await withEnv({ PATH: `${repo}/bin` }, async () => {
-      await expect(stopRun(repo, { timeoutMs: 100, identify })).rejects.toThrow(
+      await expect(DevRun.stopRun(repo, { timeoutMs: 100, identify })).rejects.toThrow(
         'tailscale is unavailable',
       );
     });
     await child.exited;
     expect(child.signalCode).toBe('SIGTERM');
-    expect(existsSync(runRecordPath(repo))).toBe(true);
+    expect(existsSync(DevRun.runRecordPath(repo))).toBe(true);
   });
 });
 
@@ -145,17 +138,17 @@ test('sweep ignores a legacy tailnet field and removes only recorded local route
         url: 'https://example.test:12345',
       },
     };
-    saveRunRecord(gone, {
+    DevRun.saveRunRecord(gone, {
       ...legacy,
       routes: {
         file,
         entries: entries.slice(0, 2).map((entry) => ({ ...entry, registeredAt: 1 })),
       },
     });
-    saveRunRecord(root, legacy);
+    DevRun.saveRunRecord(root, legacy);
     rmSync(gone, { recursive: true });
-    expect(sweepRuns(root)).toEqual([gone]);
-    expect(sweepRuns(root)).toEqual([]);
+    expect(DevRun.sweepRuns(root)).toEqual([gone]);
+    expect(DevRun.sweepRuns(root)).toEqual([]);
     expect(JSON.parse(readFileSync(file, 'utf-8'))).toEqual(entries.slice(1));
     expect(readdirSync(path.join(root, '.git/dev-runs'))).toHaveLength(1);
   });
@@ -168,20 +161,20 @@ test('acquireLock waits on fresh empty lock, reclaims stale empty lock, and reth
 
     // Fresh empty lock file: creator has not flushed PID yet, so acquireLock must not unlink it.
     writeFileSync(lockFile, '');
-    await expect(acquireLock(lockFile, 80)).rejects.toThrow('initializing');
+    await expect(DevLock.acquireLock(lockFile, 80)).rejects.toThrow('initializing');
     expect(existsSync(lockFile)).toBe(true);
 
     // Backdated empty lock (>1000ms old): treated as stale and reclaimed cleanly.
     const old = new Date(Date.now() - 5000);
     utimesSync(lockFile, old, old);
-    const release = await acquireLock(lockFile, 500);
+    const release = await DevLock.acquireLock(lockFile, 500);
     expect(readFileSync(lockFile, 'utf-8')).toBe(String(process.pid));
     release();
     expect(existsSync(lockFile)).toBe(false);
 
     // Dead PID lock: reclaimed immediately even with fresh mtime.
     writeFileSync(lockFile, '99999999');
-    const releaseDead = await acquireLock(lockFile, 500);
+    const releaseDead = await DevLock.acquireLock(lockFile, 500);
     expect(readFileSync(lockFile, 'utf-8')).toBe(String(process.pid));
     releaseDead();
 
@@ -190,7 +183,7 @@ test('acquireLock waits on fresh empty lock, reclaims stale empty lock, and reth
     mkdirSync(readonlyDir, { recursive: true });
     chmodSync(readonlyDir, 0o555);
     try {
-      await expect(acquireLock(path.join(readonlyDir, 'dev.lock'), 5000)).rejects.toThrow();
+      await expect(DevLock.acquireLock(path.join(readonlyDir, 'dev.lock'), 5000)).rejects.toThrow();
     } finally {
       chmodSync(readonlyDir, 0o755);
     }
@@ -200,7 +193,7 @@ test('acquireLock waits on fresh empty lock, reclaims stale empty lock, and reth
 test('saveRunRecord uses a PID-qualified temp file and leaves no stray temp files', async () => {
   await inRepo({}, (root) => {
     expect(Bun.spawnSync(['git', 'init', root]).exitCode).toBe(0);
-    saveRunRecord(root, { pid: process.pid, children: [] });
+    DevRun.saveRunRecord(root, { pid: process.pid, children: [] });
     const dir = path.join(root, '.git/dev-runs');
     const files = readdirSync(dir);
     expect(files).toHaveLength(1);

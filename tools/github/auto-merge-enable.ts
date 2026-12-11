@@ -1,12 +1,12 @@
-import { enabledMarker } from '@tools/github/auto-merge-rules';
+import * as AutoMergeRules from '@tools/github/auto-merge-rules';
 import type { Step } from '@tools/github/auto-merge-rules';
-import { gh } from '@tools/github/github';
-import { mergeAtHead } from '@tools/github/stack';
+import * as Github from '@tools/github/github';
+import * as Stack from '@tools/github/stack';
 import type { Run } from '@tools/github/stack';
 
 /** Whether a comment on the PR holds `text`, such as a verdict marker. */
 export async function hasMarker(run: Run, repo: string, pr: string, text: string) {
-  const out = await gh(
+  const out = await Github.gh(
     run,
     'api',
     '--paginate',
@@ -33,9 +33,9 @@ export async function mergeJudged(
   log: (line: string) => void,
 ) {
   const { number, head } = pr;
-  await mergeAtHead(run, { repo, ...pr }, log);
-  if (!(await hasMarker(run, repo, number, enabledMarker(step, head)))) {
-    const body = `${enabledMarker(step, head)}\n**Auto-merge:** merged at ${head.slice(0, 7)}, at the step \`${step}\`, with every required check green.`;
-    await gh(run, 'pr', 'comment', number, '--body', body);
+  await Stack.mergeAtHead(run, { repo, ...pr }, log);
+  if (!(await hasMarker(run, repo, number, AutoMergeRules.enabledMarker(step, head)))) {
+    const body = `${AutoMergeRules.enabledMarker(step, head)}\n**Auto-merge:** merged at ${head.slice(0, 7)}, at the step \`${step}\`, with every required check green.`;
+    await Github.gh(run, 'pr', 'comment', number, '--body', body);
   }
 }

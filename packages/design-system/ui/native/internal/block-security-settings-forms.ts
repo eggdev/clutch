@@ -1,27 +1,15 @@
-import {
-  BACKUP_CODES,
-  BlockSecuritySettingsMessage as Message,
-  QR_PATH,
-  QR_SIZE,
-  SETUP_KEY,
-  SETUP_STEPS,
-  STRENGTH_LABELS,
-  strengthOf,
-} from '@repo/design-system/ui/block-security-settings-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockSecuritySettingsState from '@repo/design-system/ui/block-security-settings-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { input } from '@repo/design-system/ui/native/input';
-import {
-  chartPath as svgPath,
-  chartSurface as svgSurface,
-} from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import { radioGroup } from '@repo/design-system/ui/native/radio-group';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check } from 'lucide';
 
-type M = typeof Message.Type;
-const sp = nativeMetrics.spacing;
+type M = typeof BlockSecuritySettingsState.BlockSecuritySettingsMessage.Type;
+const sp = NativeTokens.nativeMetrics.spacing;
 
 export type NativeSecurityModel = {
   readonly step: number;
@@ -56,14 +44,17 @@ export function renderNativeSecuritySetup(h: ThemedH<M>, model: NativeSecurityMo
     const textColor = active ? t.fg : t.fgMuted;
     return h.view
       .key(`step-${n}`)
-      .prop('accessibilityLabel', `${SETUP_STEPS[i] ?? ''}${stateSuffix}`)
+      .prop(
+        'accessibilityLabel',
+        `${BlockSecuritySettingsState.SETUP_STEPS[i] ?? ''}${stateSuffix}`,
+      )
       .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2.5 })
       .children(
         h.view
           .style({
             width: 22,
             height: 22,
-            borderRadius: nativeMetrics.radiusPill,
+            borderRadius: NativeTokens.nativeMetrics.radiusPill,
             borderWidth: 1,
             borderStyle: 'solid',
             borderColor,
@@ -76,20 +67,20 @@ export function renderNativeSecuritySetup(h: ThemedH<M>, model: NativeSecurityMo
               ? icon(h, { icon: Check, size: 12, color: t.onAccent })
               : h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: nativeMetrics.textCaption,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                    fontSize: NativeTokens.nativeMetrics.textCaption,
                     color: textColor,
                   })
                   .children(String(n)),
           ),
         h.text
           .style({
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: sp * 3.5,
             fontWeight: active ? '600' : '400',
             color: textColor,
           })
-          .children(SETUP_STEPS[i] ?? ''),
+          .children(BlockSecuritySettingsState.SETUP_STEPS[i] ?? ''),
       );
   };
 
@@ -101,7 +92,7 @@ export function renderNativeSecuritySetup(h: ThemedH<M>, model: NativeSecurityMo
         .children(
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: sp * 3.5,
               fontWeight: '500',
               color: t.fg,
@@ -111,7 +102,8 @@ export function renderNativeSecuritySetup(h: ThemedH<M>, model: NativeSecurityMo
             key: 'sec-method',
             variant: 'card',
             value: model.method,
-            onValueChange: (method) => Message.PickedMethod({ method }),
+            onValueChange: (method) =>
+              BlockSecuritySettingsState.BlockSecuritySettingsMessage.PickedMethod({ method }),
             attrs: { 'aria-label': 'How should codes reach you?' },
             view: (g) =>
               g.root().children(
@@ -128,8 +120,15 @@ export function renderNativeSecuritySetup(h: ThemedH<M>, model: NativeSecurityMo
           h.view
             .style({ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' })
             .children(
-              button(h, { variant: 'ghost', label: 'Cancel', onPress: Message.ClosedSetup() }),
-              button(h, { label: 'Continue', onPress: Message.Continued() }),
+              button(h, {
+                variant: 'ghost',
+                label: 'Cancel',
+                onPress: BlockSecuritySettingsState.BlockSecuritySettingsMessage.ClosedSetup(),
+              }),
+              button(h, {
+                label: 'Continue',
+                onPress: BlockSecuritySettingsState.BlockSecuritySettingsMessage.Continued(),
+              }),
             ),
         );
     }
@@ -147,12 +146,12 @@ export function renderNativeSecuritySetup(h: ThemedH<M>, model: NativeSecurityMo
                 padding: sp * 2.5,
               })
               .children(
-                svgSurface
+                ChartSvg.chartSurface
                   .style({ width: 144, height: 144 })
                   .prop('minX', -2)
                   .prop('minY', -2)
-                  .prop('vbWidth', QR_SIZE + 4)
-                  .prop('vbHeight', QR_SIZE + 4)
+                  .prop('vbWidth', BlockSecuritySettingsState.QR_SIZE + 4)
+                  .prop('vbHeight', BlockSecuritySettingsState.QR_SIZE + 4)
                   .prop('bbWidth', 144)
                   .prop('bbHeight', 144)
                   .prop('accessible', true)
@@ -160,18 +159,26 @@ export function renderNativeSecuritySetup(h: ThemedH<M>, model: NativeSecurityMo
                     'accessibilityLabel',
                     'QR code for the setup key. Scan it with an authenticator app, or type the key beside it.',
                   )
-                  .children(svgPath.prop('d', QR_PATH).prop('fill', '#000000')),
+                  .children(
+                    ChartSvg.chartPath
+                      .prop('d', BlockSecuritySettingsState.QR_PATH)
+                      .prop('fill', '#000000'),
+                  ),
               ),
           h.text
-            .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: t.fg })
+            .style({
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
+              fontSize: sp * 3.5,
+              color: t.fg,
+            })
             .children(
               model.method === 'app'
-                ? `Scan the code with your app, or type this key: ${SETUP_KEY}`
+                ? `Scan the code with your app, or type this key: ${BlockSecuritySettingsState.SETUP_KEY}`
                 : 'We sent a 6-digit code to +44 7700 900 412.',
             ),
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: sp * 3.5,
               fontWeight: '500',
               color: t.fg,
@@ -179,27 +186,38 @@ export function renderNativeSecuritySetup(h: ThemedH<M>, model: NativeSecurityMo
             .children('6-digit code'),
           h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 3 }).children(
             input(h)
-              .style({ width: 128, fontFamily: nativeMetrics.monoFamily })
+              .style({ width: 128, fontFamily: NativeTokens.nativeMetrics.monoFamily })
               .prop('accessibilityLabel', '6-digit code')
               .prop('keyboardType', 'number-pad')
               .prop('maxLength', 6)
               .value(model.code)
-              .on('input', ({ value }: { readonly value: string }) => Message.TypedCode({ value }))
-              .on('submit', () => Message.ConfirmedCode()),
-            button(h, { label: 'Confirm', onPress: Message.ConfirmedCode() }),
+              .on('input', ({ value }: { readonly value: string }) =>
+                BlockSecuritySettingsState.BlockSecuritySettingsMessage.TypedCode({ value }),
+              )
+              .on('submit', () =>
+                BlockSecuritySettingsState.BlockSecuritySettingsMessage.ConfirmedCode(),
+              ),
+            button(h, {
+              label: 'Confirm',
+              onPress: BlockSecuritySettingsState.BlockSecuritySettingsMessage.ConfirmedCode(),
+            }),
           ),
           model.codeError !== null &&
             h.text
               .prop('accessibilityLiveRegion', 'assertive')
               .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textCaption,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.textCaption,
                 color: t.warningFg,
               })
               .children(model.codeError),
-          h.view
-            .style({ flexDirection: 'row' })
-            .children(button(h, { variant: 'ghost', label: 'Back', onPress: Message.WentBack() })),
+          h.view.style({ flexDirection: 'row' }).children(
+            button(h, {
+              variant: 'ghost',
+              label: 'Back',
+              onPress: BlockSecuritySettingsState.BlockSecuritySettingsMessage.WentBack(),
+            }),
+          ),
         );
     }
     return h.view
@@ -207,18 +225,22 @@ export function renderNativeSecuritySetup(h: ThemedH<M>, model: NativeSecurityMo
       .style({ gap: sp * 3.5 })
       .children(
         h.text
-          .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: t.fgMuted })
+          .style({
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
+            fontSize: sp * 3.5,
+            color: t.fgMuted,
+          })
           .children('Each code works once. Keep them somewhere other than your phone.'),
         h.view
           .prop('accessibilityLabel', 'Backup codes')
           .style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 3 })
           .children(
-            BACKUP_CODES.map((c) =>
+            BlockSecuritySettingsState.BACKUP_CODES.map((c) =>
               h.text
                 .key(c)
                 .style({
                   width: '45%',
-                  fontFamily: nativeMetrics.monoFamily,
+                  fontFamily: NativeTokens.nativeMetrics.monoFamily,
                   fontSize: sp * 3.5,
                   color: t.fgMuted,
                 })
@@ -228,14 +250,21 @@ export function renderNativeSecuritySetup(h: ThemedH<M>, model: NativeSecurityMo
         h.view
           .style({ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' })
           .children(
-            button(h, { variant: 'ghost', label: 'Back', onPress: Message.WentBack() }),
+            button(h, {
+              variant: 'ghost',
+              label: 'Back',
+              onPress: BlockSecuritySettingsState.BlockSecuritySettingsMessage.WentBack(),
+            }),
             h.view.style({ flexDirection: 'row', gap: sp * 2 }).children(
               button(h, {
                 variant: 'outline',
                 label: model.copied ? 'Copied' : 'Copy codes',
-                onPress: Message.CopiedCodes(),
+                onPress: BlockSecuritySettingsState.BlockSecuritySettingsMessage.CopiedCodes(),
               }),
-              button(h, { label: 'Turn on', onPress: Message.TurnedOn() }),
+              button(h, {
+                label: 'Turn on',
+                onPress: BlockSecuritySettingsState.BlockSecuritySettingsMessage.TurnedOn(),
+              }),
             ),
           ),
       );
@@ -252,14 +281,16 @@ export function renderNativeSecuritySetup(h: ThemedH<M>, model: NativeSecurityMo
       gap: sp * 5,
     })
     .children(
-      h.view.style({ gap: sp * 3 }).children(SETUP_STEPS.map((_, i) => stepCircle(i))),
+      h.view
+        .style({ gap: sp * 3 })
+        .children(BlockSecuritySettingsState.SETUP_STEPS.map((_, i) => stepCircle(i))),
       stepBody(),
     );
 }
 
 export function renderNativePasswordForm(h: ThemedH<M>, model: NativeSecurityModel) {
   const t = h.reads.theme;
-  const strength = strengthOf(model.next);
+  const strength = BlockSecuritySettingsState.strengthOf(model.next);
   const strengthColors = [t.errorFg, t.accent, t.warningFill] as const;
 
   return h.view
@@ -276,7 +307,7 @@ export function renderNativePasswordForm(h: ThemedH<M>, model: NativeSecurityMod
       h.view.style({ gap: sp * 1.5 }).children(
         h.text
           .style({
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: sp * 3.5,
             fontWeight: '500',
             color: t.fg,
@@ -286,12 +317,14 @@ export function renderNativePasswordForm(h: ThemedH<M>, model: NativeSecurityMod
           .prop('accessibilityLabel', 'Current password')
           .prop('secureTextEntry', true)
           .value(model.current)
-          .on('input', ({ value }: { readonly value: string }) => Message.TypedCurrent({ value })),
+          .on('input', ({ value }: { readonly value: string }) =>
+            BlockSecuritySettingsState.BlockSecuritySettingsMessage.TypedCurrent({ value }),
+          ),
       ),
       h.view.style({ gap: sp * 1.5 }).children(
         h.text
           .style({
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: sp * 3.5,
             fontWeight: '500',
             color: t.fg,
@@ -301,12 +334,14 @@ export function renderNativePasswordForm(h: ThemedH<M>, model: NativeSecurityMod
           .prop('accessibilityLabel', 'New password')
           .prop('secureTextEntry', true)
           .value(model.next)
-          .on('input', ({ value }: { readonly value: string }) => Message.TypedNext({ value })),
+          .on('input', ({ value }: { readonly value: string }) =>
+            BlockSecuritySettingsState.BlockSecuritySettingsMessage.TypedNext({ value }),
+          ),
         model.next === ''
           ? h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textCaption,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.textCaption,
                 color: t.fgMuted,
               })
               .children('Use 10 or more characters.')
@@ -316,34 +351,39 @@ export function renderNativePasswordForm(h: ThemedH<M>, model: NativeSecurityMod
                   h.view.key(`bar-${i}`).style({
                     flex: 1,
                     height: 4,
-                    borderRadius: nativeMetrics.radiusPill,
+                    borderRadius: NativeTokens.nativeMetrics.radiusPill,
                     backgroundColor: i < strength ? col : t.press,
                   }),
                 ),
               ),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textCaption,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.textCaption,
                   color: t.fgMuted,
                 })
-                .children(`Strength: ${STRENGTH_LABELS[strength]}`),
+                .children(`Strength: ${BlockSecuritySettingsState.STRENGTH_LABELS[strength]}`),
             ),
       ),
       model.passwordError !== null &&
         h.text
           .prop('accessibilityLiveRegion', 'assertive')
           .style({
-            fontFamily: nativeMetrics.fontFamily,
-            fontSize: nativeMetrics.textCaption,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
+            fontSize: NativeTokens.nativeMetrics.textCaption,
             color: t.warningFg,
           })
           .children(model.passwordError),
-      h.view
-        .style({ flexDirection: 'row', justifyContent: 'flex-end', gap: sp * 2 })
-        .children(
-          button(h, { variant: 'ghost', label: 'Cancel', onPress: Message.TogglePassword() }),
-          button(h, { label: 'Save password', onPress: Message.SavedPassword() }),
-        ),
+      h.view.style({ flexDirection: 'row', justifyContent: 'flex-end', gap: sp * 2 }).children(
+        button(h, {
+          variant: 'ghost',
+          label: 'Cancel',
+          onPress: BlockSecuritySettingsState.BlockSecuritySettingsMessage.TogglePassword(),
+        }),
+        button(h, {
+          label: 'Save password',
+          onPress: BlockSecuritySettingsState.BlockSecuritySettingsMessage.SavedPassword(),
+        }),
+      ),
     );
 }

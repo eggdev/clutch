@@ -1,18 +1,4 @@
-import {
-  AllDay,
-  DEFAULT_LENGTH,
-  Draft,
-  INITIAL_ALL_DAY,
-  INITIAL_VISITS,
-  TODAY,
-  Visit,
-  minutesAtHour,
-  monthDay,
-  parseCalendarView,
-  rangeDays,
-  timeRange,
-  weekdayLong,
-} from '@repo/design-system/ui/block-week-calendar-data';
+import * as BlockWeekCalendarData from '@repo/design-system/ui/block-week-calendar-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -42,10 +28,10 @@ export const blockWeekCalendarSpec = {
   model: Schema.Struct({
     view: Schema.String,
     anchor: Schema.Number,
-    visits: Schema.Array(Visit),
-    allDay: Schema.Array(AllDay),
+    visits: Schema.Array(BlockWeekCalendarData.Visit),
+    allDay: Schema.Array(BlockWeekCalendarData.AllDay),
     hidden: Schema.Array(Schema.Number),
-    draft: Schema.NullOr(Draft),
+    draft: Schema.NullOr(BlockWeekCalendarData.Draft),
     nextId: Schema.Number,
     announcement: Schema.String,
   }),
@@ -54,10 +40,10 @@ export const blockWeekCalendarSpec = {
 
 const definition = Component.define(blockWeekCalendarSpec);
 
-const newDraft = (day: number): Draft => ({
+const newDraft = (day: number): BlockWeekCalendarData.Draft => ({
   day,
-  start: minutesAtHour(9),
-  end: minutesAtHour(9) + DEFAULT_LENGTH,
+  start: BlockWeekCalendarData.minutesAtHour(9),
+  end: BlockWeekCalendarData.minutesAtHour(9) + BlockWeekCalendarData.DEFAULT_LENGTH,
   title: '',
   cal: 0,
   ready: true,
@@ -66,19 +52,19 @@ const newDraft = (day: number): Draft => ({
 const state = {
   init: definition.init(() => ({
     view: 'week',
-    anchor: TODAY,
-    visits: [...INITIAL_VISITS],
-    allDay: [...INITIAL_ALL_DAY],
+    anchor: BlockWeekCalendarData.TODAY,
+    visits: [...BlockWeekCalendarData.INITIAL_VISITS],
+    allDay: [...BlockWeekCalendarData.INITIAL_ALL_DAY],
     hidden: [],
     draft: null,
     nextId: 1,
     announcement: '',
   })),
   update: definition.update({
-    Viewed: ($, { view }) => $.evolve({ view: parseCalendarView(view) }),
+    Viewed: ($, { view }) => $.evolve({ view: BlockWeekCalendarData.parseCalendarView(view) }),
     Stepped: ($, { dir }) =>
       $.evolve({ anchor: $.model.anchor + dir * ($.model.view === 'day' ? 1 : 7) }),
-    WentToday: ($) => $.evolve({ anchor: TODAY }),
+    WentToday: ($) => $.evolve({ anchor: BlockWeekCalendarData.TODAY }),
     Picked: ($, { day }) => $.evolve({ anchor: day }),
     Toggled: ($, { cal, shown }) =>
       $.evolve({
@@ -109,7 +95,7 @@ const state = {
         visits,
         ...(final
           ? {
-              announcement: `Moved ${visit.title} to ${weekdayLong(day)}, ${monthDay(day)}, ${timeRange(start, end)}.`,
+              announcement: `Moved ${visit.title} to ${BlockWeekCalendarData.weekdayLong(day)}, ${BlockWeekCalendarData.monthDay(day)}, ${BlockWeekCalendarData.timeRange(start, end)}.`,
             }
           : {}),
       });
@@ -122,7 +108,9 @@ const state = {
       return $.evolve({
         visits: $.model.visits.map((v) => (v.id === id ? { ...v, end } : v)),
         ...(final
-          ? { announcement: `${visit.title} now runs ${timeRange(visit.start, end)}.` }
+          ? {
+              announcement: `${visit.title} now runs ${BlockWeekCalendarData.timeRange(visit.start, end)}.`,
+            }
           : {}),
       });
     },
@@ -134,7 +122,7 @@ const state = {
         return $.evolve({ anchor: $.model.anchor + 1 });
       }
       if (key === 'today') {
-        return $.evolve({ anchor: TODAY });
+        return $.evolve({ anchor: BlockWeekCalendarData.TODAY });
       }
       return $.evolve({ draft: newDraft($.model.anchor) });
     },
@@ -149,7 +137,7 @@ const state = {
         return $.model;
       }
       const title = draft.title.trim() === '' ? 'New visit' : draft.title.trim();
-      const visit: Visit = {
+      const visit: BlockWeekCalendarData.Visit = {
         id: `n${$.model.nextId}`,
         title,
         cal: draft.cal,
@@ -182,8 +170,8 @@ const blockWeekCalendarStateRaw = {
 };
 
 export function blockWeekCalendarView(model: BlockWeekCalendarModel) {
-  const view = parseCalendarView(model.view);
-  const days = rangeDays(view, model.anchor);
+  const view = BlockWeekCalendarData.parseCalendarView(model.view);
+  const days = BlockWeekCalendarData.rangeDays(view, model.anchor);
   const first = days[0] ?? model.anchor;
   const last = days.at(-1) ?? first;
   const shownVisits = model.visits.filter((v) => !model.hidden.includes(v.cal));

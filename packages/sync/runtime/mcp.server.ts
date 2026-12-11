@@ -1,16 +1,16 @@
 import { Actors } from '@repo/identity/service/actors';
 import type { Actor } from '@repo/identity/types/actor';
 import type { ServerChange } from '@repo/sync/commands/server-change.server';
-import { devTailnetHost, originAllowed, syncOrigins } from '@repo/sync/config/origins';
+import * as Origins from '@repo/sync/config/origins';
 import type { Contract } from '@repo/sync/contract/define';
 import { route } from '@repo/sync/contract/route';
 import { agentTools } from '@repo/sync/runtime/tools.server';
 import type { AgentTools, ToolResult } from '@repo/sync/runtime/tools.server';
 import type { EventLog } from '@repo/sync/service/event-log';
-import { defineRoute } from '@repo/sync/service/routes';
+import * as Routes from '@repo/sync/service/routes';
 import type { Route } from '@repo/sync/service/routes';
 import type { SyncGroups } from '@repo/sync/service/sync-groups';
-import { SessionEnded } from '@repo/sync/types/session-ended';
+import * as TypesSessionEnded from '@repo/sync/types/session-ended';
 import { Effect, Match, Option } from 'effect';
 import { HttpServerResponse } from 'effect/http';
 
@@ -134,7 +134,9 @@ function callTool<R>(
       .fromHeaders(headers)
       .pipe(
         Effect.catchDefect((defect) =>
-          defect instanceof SessionEnded ? Effect.succeed(null) : Effect.die(defect),
+          defect instanceof TypesSessionEnded.SessionEnded
+            ? Effect.succeed(null)
+            : Effect.die(defect),
         ),
       );
     if (!actor) {
@@ -165,13 +167,19 @@ export function mcpRoute<R>(
     body: 'none',
     says: 'An agent calls a tool of the app, or lists the tools, over JSON-RPC.',
   });
-  return defineRoute(endpoint, (request) =>
+  return Routes.defineRoute(endpoint, (request) =>
     Effect.gen(function* () {
       // A page of another site cannot call a tool with the person's
       // cookies: its origin is refused, and a body that is not sent as
       // JSON is refused, which a cross-site form or script cannot send
       // without a preflight.
-      if (!originAllowed(request.headers['origin'], yield* syncOrigins, yield* devTailnetHost)) {
+      if (
+        !Origins.originAllowed(
+          request.headers['origin'],
+          yield* Origins.syncOrigins,
+          yield* Origins.devTailnetHost,
+        )
+      ) {
         return HttpServerResponse.text('This origin may not call the MCP endpoint.', {
           status: 403,
         });

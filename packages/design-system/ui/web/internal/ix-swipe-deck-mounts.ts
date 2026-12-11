@@ -1,4 +1,4 @@
-import { ixSwipeDeckMessage } from '@repo/design-system/ui/ix-swipe-deck-state';
+import * as IxSwipeDeckState from '@repo/design-system/ui/ix-swipe-deck-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
@@ -6,7 +6,7 @@ export const swipeDeckKeys = Mount.makeStream(
   'IxSwipeDeckKeys',
   { args: { done: Schema.Boolean } },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof ixSwipeDeckMessage.Type>((queue) =>
+    Stream.callback<typeof IxSwipeDeckState.ixSwipeDeckMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -22,12 +22,12 @@ export const swipeDeckKeys = Mount.makeStream(
             if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && !args.done) {
               event.preventDefault();
               const choice = event.key === 'ArrowRight' ? 'right' : 'left';
-              Queue.offerUnsafe(queue, ixSwipeDeckMessage.Decide({ choice }));
+              Queue.offerUnsafe(queue, IxSwipeDeckState.ixSwipeDeckMessage.Decide({ choice }));
             } else if (event.key === 'Backspace' || event.key === 'Delete') {
               event.preventDefault();
-              Queue.offerUnsafe(queue, ixSwipeDeckMessage.Undo());
+              Queue.offerUnsafe(queue, IxSwipeDeckState.ixSwipeDeckMessage.Undo());
             } else if (event.key === 'Escape') {
-              Queue.offerUnsafe(queue, ixSwipeDeckMessage.Clear());
+              Queue.offerUnsafe(queue, IxSwipeDeckState.ixSwipeDeckMessage.Clear());
             }
           },
           { signal: abort.signal },
@@ -48,7 +48,7 @@ export const swipeCardDrag = Mount.makeStream(
   'IxSwipeDeckCardDrag',
   { args: { active: Schema.Boolean } },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof ixSwipeDeckMessage.Type>((queue) =>
+    Stream.callback<typeof IxSwipeDeckState.ixSwipeDeckMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -98,7 +98,7 @@ export const swipeCardDrag = Mount.makeStream(
             if (event.cancelable) {
               event.preventDefault();
             }
-            Queue.offerUnsafe(queue, ixSwipeDeckMessage.DragMoved({ dx }));
+            Queue.offerUnsafe(queue, IxSwipeDeckState.ixSwipeDeckMessage.DragMoved({ dx }));
           },
           { ...opts, passive: false },
         );
@@ -111,7 +111,10 @@ export const swipeCardDrag = Mount.makeStream(
             if (press.dragging) {
               const dx = event.clientX - press.x;
               const dt = Math.max(1, event.timeStamp - press.at);
-              Queue.offerUnsafe(queue, ixSwipeDeckMessage.DragReleased({ dx, vx: dx / dt }));
+              Queue.offerUnsafe(
+                queue,
+                IxSwipeDeckState.ixSwipeDeckMessage.DragReleased({ dx, vx: dx / dt }),
+              );
             }
             press = undefined;
           },
@@ -122,7 +125,7 @@ export const swipeCardDrag = Mount.makeStream(
           (event) => {
             if (press !== undefined && press.id === event.pointerId) {
               press = undefined;
-              Queue.offerUnsafe(queue, ixSwipeDeckMessage.Clear());
+              Queue.offerUnsafe(queue, IxSwipeDeckState.ixSwipeDeckMessage.Clear());
             }
           },
           opts,

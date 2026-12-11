@@ -1,7 +1,7 @@
-import { builtInRefusals } from '@repo/sync/contract/command';
+import * as ContractCommand from '@repo/sync/contract/command';
 import type { CommandDeclaration } from '@repo/sync/contract/command';
 import type { Contract } from '@repo/sync/contract/define';
-import { fieldSchema } from '@repo/sync/contract/fields';
+import * as Fields from '@repo/sync/contract/fields';
 import type { Load } from '@repo/sync/contract/record';
 import { sorted } from '@repo/sync/contract/sort';
 import { Array, Schema } from 'effect';
@@ -57,7 +57,7 @@ function commandTool(declared: CommandDeclaration): ToolDefinition[] {
     Object.entries(declared.input)
       .filter(([, kind]) => kind !== 'now')
       .map(([name, kind]) => {
-        const schema = fieldSchema(kind, true);
+        const schema = Fields.fieldSchema(kind, true);
         if (kind === 'new-id') {
           return [
             name,
@@ -70,7 +70,10 @@ function commandTool(declared: CommandDeclaration): ToolDefinition[] {
           ];
         }
         const missing: unknown = undefined;
-        return [name, Schema.is(fieldSchema(kind))(missing) ? Schema.optionalKey(schema) : schema];
+        return [
+          name,
+          Schema.is(Fields.fieldSchema(kind))(missing) ? Schema.optionalKey(schema) : schema,
+        ];
       }),
   );
   const input = Array.isReadonlyArrayEmpty(Object.keys(fields))
@@ -89,7 +92,7 @@ function commandTool(declared: CommandDeclaration): ToolDefinition[] {
         idempotentHint: tool.idempotent,
         openWorldHint: !tool.closed,
       },
-      refusals: [...sorted(declared.refuses), ...builtInRefusals],
+      refusals: [...sorted(declared.refuses), ...ContractCommand.builtInRefusals],
     },
   ];
 }
@@ -138,7 +141,7 @@ function readTools(declared: Load): ToolDefinition[] {
         additionalProperties: false,
       },
       annotations: readOnly,
-      refusals: [...builtInRefusals],
+      refusals: [...ContractCommand.builtInRefusals],
     },
     {
       name: `${name}_get`,
@@ -154,7 +157,7 @@ function readTools(declared: Load): ToolDefinition[] {
         additionalProperties: false,
       },
       annotations: readOnly,
-      refusals: [...builtInRefusals],
+      refusals: [...ContractCommand.builtInRefusals],
     },
   ];
 }

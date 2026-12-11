@@ -1,4 +1,4 @@
-import { BlockInboxTriageMessage as Message } from '@repo/design-system/ui/block-inbox-triage-state';
+import * as BlockInboxTriageState from '@repo/design-system/ui/block-inbox-triage-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import type { Cause } from 'effect';
 import { Mount } from 'effect/ui';
@@ -7,31 +7,38 @@ const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || /^(input|textarea|select)$/iu.test(target.tagName));
 
-const LIST_KEYS: Readonly<globalThis.Record<string, () => typeof Message.Type>> = {
-  arrowdown: () => Message.Moved({ delta: 1, edge: '' }),
-  arrowup: () => Message.Moved({ delta: -1, edge: '' }),
-  home: () => Message.Moved({ delta: 0, edge: 'first' }),
-  end: () => Message.Moved({ delta: 0, edge: 'last' }),
-  arrowleft: () => Message.Folder({ id: '', delta: -1 }),
-  arrowright: () => Message.Folder({ id: '', delta: 1 }),
+const LIST_KEYS: Readonly<
+  globalThis.Record<string, () => typeof BlockInboxTriageState.BlockInboxTriageMessage.Type>
+> = {
+  arrowdown: () => BlockInboxTriageState.BlockInboxTriageMessage.Moved({ delta: 1, edge: '' }),
+  arrowup: () => BlockInboxTriageState.BlockInboxTriageMessage.Moved({ delta: -1, edge: '' }),
+  home: () => BlockInboxTriageState.BlockInboxTriageMessage.Moved({ delta: 0, edge: 'first' }),
+  end: () => BlockInboxTriageState.BlockInboxTriageMessage.Moved({ delta: 0, edge: 'last' }),
+  arrowleft: () => BlockInboxTriageState.BlockInboxTriageMessage.Folder({ id: '', delta: -1 }),
+  arrowright: () => BlockInboxTriageState.BlockInboxTriageMessage.Folder({ id: '', delta: 1 }),
 };
 
-const GLOBAL_KEYS: Readonly<globalThis.Record<string, () => typeof Message.Type>> = {
-  j: () => Message.Moved({ delta: 1, edge: '' }),
-  k: () => Message.Moved({ delta: -1, edge: '' }),
-  e: () => Message.Archive({ id: '' }),
-  s: () => Message.Snooze({ id: '' }),
-  z: () => Message.Undo({ id: '' }),
+const GLOBAL_KEYS: Readonly<
+  globalThis.Record<string, () => typeof BlockInboxTriageState.BlockInboxTriageMessage.Type>
+> = {
+  j: () => BlockInboxTriageState.BlockInboxTriageMessage.Moved({ delta: 1, edge: '' }),
+  k: () => BlockInboxTriageState.BlockInboxTriageMessage.Moved({ delta: -1, edge: '' }),
+  e: () => BlockInboxTriageState.BlockInboxTriageMessage.Archive({ id: '' }),
+  s: () => BlockInboxTriageState.BlockInboxTriageMessage.Snooze({ id: '' }),
+  z: () => BlockInboxTriageState.BlockInboxTriageMessage.Undo({ id: '' }),
 };
 
-const dispatchKey = (event: KeyboardEvent, queue: Queue.Queue<typeof Message.Type, Cause.Done>) => {
+const dispatchKey = (
+  event: KeyboardEvent,
+  queue: Queue.Queue<typeof BlockInboxTriageState.BlockInboxTriageMessage.Type, Cause.Done>,
+) => {
   if (event.altKey || isTyping(event.target)) {
     return;
   }
   const key = event.key.toLowerCase();
   if ((event.metaKey || event.ctrlKey) && key === 'z' && !event.shiftKey) {
     event.preventDefault();
-    Queue.offerUnsafe(queue, Message.Undo({ id: '' }));
+    Queue.offerUnsafe(queue, BlockInboxTriageState.BlockInboxTriageMessage.Undo({ id: '' }));
     return;
   }
   if (event.metaKey || event.ctrlKey) {
@@ -51,7 +58,7 @@ export const inboxTriageKeys = Mount.makeStream(
   'BlockInboxTriageKeys',
   { args: { focusSeq: Schema.Number, focusId: Schema.String } },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) =>
+    Stream.callback<typeof BlockInboxTriageState.BlockInboxTriageMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;

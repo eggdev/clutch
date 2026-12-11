@@ -1,9 +1,9 @@
-import { FileMessage } from '@repo/design-system/ui/file-input-state';
+import * as FileInputState from '@repo/design-system/ui/file-input-state';
 import type { Cause } from 'effect';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
-type Message = typeof FileMessage.Type;
+type Message = typeof FileInputState.FileMessage.Type;
 
 const sender = (queue: Queue.Queue<Message, Cause.Done>) => (message: Message) =>
   Queue.offerUnsafe(queue, message);
@@ -46,21 +46,21 @@ export const FileZone = Mount.makeStream(
         const onDragOver = (event: Event) => {
           event.preventDefault();
           if (!disabled) {
-            send(FileMessage.DraggedOver());
+            send(FileInputState.FileMessage.DraggedOver());
           }
         };
         const onDrop = (event: Event) => {
           event.preventDefault();
-          send(FileMessage.DragLeft());
+          send(FileInputState.FileMessage.DragLeft());
           if (!disabled) {
             const files = event instanceof DragEvent ? [...(event.dataTransfer?.files ?? [])] : [];
-            send(FileMessage.Added({ files }));
+            send(FileInputState.FileMessage.Added({ files }));
           }
         };
         const onChange = (event: Event) => {
           const chooser = input();
           if (chooser !== null && event.target === chooser) {
-            send(FileMessage.Added({ files: [...(chooser.files ?? [])] }));
+            send(FileInputState.FileMessage.Added({ files: [...(chooser.files ?? [])] }));
             chooser.value = '';
           }
         };
@@ -68,7 +68,7 @@ export const FileZone = Mount.makeStream(
           ['click', open],
           ['keydown', onKeyDown],
           ['dragover', onDragOver],
-          ['dragleave', () => send(FileMessage.DragLeft())],
+          ['dragleave', () => send(FileInputState.FileMessage.DragLeft())],
           ['drop', onDrop],
           ['change', onChange],
         ];

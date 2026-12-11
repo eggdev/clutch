@@ -1,7 +1,7 @@
 import { existsSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-import { blankFences, listDocs, readDoc } from '@tools/docs-files';
+import * as DocsFiles from '@tools/docs-files';
 import { Option } from 'effect';
 
 /**
@@ -60,7 +60,7 @@ export function collectReferences(file: string, content: string): Reference[] {
       .replace(/\/$/u, '');
     return inCheckout(target) ? target : null;
   };
-  for (const [index, line] of blankFences(content).split('\n').entries()) {
+  for (const [index, line] of DocsFiles.blankFences(content).split('\n').entries()) {
     for (const match of line.matchAll(/`([^`\s]+)`/gu)) {
       if (
         /\b(?:no|not|without|missing)\s+$/iu.test(line.slice(0, match.index)) ||
@@ -101,8 +101,8 @@ export async function checkDocsFileRefs(root: string): Promise<string[]> {
     (kind === 'file'
       ? statSync(path.join(root, target)).isFile()
       : statSync(path.join(root, target)).isDirectory());
-  for (const file of await listDocs(root)) {
-    for (const reference of collectReferences(file, await readDoc(root, file))) {
+  for (const file of await DocsFiles.listDocs(root)) {
+    for (const reference of collectReferences(file, await DocsFiles.readDoc(root, file))) {
       if (ignored.test(reference.path)) {
         continue;
       }

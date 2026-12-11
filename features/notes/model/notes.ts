@@ -1,11 +1,11 @@
-import { generalSpaceId } from '@repo/access/contract/access';
+import * as Access from '@repo/access/contract/access';
 import { MembershipIds } from '@repo/access/ui/membership-ids';
 import { Space } from '@repo/access/ui/space';
 import type { Update } from '@repo/application/ui/update';
-import { createNote } from '@repo/notes/contract/notes';
+import * as Notes from '@repo/notes/contract/notes';
 import { NoteIds } from '@repo/notes/ui/note-ids';
 import { SpaceNoteCount } from '@repo/notes/ui/space-note-count';
-import { ClientSync } from '@repo/sync/ui/client';
+import * as Client from '@repo/sync/ui/client';
 import { LastRejection } from '@repo/sync/ui/last-rejection';
 import { Effect, Layer, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
@@ -21,8 +21,8 @@ class AddNote extends Command.Service<AddNote>()('notes/AddNote', {
   mode: 'queue',
 }) {
   static readonly layer = this.toLayer(
-    ClientSync.pipe(
-      Effect.map((pool) => (input) => Effect.sync(() => pool.run(createNote, input))),
+    Client.ClientSync.pipe(
+      Effect.map((pool) => (input) => Effect.sync(() => pool.run(Notes.createNote, input))),
     ),
   );
 }
@@ -61,7 +61,7 @@ export function notesContent(
 ) {
   return {
     member:
-      spaceId === generalSpaceId ||
+      spaceId === Access.generalSpaceId ||
       (AsyncResult.isSuccess(queries.membership) && queries.membership.value.length > 0),
     space: AsyncResult.isSuccess(queries.space) ? queries.space.value : undefined,
     count: AsyncResult.isSuccess(queries.count) ? queries.count.value?.noteCount : undefined,

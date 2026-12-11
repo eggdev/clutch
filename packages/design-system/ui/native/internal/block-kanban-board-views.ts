@@ -1,13 +1,8 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { withAlpha } from '@repo/design-system/ui/block-colors';
-import {
-  KANBAN_COLUMNS,
-  KANBAN_LABEL_TONES,
-  KANBAN_PEOPLE,
-  KANBAN_TONE_COLORS,
-} from '@repo/design-system/ui/block-kanban-board-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockKanbanBoardData from '@repo/design-system/ui/block-kanban-board-data';
 import type { KanbanCard } from '@repo/design-system/ui/block-kanban-board-data';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
@@ -61,12 +56,16 @@ export function nativeKanbanCard<M>(
   card: KanbanCard,
   onOpen: (id: string) => M,
 ) {
-  const sp = nativeMetrics.spacing;
-  const tone = KANBAN_LABEL_TONES[card.label] ?? 'blue';
-  const dotColor = nativeColor(KANBAN_TONE_COLORS[tone]);
-  const owner = KANBAN_PEOPLE[card.owner];
-  const ownerTone = owner === undefined ? KANBAN_TONE_COLORS.blue : KANBAN_TONE_COLORS[owner.tone];
-  const colTitle = KANBAN_COLUMNS.find((c) => c.id === card.status)?.title ?? card.status;
+  const sp = NativeTokens.nativeMetrics.spacing;
+  const tone = BlockKanbanBoardData.KANBAN_LABEL_TONES[card.label] ?? 'blue';
+  const dotColor = nativeColor(BlockKanbanBoardData.KANBAN_TONE_COLORS[tone]);
+  const owner = BlockKanbanBoardData.KANBAN_PEOPLE[card.owner];
+  const ownerTone =
+    owner === undefined
+      ? BlockKanbanBoardData.KANBAN_TONE_COLORS.blue
+      : BlockKanbanBoardData.KANBAN_TONE_COLORS[owner.tone];
+  const colTitle =
+    BlockKanbanBoardData.KANBAN_COLUMNS.find((c) => c.id === card.status)?.title ?? card.status;
 
   return Pressable(h, {
     onPress: onOpen(card.id),
@@ -88,7 +87,7 @@ export function nativeKanbanCard<M>(
         .children(
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 12,
               fontWeight: '500',
               color: theme.fgMuted,
@@ -98,42 +97,50 @@ export function nativeKanbanCard<M>(
             h.view.style({
               width: 8,
               height: 8,
-              borderRadius: nativeMetrics.radiusPill,
+              borderRadius: NativeTokens.nativeMetrics.radiusPill,
               backgroundColor: dotColor,
             }),
             h.text
-              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color: theme.fgMuted })
+              .style({
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: 12,
+                color: theme.fgMuted,
+              })
               .children(card.label),
           ),
         ),
       h.text
         .style({
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: 14,
           fontWeight: '500',
           color: theme.fg,
         })
         .children(card.title),
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 3 }).children(
-        h.view
-          .style({ flexDirection: 'row', alignItems: 'center', gap: 4 })
-          .children(
-            icon(h, { icon: Calendar, size: 12, color: theme.fgMuted }),
-            h.text
-              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color: theme.fgMuted })
-              .children(card.due),
-          ),
-        h.view
-          .style({ flexDirection: 'row', alignItems: 'center', gap: 4 })
-          .children(
-            icon(h, { icon: ListTree, size: 12, color: theme.fgMuted }),
-            h.text
-              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color: theme.fgMuted })
-              .children(`${card.done}/${card.subtasks}`),
-          ),
+        h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
+          icon(h, { icon: Calendar, size: 12, color: theme.fgMuted }),
+          h.text
+            .style({
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
+              fontSize: 12,
+              color: theme.fgMuted,
+            })
+            .children(card.due),
+        ),
+        h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
+          icon(h, { icon: ListTree, size: 12, color: theme.fgMuted }),
+          h.text
+            .style({
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
+              fontSize: 12,
+              color: theme.fgMuted,
+            })
+            .children(`${card.done}/${card.subtasks}`),
+        ),
         h.view
           .style({
-            borderRadius: nativeMetrics.radiusPill,
+            borderRadius: NativeTokens.nativeMetrics.radiusPill,
             borderWidth: 1,
             borderStyle: 'solid',
             borderColor: theme.line,
@@ -141,7 +148,11 @@ export function nativeKanbanCard<M>(
           })
           .children(
             h.text
-              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 11, color: theme.fgMuted })
+              .style({
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: 11,
+                color: theme.fgMuted,
+              })
               .children(`${card.points} pt`),
           ),
         owner !== undefined &&
@@ -150,18 +161,18 @@ export function nativeKanbanCard<M>(
               marginLeft: 'auto',
               width: 24,
               height: 24,
-              borderRadius: nativeMetrics.radiusPill,
+              borderRadius: NativeTokens.nativeMetrics.radiusPill,
               borderWidth: 2,
               borderStyle: 'solid',
               borderColor: nativeColor(ownerTone),
-              backgroundColor: nativeColor(withAlpha(ownerTone, 0.18)),
+              backgroundColor: nativeColor(BlockColors.withAlpha(ownerTone, 0.18)),
               alignItems: 'center',
               justifyContent: 'center',
             })
             .children(
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 11,
                   fontWeight: '600',
                   color: theme.fg,
@@ -177,9 +188,10 @@ export function nativeKanbanDialogContent<M>(
   theme: NativePalette,
   card: KanbanCard,
 ) {
-  const sp = nativeMetrics.spacing;
-  const colTitle = KANBAN_COLUMNS.find((c) => c.id === card.status)?.title ?? card.status;
-  const owner = KANBAN_PEOPLE[card.owner];
+  const sp = NativeTokens.nativeMetrics.spacing;
+  const colTitle =
+    BlockKanbanBoardData.KANBAN_COLUMNS.find((c) => c.id === card.status)?.title ?? card.status;
+  const owner = BlockKanbanBoardData.KANBAN_PEOPLE[card.owner];
   const fields: ReadonlyArray<readonly [string, string]> = [
     ['Reference', card.id],
     ['Column', colTitle],
@@ -195,11 +207,15 @@ export function nativeKanbanDialogContent<M>(
         .style({ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' })
         .children(
           h.text
-            .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color: theme.fgMuted })
+            .style({
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
+              fontSize: 12,
+              color: theme.fgMuted,
+            })
             .children(term),
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 13,
               fontWeight: '500',
               color: theme.fg,

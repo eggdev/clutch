@@ -1,12 +1,6 @@
-import {
-  donutProps,
-  DonutMessage,
-  donutSpec,
-  formatCount,
-  rangeOf,
-} from '@repo/design-system/ui/studio-charts-options';
+import * as StudioChartsOptions from '@repo/design-system/ui/studio-charts-options';
 import type { StudioPlanDonutOptions } from '@repo/design-system/ui/studio-charts-options';
-import { DONUT_SIZE, donutScene, donutState } from '@repo/design-system/ui/studio-charts-scene';
+import * as StudioChartsScene from '@repo/design-system/ui/studio-charts-scene';
 import type { DonutScene } from '@repo/design-system/ui/studio-charts-scene';
 import { studioKit } from '@repo/design-system/ui/styles/studio-kit';
 import { button } from '@repo/design-system/ui/web/button';
@@ -16,14 +10,17 @@ import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Users } from 'lucide';
 
-type H = Html.H<typeof DonutMessage.Type>;
+type H = Html.H<typeof StudioChartsOptions.DonutMessage.Type>;
 const muted = 'var(--fg-muted)';
-const clear = DonutMessage.Hovered({ index: -1 });
+const clear = StudioChartsOptions.DonutMessage.Hovered({ index: -1 });
 
 function ring(h: H, scene: DonutScene) {
   return h.svg
     .class(stylex.props(studioKitWeb.svg).className)
-    .attrs({ viewBox: `0 0 ${DONUT_SIZE} ${DONUT_SIZE}`, 'aria-hidden': 'true' })
+    .attrs({
+      viewBox: `0 0 ${StudioChartsScene.DONUT_SIZE} ${StudioChartsScene.DONUT_SIZE}`,
+      'aria-hidden': 'true',
+    })
     .children(
       h.g.on('pointerleave', clear).children(
         scene.slices.map((slice) =>
@@ -52,24 +49,27 @@ function ring(h: H, scene: DonutScene) {
                     fill: 'transparent',
                     'data-row': String(slice.index),
                   })
-                  .on('pointerenter', DonutMessage.Hovered({ index: slice.index }))
-                  .on('click', DonutMessage.Pinned({ index: slice.index })),
+                  .on(
+                    'pointerenter',
+                    StudioChartsOptions.DonutMessage.Hovered({ index: slice.index }),
+                  )
+                  .on('click', StudioChartsOptions.DonutMessage.Pinned({ index: slice.index })),
             ),
         ),
       ),
     );
 }
 
-const Control = Html.component(donutSpec).make({
-  ...donutState,
+const Control = Html.component(StudioChartsOptions.donutSpec).make({
+  ...StudioChartsScene.donutState,
   view: (h, model) => {
     const { title, totalLabel, ranges, className } = h.props;
-    const range = rangeOf(ranges, model.range);
+    const range = StudioChartsOptions.rangeOf(ranges, model.range);
     if (!range) {
       return h.div.class(stylex.props(studioKit.stack).className, className);
     }
     const lit = model.hover >= 0 ? model.hover : model.pin;
-    const scene = donutScene({ range, lit });
+    const scene = StudioChartsScene.donutScene({ range, lit });
     return h.div.class(stylex.props(studioKit.stack).className, className).children(
       h.div
         .key('head')
@@ -91,7 +91,7 @@ const Control = Html.component(donutSpec).make({
             .children(
               h.span
                 .class(stylex.props(studioKit.total, studioKitWeb.tabular).className)
-                .children(formatCount(scene.total)),
+                .children(StudioChartsOptions.formatCount(scene.total)),
               h.span.class(stylex.props(studioKit.caption).className).children(totalLabel),
             ),
         ),
@@ -121,11 +121,14 @@ const Control = Html.component(donutSpec).make({
                     slice.dim && studioKit.dim,
                   ).className,
                 )
-                .on('pointerenter', DonutMessage.Hovered({ index: slice.index }))
+                .on(
+                  'pointerenter',
+                  StudioChartsOptions.DonutMessage.Hovered({ index: slice.index }),
+                )
                 .on('pointerleave', clear)
-                .on('focus', DonutMessage.Hovered({ index: slice.index }))
+                .on('focus', StudioChartsOptions.DonutMessage.Hovered({ index: slice.index }))
                 .on('blur', clear)
-                .on('click', DonutMessage.Pinned({ index: slice.index }))
+                .on('click', StudioChartsOptions.DonutMessage.Pinned({ index: slice.index }))
                 .children(
                   h.span
                     .class(stylex.props(studioKit.swatch).className)
@@ -141,7 +144,7 @@ const Control = Html.component(donutSpec).make({
                     .children(slice.label),
                   h.span
                     .class(stylex.props(studioKit.legendValue, studioKitWeb.tabular).className)
-                    .children(formatCount(slice.value)),
+                    .children(StudioChartsOptions.formatCount(slice.value)),
                 ),
             ),
           ),
@@ -171,7 +174,7 @@ const Control = Html.component(donutSpec).make({
               label: item.label,
               size: 'sm',
               variant: item.value === model.range ? 'secondary' : 'ghost',
-              onPress: DonutMessage.Picked({ range: item.value }),
+              onPress: StudioChartsOptions.DonutMessage.Picked({ range: item.value }),
             })
               .key(item.value)
               .attr('aria-pressed', item.value === model.range ? 'true' : 'false'),
@@ -193,7 +196,7 @@ const Control = Html.component(donutSpec).make({
 export function studioPlanDonut<M = never>(h: Html.H<M>, options: StudioPlanDonutOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: donutProps(options),
+    props: StudioChartsOptions.donutProps(options),
     onEmit: {
       RangeChanged: ({ range }) => options.onRangeChange?.(range),
       SelectionChanged: ({ index }) => options.onSelectionChange?.(index),

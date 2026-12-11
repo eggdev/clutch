@@ -1,25 +1,20 @@
 import * as Native from '@effect/ui-native/Native';
 import { DeleteNote } from '@features/notes/model/delete-note';
-import {
-  editorDefinition,
-  editorLogic,
-  NoteEditorMessage,
-  RenameNote,
-} from '@features/notes/model/note-editor';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NoteEditor from '@features/notes/model/note-editor';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import { textField } from '@repo/design-system/ui/native/text-field';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { maxTitleLength } from '@repo/notes/contract/notes';
+import * as Theme from '@repo/design-system/ui/native/theme';
+import * as Notes from '@repo/notes/contract/notes';
 import { Note } from '@repo/notes/ui/note';
 import { Component } from 'effect/ui';
 
 export const NoteRow = Native.component({
-  ...editorDefinition,
-  reads: { ...editorDefinition.reads, ...nativeThemeReads },
+  ...NoteEditor.editorDefinition,
+  reads: { ...NoteEditor.editorDefinition.reads, ...Theme.nativeThemeReads },
 })
   .make({
-    ...editorLogic,
+    ...NoteEditor.editorLogic,
     view: (h, model) =>
       h.view
         .style({
@@ -27,28 +22,28 @@ export const NoteRow = Native.component({
           minWidth: 0,
           flexDirection: 'row',
           alignItems: 'center',
-          gap: nativeMetrics.spacing * 2,
+          gap: NativeTokens.nativeMetrics.spacing * 2,
         })
         .children(
           textField(h, {
             label: 'Note title',
             value: model.draft,
-            maxLength: maxTitleLength,
-            onUpdate: (title) => NoteEditorMessage.UpdatedTitle({ title }),
+            maxLength: Notes.maxTitleLength,
+            onUpdate: (title) => NoteEditor.NoteEditorMessage.UpdatedTitle({ title }),
           })
-            .on('blur', NoteEditorMessage.FinishedEditing())
-            .on('submit', NoteEditorMessage.FinishedEditing()),
+            .on('blur', NoteEditor.NoteEditorMessage.FinishedEditing())
+            .on('submit', NoteEditor.NoteEditorMessage.FinishedEditing()),
           button(h, {
             label: 'Delete',
             variant: 'ghost',
             size: 'sm',
             accessibleName: `Delete note ${model.saved}`,
-            onPress: NoteEditorMessage.ClickedDelete(),
+            onPress: NoteEditor.NoteEditorMessage.ClickedDelete(),
           }),
         ),
   })
   .pipe(
     Component.provide(DeleteNote.layer),
-    Component.provide(RenameNote.layer),
+    Component.provide(NoteEditor.RenameNote.layer),
     Component.provide(Note.layer),
   );

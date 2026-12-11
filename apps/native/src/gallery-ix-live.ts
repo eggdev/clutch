@@ -1,15 +1,10 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  activityHookInit,
-  ixActivityHookSchema,
-  ixLiveActivityActions,
-  makeIxActivityLingerCommand,
-} from '@repo/design-system/ui/ix-live-activity-state';
+import * as IxLiveActivityState from '@repo/design-system/ui/ix-live-activity-state';
 import { button } from '@repo/design-system/ui/native/button';
 import { ixLiveActivity } from '@repo/design-system/ui/native/ix-live-activity';
 import { ixNewItemsPill } from '@repo/design-system/ui/native/ix-new-items-pill';
 import { ixPresenceAvatars } from '@repo/design-system/ui/native/ix-presence-avatars';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -24,20 +19,21 @@ const LiveActivityMessage = UiSchema.TaggedEnum({
 });
 
 const LINGER_MS = 6000;
-const LingerCommand = makeIxActivityLingerCommand('NativeGalleryIxLiveActivityLinger', (timer) =>
-  LiveActivityMessage.Lingered({ timer }),
+const LingerCommand = IxLiveActivityState.makeIxActivityLingerCommand(
+  'NativeGalleryIxLiveActivityLinger',
+  (timer) => LiveActivityMessage.Lingered({ timer }),
 );
 
 const NativeLiveActivityDemo = Native.component({
   name: 'NativeGalleryIxLiveActivityDemo',
-  reads: nativeThemeReads,
-  model: Schema.Struct({ hook: ixActivityHookSchema }),
+  reads: Theme.nativeThemeReads,
+  model: Schema.Struct({ hook: IxLiveActivityState.ixActivityHookSchema }),
   message: LiveActivityMessage,
 }).make({
-  init: () => ({ hook: activityHookInit() }),
+  init: () => ({ hook: IxLiveActivityState.activityHookInit() }),
   update: {
     ClickedStart: ($) => {
-      const [hook] = ixLiveActivityActions.start($.model.hook, {
+      const [hook] = IxLiveActivityState.ixLiveActivityActions.start($.model.hook, {
         title: 'Uploading report',
         detail: 'quarterly-report.pdf · 4.2 MB',
         progress: 0.35,
@@ -47,26 +43,31 @@ const NativeLiveActivityDemo = Native.component({
     ClickedProgress: ($) =>
       $.evolve({
         hook: (hook) =>
-          ixLiveActivityActions.update(hook, {
+          IxLiveActivityState.ixLiveActivityActions.update(hook, {
             progress: Math.min(1, (hook.activity?.progress ?? 0) + 0.3),
           }),
       }),
     ClickedSucceed: ($) => {
-      const [hook, linger] = ixLiveActivityActions.succeed($.model.hook, undefined, LINGER_MS);
+      const [hook, linger] = IxLiveActivityState.ixLiveActivityActions.succeed(
+        $.model.hook,
+        undefined,
+        LINGER_MS,
+      );
       return $.evolve({ hook }).run(LingerCommand.make(linger));
     },
     ClickedFail: ($) =>
       $.evolve({
         hook: (hook) =>
-          ixLiveActivityActions.fail(
+          IxLiveActivityState.ixLiveActivityActions.fail(
             hook,
             { title: 'Upload failed', detail: 'The connection dropped' },
             { label: 'Retry' },
           ),
       }),
-    Dismissed: ($) => $.evolve({ hook: (hook) => ixLiveActivityActions.dismiss(hook) }),
+    Dismissed: ($) =>
+      $.evolve({ hook: (hook) => IxLiveActivityState.ixLiveActivityActions.dismiss(hook) }),
     Lingered: ($, { timer }) =>
-      $.evolve({ hook: (hook) => ixLiveActivityActions.lingered(hook, timer) }),
+      $.evolve({ hook: (hook) => IxLiveActivityState.ixLiveActivityActions.lingered(hook, timer) }),
   },
   view: (h, model) =>
     h.view.style({ gap: 16 }).children(
@@ -111,7 +112,7 @@ const NewItemsMessage = UiSchema.TaggedEnum({
 
 const NativeNewItemsPillDemo = Native.component({
   name: 'NativeGalleryIxNewItemsPillDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
     visibleCount: Schema.Number,
     pending: Schema.Number,
@@ -209,7 +210,7 @@ const PresenceMessage = UiSchema.TaggedEnum({
 
 const NativePresenceAvatarsDemo = Native.component({
   name: 'NativeGalleryIxPresenceAvatarsDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
     ids: Schema.Array(Schema.String),
     picked: Schema.String,

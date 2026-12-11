@@ -3,8 +3,8 @@ import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { journeysPresent } from '@repo/journeys/types/catalog';
-import { guardrailPatterns } from '@tools/agent-hooks/guard-guardrails';
+import * as Catalog from '@repo/journeys/types/catalog';
+import * as GuardGuardrails from '@tools/agent-hooks/guard-guardrails';
 import { Option } from 'effect';
 import { parse } from 'yaml';
 
@@ -62,9 +62,9 @@ export function ownerPatterns(glob: string) {
 export function oneWayDoorGlobs(root: string) {
   const file = path.join(root, riskFile);
   if (!existsSync(file)) {
-    return guardrailPatterns(root);
+    return GuardGuardrails.guardrailPatterns(root);
   }
-  const present = journeysPresent(
+  const present = Catalog.journeysPresent(
     [...new Bun.Glob('features/*/journeys/*').scanSync(root)].map((journeyFile) => ({
       file: journeyFile,
       source: readFileSync(path.join(root, journeyFile), 'utf-8'),

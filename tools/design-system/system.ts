@@ -1,9 +1,9 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
-import { parse, propReader } from '@tools/design-system/props';
+import * as Props from '@tools/design-system/props';
 import type { Prop } from '@tools/design-system/props';
-import { globPattern } from '@tools/lint/component-policy.mjs';
+import * as ComponentPolicyMjs from '@tools/lint/component-policy.mjs';
 import ts from 'typescript';
 
 /**
@@ -235,7 +235,7 @@ function literalValue(node: ts.Expression): unknown {
 
 /** Each exported `const` of a `.meta.ts` file, read as data, and each value that is not a literal. */
 export function readMetas(file: string) {
-  const source = parse(file, readFileSync(file, 'utf-8'));
+  const source = Props.parse(file, readFileSync(file, 'utf-8'));
   const metas: { line: number; value: Meta }[] = [];
   const problems: { line: number; problem: string }[] = [];
   for (const statement of source.statements) {
@@ -284,7 +284,10 @@ function hostOf(folder: string, fileName: string): Host {
  */
 export function systemModules(root: string): SystemModule[] {
   const { folders, outside } = componentsSection(root);
-  const outsidePatterns = outside.map((glob) => ({ glob, pattern: globPattern(glob) as RegExp }));
+  const outsidePatterns = outside.map((glob) => ({
+    glob,
+    pattern: ComponentPolicyMjs.globPattern(glob) as RegExp,
+  }));
   const modules = new Map<string, Omit<SystemModule, 'files'> & { files: ModuleFile[] }>();
   for (const folder of folders) {
     const dir = path.join(root, folder);
@@ -301,7 +304,7 @@ export function systemModules(root: string): SystemModule[] {
       const name = fileName.replace(hostSuffix, '');
       const file = `${folder}/${fileName}`;
       const key = `${shared}/${name}`;
-      const source = parse(file, readFileSync(path.join(dir, fileName), 'utf-8'));
+      const source = Props.parse(file, readFileSync(path.join(dir, fileName), 'utf-8'));
       const components = componentExports(source);
       if (!modules.has(key)) {
         const metaFile = `${key}.meta.ts`;
@@ -361,7 +364,7 @@ function lintMeta(meta: Meta): Record<string, unknown> {
  */
 export function systemIndex(root: string, modules: ReadonlyArray<SystemModule>) {
   const packageRoots = [...new Set(modules.map(({ packageRoot }) => packageRoot))].toSorted();
-  const props = propReader(
+  const props = Props.propReader(
     root,
     packageRoots.map((dir) => ({ root: dir, name: packageOf(root, dir).name })),
   );

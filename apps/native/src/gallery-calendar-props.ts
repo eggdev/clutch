@@ -1,10 +1,10 @@
 import * as Native from '@effect/ui-native/Native';
 import type { DayModifiers } from '@repo/design-system/ui/calendar-options';
-import { CalendarSelectionSchema } from '@repo/design-system/ui/calendar-state';
+import * as CalendarState from '@repo/design-system/ui/calendar-state';
 import { calendar } from '@repo/design-system/ui/native/calendar';
 import type { NativeCalendarComponents } from '@repo/design-system/ui/native/internal/calendar-parts';
-import { renderText, renderView } from '@repo/design-system/ui/native/internal/calendar-parts';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as CalendarParts from '@repo/design-system/ui/native/internal/calendar-parts';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -30,14 +30,14 @@ const customComponents: NativeCalendarComponents = {
       .style({ color: h.reads.theme.fg, fontSize: 16 })
       .children(orientation === 'left' ? '‹' : '›'),
   CaptionLabel: (h, props) =>
-    renderText(h, {
+    CalendarParts.renderText(h, {
       ...props,
       children: props.children.map((child) =>
         typeof child === 'string' ? child.toUpperCase() : child,
       ),
     }),
   Day: (h, props) =>
-    renderView(h, {
+    CalendarParts.renderView(h, {
       ...props,
       props: { ...props.props, testID: props.modifiers['today'] ? 'today' : 'day' },
     }),
@@ -55,12 +55,12 @@ const customComponents: NativeCalendarComponents = {
       dp,
     ),
   Footer: (h, props) =>
-    renderText(h, {
+    CalendarParts.renderText(h, {
       ...props,
       style: { ...props.style, marginTop: 8, fontSize: 12, fontStyle: 'italic' },
     }),
   Weekday: (h, props) =>
-    renderText(h, {
+    CalendarParts.renderText(h, {
       ...props,
       children: props.children.map((child) =>
         typeof child === 'string' ? child.slice(0, 1) : child,
@@ -70,21 +70,21 @@ const customComponents: NativeCalendarComponents = {
 
 const Message = UiSchema.TaggedEnum({
   Logged: { text: Schema.String },
-  PickedAuckland: { date: CalendarSelectionSchema },
-  PickedLosAngeles: { date: CalendarSelectionSchema },
-  PickedModifiers: { date: CalendarSelectionSchema },
+  PickedAuckland: { date: CalendarState.CalendarSelectionSchema },
+  PickedLosAngeles: { date: CalendarState.CalendarSelectionSchema },
+  PickedModifiers: { date: CalendarState.CalendarSelectionSchema },
 });
 /** A line of the event log. */
 const log = (text: string) => Message.Logged({ text });
 
 export const CalendarPropsDemo = Native.component({
   name: 'CalendarPropsGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
     log: Schema.Array(Schema.String),
-    auckland: CalendarSelectionSchema,
-    losAngeles: CalendarSelectionSchema,
-    booked: CalendarSelectionSchema,
+    auckland: CalendarState.CalendarSelectionSchema,
+    losAngeles: CalendarState.CalendarSelectionSchema,
+    booked: CalendarState.CalendarSelectionSchema,
   }),
   message: Message,
 }).make({

@@ -1,8 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { taskList } from '@repo/design-system/ui/native/task-list';
-import { taskRows } from '@repo/design-system/ui/native/task-rows';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as TaskList from '@repo/design-system/ui/native/task-list';
+import * as TaskRows from '@repo/design-system/ui/native/task-rows';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -16,7 +16,7 @@ type Name = 'task-list' | 'task-rows' | 'quick' | 'single';
 const Root = (name: Name) => {
   const Inner = Native.component({
     name: `TasksInner-${name}`,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
     model: Schema.Null,
     message: Schema.Never,
   }).make({
@@ -24,12 +24,17 @@ const Root = (name: Name) => {
     update: {},
     view: (h) => {
       if (name === 'single') {
-        return taskRows(h, { key: 'single' });
+        return TaskRows.taskRows(h, { key: 'single' });
       }
       if (name === 'quick') {
         return h.view.children(
-          taskList(h, { key: 'quick', tasks: ['One', 'Two'], startDelayMs: 5, stepMs: 20 }),
-          taskRows(h, { key: 'rows', tickMs: 15 }),
+          TaskList.taskList(h, {
+            key: 'quick',
+            tasks: ['One', 'Two'],
+            startDelayMs: 5,
+            stepMs: 20,
+          }),
+          TaskRows.taskRows(h, { key: 'rows', tickMs: 15 }),
         );
       }
       return galleryTasks(h)[name]();
@@ -42,7 +47,7 @@ const Root = (name: Name) => {
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
   });
 };
 
@@ -74,7 +79,7 @@ test('native gallery exposes task-list and task-rows', () =>
         name: 'TaskKeys',
         model: Schema.Null,
         message: Schema.Never,
-        reads: nativeThemeReads,
+        reads: Theme.nativeThemeReads,
       }).make({
         init: () => null,
         update: {},
@@ -87,7 +92,7 @@ test('native gallery exposes task-list and task-rows', () =>
       }).make({
         init: () => null,
         update: {},
-        view: (h) => NativeThemeProvider(h, { view: () => Probe(h, {}) }),
+        view: (h) => Theme.NativeThemeProvider(h, { view: () => Probe(h, {}) }),
       });
       const play = yield* Play.make(Wrapper, {});
       expect(play.root.text()).toBe('task-list,task-rows');

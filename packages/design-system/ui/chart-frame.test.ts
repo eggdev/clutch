@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import type { BarChartOptions } from '@repo/design-system/ui/cartesian-chart-options';
-import { barChartProps, chartSummary } from '@repo/design-system/ui/cartesian-state';
+import * as CartesianState from '@repo/design-system/ui/cartesian-state';
 import { chartFrame } from '@repo/design-system/ui/chart-frame';
 
 const months = [
@@ -35,7 +35,9 @@ describe('the frame', () => {
       ['Desktop', '728', false, 'desktop'],
       ['Mobile', '400', true, 'mobile'],
     ]);
-    expect(barChartProps(options, false).series).toEqual([{ label: 'Mobile', token: 'data-2' }]);
+    expect(CartesianState.barChartProps(options, false).series).toEqual([
+      { label: 'Mobile', token: 'data-2' },
+    ]);
   });
   test('the table and the summary read the rows with the caller formatters', () => {
     const options = {
@@ -46,9 +48,9 @@ describe('the frame', () => {
     const frame = chartFrame(options);
     expect(frame.table.head).toEqual(['Month', 'Desktop', 'Mobile']);
     expect(frame.table.rows[0]).toEqual(['Jan', '186 visits', '80 visits']);
-    expect(chartSummary(barChartProps(options, false), 'Bar chart')).toBe(
-      'Bar chart of Desktop, Mobile: 3 categories, Jan to Mar.',
-    );
+    expect(
+      CartesianState.chartSummary(CartesianState.barChartProps(options, false), 'Bar chart'),
+    ).toBe('Bar chart of Desktop, Mobile: 3 categories, Jan to Mar.');
   });
 });
 

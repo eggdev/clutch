@@ -1,18 +1,9 @@
 import type { Gh } from '@/doctor/remote';
 import { githubReader } from '@/metrics/collect';
-import {
-  ciMetrics,
-  dryRunAgreement,
-  gradeOf,
-  flowMetrics,
-  isDrill,
-  isRevert,
-  mainRedMinutes,
-  sprigCounts,
-} from '@/metrics/compute';
-import { factoryMetrics, withAgentReview } from '@/metrics/factory';
+import * as Compute from '@/metrics/compute';
+import * as Factory from '@/metrics/factory';
 import type { FactoryMetrics } from '@/metrics/factory';
-import { agentBranchShare, byStep, prSize } from '@/metrics/pulls';
+import * as Pulls from '@/metrics/pulls';
 
 /**
  * The P2 exit in .clutch/PLAN.md: the share of PRs that merge with no human
@@ -50,7 +41,7 @@ const reason = (error: unknown) => (error instanceof Error ? error.message : Str
 
 /** What needs a look: each P2 target that misses, main-red minutes and the open tighten issues. */
 function watchOf(
-  flow: ReturnType<typeof flowMetrics>,
+  flow: ReturnType<typeof Compute.flowMetrics>,
   revertPulls: number,
   redMinutes: number | null,
   tighten: { number: number; title: string; url: string }[] | null,
@@ -90,7 +81,7 @@ export async function metricsReport(options: Options) {
   const numbers = await reader.mergedNumbers(since.slice(0, 10));
   const read = await reader.mergedPulls(numbers);
   const pulls = read.filter((pull) => pull.mergedAt >= since);
-  const flow = flowMetrics(pulls, days);
+  const flow = Compute.flowMetrics(pulls, days);
   const branchPrefix = options.branchPrefix ?? 'clutch/cl-';
   let reviewRuns = new Map<string, string>();
   const [firstOpened] = pulls.map((pull) => pull.createdAt).toSorted();
@@ -103,8 +94,8 @@ export async function metricsReport(options: Options) {
       unavailable['agentReview'] = reason(error);
     }
   }
-  const factory = factoryMetrics(
-    pulls.map((pull) => withAgentReview(pull, reviewRuns)),
+  const factory = Factory.factoryMetrics(
+    pulls.map((pull) => Factory.withAgentReview(pull, reviewRuns)),
     { repo, branchPrefix },
   );
 
@@ -112,16 +103,16 @@ export async function metricsReport(options: Options) {
   let revertCommits: number | null = null;
   let sprig: { landings: number; reverts: number; verifiedLagMinutes: number | null } | null = null;
   // A drill's revert commit is a rehearsal, so it is not counted as a revert on main.
-  const drillCommits = new Set(pulls.filter(isDrill).map((pull) => pull.mergeSha));
+  const drillCommits = new Set(pulls.filter(Compute.isDrill).map((pull) => pull.mergeSha));
   try {
     const branch = await reader.branch();
     const commits = await reader.mainCommits(branch.name, since);
     revertCommits = commits.filter(
-      (commit) => isRevert(commit.message) && !drillCommits.has(commit.sha),
+      (commit) => Compute.isRevert(commit.message) && !drillCommits.has(commit.sha),
     ).length;
     // The commit before the window comes with an empty message, so it counts for nothing.
     sprig = {
-      ...sprigCounts(commits),
+      ...Compute.sprigCounts(commits),
       verifiedLagMinutes: await optional('sprigLag', () =>
         reader.verifiedLag(branch.name, options.verified ?? 'verified', now),
       ),
@@ -132,7 +123,7 @@ export async function metricsReport(options: Options) {
       mainRed = {
         branch: branch.name,
         requiredChecks: branch.required,
-        minutes: mainRedMinutes(commits, branch.required, since, until),
+        minutes: Compute.mainRedMinutes(commits, branch.required, since, until),
       };
     }
   } catch (error) {
@@ -142,11 +133,11 @@ export async function metricsReport(options: Options) {
   }
 
   const ci = await optional('ci', async () =>
-    ciMetrics(await reader.ciRuns(pulls.map((pull) => pull.headSha))),
+    Compute.ciMetrics(await reader.ciRuns(pulls.map((pull) => pull.headSha))),
   );
 
   const agreement = await optional('dryRunAgreement', async () => {
-    const result = dryRunAgreement(await reader.dryRunVerdicts(since, options.owner));
+    const result = Compute.dryRunAgreement(await reader.dryRunVerdicts(since, options.owner));
     if (!options.owner) {
       unavailable['verdictOwner'] =
         'No owner in clutch.yaml automerge.owner or CODEOWNERS, so no reaction counts as a grade.';
@@ -168,10 +159,10 @@ export async function metricsReport(options: Options) {
   const { revertPulls, drillPulls, ...rest } = flow;
   const pullsOut = {
     ...rest,
-    noHumanAction: { ...rest.noHumanAction, byStep: byStep(pulls) },
+    noHumanAction: { ...rest.noHumanAction, byStep: Pulls.byStep(pulls) },
     agents: {
       ...rest.agents,
-      branch: agentBranchShare(pulls, branchPrefix),
+      branch: Pulls.agentBranchShare(pulls, branchPrefix),
     },
   };
   return {
@@ -192,7 +183,7 @@ export async function metricsReport(options: Options) {
     sprig,
     ci,
     issuesDone,
-    prSize: prSize(pulls, options.sizeExclude ?? []),
+    prSize: Pulls.prSize(pulls, options.sizeExclude ?? []),
     dryRunAgreement: agreement,
     watch: watchOf(flow, revertPulls, mainRed?.minutes ?? null, tighten),
     unavailable,
@@ -342,9 +333,9 @@ export async function verdictReport(options: Options) {
     repo,
     owner: options.owner ?? null,
     since,
-    agreement: dryRunAgreement(sorted),
-    ungraded: sorted.filter((verdict) => gradeOf(verdict) === null).map(entry),
-    disagreed: sorted.filter((verdict) => gradeOf(verdict) === 'disagree').map(entry),
+    agreement: Compute.dryRunAgreement(sorted),
+    ungraded: sorted.filter((verdict) => Compute.gradeOf(verdict) === null).map(entry),
+    disagreed: sorted.filter((verdict) => Compute.gradeOf(verdict) === 'disagree').map(entry),
   };
 }
 

@@ -2,18 +2,13 @@ import type {
   CitationRef,
   InlineCitationsOptions,
 } from '@repo/design-system/ui/inline-citations-options';
-import {
-  citationBadgeLabel,
-  citationParts,
-  defaultCitationRefs,
-  defaultCitationText,
-} from '@repo/design-system/ui/inline-citations-state';
+import * as InlineCitationsState from '@repo/design-system/ui/inline-citations-state';
 import { inlineCitations as inlineCitationsStyles } from '@repo/design-system/ui/styles/inline-citations';
 import { button } from '@repo/design-system/ui/web/button';
 import { inlineCitationsWeb } from '@repo/design-system/ui/web/internal/inline-citations.stylex';
-import { item, itemList } from '@repo/design-system/ui/web/item';
+import * as Item from '@repo/design-system/ui/web/item';
 import { popover } from '@repo/design-system/ui/web/popover';
-import { tooltip, tooltipProvider } from '@repo/design-system/ui/web/tooltip';
+import * as WebTooltip from '@repo/design-system/ui/web/tooltip';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -60,7 +55,7 @@ function cite<M>(h: Html.H<M>, ref: CitationRef, key: string, options: InlineCit
     side: 'top',
     sideOffset: 6,
     view: (p) =>
-      tooltip(h, {
+      WebTooltip.tooltip(h, {
         side: 'top',
         sideOffset: 6,
         view: (tip) =>
@@ -74,7 +69,7 @@ function cite<M>(h: Html.H<M>, ref: CitationRef, key: string, options: InlineCit
                   inlineCitationsWeb.interactive,
                 ),
               )
-              .attr('aria-label', citationBadgeLabel(ref))
+              .attr('aria-label', InlineCitationsState.citationBadgeLabel(ref))
               .children(h.span.class(cls(inlineCitationsStyles.badgeText)).children(String(ref.n))),
             tip.open &&
               !p.open &&
@@ -92,11 +87,14 @@ function cite<M>(h: Html.H<M>, ref: CitationRef, key: string, options: InlineCit
  * references are listed below as links.
  */
 export const inlineCitations = <M>(h: Html.H<M>, options: InlineCitationsOptions<M> = {}) => {
-  const refs = options.refs ?? defaultCitationRefs;
-  const parts = citationParts(options.text ?? defaultCitationText, refs);
+  const refs = options.refs ?? InlineCitationsState.defaultCitationRefs;
+  const parts = InlineCitationsState.citationParts(
+    options.text ?? InlineCitationsState.defaultCitationText,
+    refs,
+  );
   const root = options.key === undefined ? h.div : h.div.key(options.key);
   return root.class(cls(inlineCitationsStyles.root)).children(
-    tooltipProvider(h, {
+    WebTooltip.tooltipProvider(h, {
       view: () =>
         h.p.class(cls(inlineCitationsStyles.prose, inlineCitationsWeb.paragraph)).children(
           parts.map((part, index) => {
@@ -111,9 +109,9 @@ export const inlineCitations = <M>(h: Html.H<M>, options: InlineCitationsOptions
         ),
     }),
     h.div.class(cls(inlineCitationsStyles.footer)).children(
-      itemList(h).children(
+      Item.itemList(h).children(
         refs.map((ref) =>
-          item(h, {
+          Item.item(h, {
             title: ref.label,
             subtitle: ref.host,
             leading: badge(h, ref.n),

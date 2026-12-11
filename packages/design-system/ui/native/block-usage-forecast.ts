@@ -1,54 +1,48 @@
 import { Pan, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { withLabels } from '@repo/design-system/ui/block-analytics';
-import { clamp } from '@repo/design-system/ui/block-usage-forecast-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockUsageForecastData from '@repo/design-system/ui/block-usage-forecast-data';
 import { usageForecastLabels } from '@repo/design-system/ui/block-usage-forecast-options';
 import type { BlockUsageForecastOptions } from '@repo/design-system/ui/block-usage-forecast-options';
 import type { UsageView } from '@repo/design-system/ui/block-usage-forecast-state';
-import {
-  BlockUsageForecastMessage as Message,
-  blockUsageForecastEmit,
-  blockUsageForecastProps,
-  blockUsageForecastSpec,
-  budgetFailed,
-  budgetNoteShown,
-  blockUsageForecastState,
-  blockUsageForecastView,
-} from '@repo/design-system/ui/block-usage-forecast-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockUsageForecastState from '@repo/design-system/ui/block-usage-forecast-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
 import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { forecastSurfaceSvg } from '@repo/design-system/ui/native/internal/block-usage-forecast-svg';
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleAlert, GripVertical, Minus, Plus } from 'lucide';
 
-const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeThemeReads }).make({
-  ...blockUsageForecastState,
+const Control = Native.component({
+  ...BlockUsageForecastState.blockUsageForecastSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockUsageForecastState.blockUsageForecastState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const p = h.props;
-    const view = blockUsageForecastView(p, model);
-    const labels = withLabels(usageForecastLabels, p.labels);
+    const view = BlockUsageForecastState.blockUsageForecastView(p, model);
+    const labels = BlockAnalytics.withLabels(usageForecastLabels, p.labels);
     const labelText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 14,
       lineHeight: 20,
       color: theme.fgMuted,
     };
     const valueText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 14,
       lineHeight: 20,
       fontWeight: '500' as const,
       color: theme.fg,
     };
     const subText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 12,
       lineHeight: 18,
       color: theme.fgMuted,
@@ -83,7 +77,7 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
 
     const stepButton = (key: string, label: string, delta: number, icon: typeof Plus) =>
       Pressable(h, {
-        onPress: Message.StepBudget({ delta }),
+        onPress: BlockUsageForecastState.BlockUsageForecastMessage.StepBudget({ delta }),
         props: { pressedStyle: { opacity: 0.85 } },
       })
         .key(key)
@@ -93,14 +87,18 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
         .style({
           ...chrome.button.view,
           ...chrome.outline.view,
-          width: nativeMetrics.controlHeight,
-          height: nativeMetrics.controlHeight,
+          width: NativeTokens.nativeMetrics.controlHeight,
+          height: NativeTokens.nativeMetrics.controlHeight,
           borderRadius: 8,
         })
         .children(uiIcon(h, { icon, size: 14, color: theme.fg }));
 
     const indexAtX = (x: number, days: number) =>
-      clamp(Math.round((x / Math.max(1, model.plotWidth)) * (days - 1)), 0, days - 1);
+      BlockUsageForecastData.clamp(
+        Math.round((x / Math.max(1, model.plotWidth)) * (days - 1)),
+        0,
+        days - 1,
+      );
 
     const body = (v: UsageView) => {
       const { t, usage, rows, budget, crossing, headline, usedPct, costMid, costLow, costHigh } = v;
@@ -115,8 +113,8 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
             paddingVertical: 16,
             borderBottomWidth: 1,
             borderColor: theme.line,
-            fontFamily: nativeMetrics.fontFamily,
-            fontSize: nativeMetrics.textTitle,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
+            fontSize: NativeTokens.nativeMetrics.textTitle,
             lineHeight: 28,
             fontWeight: '600',
             color: theme.fg,
@@ -163,7 +161,10 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
                 .prop('accessible', true)
                 .prop('accessibilityRole', 'adjustable')
                 .prop('accessibilityLabel', t.labels.budget)
-                .prop('accessibilityHint', budgetFailed(p, usage.id) ? p.budgetError : undefined)
+                .prop(
+                  'accessibilityHint',
+                  BlockUsageForecastState.budgetFailed(p, usage.id) ? p.budgetError : undefined,
+                )
                 .prop('accessibilityState', { busy: p.pendingBudget === usage.id })
                 .prop('accessibilityValue', {
                   min: usage.step,
@@ -173,7 +174,7 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
                 })
                 .prop('accessibilityActions', [{ name: 'increment' }, { name: 'decrement' }])
                 .on('accessibilityAction', ({ actionName }) =>
-                  Message.StepBudget({
+                  BlockUsageForecastState.BlockUsageForecastMessage.StepBudget({
                     delta: actionName === 'increment' ? usage.step : -usage.step,
                   }),
                 )
@@ -183,9 +184,11 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
                   gap: 6,
                   paddingHorizontal: 12,
                   height: 32,
-                  borderRadius: nativeMetrics.radiusPill,
+                  borderRadius: NativeTokens.nativeMetrics.radiusPill,
                   borderWidth: 1,
-                  borderColor: budgetFailed(p, usage.id) ? theme.errorFg : theme.line,
+                  borderColor: BlockUsageForecastState.budgetFailed(p, usage.id)
+                    ? theme.errorFg
+                    : theme.line,
                   backgroundColor: theme.bg,
                 })
                 .children(
@@ -208,7 +211,7 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
                   stepButton('budget-up', t.labels.increaseBudget, usage.step, Plus),
                 ),
             ),
-          budgetNoteShown(p) &&
+          BlockUsageForecastState.budgetNoteShown(p) &&
             h.view
               .prop('accessibilityLiveRegion', 'assertive')
               .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
@@ -237,16 +240,26 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
                 element: h.view
                   .style({ height: 220, width: '100%' })
                   .on('layout', ({ layout }) =>
-                    Message.Measured({ width: layout.width, height: layout.height }),
+                    BlockUsageForecastState.BlockUsageForecastMessage.Measured({
+                      width: layout.width,
+                      height: layout.height,
+                    }),
                   )
                   .on('pointerDown', ({ offsetX }) =>
-                    Message.HoveredDay({ index: indexAtX(offsetX, rows.length) }),
+                    BlockUsageForecastState.BlockUsageForecastMessage.HoveredDay({
+                      index: indexAtX(offsetX, rows.length),
+                    }),
                   )
                   .on('pointerMove', ({ offsetX }) =>
-                    Message.HoveredDay({ index: indexAtX(offsetX, rows.length) }),
+                    BlockUsageForecastState.BlockUsageForecastMessage.HoveredDay({
+                      index: indexAtX(offsetX, rows.length),
+                    }),
                   ),
                 props: { threshold: 2, axis: 'x' },
-                onMove: (g) => Message.HoveredDay({ index: indexAtX(g.moveX, rows.length) }),
+                onMove: (g) =>
+                  BlockUsageForecastState.BlockUsageForecastMessage.HoveredDay({
+                    index: indexAtX(g.moveX, rows.length),
+                  }),
               }).children(
                 forecastSurfaceSvg({
                   usage,
@@ -332,13 +345,16 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
                 label: labels.meter,
                 options: p.meters.map((m) => ({ value: m.id, label: m.label })),
                 value: view?.usage.id ?? model.tab,
-                onChange: (value) => Message.PickedTab({ tab: value }),
+                onChange: (value) =>
+                  BlockUsageForecastState.BlockUsageForecastMessage.PickedTab({ tab: value }),
               }),
           ),
         statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
-          retry: p.canRetry ? Message.Retried() : undefined,
+          retry: p.canRetry
+            ? BlockUsageForecastState.BlockUsageForecastMessage.Retried()
+            : undefined,
           empty: p.empty,
           isEmpty: view === null,
           labels,
@@ -357,7 +373,7 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
 export function blockUsageForecast<M>(h: ThemedH<M>, options: BlockUsageForecastOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockUsageForecastProps(options),
-    onEmit: blockUsageForecastEmit(options),
+    props: BlockUsageForecastState.blockUsageForecastProps(options),
+    onEmit: BlockUsageForecastState.blockUsageForecastEmit(options),
   });
 }

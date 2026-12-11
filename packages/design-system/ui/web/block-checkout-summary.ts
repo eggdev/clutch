@@ -1,11 +1,6 @@
-import { CARDS, SUBTOTAL, usd } from '@repo/design-system/ui/block-checkout-summary-data';
+import * as BlockCheckoutSummaryData from '@repo/design-system/ui/block-checkout-summary-data';
 import type { BlockCheckoutSummaryOptions } from '@repo/design-system/ui/block-checkout-summary-options';
-import {
-  BlockCheckoutSummaryMessage as Message,
-  blockCheckoutSummarySpec,
-  blockCheckoutSummaryState,
-  blockCheckoutSummaryView,
-} from '@repo/design-system/ui/block-checkout-summary-state';
+import * as BlockCheckoutSummaryState from '@repo/design-system/ui/block-checkout-summary-state';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { input } from '@repo/design-system/ui/web/input';
@@ -19,10 +14,11 @@ import { Calendar, Check, CircleCheck, CreditCard, Lock, ShieldCheck } from 'luc
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockCheckoutSummarySpec).make({
-  ...blockCheckoutSummaryState,
+const Control = Html.component(BlockCheckoutSummaryState.blockCheckoutSummarySpec).make({
+  ...BlockCheckoutSummaryState.blockCheckoutSummaryState,
   view: (h, model) => {
-    const { amounts, card, appliedPromo } = blockCheckoutSummaryView(model);
+    const { amounts, card, appliedPromo } =
+      BlockCheckoutSummaryState.blockCheckoutSummaryView(model);
     const titleId = h.id('checkout-pay-with');
 
     const row = (label: string, value: string, success = false) =>
@@ -45,7 +41,9 @@ const Control = Html.component(blockCheckoutSummarySpec).make({
           h.p.class(css(web.planName)).children('Fernhill Practice, yearly'),
           h.p.class(css(web.planNote)).children('6 practitioner seats, renews Nov 11, 2027'),
         ),
-      h.p.class(css(web.planAmount)).children(usd(SUBTOTAL)),
+      h.p
+        .class(css(web.planAmount))
+        .children(BlockCheckoutSummaryData.usd(BlockCheckoutSummaryData.SUBTOTAL)),
     );
 
     if (model.paid) {
@@ -62,7 +60,7 @@ const Control = Html.component(blockCheckoutSummarySpec).make({
             h.p
               .class(css(web.receiptSub))
               .children(
-                `${usd(amounts.total)} charged to ${card.name.replace('ending ', '•••• ')}.`,
+                `${BlockCheckoutSummaryData.usd(amounts.total)} charged to ${card.name.replace('ending ', '•••• ')}.`,
               ),
           ),
         planLine,
@@ -70,16 +68,17 @@ const Control = Html.component(blockCheckoutSummarySpec).make({
         h.div
           .class(css(web.rowsListCompact))
           .children(
-            row('Subtotal', usd(amounts.subtotal)),
-            amounts.discount > 0 && row(`Promo ${model.applied}`, `-${usd(amounts.discount)}`),
-            row('Sales tax, 8.875%', usd(amounts.tax)),
+            row('Subtotal', BlockCheckoutSummaryData.usd(amounts.subtotal)),
+            amounts.discount > 0 &&
+              row(`Promo ${model.applied}`, `-${BlockCheckoutSummaryData.usd(amounts.discount)}`),
+            row('Sales tax, 8.875%', BlockCheckoutSummaryData.usd(amounts.tax)),
           ),
         separator(h),
         h.div
           .class(css(web.totalRow))
           .children(
             h.span.class(css(web.totalLabel)).children('Total paid'),
-            h.span.class(css(web.totalValue)).children(usd(amounts.total)),
+            h.span.class(css(web.totalValue)).children(BlockCheckoutSummaryData.usd(amounts.total)),
           ),
       );
     }
@@ -98,7 +97,7 @@ const Control = Html.component(blockCheckoutSummarySpec).make({
               ),
             button(h, { variant: 'link', className: css(web.promoRemove) })
               .attr('type', 'button')
-              .on('click', Message.RemovedCode())
+              .on('click', BlockCheckoutSummaryState.BlockCheckoutSummaryMessage.RemovedCode())
               .children('Remove'),
           );
       }
@@ -112,7 +111,9 @@ const Control = Html.component(blockCheckoutSummarySpec).make({
       h.form
         .attr('aria-label', 'Apply promo code')
         .class(css(web.promoForm))
-        .on('submit', Message.AppliedCode(), { preventDefault: true })
+        .on('submit', BlockCheckoutSummaryState.BlockCheckoutSummaryMessage.AppliedCode(), {
+          preventDefault: true,
+        })
         .children(
           input(h, { className: css(web.promoInput) })
             .attr('type', 'text')
@@ -121,7 +122,9 @@ const Control = Html.component(blockCheckoutSummarySpec).make({
             .attr('autocomplete', 'off')
             .attr('aria-invalid', model.error === null ? undefined : 'true')
             .value(model.draft)
-            .on('input', ({ value }) => Message.EditedCode({ value })),
+            .on('input', ({ value }) =>
+              BlockCheckoutSummaryState.BlockCheckoutSummaryMessage.EditedCode({ value }),
+            ),
           button(h, { variant: 'secondary', className: css(web.promoApply) })
             .attr('type', 'submit')
             .children('Apply'),
@@ -137,9 +140,14 @@ const Control = Html.component(blockCheckoutSummarySpec).make({
       h.div
         .class(css(web.rowsList))
         .children(
-          row('Subtotal', usd(amounts.subtotal)),
-          amounts.discount > 0 && row(`Promo ${model.applied}`, `-${usd(amounts.discount)}`, true),
-          row('Sales tax, 8.875%', usd(amounts.tax)),
+          row('Subtotal', BlockCheckoutSummaryData.usd(amounts.subtotal)),
+          amounts.discount > 0 &&
+            row(
+              `Promo ${model.applied}`,
+              `-${BlockCheckoutSummaryData.usd(amounts.discount)}`,
+              true,
+            ),
+          row('Sales tax, 8.875%', BlockCheckoutSummaryData.usd(amounts.tax)),
         ),
       separator(h),
       h.div
@@ -149,19 +157,20 @@ const Control = Html.component(blockCheckoutSummarySpec).make({
           h.span
             .class(css(web.totalValue))
             .attr('aria-live', 'polite')
-            .children(usd(amounts.total)),
+            .children(BlockCheckoutSummaryData.usd(amounts.total)),
         ),
       h.div.class(css(web.payWithWrap)).children(
         h.p.class(css(web.payWithLabel)).attr('id', titleId).children('Pay with'),
         radioGroup(h, {
           key: 'checkout-summary-card',
           value: model.card,
-          onValueChange: (next) => Message.PickedCard({ card: next }),
+          onValueChange: (next) =>
+            BlockCheckoutSummaryState.BlockCheckoutSummaryMessage.PickedCard({ card: next }),
           attrs: { 'aria-labelledby': titleId },
           ...(css(web.cardGroup) === undefined ? {} : { className: css(web.cardGroup) }),
           view: (g) =>
             g.root().children(
-              CARDS.map((c) => {
+              BlockCheckoutSummaryData.CARDS.map((c) => {
                 const inputId = h.id(`checkout-card-${c.id}`);
                 const selected = model.card === c.id;
                 const rowCls = css(
@@ -201,8 +210,11 @@ const Control = Html.component(blockCheckoutSummarySpec).make({
       h.div.class(css(web.payActions)).children(
         button(h, { size: 'lg', className: css(web.payButton) })
           .attr('type', 'button')
-          .on('click', Message.Paid())
-          .children(icon(h, { icon: Lock, size: 14 }), `Pay ${usd(amounts.total)}`),
+          .on('click', BlockCheckoutSummaryState.BlockCheckoutSummaryMessage.Paid())
+          .children(
+            icon(h, { icon: Lock, size: 14 }),
+            `Pay ${BlockCheckoutSummaryData.usd(amounts.total)}`,
+          ),
         h.p
           .class(css(web.encryptNote))
           .children(

@@ -1,17 +1,10 @@
 import type { AdvancedRadarChartOptions } from '@repo/design-system/ui/advanced-radar-chart-options';
 import { advancedRadarScene } from '@repo/design-system/ui/advanced-radar-chart-scene';
-import {
-  chartPath,
-  chartSurface,
-  chartText,
-} from '@repo/design-system/ui/native/internal/chart-svg';
-import {
-  specialtyTipView,
-  specialtyTouch,
-} from '@repo/design-system/ui/native/internal/specialty-tip';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import * as SpecialtyTip from '@repo/design-system/ui/native/internal/specialty-tip';
 import { chartsSpecialty } from '@repo/design-system/ui/native/styles/charts-specialty';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { stepIndex } from '@repo/design-system/ui/specialty-chart-shared';
+import * as SpecialtyChartShared from '@repo/design-system/ui/specialty-chart-shared';
 
 function circle(cx: number, cy: number, r: number) {
   return `M${cx - r},${cy} a${r},${r} 0 1,0 ${r * 2},0 a${r},${r} 0 1,0 ${-r * 2},0`;
@@ -32,7 +25,7 @@ export function advancedRadarChart<M>(h: ThemedH<M>, props: AdvancedRadarChartOp
     ...(scene.showGrid
       ? [
           ...scene.rings.map((ring) =>
-            chartPath
+            ChartSvg.chartPath
               .key(`ring-${ring.level}`)
               .prop('d', ring.path)
               .prop('fill', 'none')
@@ -40,7 +33,7 @@ export function advancedRadarChart<M>(h: ThemedH<M>, props: AdvancedRadarChartOp
               .prop('strokeWidth', 1),
           ),
           ...scene.axes.map((axis) =>
-            chartPath
+            ChartSvg.chartPath
               .key(`spoke-${axis.index}`)
               .prop('d', `M${scene.cx},${scene.cy} L${axis.edge.x},${axis.edge.y}`)
               .prop('fill', 'none')
@@ -51,16 +44,23 @@ export function advancedRadarChart<M>(h: ThemedH<M>, props: AdvancedRadarChartOp
       : []),
     ...(scene.showLabels
       ? scene.axes.map((axis) =>
-          chartText(axis.x, axis.y, axis.text, t.fgMuted, axis.anchor, 12, 'normal', 'central').key(
-            `label-${axis.key}`,
-          ),
+          ChartSvg.chartText(
+            axis.x,
+            axis.y,
+            axis.text,
+            t.fgMuted,
+            axis.anchor,
+            12,
+            'normal',
+            'central',
+          ).key(`label-${axis.key}`),
         )
       : []),
     ...scene.series.flatMap((item) => {
       const active = hovered === item.index;
       const opacity = hovered === null || active ? 1 : 0.3;
       return [
-        chartPath
+        ChartSvg.chartPath
           .key(`area-${item.label}`)
           .prop('d', item.path)
           .prop('fill', item.color)
@@ -70,7 +70,7 @@ export function advancedRadarChart<M>(h: ThemedH<M>, props: AdvancedRadarChartOp
           .prop('opacity', opacity),
         ...(scene.showPoints
           ? item.points.map((point, index) =>
-              chartPath
+              ChartSvg.chartPath
                 .key(`point-${item.label}-${index}`)
                 .prop('d', circle(point.x, point.y, active ? 4 : 3))
                 .prop('fill', item.color)
@@ -81,14 +81,14 @@ export function advancedRadarChart<M>(h: ThemedH<M>, props: AdvancedRadarChartOp
     }),
   ];
   return h.view.style({ ...s.root.view, width: scene.width, height: scene.height }).children(
-    chartSurface
+    ChartSvg.chartSurface
       .style(s.fill.view)
       .prop('vbWidth', scene.width)
       .prop('vbHeight', scene.height)
       .prop('bbWidth', '100%')
       .prop('bbHeight', '100%')
       .children(shapes),
-    specialtyTouch(h, {
+    SpecialtyTip.specialtyTouch(h, {
       label: scene.ariaLabel,
       value:
         hovered === null
@@ -100,10 +100,14 @@ export function advancedRadarChart<M>(h: ThemedH<M>, props: AdvancedRadarChartOp
       },
       onLeave: () => props.onHoverChange?.(null),
       onStep: (step) => {
-        const next = stepIndex(hovered, step === 'decrement' ? 'ArrowLeft' : 'ArrowRight', count);
+        const next = SpecialtyChartShared.stepIndex(
+          hovered,
+          step === 'decrement' ? 'ArrowLeft' : 'ArrowRight',
+          count,
+        );
         return next === false ? undefined : props.onHoverChange?.(next);
       },
     }),
-    tip && specialtyTipView(h, tip, scene),
+    tip && SpecialtyTip.specialtyTipView(h, tip, scene),
   );
 }

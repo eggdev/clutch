@@ -1,6 +1,6 @@
 import type { AuthMode } from '@features/auth/model/auth';
-import { authCanvas, authLoading } from '@features/auth/web/auth-frame';
-import { alert } from '@repo/design-system/ui/web/alert';
+import * as AuthFrame from '@features/auth/web/auth-frame';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
 import { AsyncResult } from 'effect/reactivity';
 import { Component } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
@@ -16,15 +16,15 @@ function authPage<M>(h: Html.H<M>, mode: AuthMode) {
     props: { mode },
     fallback: (result) =>
       AsyncResult.isFailure(result)
-        ? authCanvas(h).children(
-            alert(h, {
+        ? AuthFrame.authCanvas(h).children(
+            WebAlert.alert(h, {
               variant: 'destructive',
               title: 'Could not load this screen',
               description: 'Reload the app to try again.',
               className: 'w-full max-w-md',
             }),
           )
-        : authLoading(h, mode),
+        : AuthFrame.authLoading(h, mode),
   });
 }
 

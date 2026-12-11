@@ -1,41 +1,37 @@
 import type { RadarChartOptions } from '@repo/design-system/ui/chart-options';
-import { radarBehavior, radarChartGeometry, radarSpec } from '@repo/design-system/ui/radar-chart';
+import * as RadarChart from '@repo/design-system/ui/radar-chart';
 import { card } from '@repo/design-system/ui/styles/card';
-import { card as uiCard, cardDescription, cardTitle } from '@repo/design-system/ui/web/card';
+import * as WebCard from '@repo/design-system/ui/web/card';
 import { icon } from '@repo/design-system/ui/web/icon';
-import {
-  radarLegend,
-  radarSvg,
-  radarTooltipCard,
-} from '@repo/design-system/ui/web/internal/radar-plot';
-import { trackRadar } from '@repo/design-system/ui/web/internal/radar-pointer';
+import * as RadarPlot from '@repo/design-system/ui/web/internal/radar-plot';
+import * as RadarPointer from '@repo/design-system/ui/web/internal/radar-pointer';
 import { radar } from '@repo/design-system/ui/web/internal/radar-styles';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { TrendingUp } from 'lucide';
 
-const Chart = Html.component(radarSpec).make({
-  ...radarBehavior,
+const Chart = Html.component(RadarChart.radarSpec).make({
+  ...RadarChart.radarBehavior,
   view: (h, model) => {
-    const scene = radarChartGeometry(h.props.name, h.props);
+    const scene = RadarChart.radarChartGeometry(h.props.name, h.props);
     const { variant } = scene;
-    return uiCard(h).children(
+    return WebCard.card(h).children(
       h.div
         .class(
           stylex.props(card.header, radar.header, variant.headerGap && radar.headerGap).className,
         )
         .children(
-          cardTitle(h).children(scene.title),
-          cardDescription(h).children('Showing total visitors for the last 6 months'),
+          WebCard.cardTitle(h).children(scene.title),
+          WebCard.cardDescription(h).children('Showing total visitors for the last 6 months'),
         ),
       h.div.class(stylex.props(card.content, variant.flush && radar.flush).className).children(
         h.div
           .class(stylex.props(radar.plot).className)
-          .onMount(trackRadar(h.props))
+          .onMount(RadarPointer.trackRadar(h.props))
           .children(
-            radarSvg(h, scene, model),
-            radarLegend(h, scene),
-            radarTooltipCard(h, scene, model),
+            RadarPlot.radarSvg(h, scene, model),
+            RadarPlot.radarLegend(h, scene),
+            RadarPlot.radarTooltipCard(h, scene, model),
           ),
       ),
       h.div

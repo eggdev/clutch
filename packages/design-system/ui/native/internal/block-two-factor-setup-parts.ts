@@ -1,8 +1,8 @@
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { skeleton } from '@repo/design-system/ui/native/skeleton';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const sp = nativeMetrics.spacing;
+const sp = NativeTokens.nativeMetrics.spacing;
 
 /** The text styles of the two-factor steps: a step heading, its lede and the centred done copy. */
 export function twoFactorText<M>(h: ThemedH<M>) {
@@ -11,7 +11,7 @@ export function twoFactorText<M>(h: ThemedH<M>) {
     heading: (text: string) =>
       h.text
         .style({
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: sp * 4.5,
           lineHeight: sp * 7,
           fontWeight: '500',
@@ -22,7 +22,7 @@ export function twoFactorText<M>(h: ThemedH<M>) {
       h.text
         .style({
           marginTop: sp,
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: sp * 3.5,
           lineHeight: sp * 5,
           color: theme.fgMuted,
@@ -32,7 +32,7 @@ export function twoFactorText<M>(h: ThemedH<M>) {
       h.text
         .style({
           textAlign: 'center',
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: sp * 3.5,
           lineHeight: sp * 5,
           fontVariant: ['tabular-nums'],

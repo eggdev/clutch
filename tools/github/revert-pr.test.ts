@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import { fake } from '@tools/github/fake-run';
-import { revert, startRevert } from '@tools/github/revert-pr';
+import * as FakeRun from '@tools/github/fake-run';
+import * as RevertPr from '@tools/github/revert-pr';
 import type { Result } from '@tools/github/stack';
 
 const merged: [string, Partial<Result>] = [
@@ -23,14 +23,14 @@ const opened: [string, Partial<Result>] = [
 ];
 
 test('a revert labels the PR, says why, and opens the revert PR in the session, with no workflow', async () => {
-  const gh = fake([
+  const gh = FakeRun.fake([
     merged,
     ['git ls-remote', { ok: false }],
     ['git show-ref', { ok: false }],
     opened,
   ]);
   const lines: string[] = [];
-  const url = await startRevert(gh.run, {
+  const url = await RevertPr.startRevert(gh.run, {
     repo: 'acme/shop',
     pr: '42',
     comment: 'Production failed.',
@@ -48,12 +48,12 @@ test('a revert labels the PR, says why, and opens the revert PR in the session, 
 });
 
 test('a revert that already started is not labeled again, and its branch is left alone', async () => {
-  const gh = fake([
+  const gh = FakeRun.fake([
     ['gh api repos/acme/shop/issues/42/labels', { out: 'revert\n' }],
     merged,
     ['git ls-remote', { ok: true }],
   ]);
-  const url = await startRevert(gh.run, {
+  const url = await RevertPr.startRevert(gh.run, {
     repo: 'acme/shop',
     pr: '42',
     comment: 'x',
@@ -65,16 +65,16 @@ test('a revert that already started is not labeled again, and its branch is left
 });
 
 test('pr revert reports an open revert PR, and opens one when there is none', async () => {
-  const open = fake([
+  const open = FakeRun.fake([
     repo,
     [
       'gh pr list --state open --head revert/42',
       { out: JSON.stringify([{ number: 61, url: 'https://github.com/acme/shop/pull/61' }]) },
     ],
   ]);
-  expect(await revert(open.run, '42')).toBe(0);
+  expect(await RevertPr.revert(open.run, '42')).toBe(0);
   expect(open.calls.some((call) => call.startsWith('gh pr create'))).toBe(false);
-  const fresh = fake([
+  const fresh = FakeRun.fake([
     repo,
     ['gh pr list --state open --head revert/42', { out: '[]' }],
     merged,
@@ -82,8 +82,12 @@ test('pr revert reports an open revert PR, and opens one when there is none', as
     ['git show-ref', { ok: false }],
     opened,
   ]);
-  expect(await revert(fresh.run, '42')).toBe(0);
+  expect(await RevertPr.revert(fresh.run, '42')).toBe(0);
   expect(fresh.calls.filter((call) => call.startsWith('gh pr create'))).toHaveLength(1);
-  const stale = fake([repo, ['gh pr list --state open --head revert/42', { out: '[]' }], merged]);
-  expect(await revert(stale.run, '42')).toBe(1);
+  const stale = FakeRun.fake([
+    repo,
+    ['gh pr list --state open --head revert/42', { out: '[]' }],
+    merged,
+  ]);
+  expect(await RevertPr.revert(stale.run, '42')).toBe(1);
 });

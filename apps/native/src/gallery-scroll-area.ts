@@ -1,4 +1,4 @@
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { scrollArea } from '@repo/design-system/ui/native/scroll-area';
 import { separator } from '@repo/design-system/ui/native/separator';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -13,7 +13,7 @@ const artists = [
   'Sebastian Pichler',
 ];
 /** `rounded-md`: 1.6 steps of the spacing scale. */
-const rounded = nativeMetrics.spacing * 1.6;
+const rounded = NativeTokens.nativeMetrics.spacing * 1.6;
 
 /** The scroll area demos of the source gallery: a tall list, a strip of photos and a grid that scrolls both ways. */
 export function galleryScrollArea<M>(h: ThemedH<M>) {
@@ -21,7 +21,7 @@ export function galleryScrollArea<M>(h: ThemedH<M>) {
     'scroll-area': () => {
       const { line, fg, fgMuted, surface } = h.reads.theme;
       const frame = {
-        borderWidth: nativeMetrics.hairline,
+        borderWidth: NativeTokens.nativeMetrics.hairline,
         borderColor: line,
         borderRadius: rounded,
       };
@@ -31,7 +31,7 @@ export function galleryScrollArea<M>(h: ThemedH<M>) {
             h.text
               .style({
                 marginBottom: 16,
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 14,
                 lineHeight: 14,
                 fontWeight: '500',
@@ -42,7 +42,7 @@ export function galleryScrollArea<M>(h: ThemedH<M>) {
               h.view.key(tag).children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 14,
                     lineHeight: 20,
                     color: fg,
@@ -69,7 +69,7 @@ export function galleryScrollArea<M>(h: ThemedH<M>) {
                 h.text
                   .style({
                     paddingTop: 8,
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 12,
                     lineHeight: 16,
                     color: fgMuted,
@@ -102,7 +102,7 @@ export function galleryScrollArea<M>(h: ThemedH<M>) {
                   .children(
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: 14,
                         lineHeight: 20,
                         color: fg,

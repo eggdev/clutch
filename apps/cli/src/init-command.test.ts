@@ -5,9 +5,9 @@ import path from 'node:path';
 import { parse } from 'yaml';
 
 import { doctorCommand } from '@/doctor-command';
-import { gitOrThrow } from '@/git';
+import * as Git from '@/git';
 import { initCommand } from '@/init-command';
-import { gitRepo } from '@/testing/git-repo';
+import * as GitRepo from '@/testing/git-repo';
 
 const editorconfig = 'root = true\n';
 
@@ -16,7 +16,7 @@ const editorconfig = 'root = true\n';
  * of the clone that runs the test. A shallow clone or a fork has none.
  */
 async function template() {
-  const clutch = await gitRepo(
+  const clutch = await GitRepo.gitRepo(
     {
       'clutch.files.yaml': [
         'version: 1',
@@ -38,7 +38,7 @@ async function template() {
     },
     { name: 'clutch' },
   );
-  await gitOrThrow(clutch.root, 'tag', 'v0.1.0');
+  await Git.gitOrThrow(clutch.root, 'tag', 'v0.1.0');
   return clutch;
 }
 
@@ -54,7 +54,7 @@ async function quiet<T>(fn: () => Promise<T>) {
 }
 
 test('init writes clutch.yaml, the tracker and the baseline, and doctor --check then passes', async () => {
-  await using repo = await gitRepo({ 'AGENTS.md': '# Agents\n', 'package.json': '{}' });
+  await using repo = await GitRepo.gitRepo({ 'AGENTS.md': '# Agents\n', 'package.json': '{}' });
   await using clutch = await template();
   expect(await quiet(() => initCommand(['--yes'], repo.root, clutch.root))).toBe(0);
   const config = parse(await readFile(path.join(repo.root, 'clutch.yaml'), 'utf-8'));
@@ -76,7 +76,7 @@ test('init writes clutch.yaml, the tracker and the baseline, and doctor --check 
 });
 
 test('init refuses a repository that already has clutch.yaml', async () => {
-  await using repo = await gitRepo({ 'clutch.yaml': 'schemaVersion: 1\n' });
+  await using repo = await GitRepo.gitRepo({ 'clutch.yaml': 'schemaVersion: 1\n' });
   const errors: string[] = [];
   const { error } = console;
   console.error = (line: string) => errors.push(line);
@@ -89,7 +89,7 @@ test('init refuses a repository that already has clutch.yaml', async () => {
 });
 
 test.each(['--mode', '--adopt'])('init rejects the retired %s option', async (flag) => {
-  await using repo = await gitRepo({ 'package.json': '{}' });
+  await using repo = await GitRepo.gitRepo({ 'package.json': '{}' });
   await using clutch = await template();
   const { error } = console;
   console.error = () => {};

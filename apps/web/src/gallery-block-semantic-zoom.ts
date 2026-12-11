@@ -1,16 +1,11 @@
-import {
-  LoadIntent,
-  loadInitial,
-  loadSimulator,
-  loadStatus,
-} from '@repo/application/ui/gallery-analytics';
+import * as GalleryAnalytics from '@repo/application/ui/gallery-analytics';
 import { workOptions } from '@repo/application/ui/gallery-semantic-zoom';
 import { blockSemanticZoom } from '@repo/design-system/ui/web/block-semantic-zoom';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
 
-const work = loadSimulator('GalleryBlockSemanticZoom');
+const work = GalleryAnalytics.loadSimulator('GalleryBlockSemanticZoom');
 
 /** The work failed to load; Retry loads it. */
 const Failing = Html.component(work.spec).make({
@@ -19,9 +14,9 @@ const Failing = Html.component(work.spec).make({
     blockSemanticZoom(h, {
       key: 'semantic-zoom',
       ...workOptions(model.data.status === 'ready'),
-      status: loadStatus(model.data.status),
+      status: GalleryAnalytics.loadStatus(model.data.status),
       errorMessage: 'Could not load the work. Try again.',
-      onRetry: () => work.ask(LoadIntent.Retried()),
+      onRetry: () => work.ask(GalleryAnalytics.LoadIntent.Retried()),
     }),
 });
 
@@ -37,7 +32,7 @@ export function galleryBlockSemanticZoom<M>(h: Html.H<M>) {
           ...workOptions(false),
           status: 'loading',
         }),
-        Failing(h, { key: 'error', props: loadInitial('work', 'error') }),
+        Failing(h, { key: 'error', props: GalleryAnalytics.loadInitial('work', 'error') }),
         blockSemanticZoom(h, { key: 'empty', ...workOptions(false) }),
       ),
   };

@@ -1,10 +1,7 @@
 import type { CollapsibleOptions } from '@repo/design-system/ui/disclosure-options';
-import { collapsibleValue } from '@repo/design-system/ui/disclosure-state';
+import * as DisclosureState from '@repo/design-system/ui/disclosure-state';
 import type { Box } from '@repo/design-system/ui/native/internal/disclosure-control';
-import {
-  DisclosureControl,
-  panel,
-} from '@repo/design-system/ui/native/internal/disclosure-control';
+import * as InternalDisclosureControl from '@repo/design-system/ui/native/internal/disclosure-control';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
@@ -13,14 +10,14 @@ export function collapsible<M, R = never>(
   options: CollapsibleOptions<M, Box<M>, Box<M>, View.Content<M, R>>,
 ) {
   const { key, disabled = false } = options;
-  return DisclosureControl(h, {
+  return InternalDisclosureControl.DisclosureControl(h, {
     key,
     props: {
       multiple: false,
       collapsible: true,
       disabled,
-      value: collapsibleValue(options.open),
-      defaultValue: collapsibleValue(options.defaultOpen),
+      value: DisclosureState.collapsibleValue(options.open),
+      defaultValue: DisclosureState.collapsibleValue(options.defaultOpen),
     },
     onEmit: { Change: ({ value }) => options.onOpenChange?.(value.length > 0) },
     view: (p) => {
@@ -34,7 +31,8 @@ export function collapsible<M, R = never>(
             .press(element, 'panel', disabled, open)
             .prop('nativeID', p.triggerId('panel'))
             .prop('aria-controls', p.panelId('panel')),
-        content: (element = h.view) => panel(element, open, p.panelId('panel')),
+        content: (element = h.view) =>
+          InternalDisclosureControl.panel(element, open, p.panelId('panel')),
       });
     },
   });

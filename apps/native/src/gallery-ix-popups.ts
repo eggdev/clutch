@@ -2,9 +2,9 @@ import * as Native from '@effect/ui-native/Native';
 import { button } from '@repo/design-system/ui/native/button';
 import { ixDropdown } from '@repo/design-system/ui/native/ix-dropdown';
 import { ixPopover } from '@repo/design-system/ui/native/ix-popover';
-import { ixTooltip, ixTooltipGroup } from '@repo/design-system/ui/native/ix-tooltip-group';
+import * as IxTooltipGroup from '@repo/design-system/ui/native/ix-tooltip-group';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -30,7 +30,7 @@ const TooltipDemoMessage = UiSchema.TaggedEnum({
 
 const TooltipGroupDemo = Native.component({
   name: 'NativeIxTooltipGroupGalleryDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ warm: Schema.Boolean }),
   message: TooltipDemoMessage,
 }).make({
@@ -40,7 +40,7 @@ const TooltipGroupDemo = Native.component({
   },
   view: (h, model) =>
     h.view.style({ flexDirection: 'column', gap: 16 }).children(
-      ixTooltipGroup(h, {
+      IxTooltipGroup.ixTooltipGroup(h, {
         key: 'group',
         onWarmChange: (warm) => TooltipDemoMessage.WarmChanged({ warm }),
         children: (tip) =>
@@ -63,7 +63,7 @@ const TooltipGroupDemo = Native.component({
           ),
       }),
       h.text.style({ color: h.reads.theme.fgMuted }).children(`warm ${model.warm}`),
-      ixTooltip(h, {
+      IxTooltipGroup.ixTooltip(h, {
         key: 'solo',
         label: 'Below the trigger',
         side: 'bottom',
@@ -79,7 +79,7 @@ const DropdownDemoMessage = UiSchema.TaggedEnum({
 
 const DropdownDemo = Native.component({
   name: 'NativeIxDropdownGalleryDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ plan: Schema.String, parking: Schema.String }),
   message: DropdownDemoMessage,
 }).make({

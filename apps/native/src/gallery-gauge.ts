@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { button } from '@repo/design-system/ui/native/button';
 import { gauge } from '@repo/design-system/ui/native/gauge-chart';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -15,7 +15,7 @@ const Message = UiSchema.TaggedEnum({
 });
 const Demo = Native.component({
   name: 'GalleryGauge',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ key: Schema.Literals(keys) }),
   message: Message,
 }).make({

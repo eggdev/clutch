@@ -1,8 +1,5 @@
 import type { IxSignaturePadPreviewOptions } from '@repo/design-system/ui/ix-signature-pad-options';
-import {
-  getSignaturePadStrokePath,
-  resolveSignaturePadFrame,
-} from '@repo/design-system/ui/ix-signature-pad-state';
+import * as IxSignaturePadState from '@repo/design-system/ui/ix-signature-pad-state';
 import { ixSignaturePad } from '@repo/design-system/ui/styles/ix-signature-pad';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema } from 'effect';
@@ -58,7 +55,10 @@ export function renderSignaturePadPreview<M>(h: Html.H<M>, options: IxSignatureP
   if (options.strokes.length === 0) {
     return null;
   }
-  const { x, y, width, height } = resolveSignaturePadFrame(options.strokes, options.padding ?? 4);
+  const { x, y, width, height } = IxSignaturePadState.resolveSignaturePadFrame(
+    options.strokes,
+    options.padding ?? 4,
+  );
   return h.div.class(stylex.props(ixSignaturePad.preview).className, options.className).children(
     h.svg
       .attrs({
@@ -71,7 +71,7 @@ export function renderSignaturePadPreview<M>(h: Html.H<M>, options: IxSignatureP
       .children(
         options.strokes.map((stroke, index) =>
           h.path.key(`preview-${index}`).attrs({
-            d: getSignaturePadStrokePath(stroke),
+            d: IxSignaturePadState.getSignaturePadStrokePath(stroke),
             fill: stroke.color ?? options.color ?? 'currentColor',
           }),
         ),

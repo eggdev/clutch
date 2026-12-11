@@ -3,10 +3,10 @@ import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import type { CacheMode, Limits } from '@/config';
-import { paths, readPrivate } from '@/config';
+import * as Config from '@/config';
 import type { Action, Outcome, Plan, Target } from '@/plan';
-import { dotenv, outcomeOf, parseEnv, planJob, redact } from '@/plan';
-import { runnerHome, sandboxOptions } from '@/sandbox-options';
+import * as ModPlan from '@/plan';
+import * as SandboxOptions from '@/sandbox-options';
 
 export type JobRequest = {
   repo: string;
@@ -30,7 +30,7 @@ export type JobRequest = {
 };
 
 const label = 'local-ci=1';
-const home = runnerHome;
+const home = SandboxOptions.runnerHome;
 let counter = 0;
 
 type Ready = { plan: Plan; secrets: globalThis.Record<string, string> };
@@ -71,12 +71,12 @@ async function quiet<T>(work: Promise<T>) {
 export async function sweep() {
   const all = `docker ps -aq --filter label=${label} | xargs -r docker rm -f -v`;
   await sh(['sh', '-c', all]);
-  await rm(path.join(paths.cache, 'runs'), { recursive: true, force: true });
+  await rm(path.join(Config.paths.cache, 'runs'), { recursive: true, force: true });
 }
 
 /** Removes the logs and kept artifacts of each commit that is older than `days`. */
 export async function prune(days: number) {
-  const logs = path.join(paths.state, 'logs');
+  const logs = path.join(Config.paths.state, 'logs');
   await mkdir(logs, { recursive: true });
   const old = `-mindepth 2 -maxdepth 2 -mtime +${days} -exec rm -rf {} +`.split(' ');
   await sh(['find', logs, ...old]);
@@ -87,7 +87,7 @@ export async function prune(days: number) {
  * argv and of the git config. No job and no developer checkout touches this copy.
  */
 export async function fetchMirror(repo: string, token: string) {
-  const mirror = path.join(paths.cache, 'mirrors', `${repo}.git`);
+  const mirror = path.join(Config.paths.cache, 'mirrors', `${repo}.git`);
   await sh(['git', 'init', '--quiet', '--bare', mirror]);
   const basic = Buffer.from(`x-access-token:${token}`).toString('base64');
   const refs = ['+refs/heads/*:refs/heads/*', '+refs/pull/*/head:refs/pull/*/head'];
@@ -131,7 +131,7 @@ const shallow =
  * its own copy, so no job can change what another job runs.
  */
 function fetchAction({ name, repo, ref }: Action, other?: string) {
-  const dir = path.join(paths.cache, 'actions', other ? `${name}+${other}` : name);
+  const dir = path.join(Config.paths.cache, 'actions', other ? `${name}+${other}` : name);
   async function clone() {
     const args = [`${dir}.${process.pid}.tmp`, `https://github.com/${repo}`, other ?? ref, dir];
     const made = existsSync(dir) || (await quiet(sh(['sh', '-c', shallow, ...args]))) !== null;
@@ -159,10 +159,10 @@ function workflowsOf(source: string) {
 /** A repository's 1Password Environment, read with its own token. The token reaches no job. */
 async function environment(repo: string, name?: string) {
   try {
-    const file = path.join(paths.config, 'secrets', `${repo.replace('/', '__')}.op-token`);
+    const file = path.join(Config.paths.config, 'secrets', `${repo.replace('/', '__')}.op-token`);
     const list = ['environment', 'secret', 'list', name ?? '', '--reveal', '--format=dotenv'];
-    const token = { OP_SERVICE_ACCOUNT_TOKEN: name ? readPrivate(file).trim() : '' };
-    return name ? parseEnv(await sh(['op', ...list], undefined, token)) : {};
+    const token = { OP_SERVICE_ACCOUNT_TOKEN: name ? Config.readPrivate(file).trim() : '' };
+    return name ? ModPlan.parseEnv(await sh(['op', ...list], undefined, token)) : {};
   } catch (error) {
     console.log(`1Password gave no Environment ${name}: ${String(error).slice(0, 300)}`);
     return {};
@@ -173,12 +173,12 @@ async function environment(repo: string, name?: string) {
 async function prepare(request: JobRequest, run: string, source: string) {
   const { repo, target, job } = request;
   await mkdir(path.join(run, 'lci'), { recursive: true });
-  const mirror = path.join(paths.cache, 'mirrors', `${repo}.git`);
+  const mirror = path.join(Config.paths.cache, 'mirrors', `${repo}.git`);
   await ensureCommit(mirror, target.sha, () => fetchMirror(repo, request.token));
   await checkout(mirror, source, repo, target.sha);
   // act reads its own options from this file, so a pull request must not supply it.
   await rm(path.join(source, '.actrc'), { force: true });
-  const plan = planJob(workflowsOf(source), job, target.event);
+  const plan = ModPlan.planJob(workflowsOf(source), job, target.event);
   if (!plan) {
     return `No ${target.event} job named ${job} at this commit`;
   }
@@ -189,7 +189,7 @@ async function prepare(request: JobRequest, run: string, source: string) {
     return `Missing secret: ${missing.join(', ')}`.slice(0, 140);
   }
   await writeFile(path.join(run, 'lci/event.json'), JSON.stringify(target.payload));
-  await writeFile(path.join(run, 'lci/vars'), dotenv(request.vars));
+  await writeFile(path.join(run, 'lci/vars'), ModPlan.dotenv(request.vars));
   return {
     plan,
     secrets: Object.fromEntries(plan.secrets.map((name) => [name, have[name] ?? ''])),
@@ -205,7 +205,7 @@ async function runAct(request: JobRequest, id: string, run: string, ready: Ready
   await request.onStart();
   const work = `${home}/work/${path.basename(request.repo)}`;
   const size = `--cpuset-cpus ${request.cpuset} --memory ${limits.memory} --memory-swap ${limits.memory}`;
-  const sandbox = sandboxOptions({
+  const sandbox = SandboxOptions.sandboxOptions({
     repo: request.repo,
     event: target.event,
     needsDocker: plan.needsDocker,
@@ -240,7 +240,7 @@ async function runAct(request: JobRequest, id: string, run: string, ready: Ready
   }
   // act reads the secrets from a FIFO, so no file in the container holds them.
   const fill = ['docker', 'exec', '-i', name, 'sh', '-c', `cat > ${home}/lci/secrets`];
-  const feed = quiet(sh(fill, dotenv({ GITHUB_TOKEN: request.token, ...secrets })));
+  const feed = quiet(sh(fill, ModPlan.dotenv({ GITHUB_TOKEN: request.token, ...secrets })));
   const minutes = Math.min(plan.timeout ?? limits.timeout_minutes, limits.timeout_minutes);
   let stopped: 'timeout' | 'cancelled' | undefined;
   function stop(why: 'timeout' | 'cancelled') {
@@ -282,10 +282,10 @@ async function runAct(request: JobRequest, id: string, run: string, ready: Ready
     rest = lines.pop() ?? '';
     for (const line of lines) {
       succeeded ||= line.includes('Job succeeded');
-      log.write(`${redact(line, hidden)}\n`);
+      log.write(`${ModPlan.redact(line, hidden)}\n`);
     }
   }
-  log.end(`${redact(rest, hidden)}\n`);
+  log.end(`${ModPlan.redact(rest, hidden)}\n`);
   const exit = await act.exited;
   clearTimeout(timer);
   await Promise.race([feed, Bun.sleep(5000)]);
@@ -299,7 +299,7 @@ async function runAct(request: JobRequest, id: string, run: string, ready: Ready
       ),
     );
   }
-  return outcomeOf({
+  return ModPlan.outcomeOf({
     exit,
     succeeded,
     seconds: (Date.now() - started) / 1000,
@@ -310,9 +310,15 @@ async function runAct(request: JobRequest, id: string, run: string, ready: Ready
 
 export async function runJob(request: JobRequest): Promise<Outcome> {
   const id = `${Math.floor(Date.now() / 1000)}${String((counter += 1) % 1000).padStart(3, '0')}`;
-  const run = path.join(paths.cache, 'runs', id);
+  const run = path.join(Config.paths.cache, 'runs', id);
   if (request.signal.aborted) {
-    return outcomeOf({ exit: 1, succeeded: false, seconds: 0, stopped: 'cancelled', minutes: 0 });
+    return ModPlan.outcomeOf({
+      exit: 1,
+      succeeded: false,
+      seconds: 0,
+      stopped: 'cancelled',
+      minutes: 0,
+    });
   }
   try {
     const ready = await prepare(request, run, path.join(run, 'work', path.basename(request.repo)));

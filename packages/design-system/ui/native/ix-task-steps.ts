@@ -4,17 +4,10 @@ import type {
   IxTaskStepsOptions,
   IxTaskStepStatus,
 } from '@repo/design-system/ui/ix-task-steps-options';
-import {
-  deriveIxTaskSteps,
-  ixTaskStepsEvents,
-  ixTaskStepsMessage,
-  ixTaskStepsProps,
-  ixTaskStepsSpec,
-  ixTaskStepsSubscriptions,
-} from '@repo/design-system/ui/ix-task-steps-state';
+import * as IxTaskStepsState from '@repo/design-system/ui/ix-task-steps-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { ixTaskSteps as ixTaskStepsStyles } from '@repo/design-system/ui/native/styles/ix-task-steps';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, CircleDashed, X } from 'lucide';
 
@@ -43,23 +36,24 @@ function statusCell<M>(
 }
 
 const IxTaskStepsControl = Native.component({
-  ...ixTaskStepsSpec,
-  events: ixTaskStepsEvents,
-  reads: nativeThemeReads,
+  ...IxTaskStepsState.ixTaskStepsSpec,
+  events: IxTaskStepsState.ixTaskStepsEvents,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ spoken: '' }),
   update: {
     Spoke: ($, { sentence }) =>
       $.model.spoken === sentence ? $.model : $.evolve({ spoken: sentence }),
-    Toggled: ($, { id, index }) => $.emit(ixTaskStepsEvents.StepToggled({ id, index })),
+    Toggled: ($, { id, index }) =>
+      $.emit(IxTaskStepsState.ixTaskStepsEvents.StepToggled({ id, index })),
   },
   subscriptions: ({ model, props }) => {
-    const { sentence } = deriveIxTaskSteps(props);
-    return ixTaskStepsSubscriptions(model, sentence);
+    const { sentence } = IxTaskStepsState.deriveIxTaskSteps(props);
+    return IxTaskStepsState.ixTaskStepsSubscriptions(model, sentence);
   },
   view: (h) => {
     const { steps, current, failed, interactive, label, className } = h.props;
-    const { rows } = deriveIxTaskSteps({ steps, current, failed });
+    const { rows } = IxTaskStepsState.deriveIxTaskSteps({ steps, current, failed });
     const styles = ixTaskStepsStyles(h.reads.theme);
 
     const root = h.view.prop('accessibilityLabel', label).style(styles.root.view);
@@ -86,7 +80,9 @@ const IxTaskStepsControl = Native.component({
           ];
 
           if (interactive) {
-            return Pressable(h, { onPress: ixTaskStepsMessage.Toggled({ id: row.id, index }) })
+            return Pressable(h, {
+              onPress: IxTaskStepsState.ixTaskStepsMessage.Toggled({ id: row.id, index }),
+            })
               .key(row.id)
               .prop('accessible', true)
               .prop('accessibilityRole', 'button')
@@ -115,7 +111,7 @@ const IxTaskStepsControl = Native.component({
 export function ixTaskSteps<M>(h: ThemedH<M>, options: IxTaskStepsOptions<M>) {
   return IxTaskStepsControl(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: ixTaskStepsProps(options),
+    props: IxTaskStepsState.ixTaskStepsProps(options),
     onEmit: {
       StepToggled: ({ id, index }) => options.onToggleStep?.(id, index),
     },

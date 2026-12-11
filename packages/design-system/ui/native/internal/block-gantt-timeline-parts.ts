@@ -1,14 +1,10 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import {
-  GANTT_PEOPLE,
-  GANTT_ROW_PX,
-  ganttWeighted,
-} from '@repo/design-system/ui/block-gantt-timeline-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockGanttTimelineData from '@repo/design-system/ui/block-gantt-timeline-data';
 import type { GanttTask, GANTT_GROUPS } from '@repo/design-system/ui/block-gantt-timeline-data';
-import { BlockGanttTimelineMessage as Message } from '@repo/design-system/ui/block-gantt-timeline-state';
+import * as BlockGanttTimelineState from '@repo/design-system/ui/block-gantt-timeline-state';
 import type { GanttRow } from '@repo/design-system/ui/block-gantt-timeline-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
@@ -16,16 +12,16 @@ import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronDown, ChevronRight } from 'lucide';
 
 export function nativeGanttNamesCol(
-  h: ThemedH<typeof Message.Type>,
+  h: ThemedH<typeof BlockGanttTimelineState.BlockGanttTimelineMessage.Type>,
   theme: NativePalette,
   rows: ReadonlyArray<GanttRow>,
   tasks: ReadonlyArray<GanttTask>,
   hidden: (group: string) => boolean,
 ) {
-  const sp = nativeMetrics.spacing;
+  const sp = NativeTokens.nativeMetrics.spacing;
   const mutedSmall = {
-    fontFamily: nativeMetrics.fontFamily,
-    fontSize: nativeMetrics.textCaption,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
+    fontSize: NativeTokens.nativeMetrics.textCaption,
     color: theme.fgMuted,
   };
 
@@ -52,15 +48,16 @@ export function nativeGanttNamesCol(
         .children(h.text.style(mutedSmall).children('Tasks')),
       ...rows.map((row) => {
         if (row.kind === 'task') {
-          const owner = GANTT_PEOPLE[row.task.owner];
-          const color = owner === undefined ? hueColors.sky : hueColors[owner.hue];
+          const owner = BlockGanttTimelineData.GANTT_PEOPLE[row.task.owner];
+          const color =
+            owner === undefined ? BlockColors.hueColors.sky : BlockColors.hueColors[owner.hue];
           return h.view
             .key(`name-${row.task.id}`)
             .style({
               flexDirection: 'row',
               alignItems: 'center',
               gap: sp * 2,
-              height: GANTT_ROW_PX,
+              height: BlockGanttTimelineData.GANTT_ROW_PX,
               paddingLeft: sp * 5,
               paddingRight: sp * 2,
             })
@@ -70,18 +67,18 @@ export function nativeGanttNamesCol(
                   .style({
                     width: 24,
                     height: 24,
-                    borderRadius: nativeMetrics.radiusPill,
+                    borderRadius: NativeTokens.nativeMetrics.radiusPill,
                     borderWidth: 2,
                     borderStyle: 'solid',
                     borderColor: nativeColor(color.fill),
-                    backgroundColor: nativeColor(withAlpha(color.fill, 0.2)),
+                    backgroundColor: nativeColor(BlockColors.withAlpha(color.fill, 0.2)),
                     alignItems: 'center',
                     justifyContent: 'center',
                   })
                   .children(
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: 10,
                         fontWeight: '600',
                         color: theme.fg,
@@ -92,8 +89,8 @@ export function nativeGanttNamesCol(
                 .prop('numberOfLines', 1)
                 .style({
                   flex: 1,
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textCaption,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.textCaption,
                   color: theme.fg,
                 })
                 .children(row.task.name),
@@ -102,7 +99,9 @@ export function nativeGanttNamesCol(
         const count = tasks.filter((t) => t.group === row.group.id).length;
         const shown = !hidden(row.group.id);
         return Pressable(h, {
-          onPress: Message.Toggled({ group: row.group.id }),
+          onPress: BlockGanttTimelineState.BlockGanttTimelineMessage.Toggled({
+            group: row.group.id,
+          }),
           props: { pressedStyle: { backgroundColor: theme.panelTint } },
         })
           .key(`name-${row.group.id}`)
@@ -116,7 +115,7 @@ export function nativeGanttNamesCol(
             flexDirection: 'row',
             alignItems: 'center',
             gap: 6,
-            height: GANTT_ROW_PX,
+            height: BlockGanttTimelineData.GANTT_ROW_PX,
             paddingHorizontal: sp * 2,
           })
           .children(
@@ -129,8 +128,8 @@ export function nativeGanttNamesCol(
               .prop('numberOfLines', 1)
               .style({
                 flex: 1,
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textLabel,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.textLabel,
                 fontWeight: '500',
                 color: theme.fg,
               })
@@ -153,10 +152,10 @@ export function nativeGanttGroupBar<M>(
   const spans = kids.map((t) => ({ ...at(t), pct: t.pct }));
   const start = Math.min(...spans.map((s) => s.start));
   const end = Math.max(...spans.map((s) => s.start + s.dur));
-  const pct = ganttWeighted(spans);
+  const pct = BlockGanttTimelineData.ganttWeighted(spans);
   return h.view
     .key(`bar-${g.id}`)
-    .style({ position: 'relative', height: GANTT_ROW_PX })
+    .style({ position: 'relative', height: BlockGanttTimelineData.GANTT_ROW_PX })
     .children(
       h.view
         .style({
@@ -166,14 +165,14 @@ export function nativeGanttGroupBar<M>(
           width: px(end - start),
           height: 8,
           overflow: 'hidden',
-          borderRadius: nativeMetrics.radiusPill,
+          borderRadius: NativeTokens.nativeMetrics.radiusPill,
           backgroundColor: nativeColor('color-mix(in oklch, #888 30%, transparent)'),
         })
         .children(
           h.view.style({
             height: 8,
             width: `${pct}%`,
-            borderRadius: nativeMetrics.radiusPill,
+            borderRadius: NativeTokens.nativeMetrics.radiusPill,
             backgroundColor: theme.fg,
             opacity: 0.7,
           }),

@@ -1,7 +1,4 @@
-import {
-  INTEGRATION_CATEGORIES,
-  INTEGRATION_TOOLS,
-} from '@repo/design-system/ui/block-integrations-data';
+import * as BlockIntegrationsData from '@repo/design-system/ui/block-integrations-data';
 import type { IntegrationTool } from '@repo/design-system/ui/block-integrations-data';
 import { Effect, Schema } from 'effect';
 import { Command, Component, UiSchema } from 'effect/ui';
@@ -47,7 +44,7 @@ const ConnectTool = Command.make('IntegrationsConnect', { args: { id: Schema.Str
 
 const initialState: globalThis.Record<string, typeof IntegrationToolState.Type> =
   Object.fromEntries(
-    INTEGRATION_TOOLS.map((t) => [
+    BlockIntegrationsData.INTEGRATION_TOOLS.map((t) => [
       t.id,
       {
         connected: t.id === 'tidewell' || t.id === 'chirrup',
@@ -80,7 +77,7 @@ const state = {
     },
     Connected: ($, { id }) => {
       const s = $.model.state[id];
-      const tool = INTEGRATION_TOOLS.find((t) => t.id === id);
+      const tool = BlockIntegrationsData.INTEGRATION_TOOLS.find((t) => t.id === id);
       if (s === undefined || tool === undefined || !s.pending) {
         return $.model;
       }
@@ -103,7 +100,7 @@ const state = {
     },
     Disconnect: ($, { id }) => {
       const s = $.model.state[id];
-      const tool = INTEGRATION_TOOLS.find((t) => t.id === id);
+      const tool = BlockIntegrationsData.INTEGRATION_TOOLS.find((t) => t.id === id);
       if (s === undefined || tool === undefined) {
         return $.model;
       }
@@ -130,13 +127,13 @@ const blockIntegrationsStateRaw = {
 export function blockIntegrationsView(model: BlockIntegrationsModel) {
   const q = model.query.trim().toLowerCase();
   const isConnected = (t: IntegrationTool) => model.state[t.id]?.connected === true;
-  const searched = INTEGRATION_TOOLS.filter(
+  const searched = BlockIntegrationsData.INTEGRATION_TOOLS.filter(
     (t) => q === '' || `${t.name} ${t.category} ${t.note}`.toLowerCase().includes(q),
   );
   const counts: ReadonlyArray<readonly [string, string, number]> = [
     ['all', 'All', searched.length],
     ['connected', 'Connected', searched.filter(isConnected).length],
-    ...INTEGRATION_CATEGORIES.map(
+    ...BlockIntegrationsData.INTEGRATION_CATEGORIES.map(
       (c) => [c, c, searched.filter((t) => t.category === c).length] as const,
     ),
   ];

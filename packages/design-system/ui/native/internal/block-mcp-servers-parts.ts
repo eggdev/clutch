@@ -1,14 +1,8 @@
 import { Pressable } from '@effect/ui-native/kit';
-import {
-  MCP_TONE_HEX,
-  MCP_TONE_TINT,
-  fmtMcpInt,
-  mcpActionLabel,
-  mcpAppIcon,
-} from '@repo/design-system/ui/block-mcp-servers-data';
+import * as BlockMcpServersData from '@repo/design-system/ui/block-mcp-servers-data';
 import type { McpServer } from '@repo/design-system/ui/block-mcp-servers-data';
-import { BlockMcpServersMessage as Message } from '@repo/design-system/ui/block-mcp-servers-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockMcpServersState from '@repo/design-system/ui/block-mcp-servers-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
@@ -26,12 +20,12 @@ import {
   TriangleAlert,
 } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockMcpServersState.BlockMcpServersMessage.Type>;
 
 function statusLineNative(h: H, s: McpServer) {
   const { theme } = h.reads;
   const sub = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 13,
     lineHeight: 18,
     color: theme.fgMuted,
@@ -87,20 +81,20 @@ export function renderNativeMcpServerRow(h: H, s: McpServer, open: boolean, left
   const { theme } = h.reads;
   const chrome = blockChrome(theme);
   const isOn = s.status === 'connected';
-  const toneHex = nativeColor(MCP_TONE_HEX[s.tone]);
-  const toneTint = nativeColor(MCP_TONE_TINT[s.tone]);
+  const toneHex = nativeColor(BlockMcpServersData.MCP_TONE_HEX[s.tone]);
+  const toneTint = nativeColor(BlockMcpServersData.MCP_TONE_TINT[s.tone]);
   const toolsOn = s.tools.filter((t) => t.on);
   const tokens = toolsOn.reduce((n, t) => n + t.tokens, 0);
-  const label = mcpActionLabel(s.status);
+  const label = BlockMcpServersData.mcpActionLabel(s.status);
 
   const bodyText = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 15,
     lineHeight: 20,
     color: theme.fg,
   };
   const smallMuted = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 13,
     lineHeight: 18,
     color: theme.fgMuted,
@@ -118,7 +112,7 @@ export function renderNativeMcpServerRow(h: H, s: McpServer, open: boolean, left
         .style({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 })
         .children(
           Pressable(h, {
-            onPress: Message.Open({ id: s.id }),
+            onPress: BlockMcpServersState.BlockMcpServersMessage.Open({ id: s.id }),
             props: { pressedStyle: { opacity: 0.85 } },
           })
             .prop('accessible', true)
@@ -142,7 +136,13 @@ export function renderNativeMcpServerRow(h: H, s: McpServer, open: boolean, left
                   alignItems: 'center',
                   justifyContent: 'center',
                 })
-                .children(icon(h, { icon: mcpAppIcon(s.appId), size: 15, color: toneHex })),
+                .children(
+                  icon(h, {
+                    icon: BlockMcpServersData.mcpAppIcon(s.appId),
+                    size: 15,
+                    color: toneHex,
+                  }),
+                ),
               h.view.style({ flex: 1, minWidth: 0, gap: 2 }).children(
                 h.text
                   .prop('numberOfLines', 1)
@@ -161,7 +161,10 @@ export function renderNativeMcpServerRow(h: H, s: McpServer, open: boolean, left
                       fontVariant: ['tabular-nums'],
                     })
                     .children(
-                      rollingNumber(h, { key: `tok-${s.id}`, text: fmtMcpInt(tokens) }),
+                      rollingNumber(h, {
+                        key: `tok-${s.id}`,
+                        text: BlockMcpServersData.fmtMcpInt(tokens),
+                      }),
                       ' tokens',
                     ),
                 ),
@@ -176,8 +179,8 @@ export function renderNativeMcpServerRow(h: H, s: McpServer, open: boolean, left
               return Pressable(h, {
                 onPress:
                   s.status === 'connecting'
-                    ? Message.Cancel({ id: s.id })
-                    : Message.Act({ id: s.id }),
+                    ? BlockMcpServersState.BlockMcpServersMessage.Cancel({ id: s.id })
+                    : BlockMcpServersState.BlockMcpServersMessage.Act({ id: s.id }),
                 props: { pressedStyle: { opacity: 0.85 } },
               })
                 .key(`action-${s.id}`)
@@ -204,7 +207,7 @@ export function renderNativeMcpServerRow(h: H, s: McpServer, open: boolean, left
               return;
             }
             return Pressable(h, {
-              onPress: Message.Disconnect({ id: s.id }),
+              onPress: BlockMcpServersState.BlockMcpServersMessage.Disconnect({ id: s.id }),
               props: { pressedStyle: { opacity: 0.8 } },
             })
               .key(`disconnect-${s.id}`)
@@ -257,7 +260,12 @@ export function renderNativeMcpServerRow(h: H, s: McpServer, open: boolean, left
                             key: `tool-switch-${s.id}-${i}`,
                             checked: t.on,
                             disabled: blocked,
-                            onCheckedChange: (on) => Message.Toggle({ id: s.id, index: i, on }),
+                            onCheckedChange: (on) =>
+                              BlockMcpServersState.BlockMcpServersMessage.Toggle({
+                                id: s.id,
+                                index: i,
+                                on,
+                              }),
                             attrs: {
                               'aria-label': `${t.name}, ${t.tokens} tokens`,
                             },
@@ -279,7 +287,7 @@ export function renderNativeMcpAddForm(h: H, draft: string, draftHost: string) {
   const { theme } = h.reads;
   const chrome = blockChrome(theme);
   const labelStyle = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 14,
     fontWeight: '600' as const,
     color: theme.fg,
@@ -303,7 +311,7 @@ export function renderNativeMcpAddForm(h: H, draft: string, draftHost: string) {
           .prop('placeholder', 'Lab results')
           .prop('accessibilityLabel', 'Server name')
           .prop('value', draft)
-          .on('input', ({ value }) => Message.Draft({ value })),
+          .on('input', ({ value }) => BlockMcpServersState.BlockMcpServersMessage.Draft({ value })),
       ),
       h.view.style({ gap: 6 }).children(
         h.text.style(labelStyle).children('Where it runs'),
@@ -311,7 +319,7 @@ export function renderNativeMcpAddForm(h: H, draft: string, draftHost: string) {
           ['Hosted', 'On this computer'].map((v) => {
             const active = v === draftHost;
             return Pressable(h, {
-              onPress: Message.DraftHost({ value: v }),
+              onPress: BlockMcpServersState.BlockMcpServersMessage.DraftHost({ value: v }),
               props: { pressedStyle: { opacity: 0.85 } },
             })
               .key(`host-${v}`)
@@ -330,7 +338,7 @@ export function renderNativeMcpAddForm(h: H, draft: string, draftHost: string) {
               .children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 14,
                     fontWeight: '500',
                     color: active ? theme.fg : theme.fgMuted,
@@ -342,7 +350,7 @@ export function renderNativeMcpAddForm(h: H, draft: string, draftHost: string) {
       ),
       h.view.style({ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }).children(
         Pressable(h, {
-          onPress: Message.AddClose(),
+          onPress: BlockMcpServersState.BlockMcpServersMessage.AddClose(),
           props: { pressedStyle: { opacity: 0.8 } },
         })
           .prop('accessible', true)
@@ -355,7 +363,7 @@ export function renderNativeMcpAddForm(h: H, draft: string, draftHost: string) {
               .children('Cancel'),
           ),
         Pressable(h, {
-          onPress: Message.AddSubmit(),
+          onPress: BlockMcpServersState.BlockMcpServersMessage.AddSubmit(),
           props: { pressedStyle: { opacity: 0.9 } },
         })
           .prop('accessible', true)

@@ -1,10 +1,10 @@
 import { Result, Schema } from 'effect';
 import { parse } from 'yaml';
 
-import { gitProgram } from '@/git';
-import { pinFile, setPin } from '@/install/pin';
-import { releaseAt } from '@/release';
-import { fingerprint, gitBytes, safeRelative, tree } from '@/review-source';
+import * as Git from '@/git';
+import * as Pin from '@/install/pin';
+import * as Release from '@/release';
+import * as ReviewSource from '@/review-source';
 import type { ReviewFile } from '@/review-source';
 import { schemaErrors } from '@/schema-errors';
 
@@ -28,12 +28,12 @@ export type TemplateSource = {
 };
 
 function pinned(file: ReviewFile, release: string): ReviewFile {
-  const text = setPin(file.content.toString(), release.replace(/^v/u, ''));
+  const text = Pin.setPin(file.content.toString(), release.replace(/^v/u, ''));
   if (text === null) {
     return file;
   }
   const content = Buffer.from(text);
-  return { mode: file.mode, content, hash: fingerprint(file.mode, content) };
+  return { mode: file.mode, content, hash: ReviewSource.fingerprint(file.mode, content) };
 }
 
 const covers = (entry: string, file: string) =>
@@ -50,10 +50,10 @@ function readList(data: unknown): FilesList {
   }
   const list = decoded.success;
   for (const entry of list.files) {
-    safeRelative(entry.path);
+    ReviewSource.safeRelative(entry.path);
   }
   for (const item of list.exclude ?? []) {
-    safeRelative(item);
+    ReviewSource.safeRelative(item);
   }
   return list;
 }
@@ -73,9 +73,13 @@ export async function loadTemplateSource(
   template: string,
   revision: string,
 ): Promise<TemplateSource> {
-  const commitBytes = await gitBytes(template, ['rev-parse', '--verify', `${revision}^{commit}`]);
+  const commitBytes = await ReviewSource.gitBytes(template, [
+    'rev-parse',
+    '--verify',
+    `${revision}^{commit}`,
+  ]);
   const commit = commitBytes.toString().trim();
-  const exists = Bun.spawnSync([gitProgram, 'cat-file', '-e', `${commit}:${filesList}`], {
+  const exists = Bun.spawnSync([Git.gitProgram, 'cat-file', '-e', `${commit}:${filesList}`], {
     cwd: template,
   });
   if (exists.exitCode !== 0) {
@@ -83,10 +87,10 @@ export async function loadTemplateSource(
       `Clutch ${commit.slice(0, 12)} has no ${filesList}, so it cannot be installed.`,
     );
   }
-  const listBytes = await gitBytes(template, ['show', `${commit}:${filesList}`]);
+  const listBytes = await ReviewSource.gitBytes(template, ['show', `${commit}:${filesList}`]);
   const list = readList(parse(listBytes.toString()));
   const excluded = list.exclude ?? [];
-  const all = await tree(
+  const all = await ReviewSource.tree(
     template,
     commit,
     list.files.map((entry) => entry.path),
@@ -111,10 +115,10 @@ export async function loadTemplateSource(
       throw new Error(`${filesList}: ${entry.path} matches no committed file.`);
     }
   }
-  const release = await releaseAt(template, commit);
-  const pin = managed.get(pinFile);
+  const release = await Release.releaseAt(template, commit);
+  const pin = managed.get(Pin.pinFile);
   if (pin && release) {
-    managed.set(pinFile, pinned(pin, release));
+    managed.set(Pin.pinFile, pinned(pin, release));
   }
   return { managed, merge, seed };
 }

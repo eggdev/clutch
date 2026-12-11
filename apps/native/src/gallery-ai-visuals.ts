@@ -3,25 +3,19 @@ import type { LivelinePoint } from '@repo/design-system/ui/liveline-options';
 import { button } from '@repo/design-system/ui/native/button';
 import { cursor } from '@repo/design-system/ui/native/cursor';
 import { liveline } from '@repo/design-system/ui/native/liveline';
-import { orb } from '@repo/design-system/ui/native/orbs';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Orbs from '@repo/design-system/ui/native/orbs';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import {
-  HELIX_VARIANTS,
-  LATTICE_VARIANTS,
-  LENS_VARIANTS,
-  MORPH_VARIANTS,
-  RING_VARIANTS,
-} from '@repo/design-system/ui/orbs-options';
+import * as OrbsOptions from '@repo/design-system/ui/orbs-options';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
 const FAMILIES = [
-  ['Lattice', LATTICE_VARIANTS],
-  ['Lens', LENS_VARIANTS],
-  ['Ring', RING_VARIANTS],
-  ['Helix', HELIX_VARIANTS],
-  ['Morph', MORPH_VARIANTS],
+  ['Lattice', OrbsOptions.LATTICE_VARIANTS],
+  ['Lens', OrbsOptions.LENS_VARIANTS],
+  ['Ring', OrbsOptions.RING_VARIANTS],
+  ['Helix', OrbsOptions.HELIX_VARIANTS],
+  ['Morph', OrbsOptions.MORPH_VARIANTS],
 ] as const;
 
 const PICK_VARIANTS = ['S4', 'B2', 'C3', 'G3', 'M5'] as const;
@@ -36,7 +30,7 @@ const OrbsDemo = Native.component({
   name: 'NativeGalleryOrbsDemo',
   model: Schema.Struct({ pill: Schema.Boolean, active: PickVariantSchema }),
   message: OrbsMessage,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ pill: true, active: 'B2' as const }),
   update: {
@@ -63,7 +57,7 @@ const OrbsDemo = Native.component({
               onPress: OrbsMessage.SelectVariant({ variant }),
             }).key(`pick-${variant}`),
           ),
-          orb(h, {
+          Orbs.orb(h, {
             key: 'active-preview',
             variant: model.active,
             label: model.active === 'B2' ? 'Searching the web…' : undefined,
@@ -76,7 +70,7 @@ const OrbsDemo = Native.component({
           .style({ flexDirection: 'row', alignItems: 'center', gap: 12 })
           .children(
             h.text.style({ width: 64, fontSize: 12, color: t.fgMuted }).children(name),
-            variants.map((variant) => orb(h, { key: variant, variant, size: 28 })),
+            variants.map((variant) => Orbs.orb(h, { key: variant, variant, size: 28 })),
           ),
       ),
       h.view
@@ -84,18 +78,18 @@ const OrbsDemo = Native.component({
         .style({ flexDirection: 'row', alignItems: 'center', gap: 12 })
         .children(
           h.text.style({ width: 64, fontSize: 12, color: t.fgMuted }).children('Sizes'),
-          orb(h, { key: 'sz-s4', variant: 'S4' }),
-          orb(h, { key: 'sz-b4', variant: 'B4', size: 40 }),
-          orb(h, { key: 'sz-c3', variant: 'C3', size: 56 }),
+          Orbs.orb(h, { key: 'sz-s4', variant: 'S4' }),
+          Orbs.orb(h, { key: 'sz-b4', variant: 'B4', size: 40 }),
+          Orbs.orb(h, { key: 'sz-c3', variant: 'C3', size: 56 }),
         ),
       h.view
         .key('pills')
         .style({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 })
         .children(
           h.text.style({ width: 64, fontSize: 12, color: t.fgMuted }).children('Pills'),
-          orb(h, { key: 'pill-b2', variant: 'B2', label: 'Searching the web…', pill: true }),
-          orb(h, { key: 'pill-g3', variant: 'G3', pill: true }),
-          orb(h, { key: 'pill-m5', variant: 'M5', pill: true }),
+          Orbs.orb(h, { key: 'pill-b2', variant: 'B2', label: 'Searching the web…', pill: true }),
+          Orbs.orb(h, { key: 'pill-g3', variant: 'G3', pill: true }),
+          Orbs.orb(h, { key: 'pill-m5', variant: 'M5', pill: true }),
         ),
     );
   },
@@ -155,7 +149,7 @@ const LivelineStatesDemo = Native.component({
   name: 'NativeGalleryLivelineStatesDemo',
   model: Schema.Struct({ loading: Schema.Boolean, empty: Schema.Boolean }),
   message: LivelineStatesMessage,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ loading: false, empty: false }),
   update: {

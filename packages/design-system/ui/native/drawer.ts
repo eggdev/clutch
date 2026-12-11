@@ -1,13 +1,7 @@
 import { AccessibilityInfo, Modal, Pan, Pressable, SafeArea } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { DrawerOptions, OverlayParts } from '@repo/design-system/ui/disclosure-options';
-import {
-  drawerBehavior,
-  drawerBindings,
-  DrawerMessage,
-  drawerPresentation,
-  drawerSpec,
-} from '@repo/design-system/ui/drawer-state';
+import * as DrawerState from '@repo/design-system/ui/drawer-state';
 import { drawer as drawerStyles } from '@repo/design-system/ui/native/styles/drawer';
 import { overlay } from '@repo/design-system/ui/native/styles/overlay';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -26,30 +20,30 @@ type Parts<M, R> = OverlayParts<Box<M>, Box<M>, Text<M>, Text<M>> & {
 const focus = Command.make('DrawerFocus', { args: { id: Schema.String } }, ({ id }) =>
   AccessibilityInfo.focus(Native.ref(id)).pipe(Effect.as(Component.noop)),
 );
-const def = Native.component(drawerSpec);
+const def = Native.component(DrawerState.drawerSpec);
 const Control = def.make({
-  init: drawerBehavior.init,
+  init: DrawerState.drawerBehavior.init,
   update: def.update(($, m) => {
     if (m._tag === 'Shown') {
       return $.run(focus.make({ id: `${$.props.uid}-title` }));
     }
-    const action = drawerBehavior.update($, m);
+    const action = DrawerState.drawerBehavior.update($, m);
     return m._tag === 'Open' && !m.open && $.props.dismissible && 'run' in action
       ? action.run(focus.make({ id: `${$.props.uid}-trigger` }))
       : action;
   }),
   parts: (p, model) => {
-    const scene = drawerPresentation(p.props, model);
+    const scene = DrawerState.drawerPresentation(p.props, model);
     const id = `${p.props.uid}-title`;
     const { handleOnly } = p.props;
     return {
       ...scene,
       id,
       press: p.part('view', (b, open: boolean) => {
-        const press = Pressable({ view: b }, { onPress: DrawerMessage.Open({ open }) }).prop(
-          'accessibilityRole',
-          'button',
-        );
+        const press = Pressable(
+          { view: b },
+          { onPress: DrawerState.DrawerMessage.Open({ open }) },
+        ).prop('accessibilityRole', 'button');
         return open
           ? press
               .ref(Native.ref(`${p.props.uid}-trigger`))
@@ -57,16 +51,20 @@ const Control = def.make({
           : press;
       }),
       portal: p.part((b) =>
-        b.on('requestClose', DrawerMessage.Open({ open: false })).on('show', DrawerMessage.Shown()),
+        b
+          .on('requestClose', DrawerState.DrawerMessage.Open({ open: false }))
+          .on('show', DrawerState.DrawerMessage.Shown()),
       ),
       viewport: p.part('view', (b) =>
         b.on('layout', ({ layout }) =>
-          DrawerMessage.Viewport({ width: layout.width, height: layout.height }),
+          DrawerState.DrawerMessage.Viewport({ width: layout.width, height: layout.height }),
         ),
       ),
       panel: p.part('view', (b) =>
         b.on('layout', ({ layout }) =>
-          DrawerMessage.Panel({ extent: scene.vertical ? layout.height : layout.width }),
+          DrawerState.DrawerMessage.Panel({
+            extent: scene.vertical ? layout.height : layout.width,
+          }),
         ),
       ),
       gesture: p.part('view', (b, isHandle: boolean) => {
@@ -77,27 +75,29 @@ const Control = def.make({
           { view: b },
           {
             props: { axis: scene.vertical ? 'y' : 'x', threshold: 5, capture: false },
-            onMove: (g) => DrawerMessage.Move({ delta: scene.vertical ? g.dy : g.dx }),
+            onMove: (g) => DrawerState.DrawerMessage.Move({ delta: scene.vertical ? g.dy : g.dx }),
             onEnd: (g) =>
-              DrawerMessage.Release({
+              DrawerState.DrawerMessage.Release({
                 delta: scene.vertical ? g.dy : g.dx,
                 velocity: scene.vertical ? g.vy : g.vx,
               }),
-            onCancel: () => DrawerMessage.Cancel(),
+            onCancel: () => DrawerState.DrawerMessage.Cancel(),
           },
         );
       }),
       handle: p.part('view', (b, cycle: boolean) => {
         const handle = Pressable(
           { view: b },
-          { onPress: cycle ? DrawerMessage.Cycle() : undefined },
+          { onPress: cycle ? DrawerState.DrawerMessage.Cycle() : undefined },
         );
         return handle
           .prop('accessibilityRole', 'adjustable')
           .prop('accessibilityLabel', 'Drawer handle')
           .prop('accessibilityActions', [{ name: 'increment' }, { name: 'decrement' }])
           .on('accessibilityAction', ({ actionName }) =>
-            actionName === 'increment' ? DrawerMessage.Cycle() : DrawerMessage.Previous(),
+            actionName === 'increment'
+              ? DrawerState.DrawerMessage.Cycle()
+              : DrawerState.DrawerMessage.Previous(),
           );
       }),
     };
@@ -111,7 +111,7 @@ export function drawer<M, R = never>(
   const surface = overlay(h.reads.theme);
   const side = options.direction ?? 'bottom';
   return Control(h, {
-    ...drawerBindings(options, h.id('drawer', options.key ?? '')),
+    ...DrawerState.drawerBindings(options, h.id('drawer', options.key ?? '')),
     view: (p) =>
       options.view({
         open: p.open,

@@ -1,27 +1,12 @@
 import type { GalleryName } from '@repo/application/ui/gallery';
-import { badgeVariants, galleryPalette, galleryIcons } from '@repo/application/ui/gallery';
-import { alert } from '@repo/design-system/ui/web/alert';
+import * as Gallery from '@repo/application/ui/gallery';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
 import { badge } from '@repo/design-system/ui/web/badge';
-import {
-  breadcrumb,
-  breadcrumbList,
-  breadcrumbItem,
-  breadcrumbLink,
-  breadcrumbPage,
-  breadcrumbSeparator,
-  breadcrumbEllipsis,
-} from '@repo/design-system/ui/web/breadcrumb';
+import * as Breadcrumb from '@repo/design-system/ui/web/breadcrumb';
 import { button } from '@repo/design-system/ui/web/button';
-import { buttonGroup, buttonGroupItem } from '@repo/design-system/ui/web/button-group';
-import {
-  card,
-  cardHeader,
-  cardTitle,
-  cardDescription,
-  cardContent,
-  cardFooter,
-} from '@repo/design-system/ui/web/card';
-import { colorSwatch, colorPalette } from '@repo/design-system/ui/web/color-swatch';
+import * as ButtonGroup from '@repo/design-system/ui/web/button-group';
+import * as WebCard from '@repo/design-system/ui/web/card';
+import * as ColorSwatch from '@repo/design-system/ui/web/color-swatch';
 import { empty } from '@repo/design-system/ui/web/empty';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { input } from '@repo/design-system/ui/web/input';
@@ -133,61 +118,69 @@ export function gallerySamples<M>(
         .class(stylex.props(layout.column).className)
         .style({ width: '480px', maxWidth: '100%' })
         .children(
-          alert(h, {
-            icon: galleryIcons.alert,
+          WebAlert.alert(h, {
+            icon: Gallery.galleryIcons.alert,
             title: 'Heads up',
             description: 'You can add components to your app using the CLI.',
           }),
-          alert(h, {
+          WebAlert.alert(h, {
             variant: 'destructive',
-            icon: galleryIcons.error,
+            icon: Gallery.galleryIcons.error,
             title: 'Error',
             description: 'Your session has expired. Please log in again.',
           }),
         ),
     'button-group': () =>
       h.div.class(stylex.props(layout.groups).className).children(
-        buttonGroup(h).children(
+        ButtonGroup.buttonGroup(h).children(
           ...['Years', 'Months', 'Days'].map((label) =>
             button(h, { variant: 'outline', label, onPress: press }).key(label),
           ),
         ),
-        buttonGroup(h, { orientation: 'vertical' })
+        ButtonGroup.buttonGroup(h, { orientation: 'vertical' })
           .style({ width: '160px' })
           .children(
             ...['Top', 'Middle', 'Bottom'].map((label) =>
               button(h, { variant: 'outline', label, onPress: press }).key(label),
             ),
           ),
-        buttonGroup(h, { attached: false }).children(
-          buttonGroupItem(h).children(
+        ButtonGroup.buttonGroup(h, { attached: false }).children(
+          ButtonGroup.buttonGroupItem(h).children(
             button(h, { variant: 'secondary', label: 'Cancel', onPress: press }),
           ),
-          buttonGroupItem(h).children(button(h, { label: 'Save', onPress: press })),
+          ButtonGroup.buttonGroupItem(h).children(button(h, { label: 'Save', onPress: press })),
         ),
       ),
     breadcrumb: () =>
       h.div
         .class(stylex.props(layout.columnLg).className)
         .children(
-          breadcrumb(h, { label: 'Component breadcrumb example' }).children(
-            breadcrumbList(h).children(
-              breadcrumbItem(h).children(breadcrumbLink(h, { href: '#home' }).children('Home')),
-              breadcrumbSeparator(h),
-              breadcrumbItem(h).children(
-                breadcrumbLink(h, { href: '#components' }).children('Components'),
+          Breadcrumb.breadcrumb(h, { label: 'Component breadcrumb example' }).children(
+            Breadcrumb.breadcrumbList(h).children(
+              Breadcrumb.breadcrumbItem(h).children(
+                Breadcrumb.breadcrumbLink(h, { href: '#home' }).children('Home'),
               ),
-              breadcrumbSeparator(h),
-              breadcrumbItem(h).children(breadcrumbPage(h).children('Breadcrumb')),
+              Breadcrumb.breadcrumbSeparator(h),
+              Breadcrumb.breadcrumbItem(h).children(
+                Breadcrumb.breadcrumbLink(h, { href: '#components' }).children('Components'),
+              ),
+              Breadcrumb.breadcrumbSeparator(h),
+              Breadcrumb.breadcrumbItem(h).children(
+                Breadcrumb.breadcrumbPage(h).children('Breadcrumb'),
+              ),
             ),
           ),
-          breadcrumb(h, { label: 'Documentation breadcrumb example' }).children(
-            breadcrumbList(h).children(
-              breadcrumbItem(h).children(breadcrumbLink(h, { href: '#docs' }).children('Docs')),
-              breadcrumbSeparator(h, { children: '/' }),
-              breadcrumbItem(h).children(breadcrumbEllipsis(h)),
-              breadcrumbSeparator(h, { children: '/' }),
-              breadcrumbItem(h).children(breadcrumbPage(h).children('Install')),
+          Breadcrumb.breadcrumb(h, { label: 'Documentation breadcrumb example' }).children(
+            Breadcrumb.breadcrumbList(h).children(
+              Breadcrumb.breadcrumbItem(h).children(
+                Breadcrumb.breadcrumbLink(h, { href: '#docs' }).children('Docs'),
+              ),
+              Breadcrumb.breadcrumbSeparator(h, { children: '/' }),
+              Breadcrumb.breadcrumbItem(h).children(Breadcrumb.breadcrumbEllipsis(h)),
+              Breadcrumb.breadcrumbSeparator(h, { children: '/' }),
+              Breadcrumb.breadcrumbItem(h).children(
+                Breadcrumb.breadcrumbPage(h).children('Install'),
+              ),
             ),
           ),
         ),
@@ -263,7 +256,9 @@ export function gallerySamples<M>(
           h.div
             .class(stylex.props(layout.badgeList).className)
             .children(
-              badgeVariants.map((variant) => badge(h, { variant }).key(variant).children(variant)),
+              Gallery.badgeVariants.map((variant) =>
+                badge(h, { variant }).key(variant).children(variant),
+              ),
             ),
           h.div
             .class(stylex.props(layout.row).className)
@@ -276,33 +271,40 @@ export function gallerySamples<M>(
             ),
         ),
     card: () =>
-      card(h).children(
-        cardHeader(h).children(
-          cardTitle(h).children('Project activity'),
-          cardDescription(h).children('Updates from your workspace.'),
+      WebCard.card(h).children(
+        WebCard.cardHeader(h).children(
+          WebCard.cardTitle(h).children('Project activity'),
+          WebCard.cardDescription(h).children('Updates from your workspace.'),
         ),
-        cardContent(h).children(h.span.children('No recent updates.')),
-        cardFooter(h).children(button(h, { label: 'Refresh', small: true, onPress: press })),
+        WebCard.cardContent(h).children(h.span.children('No recent updates.')),
+        WebCard.cardFooter(h).children(
+          button(h, { label: 'Refresh', small: true, onPress: press }),
+        ),
       ),
     'color-swatch': () =>
-      h.div
-        .class(stylex.props(layout.columnLg).className)
-        .children(
-          colorPalette(h, { colors: galleryPalette, showHex: true }),
-          h.div
-            .class(stylex.props(layout.swatches).className)
-            .children(
-              colorSwatch(h, { color: '#5e6ad2', size: 'sm' }),
-              colorSwatch(h, { color: '#5e6ad2', size: 'md', label: 'Medium' }),
-              colorSwatch(h, { color: '#5e6ad2', size: 'lg', label: 'Large', showHex: true }),
-              colorSwatch(h, { color: 'oklch(0.7 0.15 150)', size: 'lg', showHex: true }),
-            ),
+      h.div.class(stylex.props(layout.columnLg).className).children(
+        ColorSwatch.colorPalette(h, { colors: Gallery.galleryPalette, showHex: true }),
+        h.div.class(stylex.props(layout.swatches).className).children(
+          ColorSwatch.colorSwatch(h, { color: '#5e6ad2', size: 'sm' }),
+          ColorSwatch.colorSwatch(h, { color: '#5e6ad2', size: 'md', label: 'Medium' }),
+          ColorSwatch.colorSwatch(h, {
+            color: '#5e6ad2',
+            size: 'lg',
+            label: 'Large',
+            showHex: true,
+          }),
+          ColorSwatch.colorSwatch(h, {
+            color: 'oklch(0.7 0.15 150)',
+            size: 'lg',
+            showHex: true,
+          }),
         ),
+      ),
     empty: () =>
       h.div.class(stylex.props(layout.empty).className).children(
         empty(h, {
           title: 'No results',
-          icon: icon(h, { icon: galleryIcons.empty, size: 24 }),
+          icon: icon(h, { icon: Gallery.galleryIcons.empty, size: 24 }),
           description: 'Try adjusting your search or filters.',
           action: button(h, {
             label: 'Clear filters',

@@ -1,4 +1,4 @@
-import { hueColors, hues, withAlpha } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import type { Hue } from '@repo/design-system/ui/block-colors';
 import type { IconShape } from '@repo/design-system/ui/options';
 import { Effect, Schema, Stream } from 'effect';
@@ -11,7 +11,7 @@ export type FeedKind = (typeof FEED_KINDS)[number];
 const Ev = Schema.Struct({
   id: Schema.String,
   who: Schema.String,
-  hue: Schema.Literals(hues),
+  hue: Schema.Literals(BlockColors.hues),
   verb: Schema.String,
   target: Schema.String,
   detail: Schema.String,
@@ -196,14 +196,14 @@ const KIND_HUES: Readonly<globalThis.Record<FeedKind, Hue>> = {
 
 /** The tint and ink of a kind's badge. */
 export const kindBadge = (kind: FeedKind) => ({
-  background: withAlpha(hueColors[KIND_HUES[kind]].fill, 0.25),
-  ink: hueColors[KIND_HUES[kind]].ink,
+  background: BlockColors.withAlpha(BlockColors.hueColors[KIND_HUES[kind]].fill, 0.25),
+  ink: BlockColors.hueColors[KIND_HUES[kind]].ink,
 });
 
 /** The tint and ink of a person's initials. */
 export const personTint = (hue: Hue) => ({
-  background: withAlpha(hueColors[hue].fill, 0.2),
-  ink: hueColors[hue].ink,
+  background: BlockColors.withAlpha(BlockColors.hueColors[hue].fill, 0.2),
+  ink: BlockColors.hueColors[hue].ink,
 });
 
 /** The blue of the unread dot. */

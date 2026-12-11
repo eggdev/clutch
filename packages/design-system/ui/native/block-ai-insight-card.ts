@@ -1,37 +1,21 @@
 import * as Native from '@effect/ui-native/Native';
-import { toneColors } from '@repo/design-system/ui/agent-kit';
-import {
-  CHANGE,
-  DRIVERS,
-  FOLLOW_UPS,
-  SEGMENTS,
-  TOTAL,
-  WIDEST,
-  driverColor,
-  shown,
-  signed,
-  wordsOf,
-} from '@repo/design-system/ui/block-ai-insight-card-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAiInsightCardData from '@repo/design-system/ui/block-ai-insight-card-data';
 import type { BlockAiInsightCardOptions } from '@repo/design-system/ui/block-ai-insight-card-options';
-import {
-  InsightMessage as Message,
-  insightSpec,
-  insightState,
-  insightView,
-} from '@repo/design-system/ui/block-ai-insight-card-state';
+import * as BlockAiInsightCardState from '@repo/design-system/ui/block-ai-insight-card-state';
 import type { InsightModel } from '@repo/design-system/ui/block-ai-insight-card-state';
 import { icon } from '@repo/design-system/ui/native/icon';
-import { caret, textButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import * as InternalAgentKit from '@repo/design-system/ui/native/internal/agent-kit';
 import { chart } from '@repo/design-system/ui/native/internal/block-ai-insight-card-chart';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
 import { blockAiInsightCard as blockAiInsightCardStyles } from '@repo/design-system/ui/native/styles/block-ai-insight-card';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowUp, RotateCcw, Sparkles, Square } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
-type View = ReturnType<typeof insightView>;
+type H = ThemedH<typeof BlockAiInsightCardState.InsightMessage.Type>;
+type View = ReturnType<typeof BlockAiInsightCardState.insightView>;
 
 const textOf = (s: { readonly view: object; readonly text: object }) => ({ ...s.view, ...s.text });
 
@@ -42,12 +26,13 @@ const legend = (h: H) => {
     .prop('accessibilityElementsHidden', true)
     .style(s.legend.view)
     .children(
-      h.view
-        .style(s.legendItem.view)
-        .children(
-          h.view.style({ ...s.swatch.view, borderColor: nativeColor(toneColors.blue.solid) }),
-          h.text.style(s.legend.text).children('This week'),
-        ),
+      h.view.style(s.legendItem.view).children(
+        h.view.style({
+          ...s.swatch.view,
+          borderColor: nativeColor(AgentKit.toneColors.blue.solid),
+        }),
+        h.text.style(s.legend.text).children('This week'),
+      ),
       h.view
         .style(s.legendItem.view)
         .children(
@@ -59,41 +44,41 @@ const legend = (h: H) => {
 
 const action = (h: H, v: View) => {
   if (v.streaming) {
-    return textButton(h, {
+    return InternalAgentKit.textButton(h, {
       label: 'Stop explaining',
       text: 'Stop',
       variant: 'primary',
       icon: Square,
       iconColor: h.reads.theme.onAccent,
-      onPress: Message.Stopped(),
+      onPress: BlockAiInsightCardState.InsightMessage.Stopped(),
     }).key('act');
   }
   return v.open
-    ? textButton(h, {
+    ? InternalAgentKit.textButton(h, {
         label: 'Hide the explanation',
         text: 'Hide',
         variant: 'outline',
         icon: Sparkles,
-        onPress: Message.Hidden(),
+        onPress: BlockAiInsightCardState.InsightMessage.Hidden(),
       }).key('act')
-    : textButton(h, {
+    : InternalAgentKit.textButton(h, {
         label: 'Explain why booked visits moved',
         text: 'Explain',
         variant: 'primary',
         icon: Sparkles,
         iconColor: h.reads.theme.onAccent,
-        onPress: Message.Explained(),
+        onPress: BlockAiInsightCardState.InsightMessage.Explained(),
       }).key('act');
 };
 
 const driver = (h: H, i: number, tick: number, v: View) => {
   const s = blockAiInsightCardStyles(h.reads.theme);
-  const d = DRIVERS[i];
+  const d = BlockAiInsightCardData.DRIVERS[i];
   if (d === undefined) {
     return null;
   }
   const titleAt = 1 + i * 2;
-  const started = wordsOf(tick, titleAt) > 0;
+  const started = BlockAiInsightCardData.wordsOf(tick, titleAt) > 0;
   const done = v.done(i);
   return h.view
     .key(`driver-${i}`)
@@ -103,7 +88,7 @@ const driver = (h: H, i: number, tick: number, v: View) => {
         .prop('accessibilityElementsHidden', true)
         .style({
           ...s.number.view,
-          ...(done ? { backgroundColor: nativeColor(driverColor(d)) } : {}),
+          ...(done ? { backgroundColor: nativeColor(BlockAiInsightCardData.driverColor(d)) } : {}),
         })
         .children(
           h.text
@@ -115,17 +100,23 @@ const driver = (h: H, i: number, tick: number, v: View) => {
           h.view
             .style(s.driverText.view)
             .children(
-              h.text.style(textOf(s.driverTitle)).children(shown(tick, titleAt)),
-              h.text.style(textOf(s.driverDetail)).children(shown(tick, 2 + i * 2)),
+              h.text
+                .style(textOf(s.driverTitle))
+                .children(BlockAiInsightCardData.shown(tick, titleAt)),
+              h.text
+                .style(textOf(s.driverDetail))
+                .children(BlockAiInsightCardData.shown(tick, 2 + i * 2)),
             ),
           h.text
-            .prop('accessibilityLabel', `${signed(d.value)} visits`)
+            .prop('accessibilityLabel', `${BlockAiInsightCardData.signed(d.value)} visits`)
             .style({
               ...s.driverValue.text,
               opacity: done ? 1 : 0,
-              color: nativeColor(d.value < 0 ? toneColors.orange.solid : toneColors.green.solid),
+              color: nativeColor(
+                d.value < 0 ? AgentKit.toneColors.orange.solid : AgentKit.toneColors.green.solid,
+              ),
             })
-            .children(signed(d.value)),
+            .children(BlockAiInsightCardData.signed(d.value)),
         ),
         h.view
           .prop('accessibilityElementsHidden', true)
@@ -133,8 +124,8 @@ const driver = (h: H, i: number, tick: number, v: View) => {
           .children(
             h.view.style({
               ...s.barFill.view,
-              backgroundColor: nativeColor(driverColor(d)),
-              width: done ? `${(Math.abs(d.value) / WIDEST) * 100}%` : '0%',
+              backgroundColor: nativeColor(BlockAiInsightCardData.driverColor(d)),
+              width: done ? `${(Math.abs(d.value) / BlockAiInsightCardData.WIDEST) * 100}%` : '0%',
             }),
           ),
       ),
@@ -154,33 +145,39 @@ const explanation = (h: H, v: View, model: InsightModel) => {
           h.text
             .style(textOf(s.summary))
             .children(
-              shown(model.tick, 0),
-              v.streaming && wordsOf(model.tick, 0) < (SEGMENTS[0]?.length ?? 0) ? caret(h) : '',
+              BlockAiInsightCardData.shown(model.tick, 0),
+              v.streaming &&
+                BlockAiInsightCardData.wordsOf(model.tick, 0) <
+                  (BlockAiInsightCardData.SEGMENTS[0]?.length ?? 0)
+                ? InternalAgentKit.caret(h)
+                : '',
             ),
         ),
       h.view
         .style(s.movers.view)
         .children(
           h.text.style(textOf(s.moversLabel)).children('What moved it'),
-          h.view.style(s.drivers.view).children(DRIVERS.map((_, i) => driver(h, i, model.tick, v))),
+          h.view
+            .style(s.drivers.view)
+            .children(BlockAiInsightCardData.DRIVERS.map((_, i) => driver(h, i, model.tick, v))),
         ),
       h.view.style(s.asks.view).children(
-        FOLLOW_UPS.map((f, i) =>
-          textButton(h, {
+        BlockAiInsightCardData.FOLLOW_UPS.map((f, i) =>
+          InternalAgentKit.textButton(h, {
             label: f.q,
             variant: 'outline',
             disabled: !v.askable,
-            onPress: Message.Asked({ index: i }),
+            onPress: BlockAiInsightCardState.InsightMessage.Asked({ index: i }),
           }).key(`follow-${i}`),
         ),
-        textButton(h, {
+        InternalAgentKit.textButton(h, {
           label: 'Retry the explanation',
           text: 'Retry',
           variant: 'ghost',
           icon: RotateCcw,
           iconColor: h.reads.theme.fgMuted,
           disabled: v.streaming,
-          onPress: Message.Explained(),
+          onPress: BlockAiInsightCardState.InsightMessage.Explained(),
         }).key('retry'),
       ),
       model.follow >= 0 &&
@@ -188,16 +185,19 @@ const explanation = (h: H, v: View, model: InsightModel) => {
           .key(`answer-${model.follow}`)
           .prop('accessibilityLiveRegion', 'polite')
           .style(textOf(s.answer))
-          .children(v.followText, model.followOn ? caret(h) : ''),
+          .children(v.followText, model.followOn ? InternalAgentKit.caret(h) : ''),
     );
 };
 
-const Control = Native.component({ ...insightSpec, reads: nativeThemeReads }).make({
-  ...insightState,
+const Control = Native.component({
+  ...BlockAiInsightCardState.insightSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockAiInsightCardState.insightState,
   view: (h, model) => {
     const s = blockAiInsightCardStyles(h.reads.theme);
     const kit = agentKit(h.reads.theme);
-    const v = insightView(model);
+    const v = BlockAiInsightCardState.insightView(model);
     return h.view
       .prop('accessibilityLabel', 'Booked visits this week')
       .style(kit.surface.view)
@@ -209,19 +209,22 @@ const Control = Native.component({ ...insightSpec, reads: nativeThemeReads }).ma
               h.view.style(s.figures.view).children(
                 h.text
                   .style(textOf(s.total))
-                  .children(new Intl.NumberFormat('en-US').format(TOTAL)),
+                  .children(new Intl.NumberFormat('en-US').format(BlockAiInsightCardData.TOTAL)),
                 h.view
-                  .prop('accessibilityLabel', `Up ${CHANGE.toFixed(1)}%`)
+                  .prop('accessibilityLabel', `Up ${BlockAiInsightCardData.CHANGE.toFixed(1)}%`)
                   .style(s.change.view)
                   .children(
                     icon(h, {
                       icon: ArrowUp,
                       size: 14,
-                      color: nativeColor(toneColors.green.solid),
+                      color: nativeColor(AgentKit.toneColors.green.solid),
                     }),
                     h.text
-                      .style({ ...s.change.text, color: nativeColor(toneColors.green.solid) })
-                      .children(`${CHANGE.toFixed(1)}%`),
+                      .style({
+                        ...s.change.text,
+                        color: nativeColor(AgentKit.toneColors.green.solid),
+                      })
+                      .children(`${BlockAiInsightCardData.CHANGE.toFixed(1)}%`),
                   ),
                 h.text.style(textOf(s.note)).children('on last week'),
               ),

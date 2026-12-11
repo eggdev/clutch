@@ -1,9 +1,9 @@
-import { OpenNotes } from '@features/notes/gate';
-import { joinSpace, leaveSpace } from '@repo/access/contract/access';
+import * as Gate from '@features/notes/gate';
+import * as Access from '@repo/access/contract/access';
 import { MembershipIds } from '@repo/access/ui/membership-ids';
 import { Space } from '@repo/access/ui/space';
 import type { Update } from '@repo/application/ui/update';
-import { ClientSync } from '@repo/sync/ui/client';
+import * as Client from '@repo/sync/ui/client';
 import { PendingTransaction } from '@repo/sync/ui/pending-transaction';
 import { Effect, Layer, Schema } from 'effect';
 import { Command, Component, UiSchema } from 'effect/ui';
@@ -23,13 +23,15 @@ export class ChangeMembership extends Command.Service<ChangeMembership>()(
   },
 ) {
   static readonly layer = this.toLayer(
-    ClientSync.pipe(
+    Client.ClientSync.pipe(
       Effect.map(
         (pool) =>
           ({ spaceId, joining }) =>
             Effect.sync(() =>
               SpaceRowMessage.CompletedChange({
-                transactionId: pool.run(joining ? joinSpace : leaveSpace, { spaceId }),
+                transactionId: pool.run(joining ? Access.joinSpace : Access.leaveSpace, {
+                  spaceId,
+                }),
               }),
             ),
       ),
@@ -58,7 +60,8 @@ const SpaceRowDef = Component.define(spaceRowDefinition);
 export const spaceRowLogic = {
   init: SpaceRowDef.init(() => ({ transactionId: null })),
   update: {
-    ClickedOpen: ($: Update<typeof SpaceRowDef>) => $.run(OpenNotes.make({ spaceId: $.props.id })),
+    ClickedOpen: ($: Update<typeof SpaceRowDef>) =>
+      $.run(Gate.OpenNotes.make({ spaceId: $.props.id })),
     ClickedJoin: ($: Update<typeof SpaceRowDef>) =>
       $.run(ChangeMembership.make({ spaceId: $.props.id, joining: true })),
     ClickedLeave: ($: Update<typeof SpaceRowDef>) =>
@@ -70,7 +73,7 @@ export const spaceRowLogic = {
   },
 };
 export const spaceRowLayers = Layer.mergeAll(
-  OpenNotes.layer,
+  Gate.OpenNotes.layer,
   ChangeMembership.layer,
   Space.layer,
   MembershipIds.layer,

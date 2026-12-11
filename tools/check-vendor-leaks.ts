@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-import { parseRegistry, readRegistry } from '@tools/lint/import-policy.mjs';
+import * as ImportPolicyMjs from '@tools/lint/import-policy.mjs';
 import { Option } from 'effect';
 
 /**
@@ -33,7 +33,7 @@ function sourceOf(root: string, name: string, declaration: string): string {
 
 /** Reads the built public declarations of each product package and names each vendor they show. */
 export async function findVendorLeaks(root: string): Promise<string[]> {
-  const { vendors } = parseRegistry(readRegistry(root) ?? {});
+  const { vendors } = ImportPolicyMjs.parseRegistry(ImportPolicyMjs.readRegistry(root) ?? {});
   const problems: string[] = [];
   for (const name of await productPackages(root)) {
     const out = path.join(root, 'packages', name, 'out-tsc/lib');

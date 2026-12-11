@@ -1,18 +1,18 @@
 import { Pressable } from '@effect/ui-native/kit';
 import { app } from '@repo/design-system/fixtures/agent-apps';
-import { toneColors } from '@repo/design-system/ui/agent-kit';
-import { BEATS_PER_STEP, WHERES, whereName } from '@repo/design-system/ui/block-agent-gallery-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAgentGalleryData from '@repo/design-system/ui/block-agent-gallery-data';
 import type { Agent } from '@repo/design-system/ui/block-agent-gallery-data';
-import { GalleryMessage as Message } from '@repo/design-system/ui/block-agent-gallery-state';
+import * as BlockAgentGalleryState from '@repo/design-system/ui/block-agent-gallery-state';
 import type { Flow, Preview } from '@repo/design-system/ui/block-agent-gallery-state';
 import { icon } from '@repo/design-system/ui/native/icon';
-import { appTile, textButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import * as InternalAgentKit from '@repo/design-system/ui/native/internal/agent-kit';
 import { spinner } from '@repo/design-system/ui/native/spinner';
 import { blockAgentGallery } from '@repo/design-system/ui/native/styles/block-agent-gallery';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, CircleCheck, Sparkles } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockAgentGalleryState.GalleryMessage.Type>;
 
 const frame = (h: H, a: Agent) =>
   h.view.key(`panel-${a.id}`).style(blockAgentGallery(h.reads.theme).panel.view);
@@ -32,10 +32,10 @@ export const previewPanel = (h: H, a: Agent, p: Preview) => {
       .style(s.steps.view)
       .children(
         a.run.map((line, i) => {
-          if (p.beats < i * BEATS_PER_STEP) {
+          if (p.beats < i * BlockAgentGalleryData.BEATS_PER_STEP) {
             return null;
           }
-          const done = p.beats >= (i + 1) * BEATS_PER_STEP;
+          const done = p.beats >= (i + 1) * BlockAgentGalleryData.BEATS_PER_STEP;
           return h.view
             .key(`step-${i}`)
             .prop('accessible', true)
@@ -43,28 +43,32 @@ export const previewPanel = (h: H, a: Agent, p: Preview) => {
             .style(s.step.view)
             .children(
               done
-                ? icon(h, { icon: CircleCheck, size: 16, color: toneColors.green.solid })
+                ? icon(h, { icon: CircleCheck, size: 16, color: AgentKit.toneColors.green.solid })
                 : spinner(h, { size: 'sm', label: 'Running' }),
               h.text.style({ ...s.stepText.view, ...s.stepText.text }).children(line),
             );
         }),
       ),
     h.view.style(s.panelFoot.view).children(
-      textButton(h, { variant: 'ghost', onPress: Message.Close(), label: 'Back' }).key('back'),
-      textButton(h, {
+      InternalAgentKit.textButton(h, {
+        variant: 'ghost',
+        onPress: BlockAgentGalleryState.GalleryMessage.Close(),
+        label: 'Back',
+      }).key('back'),
+      InternalAgentKit.textButton(h, {
         variant: 'primary',
-        onPress: Message.Install({ id: a.id }),
+        onPress: BlockAgentGalleryState.GalleryMessage.Install({ id: a.id }),
         label: 'Install',
       }).key('go'),
     ),
   );
 };
 
-const whereRow = (h: H, a: Agent, f: Flow, w: (typeof WHERES)[number]) => {
+const whereRow = (h: H, a: Agent, f: Flow, w: (typeof BlockAgentGalleryData.WHERES)[number]) => {
   const s = blockAgentGallery(h.reads.theme);
   const on = w.id === f.where;
   return Pressable(h, {
-    onPress: Message.Where({ value: w.id }),
+    onPress: BlockAgentGalleryState.GalleryMessage.Where({ value: w.id }),
     props: { pressedStyle: { opacity: 0.8 } },
   })
     .key(`where-${a.id}-${w.id}`)
@@ -100,15 +104,19 @@ export const wherePanel = (h: H, a: Agent, f: Flow) => {
       .prop('accessibilityRole', 'radiogroup')
       .prop('accessibilityLabel', `Where to install ${a.name}`)
       .style(s.options.view)
-      .children(WHERES.map((w) => whereRow(h, a, f, w))),
-    h.view
-      .style(s.panelFoot.view)
-      .children(
-        textButton(h, { variant: 'ghost', onPress: Message.Close(), label: 'Cancel' }).key(
-          'cancel',
-        ),
-        textButton(h, { variant: 'primary', onPress: Message.Next(), label: 'Next' }).key('go'),
-      ),
+      .children(BlockAgentGalleryData.WHERES.map((w) => whereRow(h, a, f, w))),
+    h.view.style(s.panelFoot.view).children(
+      InternalAgentKit.textButton(h, {
+        variant: 'ghost',
+        onPress: BlockAgentGalleryState.GalleryMessage.Close(),
+        label: 'Cancel',
+      }).key('cancel'),
+      InternalAgentKit.textButton(h, {
+        variant: 'primary',
+        onPress: BlockAgentGalleryState.GalleryMessage.Next(),
+        label: 'Next',
+      }).key('go'),
+    ),
   );
 };
 
@@ -122,7 +130,7 @@ const allowRow = (h: H, f: Flow, id: string) => {
     .key(`allow-${id}`)
     .style({ ...s.option.view, ...s.allowRow.view })
     .children(
-      appTile(h, ap, 5),
+      InternalAgentKit.appTile(h, ap, 5),
       h.text.style({ ...s.allowName.view, ...s.allowName.text }).children(ap.name),
       allowed
         ? h.view
@@ -130,12 +138,12 @@ const allowRow = (h: H, f: Flow, id: string) => {
             .prop('accessibilityLabel', `${ap.name} allowed`)
             .style(s.allowed.view)
             .children(
-              icon(h, { icon: Check, size: 16, color: toneColors.green.solid }),
+              icon(h, { icon: Check, size: 16, color: AgentKit.toneColors.green.solid }),
               h.text.style(s.allowed.text).children('Allowed'),
             )
-        : textButton(h, {
+        : InternalAgentKit.textButton(h, {
             variant: 'outline',
-            onPress: Message.Allow({ app: id }),
+            onPress: BlockAgentGalleryState.GalleryMessage.Allow({ app: id }),
             label: `${allowing ? 'Allowing' : 'Allow'} ${ap.name}`,
             text: allowing ? 'Allowing' : 'Allow',
             loading: allowing,
@@ -154,7 +162,7 @@ export const allowPanel = (h: H, a: Agent, f: Flow) => {
     h.text
       .prop('accessibilityRole', 'header')
       .style(s.panelTitle.text)
-      .children(`Allow access in ${whereName(f.where)}`),
+      .children(`Allow access in ${BlockAgentGalleryData.whereName(f.where)}`),
     h.view
       .prop('accessibilityLabel', 'Apps to allow')
       .style(s.allowList.view)
@@ -164,14 +172,16 @@ export const allowPanel = (h: H, a: Agent, f: Flow) => {
       .style(s.allowCount.text)
       .children(`${f.allowed.length} of ${a.apps.length} apps allowed`),
     h.view.style({ ...s.panelFoot.view, ...s.panelFootTight.view }).children(
-      textButton(h, {
+      InternalAgentKit.textButton(h, {
         variant: 'ghost',
-        onPress: installing ? Message.Close() : Message.FlowBack(),
+        onPress: installing
+          ? BlockAgentGalleryState.GalleryMessage.Close()
+          : BlockAgentGalleryState.GalleryMessage.FlowBack(),
         label: installing ? 'Cancel' : 'Back',
       }).key('back'),
-      textButton(h, {
+      InternalAgentKit.textButton(h, {
         variant: 'primary',
-        onPress: Message.DoInstall(),
+        onPress: BlockAgentGalleryState.GalleryMessage.DoInstall(),
         label: installing ? 'Installing' : 'Install',
         loading: installing,
         disabled: blocked,

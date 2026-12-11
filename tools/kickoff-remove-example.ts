@@ -2,8 +2,8 @@ import { existsSync } from 'node:fs';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { defaultBranchBase } from '@tools/check-base';
-import { starterAt } from '@tools/kickoff-strip';
+import * as CheckBase from '@tools/check-base';
+import * as KickoffStrip from '@tools/kickoff-strip';
 import { isMap, isSeq, parseDocument } from 'yaml';
 
 /**
@@ -348,8 +348,8 @@ async function removeExample(root: string) {
 
 /** Why the removal must not run in `root`, or null when its branch starts from the template's starter. */
 export async function refusal(root: string) {
-  const base = defaultBranchBase(root);
-  return base && (await starterAt(root, base))
+  const base = CheckBase.defaultBranchBase(root);
+  return base && (await KickoffStrip.starterAt(root, base))
     ? null
     : 'the base of this branch is not the template starter, so the notes example is not removed here. It goes with the strip and the first feature, in the first pull request of a project made with `gh repo create --template`.';
 }

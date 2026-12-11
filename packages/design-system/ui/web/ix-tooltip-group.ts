@@ -2,11 +2,7 @@ import type {
   IxTooltipGroupOptions,
   IxTooltipOptions,
 } from '@repo/design-system/ui/ix-tooltip-group-options';
-import {
-  ixTooltipGroupMessage,
-  ixTooltipGroupSpec,
-  ixTooltipGroupState,
-} from '@repo/design-system/ui/ix-tooltip-group-state';
+import * as IxTooltipGroupState from '@repo/design-system/ui/ix-tooltip-group-state';
 import { ixTooltipGroup as styles } from '@repo/design-system/ui/styles/ix-tooltip-group';
 import { ixPopupsWeb as web } from '@repo/design-system/ui/web/internal/ix-popups.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -17,8 +13,8 @@ import { Mount } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
 const sender =
-  (queue: Queue.Queue<typeof ixTooltipGroupMessage.Type, Cause.Done>) =>
-  (message: typeof ixTooltipGroupMessage.Type) =>
+  (queue: Queue.Queue<typeof IxTooltipGroupState.ixTooltipGroupMessage.Type, Cause.Done>) =>
+  (message: typeof IxTooltipGroupState.ixTooltipGroupMessage.Type) =>
     Queue.offerUnsafe(queue, message);
 
 const tooltipState = (open: boolean, skipped: boolean) => {
@@ -30,16 +26,16 @@ const tooltipState = (open: boolean, skipped: boolean) => {
 
 /** Resets a tooltip group when the window loses focus or the tab becomes hidden. */
 const IxTooltipGroupEffects = Mount.makeStream('IxTooltipGroupEffects', {}, (node: unknown) =>
-  Stream.callback<typeof ixTooltipGroupMessage.Type>((queue) =>
+  Stream.callback<typeof IxTooltipGroupState.ixTooltipGroupMessage.Type>((queue) =>
     Effect.gen(function* () {
       if (!(node instanceof HTMLElement)) {
         return;
       }
       const send = sender(queue);
-      const onBlur = () => send(ixTooltipGroupMessage.Reset());
+      const onBlur = () => send(IxTooltipGroupState.ixTooltipGroupMessage.Reset());
       const onVisibility = () => {
         if (document.hidden) {
-          send(ixTooltipGroupMessage.Reset());
+          send(IxTooltipGroupState.ixTooltipGroupMessage.Reset());
         }
       };
       yield* Effect.acquireRelease(
@@ -57,8 +53,8 @@ const IxTooltipGroupEffects = Mount.makeStream('IxTooltipGroupEffects', {}, (nod
   ),
 );
 
-const GroupControl = Html.component(ixTooltipGroupSpec).make({
-  ...ixTooltipGroupState,
+const GroupControl = Html.component(IxTooltipGroupState.ixTooltipGroupSpec).make({
+  ...IxTooltipGroupState.ixTooltipGroupState,
   parts: (p, model) => ({
     activeId: model.activeId,
     warm: model.warm,
@@ -73,15 +69,32 @@ const GroupControl = Html.component(ixTooltipGroupSpec).make({
         .on('pointerenter', ({ pointerType }) =>
           pointerType === 'touch'
             ? undefined
-            : ixTooltipGroupMessage.OpenRequested({ id, immediate: false, order }),
+            : IxTooltipGroupState.ixTooltipGroupMessage.OpenRequested({
+                id,
+                immediate: false,
+                order,
+              }),
         )
-        .on('pointerleave', () => ixTooltipGroupMessage.CloseRequested({ id, immediate: false }))
-        .on('pointerdown', ixTooltipGroupMessage.Dismissed({ id }))
-        .on('pointercancel', ixTooltipGroupMessage.CloseRequested({ id, immediate: true }))
-        .on('focusin', ixTooltipGroupMessage.OpenRequested({ id, immediate: true, order }))
-        .on('focusout', ixTooltipGroupMessage.CloseRequested({ id, immediate: true }))
+        .on('pointerleave', () =>
+          IxTooltipGroupState.ixTooltipGroupMessage.CloseRequested({ id, immediate: false }),
+        )
+        .on('pointerdown', IxTooltipGroupState.ixTooltipGroupMessage.Dismissed({ id }))
+        .on(
+          'pointercancel',
+          IxTooltipGroupState.ixTooltipGroupMessage.CloseRequested({ id, immediate: true }),
+        )
+        .on(
+          'focusin',
+          IxTooltipGroupState.ixTooltipGroupMessage.OpenRequested({ id, immediate: true, order }),
+        )
+        .on(
+          'focusout',
+          IxTooltipGroupState.ixTooltipGroupMessage.CloseRequested({ id, immediate: true }),
+        )
         .on('keydown', ({ key }) =>
-          key === 'Escape' ? ixTooltipGroupMessage.Dismissed({ id }) : undefined,
+          key === 'Escape'
+            ? IxTooltipGroupState.ixTooltipGroupMessage.Dismissed({ id })
+            : undefined,
         );
     }),
   }),

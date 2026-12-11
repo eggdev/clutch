@@ -4,7 +4,7 @@ import { button } from '@repo/design-system/ui/native/button';
 import { ixBlurUpImage } from '@repo/design-system/ui/native/ix-blur-up-image';
 import { ixLogoMarquee } from '@repo/design-system/ui/native/ix-logo-marquee';
 import { ixSkeletonSwap } from '@repo/design-system/ui/native/ix-skeleton-swap';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -46,7 +46,7 @@ const BlurUpMessage = UiSchema.TaggedEnum({
 
 const BlurUpImageDemo = Native.component({
   name: 'NativeGalleryIxBlurUpImage',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ version: Schema.Number, generation: Schema.Number }),
   message: BlurUpMessage,
 }).make({
@@ -114,7 +114,7 @@ const SkeletonMessage = UiSchema.TaggedEnum({ Toggled: {} });
 
 const SkeletonSwapDemo = Native.component({
   name: 'NativeGalleryIxSkeletonSwap',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ ready: Schema.Boolean }),
   message: SkeletonMessage,
 }).make({
@@ -152,7 +152,7 @@ const MarqueeMessage = UiSchema.TaggedEnum({
 
 const LogoMarqueeDemo = Native.component({
   name: 'NativeGalleryIxLogoMarquee',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ picked: Schema.String }),
   message: MarqueeMessage,
 }).make({
@@ -206,7 +206,7 @@ const LoopMessage = UiSchema.TaggedEnum({
 
 const LogoMarqueeLoopDemo = Native.component({
   name: 'NativeGalleryIxLogoMarqueeLoop',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ started: Schema.Boolean, paused: Schema.Boolean }),
   message: LoopMessage,
 }).make({

@@ -15,7 +15,7 @@ import { scorerKind } from '@/factory/scorer';
 import { check } from '@/factory/validate';
 import { readWorkflows } from '@/factory/workflows';
 import type { WorkflowEntry } from '@/factory/workflows';
-import { frontmatter } from '@/issues/parse';
+import * as Parse from '@/issues/parse';
 
 /** A problem in one file of the tree. `file` is from the tree root. An empty `key` is the whole file. */
 export type Problem = { file: string; key: string; reason: string };
@@ -86,7 +86,7 @@ function readEntry(
   let yaml = text;
   let body = '';
   if (kind.format === 'markdown') {
-    const block = frontmatter(text);
+    const block = Parse.frontmatter(text);
     if (!block) {
       add('', 'The file does not start with a --- frontmatter block.');
       return empty;

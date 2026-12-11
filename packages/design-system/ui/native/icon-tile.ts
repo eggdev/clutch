@@ -3,7 +3,7 @@ import type {
   IconTileSize,
   IconTileVariant,
 } from '@repo/design-system/ui/icon-tile-options';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { iconTile as iconTileStyles } from '@repo/design-system/ui/native/styles/icon-tile';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -34,8 +34,8 @@ export function iconTile<M>(
       height: d.size,
       borderRadius:
         options.radius === 'full'
-          ? nativeMetrics.radiusPill
-          : Math.min(nativeMetrics.radiusControl, d.size / 3),
+          ? NativeTokens.nativeMetrics.radiusPill
+          : Math.min(NativeTokens.nativeMetrics.radiusControl, d.size / 3),
       padding: variant === 'soft' || variant === 'frame' ? d.inset : 0,
       ...(variant === 'soft' ? { backgroundColor: `${tint}1A` } : {}),
       ...(variant === 'frame' ? { backgroundColor: `${h.reads.theme.surface}80` } : {}),
@@ -52,7 +52,10 @@ export function iconTile<M>(
             right: d.inset,
             bottom: d.inset,
             left: d.inset,
-            borderRadius: Math.max(0, Math.min(nativeMetrics.radiusControl, d.size / 3) - d.inset),
+            borderRadius: Math.max(
+              0,
+              Math.min(NativeTokens.nativeMetrics.radiusControl, d.size / 3) - d.inset,
+            ),
             borderWidth: 1,
             borderStyle: 'solid',
             borderColor: variant === 'soft' ? `${tint}33` : h.reads.theme.line,

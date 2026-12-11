@@ -1,4 +1,4 @@
-import { words } from '@repo/design-system/ui/block-reply-data';
+import * as BlockReplyData from '@repo/design-system/ui/block-reply-data';
 import { Schema } from 'effect';
 
 export type Version = {
@@ -163,8 +163,8 @@ function buildDiffTable(a: ReadonlyArray<string>, b: ReadonlyArray<string>) {
 }
 
 export const wordDiff = (before: string, after: string): ReadonlyArray<DiffPart> => {
-  const a = words(before);
-  const b = words(after);
+  const a = BlockReplyData.words(before);
+  const b = BlockReplyData.words(after);
   const table = buildDiffTable(a, b);
   const parts: DiffPart[] = [];
   const push = (kind: DiffPart['kind'], text: string) => {

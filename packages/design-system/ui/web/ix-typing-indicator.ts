@@ -1,18 +1,4 @@
-import {
-  describeTyping,
-  emptyTypingRoster,
-  ixTypingIndicatorSpec,
-  ixTypingIndicatorSubscriptions,
-  ixTypingRosterMessage,
-  ixTypingRosterSpec,
-  ixTypingRosterSubscriptions,
-  typingClear,
-  typingPing,
-  typingRelease,
-  typingReset,
-  typingSend,
-  typingSweep,
-} from '@repo/design-system/ui/ix-typing-indicator-options';
+import * as UiIxTypingIndicatorOptions from '@repo/design-system/ui/ix-typing-indicator-options';
 import type {
   IxTypingIndicatorOptions,
   IxTypingPresenceOptions,
@@ -27,42 +13,50 @@ import { Html } from 'effect/ui/html';
 const prefersReducedMotion = () =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const IxTypingPresenceControl = Html.component(ixTypingRosterSpec).make({
+const IxTypingPresenceControl = Html.component(UiIxTypingIndicatorOptions.ixTypingRosterSpec).make({
   init: () => ({
-    ...emptyTypingRoster,
+    ...UiIxTypingIndicatorOptions.emptyTypingRoster,
     seen: [],
     shown: [],
     typists: [],
   }),
   update: {
-    Ping: ($, { name }) => $.evolve(typingPing($.model, name, $.model.clockMs, $.props)),
-    Send: ($, { name }) => $.evolve(typingSend($.model, name)),
-    Clear: ($, { name }) => $.evolve(typingClear($.model, name, $.model.clockMs, $.props)),
-    Reset: ($) => $.evolve(typingReset($.model)),
+    Ping: ($, { name }) =>
+      $.evolve(UiIxTypingIndicatorOptions.typingPing($.model, name, $.model.clockMs, $.props)),
+    Send: ($, { name }) => $.evolve(UiIxTypingIndicatorOptions.typingSend($.model, name)),
+    Clear: ($, { name }) =>
+      $.evolve(UiIxTypingIndicatorOptions.typingClear($.model, name, $.model.clockMs, $.props)),
+    Reset: ($) => $.evolve(UiIxTypingIndicatorOptions.typingReset($.model)),
     Swept: ($, { seq, elapsed }) =>
       $.model.sweepSeq === seq
-        ? $.evolve(typingSweep($.model, $.model.clockMs + elapsed, $.props))
+        ? $.evolve(
+            UiIxTypingIndicatorOptions.typingSweep($.model, $.model.clockMs + elapsed, $.props),
+          )
         : $.model,
     Released: ($, { seq, elapsed }) =>
       $.model.releaseSeq === seq && $.model.releasing
-        ? $.evolve(typingRelease($.model, $.model.clockMs + elapsed, $.props))
+        ? $.evolve(
+            UiIxTypingIndicatorOptions.typingRelease($.model, $.model.clockMs + elapsed, $.props),
+          )
         : $.model,
   },
-  subscriptions: ({ model }) => ixTypingRosterSubscriptions(model),
+  subscriptions: ({ model }) => UiIxTypingIndicatorOptions.ixTypingRosterSubscriptions(model),
   parts: (p, model) => ({
     typists: model.typists,
     beat: model.beat,
     sending: model.sending,
     ping: p.part('button', (el, name: string) =>
-      el.on('click', ixTypingRosterMessage.Ping({ name })),
+      el.on('click', UiIxTypingIndicatorOptions.ixTypingRosterMessage.Ping({ name })),
     ),
     send: p.part('button', (el, name: string) =>
-      el.on('click', ixTypingRosterMessage.Send({ name })),
+      el.on('click', UiIxTypingIndicatorOptions.ixTypingRosterMessage.Send({ name })),
     ),
     clear: p.part('button', (el, name: string) =>
-      el.on('click', ixTypingRosterMessage.Clear({ name })),
+      el.on('click', UiIxTypingIndicatorOptions.ixTypingRosterMessage.Clear({ name })),
     ),
-    reset: p.part('button', (el) => el.on('click', ixTypingRosterMessage.Reset())),
+    reset: p.part('button', (el) =>
+      el.on('click', UiIxTypingIndicatorOptions.ixTypingRosterMessage.Reset()),
+    ),
   }),
 });
 
@@ -94,9 +88,11 @@ export function ixTypingPresence<M, R = never>(
   });
 }
 
-const IxTypingIndicatorControl = Html.component(ixTypingIndicatorSpec).make({
+const IxTypingIndicatorControl = Html.component(
+  UiIxTypingIndicatorOptions.ixTypingIndicatorSpec,
+).make({
   init: ($) => ({
-    announced: describeTyping($.props.typists, $.props.max),
+    announced: UiIxTypingIndicatorOptions.describeTyping($.props.typists, $.props.max),
     wave: 0,
   }),
   update: {
@@ -104,10 +100,11 @@ const IxTypingIndicatorControl = Html.component(ixTypingIndicatorSpec).make({
       $.model.announced === text ? $.model : $.evolve({ announced: text }),
     Pulsed: ($, { step }) => $.evolve({ wave: step }),
   },
-  subscriptions: ({ model, props }) => ixTypingIndicatorSubscriptions(model, props, false),
+  subscriptions: ({ model, props }) =>
+    UiIxTypingIndicatorOptions.ixTypingIndicatorSubscriptions(model, props, false),
   view: (h, model) => {
     const { props } = h;
-    const label = describeTyping(props.typists, props.max);
+    const label = UiIxTypingIndicatorOptions.describeTyping(props.typists, props.max);
     const active = props.typists.length > 0;
     const width = Math.round(props.size * 2);
     const dot = Math.round(props.size * 0.23);

@@ -1,9 +1,4 @@
-import {
-  DELIVERY_NOTES,
-  DELIVERY_STAGES,
-  DELIVERY_UPDATES,
-  LAST_DELIVERY_STAGE,
-} from '@repo/design-system/ui/block-delivery-tracker-data';
+import * as BlockDeliveryTrackerData from '@repo/design-system/ui/block-delivery-tracker-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -44,13 +39,16 @@ const blockDeliveryTrackerStateRaw = {
     stage: 2,
     contact: false,
     toggled: 0,
-    note: DELIVERY_NOTES[0],
+    note: BlockDeliveryTrackerData.DELIVERY_NOTES[0],
     sent: false,
     status: '',
   })),
   update: definition.update({
     PlayedNext: ($) =>
-      $.evolve({ stage: $.model.stage >= LAST_DELIVERY_STAGE ? 0 : $.model.stage + 1 }),
+      $.evolve({
+        stage:
+          $.model.stage >= BlockDeliveryTrackerData.LAST_DELIVERY_STAGE ? 0 : $.model.stage + 1,
+      }),
     OpenedContact: ($) => $.evolve({ contact: true, toggled: $.model.toggled + 1, status: '' }),
     ClosedContact: ($) => $.evolve({ contact: false, toggled: $.model.toggled + 1, status: '' }),
     Called: ($) => $.evolve({ status: 'Calling the driver on the depot line.' }),
@@ -62,11 +60,13 @@ const blockDeliveryTrackerStateRaw = {
 };
 
 export const blockDeliveryTrackerView = (model: BlockDeliveryTrackerModel) => {
-  const stage = DELIVERY_STAGES[model.stage] ?? DELIVERY_STAGES[0];
+  const stage =
+    BlockDeliveryTrackerData.DELIVERY_STAGES[model.stage] ??
+    BlockDeliveryTrackerData.DELIVERY_STAGES[0];
   if (stage === undefined) {
     throw new Error('Missing delivery stage');
   }
-  const shown = DELIVERY_UPDATES.slice(0, model.stage + 1).toReversed();
+  const shown = BlockDeliveryTrackerData.DELIVERY_UPDATES.slice(0, model.stage + 1).toReversed();
   return { stage, shown };
 };
 

@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
-import { GANTT_ROW_PX } from '@repo/design-system/ui/block-gantt-timeline-data';
+import * as BlockGanttTimelineData from '@repo/design-system/ui/block-gantt-timeline-data';
 import type { GanttTask } from '@repo/design-system/ui/block-gantt-timeline-data';
-import { svgPaints } from '@repo/design-system/ui/native/internal/svg-paint';
+import * as SvgPaint from '@repo/design-system/ui/native/internal/svg-paint';
 
 const canvas = Native.defineView(() => new Native.ViewElement<never, never>('ganttArrowsSvg'), {
   viewName: (_, host) => (host.os === 'android' ? 'RNSVGSvgViewAndroid' : 'RNSVGSvgView'),
@@ -11,10 +11,11 @@ const canvas = Native.defineView(() => new Native.ViewElement<never, never>('gan
 const path = Native.defineView(() => new Native.Element<never, never>('ganttArrowPath'), {
   viewName: 'RNSVGPath',
   defaults: { strokeLinecap: 1, strokeLinejoin: 1, fill: 'none', strokeWidth: 1.25 },
-  props: svgPaints,
+  props: SvgPaint.svgPaints,
 });
 
-const mid = (i: number) => i * GANTT_ROW_PX + GANTT_ROW_PX / 2;
+const mid = (i: number) =>
+  i * BlockGanttTimelineData.GANTT_ROW_PX + BlockGanttTimelineData.GANTT_ROW_PX / 2;
 
 export function ganttArrowsSvg(options: {
   readonly tasks: ReadonlyArray<GanttTask>;
@@ -26,7 +27,7 @@ export function ganttArrowsSvg(options: {
   readonly rowCount: number;
   readonly stroke: string;
 }) {
-  const height = Math.max(1, options.rowCount * GANTT_ROW_PX);
+  const height = Math.max(1, options.rowCount * BlockGanttTimelineData.GANTT_ROW_PX);
   const children: ReturnType<typeof path.prop>[] = [];
 
   for (const b of options.tasks) {
@@ -45,7 +46,7 @@ export function ganttArrowsSvg(options: {
     const line =
       xb - xa >= 14
         ? `M${xa} ${ya}H${xa + 8}V${yb}H${xb}`
-        : `M${xa} ${ya}H${xa + 8}V${ib * GANTT_ROW_PX}H${xb - 10}V${yb}H${xb}`;
+        : `M${xa} ${ya}H${xa + 8}V${ib * BlockGanttTimelineData.GANTT_ROW_PX}H${xb - 10}V${yb}H${xb}`;
     const head = `M${xb - 5} ${yb - 3.5}L${xb} ${yb}L${xb - 5} ${yb + 3.5}`;
     children.push(
       path.key(`line-${b.id}`).prop('d', line).prop('stroke', options.stroke).prop('fill', 'none'),

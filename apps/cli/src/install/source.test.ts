@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 
-import { gitOrThrow } from '@/git';
+import * as Git from '@/git';
 import { loadTemplateSource } from '@/install/source';
-import { gitRepo } from '@/testing/git-repo';
+import * as GitRepo from '@/testing/git-repo';
 
 test('installation classifies overlapping paths, excludes project verify, and pins the release', async () => {
-  await using template = await gitRepo({
+  await using template = await GitRepo.gitRepo({
     'clutch.files.yaml': `version: 1
 files:
   - { path: tools/, rule: managed }
@@ -21,7 +21,7 @@ exclude:
     'docs/registry.json': '{}',
     'mise.toml': '[tools]\n"github:eggdev/clutch" = { version = "latest" }\n',
   });
-  await gitOrThrow(template.root, 'tag', 'v2.3.4');
+  await Git.gitOrThrow(template.root, 'tag', 'v2.3.4');
   const source = await loadTemplateSource(template.root, 'HEAD');
   expect([...source.managed.keys()]).toEqual(['mise.toml', 'tools/check.ts']);
   expect([...source.seed.keys()]).toEqual(['docs/guide.md']);
@@ -36,7 +36,7 @@ test.each([
   ['entry rule', { files: [{ path: 'tools/', rule: 'overwrite' }] }, 'files[0].rule'],
   ['unsafe excluded path', { exclude: ['.git/config'] }, 'Unsafe review-tooling path'],
 ])('installation rejects invalid %s before loading files', async (_name, invalid, diagnostic) => {
-  await using template = await gitRepo({
+  await using template = await GitRepo.gitRepo({
     'clutch.files.yaml': JSON.stringify({
       version: 1,
       files: [{ path: 'tools/', rule: 'managed' }],

@@ -1,6 +1,6 @@
 import { AccessibilityInfo, Appearance, SafeArea } from '@effect/ui-native/kit';
 import type * as Native from '@effect/ui-native/Native';
-import { nativeTokens } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
@@ -14,7 +14,10 @@ export const NativeThemeProvider = Component.define({
   name: 'NativeThemeProvider',
   model: Schema.Struct({ scheme: Schema.Literals(['light', 'dark']), reduced: Schema.Boolean }),
   message: ThemeMessage,
-  shares: ({ model }) => ({ ...nativeTokens[model.scheme], reducedMotion: model.reduced }),
+  shares: ({ model }) => ({
+    ...NativeTokens.nativeTokens[model.scheme],
+    reducedMotion: model.reduced,
+  }),
 }).make({
   init: () => ({ scheme: 'light', reduced: true }),
   update: {

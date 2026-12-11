@@ -4,21 +4,12 @@ import type {
   FilterTableOptions,
   FilterTableTone,
 } from '@repo/design-system/ui/filter-table-options';
-import {
-  filterTableBindings,
-  filterTableChips,
-  FilterTableMessage,
-  filterTableSpec,
-  filterTableState,
-  filterTableStatusOf,
-  filterTableVisibleRows,
-  filterTableEmptyText,
-} from '@repo/design-system/ui/filter-table-state';
-import { dataError } from '@repo/design-system/ui/native/internal/data-state';
+import * as FilterTableState from '@repo/design-system/ui/filter-table-state';
+import * as DataState from '@repo/design-system/ui/native/internal/data-state';
 import { searchInput } from '@repo/design-system/ui/native/search-input';
 import { filterTable as filterTableStyles } from '@repo/design-system/ui/native/styles/filter-table';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 
 const toneKey = {
   neutral: 'Neutral',
@@ -27,8 +18,11 @@ const toneKey = {
   warning: 'Warning',
 } as const satisfies globalThis.Record<FilterTableTone, string>;
 
-const Control = Native.component({ ...filterTableSpec, reads: nativeThemeReads }).make({
-  ...filterTableState,
+const Control = Native.component({
+  ...FilterTableState.filterTableSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...FilterTableState.filterTableState,
   view: (h, model) => {
     const { theme } = h.reads;
     const { label, columns, labels, status } = h.props;
@@ -37,32 +31,32 @@ const Control = Native.component({ ...filterTableSpec, reads: nativeThemeReads }
     const pill = (tone: FilterTableTone) => s[`pill${toneKey[tone]}`];
     if (status === 'error') {
       return h.view.style(s.root.view).children(
-        dataError(h, {
+        DataState.dataError(h, {
           message: h.props.errorMessage === '' ? labels.error : h.props.errorMessage,
           retryLabel: labels.retry,
-          onRetry: h.props.canRetry ? FilterTableMessage.Retried() : undefined,
+          onRetry: h.props.canRetry ? FilterTableState.FilterTableMessage.Retried() : undefined,
         }),
       );
     }
     const loading = status === 'loading';
-    const visible = filterTableVisibleRows(h.props, model);
+    const visible = FilterTableState.filterTableVisibleRows(h.props, model);
     const query = model.query.trim();
     return h.view.style(s.root.view).children(
       h.view.style(s.toolbar.view).children(
         searchInput(h, {
           value: model.query,
           attrs: { 'aria-label': labels.search, placeholder: labels.searchPlaceholder },
-          onInput: (value) => FilterTableMessage.Searched({ query: value }),
-          onClear: () => FilterTableMessage.Searched({ query: '' }),
+          onInput: (value) => FilterTableState.FilterTableMessage.Searched({ query: value }),
+          onClear: () => FilterTableState.FilterTableMessage.Searched({ query: '' }),
         }),
         h.view
           .prop('accessibilityLabel', labels.filterBy)
           .style(s.chips.view)
           .children(
-            ...filterTableChips(h.props).map((chip) => {
+            ...FilterTableState.filterTableChips(h.props).map((chip) => {
               const active = model.filter === chip.key;
               return Pressable(h, {
-                onPress: FilterTableMessage.ChoseFilter({ key: chip.key }),
+                onPress: FilterTableState.FilterTableMessage.ChoseFilter({ key: chip.key }),
                 props: { hitSlop: 6 },
               })
                 .key(chip.key)
@@ -118,7 +112,7 @@ const Control = Native.component({ ...filterTableSpec, reads: nativeThemeReads }
                   .children(h.view.style({ ...s.cell.view, ...s.skeleton.view })),
               )
             : visible.map((row) => {
-                const rowStatus = filterTableStatusOf(h.props, row.status);
+                const rowStatus = FilterTableState.filterTableStatusOf(h.props, row.status);
                 const tone = pill(rowStatus.tone);
                 return h.view
                   .key(row.id)
@@ -155,7 +149,7 @@ const Control = Native.component({ ...filterTableSpec, reads: nativeThemeReads }
             visible.length === 0 &&
             h.text
               .style({ ...s.empty.view, ...s.empty.text })
-              .children(filterTableEmptyText(h.props, labels, query)),
+              .children(FilterTableState.filterTableEmptyText(h.props, labels, query)),
         ),
     );
   },
@@ -167,5 +161,5 @@ const Control = Native.component({ ...filterTableSpec, reads: nativeThemeReads }
  * filter and the search.
  */
 export function filterTable<M>(h: ThemedH<M>, options: FilterTableOptions<M>) {
-  return Control(h, filterTableBindings(options));
+  return Control(h, FilterTableState.filterTableBindings(options));
 }

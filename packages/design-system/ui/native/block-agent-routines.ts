@@ -1,43 +1,38 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import { app } from '@repo/design-system/fixtures/agent-apps';
-import {
-  BAR_COLORS,
-  STEP_COUNT,
-  historyLabel,
-  idleText,
-} from '@repo/design-system/ui/block-agent-routines-data';
+import * as BlockAgentRoutinesData from '@repo/design-system/ui/block-agent-routines-data';
 import type { Routine } from '@repo/design-system/ui/block-agent-routines-data';
 import { defaultRoutinesBeatMs } from '@repo/design-system/ui/block-agent-routines-options';
 import type { AgentRoutinesOptions } from '@repo/design-system/ui/block-agent-routines-options';
-import {
-  RoutinesMessage as Message,
-  routinesSpec,
-  routinesState,
-} from '@repo/design-system/ui/block-agent-routines-state';
+import * as BlockAgentRoutinesState from '@repo/design-system/ui/block-agent-routines-state';
 import { icon } from '@repo/design-system/ui/native/icon';
-import { appTile, stopGlyph, textButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import * as AgentKit from '@repo/design-system/ui/native/internal/agent-kit';
 import { routineEditor } from '@repo/design-system/ui/native/internal/block-routines-editor';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
 import { blockAgentRoutines } from '@repo/design-system/ui/native/styles/block-agent-routines';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import { switchControl } from '@repo/design-system/ui/native/switch';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronDown, ChevronUp, CircleCheck, Play, Plus } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockAgentRoutinesState.RoutinesMessage.Type>;
 
 const status = (h: H, r: Routine) => {
   const s = blockAgentRoutines(h.reads.theme);
   if (r.step === 0) {
-    return h.text.style({ ...s.status.text, ...s.statusIdle.view }).children(idleText(r));
+    return h.text
+      .style({ ...s.status.text, ...s.statusIdle.view })
+      .children(BlockAgentRoutinesData.idleText(r));
   }
   return h.text
     .style(s.status.text)
     .children(
       h.text.style(s.stepName.text).children(r.steps[r.step - 1] ?? ''),
-      h.text.style(s.stepCount.text).children(`  Step ${r.step} of ${STEP_COUNT}`),
+      h.text
+        .style(s.stepCount.text)
+        .children(`  Step ${r.step} of ${BlockAgentRoutinesData.STEP_COUNT}`),
     );
 };
 
@@ -51,9 +46,9 @@ const apps = (h: H, r: Routine) => {
     .prop('accessible', true)
     .style({ ...s.apps.view, flexWrap: 'wrap' })
     .children(
-      r.reads.map((a) => appTile(h, app(a), 5).key(`read-${r.id}-${a}`)),
+      r.reads.map((a) => AgentKit.appTile(h, app(a), 5).key(`read-${r.id}-${a}`)),
       h.text.style(s.apps.text).children('to'),
-      appTile(h, app(r.posts), 5).key(`post-${r.id}`),
+      AgentKit.appTile(h, app(r.posts), 5).key(`post-${r.id}`),
       h.text.style(s.apps.text).children(r.dest),
     );
 };
@@ -66,16 +61,16 @@ const history = (h: H, r: Routine) => {
   return h.view
     .prop('accessible', true)
     .prop('accessibilityRole', 'image')
-    .prop('accessibilityLabel', historyLabel(r.history))
+    .prop('accessibilityLabel', BlockAgentRoutinesData.historyLabel(r.history))
     .style(s.history.view)
     .children(
-      r.history
-        .split('')
-        .map((c, i) =>
-          h.view
-            .key(`bar-${r.id}-${i}`)
-            .style({ ...s.bar.view, backgroundColor: BAR_COLORS[c] ?? BAR_COLORS['g'] }),
-        ),
+      r.history.split('').map((c, i) =>
+        h.view.key(`bar-${r.id}-${i}`).style({
+          ...s.bar.view,
+          backgroundColor:
+            BlockAgentRoutinesData.BAR_COLORS[c] ?? BlockAgentRoutinesData.BAR_COLORS['g'],
+        }),
+      ),
     );
 };
 
@@ -84,7 +79,7 @@ const stopButton = (h: H, r: Routine) => {
   const { theme } = h.reads;
   const styles = button(theme);
   return Pressable(h, {
-    onPress: Message.Stop({ id: r.id }),
+    onPress: BlockAgentRoutinesState.RoutinesMessage.Stop({ id: r.id }),
     props: { pressedStyle: { opacity: 0.95 } },
   })
     .key(`stop-${r.id}`)
@@ -93,7 +88,7 @@ const stopButton = (h: H, r: Routine) => {
     .prop('accessibilityLabel', `Stop: ${r.name}`)
     .style({ ...styles.base.view, ...styles.outline.view, ...styles.regular.view })
     .children(
-      stopGlyph(h, theme.fg, 10),
+      AgentKit.stopGlyph(h, theme.fg, 10),
       h.text
         .style({ ...styles.base.text, ...styles.outline.text, ...styles.regular.text })
         .children('Stop'),
@@ -110,7 +105,7 @@ const routineRow = (h: H, r: Routine, open: boolean, first: boolean) => {
       h.view.style(s.row.view).children(
         h.view.style(s.left.view).children(
           Pressable(h, {
-            onPress: Message.Open({ id: r.id }),
+            onPress: BlockAgentRoutinesState.RoutinesMessage.Open({ id: r.id }),
             props: { pressedStyle: { opacity: 0.8 } },
           })
             .prop('accessible', true)
@@ -129,17 +124,18 @@ const routineRow = (h: H, r: Routine, open: boolean, first: boolean) => {
           h.view.style(s.actions.view).children(
             r.step > 0
               ? stopButton(h, r)
-              : textButton(h, {
+              : AgentKit.textButton(h, {
                   label: `Run now: ${r.name}`,
                   text: 'Run now',
                   variant: 'outline',
                   icon: Play,
-                  onPress: Message.RunNow({ id: r.id }),
+                  onPress: BlockAgentRoutinesState.RoutinesMessage.RunNow({ id: r.id }),
                 }).key(`run-${r.id}`),
             switchControl(h, {
               key: `routine-switch-${r.id}`,
               checked: r.on,
-              onCheckedChange: (on) => Message.Toggle({ id: r.id, on }),
+              onCheckedChange: (on) =>
+                BlockAgentRoutinesState.RoutinesMessage.Toggle({ id: r.id, on }),
               attrs: { 'aria-label': `${r.name} on schedule` },
             }),
           ),
@@ -160,8 +156,11 @@ const routineRow = (h: H, r: Routine, open: boolean, first: boolean) => {
     );
 };
 
-const Control = Native.component({ ...routinesSpec, reads: nativeThemeReads }).make({
-  ...routinesState,
+const Control = Native.component({
+  ...BlockAgentRoutinesState.routinesSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockAgentRoutinesState.routinesState,
   view: (h, model) => {
     const kit = agentKit(h.reads.theme);
     const { routines } = model;
@@ -177,11 +176,11 @@ const Control = Native.component({ ...routinesSpec, reads: nativeThemeReads }).m
               h.text.prop('accessibilityRole', 'header').style(kit.title.text).children('Routines'),
               h.text.style(kit.sub.text).children(`${active} of ${routines.length} on schedule`),
             ),
-          textButton(h, {
+          AgentKit.textButton(h, {
             label: 'New routine',
             variant: 'outline',
             icon: Plus,
-            onPress: Message.Add(),
+            onPress: BlockAgentRoutinesState.RoutinesMessage.Add(),
           }).key('new'),
         ),
         h.view

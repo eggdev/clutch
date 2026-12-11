@@ -1,8 +1,8 @@
-import { createdNote } from '@repo/notes/contract/crud';
+import * as Crud from '@repo/notes/contract/crud';
 import { countNotes } from '@repo/notes/jobs/count-notes';
-import { insertNote, toChange, toRow } from '@repo/notes/repo/notes';
+import * as Notes from '@repo/notes/repo/notes';
 import type { SqlDatabase } from '@repo/sync/service/database';
-import { Outbox } from '@repo/sync/service/jobs';
+import * as Jobs from '@repo/sync/service/jobs';
 import { Clock, Effect } from 'effect';
 
 /**
@@ -23,22 +23,22 @@ export function addNote(
 ) {
   return Effect.gen(function* () {
     const now = new Date(yield* Clock.currentTimeMillis);
-    const row = yield* insertNote(
+    const row = yield* Notes.insertNote(
       db,
-      toRow(
-        createdNote(undefined, note.id, note.spaceId, note.title, now.toISOString()),
+      Notes.toRow(
+        Crud.createdNote(undefined, note.id, note.spaceId, note.title, now.toISOString()),
         note.organizationId,
       ),
     );
     // The count job runs after this transaction commits, so the screen
     // never counts the notes of a space itself.
-    const outbox = yield* Outbox;
+    const outbox = yield* Jobs.Outbox;
     yield* outbox.enqueue(
       db,
       countNotes,
       { spaceId: row.spaceId },
       { id: `notes/count:${row.id}`, organizationId: row.organizationId },
     );
-    return toChange(row);
+    return Notes.toChange(row);
   });
 }

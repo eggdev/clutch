@@ -1,16 +1,6 @@
-import {
-  defaultAgentChatPlaceholder,
-  defaultAgentChatSuggestions,
-  defaultAgentChatTabs,
-} from '@repo/design-system/ui/agent-chat-options';
+import * as UiAgentChatOptions from '@repo/design-system/ui/agent-chat-options';
 import type { AgentChatOptions } from '@repo/design-system/ui/agent-chat-options';
-import {
-  AgentChatMessage,
-  agentChatSpec,
-  agentChatState,
-  canSend,
-  isBusy,
-} from '@repo/design-system/ui/agent-chat-state';
+import * as AgentChatState from '@repo/design-system/ui/agent-chat-state';
 import type { ChatEntry } from '@repo/design-system/ui/agent-chat-state';
 import { agentChat as styles } from '@repo/design-system/ui/styles/agent-chat';
 import { icon } from '@repo/design-system/ui/web/icon';
@@ -58,13 +48,13 @@ const renderEntry = <M>(h: Html.H<M>, item: ChatEntry, resolving: boolean) => {
     );
 };
 
-const Control = Html.component(agentChatSpec).make({
-  ...agentChatState,
+const Control = Html.component(AgentChatState.agentChatSpec).make({
+  ...AgentChatState.agentChatState,
   view: (h, model) => {
     const { tabs, placeholder, suggestions, className } = h.props;
     const { tab, draft, phase, thread } = model;
-    const busy = isBusy(phase);
-    const ready = canSend(model);
+    const busy = AgentChatState.isBusy(phase);
+    const ready = AgentChatState.canSend(model);
     const lastIndex = thread.length - 1;
     return h.div.class(css(styles.root), className).children(
       h.div.class(css(styles.header)).children(
@@ -75,7 +65,7 @@ const Control = Html.component(agentChatSpec).make({
               .attr('type', 'button')
               .attr('aria-pressed', tab === index ? 'true' : 'false')
               .class(css(styles.tab, web.tab, tab === index && styles.tabActive))
-              .on('click', AgentChatMessage.TabSelected({ index }))
+              .on('click', AgentChatState.AgentChatMessage.TabSelected({ index }))
               .children(label),
           ),
         ),
@@ -111,7 +101,7 @@ const Control = Html.component(agentChatSpec).make({
               .attr('type', 'button')
               .disabled(busy)
               .class(css(styles.suggestion, web.suggestion, busy && styles.suggestionDisabled))
-              .on('click', AgentChatMessage.Suggested({ text }))
+              .on('click', AgentChatState.AgentChatMessage.Suggested({ text }))
               .children(text),
           ),
         ),
@@ -123,10 +113,10 @@ const Control = Html.component(agentChatSpec).make({
             .attr('aria-label', 'Chat prompt')
             .class(css(styles.input, web.input))
             .on('input', ({ value }: { readonly value: string }) =>
-              AgentChatMessage.Typed({ value }),
+              AgentChatState.AgentChatMessage.Typed({ value }),
             )
             .on('keydown', ({ key }: { readonly key: string }) =>
-              key === 'Enter' ? AgentChatMessage.Submitted() : undefined,
+              key === 'Enter' ? AgentChatState.AgentChatMessage.Submitted() : undefined,
             ),
           h.div.class(css(styles.composerFooter)).children(
             h.span
@@ -146,7 +136,7 @@ const Control = Html.component(agentChatSpec).make({
                   !ready && web.sendDisabled,
                 ),
               )
-              .on('click', AgentChatMessage.Submitted())
+              .on('click', AgentChatState.AgentChatMessage.Submitted())
               .children(icon(h, { icon: ArrowUp, size: 15, strokeWidth: 2 })),
           ),
         ),
@@ -163,9 +153,9 @@ export function agentChat<M>(h: Html.H<M>, options: AgentChatOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
-      tabs: options.tabs ?? defaultAgentChatTabs,
-      placeholder: options.placeholder ?? defaultAgentChatPlaceholder,
-      suggestions: options.suggestions ?? defaultAgentChatSuggestions,
+      tabs: options.tabs ?? UiAgentChatOptions.defaultAgentChatTabs,
+      placeholder: options.placeholder ?? UiAgentChatOptions.defaultAgentChatPlaceholder,
+      suggestions: options.suggestions ?? UiAgentChatOptions.defaultAgentChatSuggestions,
       pace: options.pace ?? 1,
       ...(options.className === undefined ? {} : { className: options.className }),
     },

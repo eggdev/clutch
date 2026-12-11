@@ -1,19 +1,6 @@
-import {
-  DEADLINE_DAY,
-  PEOPLE,
-  PERSON_COLOR,
-  TEAM,
-  plural,
-  wordsOf,
-  workingDay,
-} from '@repo/design-system/ui/block-task-breakdown-data';
+import * as BlockTaskBreakdownData from '@repo/design-system/ui/block-task-breakdown-data';
 import type { BlockTaskBreakdownOptions } from '@repo/design-system/ui/block-task-breakdown-options';
-import {
-  BlockTaskBreakdownMessage as Message,
-  blockTaskBreakdownSpec,
-  blockTaskBreakdownState,
-  blockTaskBreakdownView,
-} from '@repo/design-system/ui/block-task-breakdown-state';
+import * as BlockTaskBreakdownState from '@repo/design-system/ui/block-task-breakdown-state';
 import type { BreakdownTask } from '@repo/design-system/ui/block-task-breakdown-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
@@ -57,11 +44,11 @@ const FocusMover = Mount.make(
     ).pipe(Effect.as(Component.noop)),
 );
 
-const Control = Html.component(blockTaskBreakdownSpec).make({
-  ...blockTaskBreakdownState,
+const Control = Html.component(BlockTaskBreakdownState.blockTaskBreakdownSpec).make({
+  ...BlockTaskBreakdownState.blockTaskBreakdownState,
   view: (h, model) => {
     const { streaming, busy, written, effort, workDays, spare, scale, late, sentAll, hasPlan } =
-      blockTaskBreakdownView(model);
+      BlockTaskBreakdownState.blockTaskBreakdownView(model);
 
     const stats = h.dl
       .class(css(web.stats))
@@ -77,15 +64,17 @@ const Control = Html.component(blockTaskBreakdownSpec).make({
           h.dd
             .class(css(web.statValue, blockChromeWeb.tabular))
             .children(
-              `${plural(effort, 'day', 'days')} `,
-              h.span.class(css(web.statSub)).children(`across ${TEAM} people`),
+              `${BlockTaskBreakdownData.plural(effort, 'day', 'days')} `,
+              h.span
+                .class(css(web.statSub))
+                .children(`across ${BlockTaskBreakdownData.TEAM} people`),
             ),
         ),
       );
 
-    let spareCopy = `, ${plural(spare, 'working day', 'working days')} to spare`;
+    let spareCopy = `, ${BlockTaskBreakdownData.plural(spare, 'working day', 'working days')} to spare`;
     if (late) {
-      spareCopy = `, ${plural(-spare, 'working day', 'working days')} after the deadline`;
+      spareCopy = `, ${BlockTaskBreakdownData.plural(-spare, 'working day', 'working days')} after the deadline`;
     } else if (spare === 0) {
       spareCopy = ', right on the deadline';
     }
@@ -99,7 +88,7 @@ const Control = Html.component(blockTaskBreakdownSpec).make({
             ? h.span.class(css(web.mutedText)).children('Drafting the plan')
             : h.span
                 .class(css(late ? web.lateText : web.onTimeText))
-                .children(`Ships ${workingDay(workDays)}`),
+                .children(`Ships ${BlockTaskBreakdownData.workingDay(workDays)}`),
           workDays === 0 ? '' : h.span.class(css(web.mutedText)).children(spareCopy),
         ),
       h.div
@@ -110,22 +99,26 @@ const Control = Html.component(blockTaskBreakdownSpec).make({
           h.span
             .class(css(web.barFill, late ? web.barFillLate : web.barFillGood))
             .style({ transform: `scaleX(${workDays / scale})` }),
-          h.span.class(css(web.deadlineTick)).style({ left: `${(DEADLINE_DAY / scale) * 100}%` }),
+          h.span
+            .class(css(web.deadlineTick))
+            .style({ left: `${(BlockTaskBreakdownData.DEADLINE_DAY / scale) * 100}%` }),
         ),
       h.div
         .attr('aria-hidden', 'true')
         .class(css(web.scaleRow))
         .children(
-          h.span.class(css(web.scaleStart)).children(workingDay(1)),
+          h.span.class(css(web.scaleStart)).children(BlockTaskBreakdownData.workingDay(1)),
           h.span
             .class(css(web.scaleDeadline))
-            .style({ left: `${(DEADLINE_DAY / scale) * 100}%` })
-            .children(`Deadline ${workingDay(DEADLINE_DAY)}`),
+            .style({ left: `${(BlockTaskBreakdownData.DEADLINE_DAY / scale) * 100}%` })
+            .children(
+              `Deadline ${BlockTaskBreakdownData.workingDay(BlockTaskBreakdownData.DEADLINE_DAY)}`,
+            ),
         ),
     );
 
     const rowMeta = (task: BreakdownTask, index: number) => {
-      const owner = PEOPLE[task.owner];
+      const owner = BlockTaskBreakdownData.PEOPLE[task.owner];
       const depIndex = task.after === null ? -1 : model.tasks.findIndex((t) => t.id === task.after);
       const later = depIndex > index;
       const created = model.sent > index;
@@ -155,7 +148,7 @@ const Control = Html.component(blockTaskBreakdownSpec).make({
         h.span
           .key('days')
           .class(css(blockChromeWeb.tabular))
-          .children(plural(task.days, 'day', 'days')),
+          .children(BlockTaskBreakdownData.plural(task.days, 'day', 'days')),
         owner === undefined
           ? ''
           : h.span
@@ -166,7 +159,7 @@ const Control = Html.component(blockTaskBreakdownSpec).make({
                   .attr('aria-hidden', 'true')
                   .attr('title', owner.name)
                   .class(css(web.ownerChip))
-                  .style({ borderColor: PERSON_COLOR[owner.color] })
+                  .style({ borderColor: BlockTaskBreakdownData.PERSON_COLOR[owner.color] })
                   .children(owner.initials),
                 owner.first,
               ),
@@ -179,11 +172,13 @@ const Control = Html.component(blockTaskBreakdownSpec).make({
       index: number,
     ) => {
       const { task } = entry;
-      const words = wordsOf(task.title);
+      const words = BlockTaskBreakdownData.wordsOf(task.title);
       const typing = model.redraft !== null && model.redraft.id === task.id;
       const shownWords =
         typing && model.redraft !== null
-          ? wordsOf(model.redraft.title).slice(0, model.redraft.words).join(' ')
+          ? BlockTaskBreakdownData.wordsOf(model.redraft.title)
+              .slice(0, model.redraft.words)
+              .join(' ')
           : words.slice(0, entry.words).join(' ');
       const complete = !typing && entry.words === words.length;
       const editing = model.editing !== null && model.editing.id === task.id;
@@ -211,11 +206,19 @@ const Control = Html.component(blockTaskBreakdownSpec).make({
             .on(
               'keydown',
               ({ key }: { readonly key: string }) => {
-                let message: typeof Message.Type | undefined;
+                let message:
+                  | typeof BlockTaskBreakdownState.BlockTaskBreakdownMessage.Type
+                  | undefined;
                 if (key === 'ArrowUp') {
-                  message = Message.Stepped({ id: task.id, delta: -1 });
+                  message = BlockTaskBreakdownState.BlockTaskBreakdownMessage.Stepped({
+                    id: task.id,
+                    delta: -1,
+                  });
                 } else if (key === 'ArrowDown') {
-                  message = Message.Stepped({ id: task.id, delta: 1 });
+                  message = BlockTaskBreakdownState.BlockTaskBreakdownMessage.Stepped({
+                    id: task.id,
+                    delta: 1,
+                  });
                 }
                 return message;
               },
@@ -231,29 +234,33 @@ const Control = Html.component(blockTaskBreakdownSpec).make({
                   .attr('autocomplete', 'off')
                   .value(model.editing.draft)
                   .on('input', ({ value }: { readonly value: string }) =>
-                    Message.EditTyped({ value }),
+                    BlockTaskBreakdownState.BlockTaskBreakdownMessage.EditTyped({ value }),
                   )
                   .on(
                     'keydown',
                     ({ key }: { readonly key: string }) => {
-                      let message: typeof Message.Type | undefined;
+                      let message:
+                        | typeof BlockTaskBreakdownState.BlockTaskBreakdownMessage.Type
+                        | undefined;
                       if (key === 'Enter') {
-                        message = Message.EditCommitted();
+                        message = BlockTaskBreakdownState.BlockTaskBreakdownMessage.EditCommitted();
                       } else if (key === 'Escape') {
-                        message = Message.EditCancelled();
+                        message = BlockTaskBreakdownState.BlockTaskBreakdownMessage.EditCancelled();
                       }
                       return message;
                     },
                     { preventDefault: true },
                   )
-                  .on('blur', Message.EditCommitted())
+                  .on('blur', BlockTaskBreakdownState.BlockTaskBreakdownMessage.EditCommitted())
               : h.span.class(css(web.taskTitleRow)).children(
                   h.span.class(css(web.taskTitle)).children(shownWords),
                   showActions
                     ? button(h, {
                         variant: 'ghost',
                         size: 'icon-sm',
-                        onPress: Message.EditStarted({ id: task.id }),
+                        onPress: BlockTaskBreakdownState.BlockTaskBreakdownMessage.EditStarted({
+                          id: task.id,
+                        }),
                       })
                         .attr('data-focus', `edit-${task.id}`)
                         .attr('aria-label', `Edit task ${index + 1}, ${task.title}`)
@@ -266,7 +273,9 @@ const Control = Html.component(blockTaskBreakdownSpec).make({
             ? button(h, {
                 variant: 'ghost',
                 size: 'icon-sm',
-                onPress: Message.Redrafted({ id: task.id }),
+                onPress: BlockTaskBreakdownState.BlockTaskBreakdownMessage.Redrafted({
+                  id: task.id,
+                }),
               })
                 .attr('aria-label', `Draft task ${index + 1} again`)
                 .children(icon(h, { icon: RotateCcw, size: 16 }))
@@ -281,9 +290,15 @@ const Control = Html.component(blockTaskBreakdownSpec).make({
       .children(
         h.form
           .class(css(web.form))
-          .on('submit', streaming ? Message.Stopped() : Message.Submitted(), {
-            preventDefault: true,
-          })
+          .on(
+            'submit',
+            streaming
+              ? BlockTaskBreakdownState.BlockTaskBreakdownMessage.Stopped()
+              : BlockTaskBreakdownState.BlockTaskBreakdownMessage.Submitted(),
+            {
+              preventDefault: true,
+            },
+          )
           .children(
             h.h2
               .attr('id', 'task-breakdown-title')
@@ -300,17 +315,16 @@ const Control = Html.component(blockTaskBreakdownSpec).make({
                 .attr('readonly', streaming ? '' : undefined)
                 .value(model.goal)
                 .on('input', ({ value }: { readonly value: string }) =>
-                  Message.GoalEdited({ value }),
+                  BlockTaskBreakdownState.BlockTaskBreakdownMessage.GoalEdited({ value }),
                 ),
               streaming
-                ? button(h, { variant: 'outline', onPress: Message.Stopped() }).children(
-                    icon(h, { icon: Square, size: 12 }),
-                    'Stop',
-                  )
-                : button(h, { onPress: Message.Submitted() }).children(
-                    icon(h, { icon: Sparkles, size: 16 }),
-                    'Break it down',
-                  ),
+                ? button(h, {
+                    variant: 'outline',
+                    onPress: BlockTaskBreakdownState.BlockTaskBreakdownMessage.Stopped(),
+                  }).children(icon(h, { icon: Square, size: 12 }), 'Stop')
+                : button(h, {
+                    onPress: BlockTaskBreakdownState.BlockTaskBreakdownMessage.Submitted(),
+                  }).children(icon(h, { icon: Sparkles, size: 16 }), 'Break it down'),
             ),
           ),
         hasPlan
@@ -336,7 +350,7 @@ const Control = Html.component(blockTaskBreakdownSpec).make({
                   button(h, {
                     variant: 'outline',
                     disabled: busy || sentAll || model.tasks.length === 0,
-                    onPress: Message.Sent(),
+                    onPress: BlockTaskBreakdownState.BlockTaskBreakdownMessage.Sent(),
                     label: 'Send to tracker',
                   }),
                 ),

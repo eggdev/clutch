@@ -1,7 +1,7 @@
 import path from 'node:path';
 
 import type { WorktreeBackend } from '@/worktree/backend';
-import { checkSlug } from '@/worktree/names';
+import * as Names from '@/worktree/names';
 import type { WorktreeSettings } from '@/worktree/settings';
 
 /** The side effects of `clutch worktree rm`, so a test can replace each one. */
@@ -27,7 +27,7 @@ export async function removeWorktree(
   },
   steps: RemoveWorktreeSteps,
 ) {
-  const slug = checkSlug(options.slug);
+  const slug = Names.checkSlug(options.slug);
   const target = path.join(options.settings.root, slug);
   const records = await steps.backend.list();
   const found = records.find((record) => record.path === target);

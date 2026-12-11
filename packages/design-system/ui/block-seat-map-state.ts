@@ -1,22 +1,9 @@
-import {
-  FULL_HALL,
-  HOLD_MS,
-  MAX_SEATS,
-  MAX_ZOOM,
-  SEAT_BY_ID,
-  TIERS,
-  clamp,
-  fitTier,
-  hallView,
-  plural,
-  seatName,
-  seatNeighbour,
-} from '@repo/design-system/ui/block-seat-map-data';
+import * as BlockSeatMapData from '@repo/design-system/ui/block-seat-map-data';
 import type { TierId } from '@repo/design-system/ui/block-seat-map-data';
 import { Effect, Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
 
-const TIER_IDS = new Map<string, TierId>(TIERS.map((t) => [t.id, t.id]));
+const TIER_IDS = new Map<string, TierId>(BlockSeatMapData.TIERS.map((t) => [t.id, t.id]));
 
 export const BlockSeatMapMessage = UiSchema.TaggedEnum({
   ToggledSeat: { id: Schema.String },
@@ -58,8 +45,8 @@ const state = {
   init: definition.init(() => ({
     tier: '',
     zoom: 1,
-    cx: FULL_HALL.x + FULL_HALL.w / 2,
-    cy: FULL_HALL.y + FULL_HALL.h / 2,
+    cx: BlockSeatMapData.FULL_HALL.x + BlockSeatMapData.FULL_HALL.w / 2,
+    cy: BlockSeatMapData.FULL_HALL.y + BlockSeatMapData.FULL_HALL.h / 2,
     picks: [],
     taken: [],
     focus: 'A7',
@@ -70,7 +57,7 @@ const state = {
   })),
   update: definition.update({
     ToggledSeat: ($, { id }) => {
-      const seat = SEAT_BY_ID.get(id);
+      const seat = BlockSeatMapData.SEAT_BY_ID.get(id);
       if (seat === undefined) {
         return $.model;
       }
@@ -80,33 +67,33 @@ const state = {
         return $.evolve({
           picks,
           focus: id,
-          status: `Removed ${seatName(seat).toLowerCase()}.`,
+          status: `Removed ${BlockSeatMapData.seatName(seat).toLowerCase()}.`,
           ...(picks.length === 0 ? { remainingMs: 0 } : {}),
         });
       }
       if (seat.base !== 'open' || m.taken.includes(id)) {
         return $.evolve({ focus: id });
       }
-      if (m.picks.length >= MAX_SEATS) {
+      if (m.picks.length >= BlockSeatMapData.MAX_SEATS) {
         return $.evolve({
           focus: id,
-          status: `You can choose up to ${plural(MAX_SEATS, 'seat').replace('6 ', 'six ')}.`,
+          status: `You can choose up to ${BlockSeatMapData.plural(BlockSeatMapData.MAX_SEATS, 'seat').replace('6 ', 'six ')}.`,
         });
       }
       return $.evolve({
         picks: [id, ...m.picks],
         focus: id,
-        status: `Chose ${seatName(seat).toLowerCase()}.`,
-        ...(m.picks.length === 0 ? { remainingMs: HOLD_MS } : {}),
+        status: `Chose ${BlockSeatMapData.seatName(seat).toLowerCase()}.`,
+        ...(m.picks.length === 0 ? { remainingMs: BlockSeatMapData.HOLD_MS } : {}),
       });
     },
     SeatKey: ($, { id, key }) => {
-      const seat = SEAT_BY_ID.get(id);
+      const seat = BlockSeatMapData.SEAT_BY_ID.get(id);
       if (seat === undefined) {
         return $.model;
       }
-      const next = seatNeighbour(seat, key);
-      const v = hallView($.model.zoom, $.model.cx, $.model.cy);
+      const next = BlockSeatMapData.seatNeighbour(seat, key);
+      const v = BlockSeatMapData.hallView($.model.zoom, $.model.cx, $.model.cy);
       const inside =
         next.x >= v.x + 12 &&
         next.x <= v.x + v.w - 12 &&
@@ -122,11 +109,12 @@ const state = {
     Hovered: ($, { id }) => ($.model.hover === id ? $.model : $.evolve({ hover: id })),
     Unhovered: ($) => ($.model.hover === '' ? $.model : $.evolve({ hover: '' })),
     RemovedSeat: ($, { id }) => {
-      const seat = SEAT_BY_ID.get(id);
+      const seat = BlockSeatMapData.SEAT_BY_ID.get(id);
       const picks = $.model.picks.filter((p) => p !== id);
       return $.evolve({
         picks,
-        status: seat === undefined ? '' : `Removed ${seatName(seat).toLowerCase()}.`,
+        status:
+          seat === undefined ? '' : `Removed ${BlockSeatMapData.seatName(seat).toLowerCase()}.`,
         ...(picks.length === 0 ? { remainingMs: 0 } : {}),
       });
     },
@@ -136,18 +124,21 @@ const state = {
         return $.evolve({
           tier: '',
           zoom: 1,
-          cx: FULL_HALL.x + FULL_HALL.w / 2,
-          cy: FULL_HALL.y + FULL_HALL.h / 2,
+          cx: BlockSeatMapData.FULL_HALL.x + BlockSeatMapData.FULL_HALL.w / 2,
+          cy: BlockSeatMapData.FULL_HALL.y + BlockSeatMapData.FULL_HALL.h / 2,
         });
       }
-      return $.evolve({ tier, ...fitTier(tierId) });
+      return $.evolve({ tier, ...BlockSeatMapData.fitTier(tierId) });
     },
-    Zoomed: ($, { factor }) => $.evolve({ zoom: clamp($.model.zoom * factor, 1, MAX_ZOOM) }),
+    Zoomed: ($, { factor }) =>
+      $.evolve({
+        zoom: BlockSeatMapData.clamp($.model.zoom * factor, 1, BlockSeatMapData.MAX_ZOOM),
+      }),
     ResetView: ($) =>
       $.evolve({
         zoom: 1,
-        cx: FULL_HALL.x + FULL_HALL.w / 2,
-        cy: FULL_HALL.y + FULL_HALL.h / 2,
+        cx: BlockSeatMapData.FULL_HALL.x + BlockSeatMapData.FULL_HALL.w / 2,
+        cy: BlockSeatMapData.FULL_HALL.y + BlockSeatMapData.FULL_HALL.h / 2,
       }),
     PannedTo: ($, { cx, cy }) => $.evolve({ cx, cy }),
     Ticked: ($) => {
@@ -173,7 +164,7 @@ const state = {
         taken: [...$.model.taken, ...$.model.picks],
         picks: [],
         remainingMs: 0,
-        status: `Booked ${plural(n, 'seat')}. The tickets are on their way to your inbox.`,
+        status: `Booked ${BlockSeatMapData.plural(n, 'seat')}. The tickets are on their way to your inbox.`,
       });
     },
   }),

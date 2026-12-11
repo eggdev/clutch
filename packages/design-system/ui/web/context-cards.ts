@@ -3,14 +3,7 @@ import type {
   ContextCardsOptions,
 } from '@repo/design-system/ui/context-cards-options';
 import type { BadgeTone } from '@repo/design-system/ui/context-cards-state';
-import {
-  charsLabel,
-  contextCardsProps,
-  contextCardsSpec,
-  contextCardsState,
-  contextCardsView,
-  sourceLabel,
-} from '@repo/design-system/ui/context-cards-state';
+import * as ContextCardsState from '@repo/design-system/ui/context-cards-state';
 import { contextCards as s } from '@repo/design-system/ui/styles/context-cards';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { contextCardsWeb as w } from '@repo/design-system/ui/web/internal/context-cards.stylex';
@@ -27,10 +20,10 @@ const badgeTone: globalThis.Record<BadgeTone, typeof s.badgeAccent> = {
   accent: s.badgeAccent,
 };
 
-const Control = Html.component(contextCardsSpec).make({
-  ...contextCardsState,
+const Control = Html.component(ContextCardsState.contextCardsSpec).make({
+  ...ContextCardsState.contextCardsState,
   view: (h, model) => {
-    const view = contextCardsView(model, h.props);
+    const view = ContextCardsState.contextCardsView(model, h.props);
     return h.div.class(css(s.root), h.props.className).children(
       h.div
         .class(css(s.header, w.headerEnter))
@@ -60,7 +53,7 @@ const Control = Html.component(contextCardsSpec).make({
             h.p.class(css(s.body, w.bodyReset)).children(chunk.body),
             h.div.class(css(s.chipRow)).children(
               h.span
-                .attr('aria-label', sourceLabel(chunk))
+                .attr('aria-label', ContextCardsState.sourceLabel(chunk))
                 .class(
                   css(
                     s.chip,
@@ -88,7 +81,7 @@ const Control = Html.component(contextCardsSpec).make({
 export function contextCards<M>(h: Html.H<M>, options: ContextCardsOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: contextCardsProps(options),
+    props: ContextCardsState.contextCardsProps(options),
   });
 }
 
@@ -102,7 +95,8 @@ export function contextCard<M>(h: Html.H<M>, options: ContextCardOptions) {
         h.span
           .class(css(s.titleGroup))
           .children(h.span.class(css(s.title, w.ellipsis)).children(title)),
-        chars !== undefined && h.span.class(css(s.chars, w.tabular)).children(charsLabel(chars)),
+        chars !== undefined &&
+          h.span.class(css(s.chars, w.tabular)).children(ContextCardsState.charsLabel(chars)),
       ),
     !(body === undefined || body === '') && h.p.class(css(s.body, w.bodyReset)).children(body),
     source !== undefined &&

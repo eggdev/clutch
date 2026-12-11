@@ -1,11 +1,5 @@
 import { modelSlot } from '@repo/design-system/ui/block-ai-options';
-import {
-  blockStatusProps,
-  count,
-  fill,
-  statusProps,
-  withLabels,
-} from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import { blockModelArenaLabels } from '@repo/design-system/ui/block-model-arena-options';
 import type {
   ArenaAnswer,
@@ -67,7 +61,7 @@ export const blockModelArenaSpec = {
     votePending: Schema.Boolean,
     defaultPrompt: Schema.String,
     defaultHideNames: Schema.Boolean,
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: Schema.Struct({
     prompt: Schema.String,
@@ -139,7 +133,7 @@ export const blockModelArenaProps = <M>(options: BlockModelArenaOptions<M>): Pro
   votePending: options.votePending === true,
   defaultPrompt: options.defaultPrompt ?? '',
   defaultHideNames: options.defaultHideNames ?? true,
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -153,14 +147,14 @@ export const blockModelArenaEmit = <M>(options: BlockModelArenaOptions<M>) => ({
 
 /** What both views read: the words, the phase, the ranked standings and each answer's state. */
 export function blockModelArenaView(props: Props, model: Model) {
-  const l = withLabels(blockModelArenaLabels, props.labels);
+  const l = BlockAnalytics.withLabels(blockModelArenaLabels, props.labels);
   const phase = arenaPhase(props.round);
   const live = phase === 'live';
   const revealed = props.vote !== null || !model.hide;
-  const int = count(props.locale);
+  const int = BlockAnalytics.count(props.locale);
   const plural = new Intl.PluralRules(props.locale);
   const votesText = (n: number) =>
-    fill(plural.select(n) === 'one' ? l.voteOne : l.voteMany, { votes: int(n) });
+    BlockAnalytics.fill(plural.select(n) === 'one' ? l.voteOne : l.voteMany, { votes: int(n) });
   const nameOf = (id: string) => props.models.find((m) => m.id === id)?.name ?? id;
   const ranked = props.standings.toSorted((x, y) => y.rating - x.rating);
   const top = ranked[0]?.rating ?? 0;
@@ -188,7 +182,7 @@ export function blockModelArenaView(props: Props, model: Model) {
   if (props.vote === 'tie') {
     verdict = l.votedTie;
   } else if (props.vote !== null && props.round !== null) {
-    verdict = fill(l.votedFor, { model: nameOf(props.round[props.vote].modelId) });
+    verdict = BlockAnalytics.fill(l.votedFor, { model: nameOf(props.round[props.vote].modelId) });
   }
   let announcement = '';
   if (live) {
@@ -212,7 +206,11 @@ export function blockModelArenaView(props: Props, model: Model) {
     nameOf,
     slotOf: (id: string) => modelSlot(props.models, id),
     rankLabel: (s: (typeof ranked)[number]) =>
-      fill(l.rank, { model: nameOf(s.modelId), rating: int(s.rating), votes: votesText(s.votes) }),
+      BlockAnalytics.fill(l.rank, {
+        model: nameOf(s.modelId),
+        rating: int(s.rating),
+        votes: votesText(s.votes),
+      }),
     rating: (n: number) => int(n),
     canVote: phase === 'done' && props.vote === null && !props.votePending,
   };

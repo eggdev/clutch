@@ -6,7 +6,7 @@ import path from 'node:path';
 import type { Config } from '@/config';
 import type { Outcome } from '@/plan';
 import { createPoller } from '@/poller';
-import { writeTestRequest } from '@/requests';
+import * as Requests from '@/requests';
 import type { JobRequest } from '@/sandbox';
 
 type Run = JobRequest & { release: (state?: 'success' | 'failure') => void };
@@ -200,7 +200,7 @@ test('a test request runs only the named jobs at that commit, ahead of waiting m
     await ci.tick();
     await h.until(1);
     expect(h.jobs()).toEqual(['a validate']);
-    await writeTestRequest(h.dir, 'eggdev/clutch', tested.toUpperCase(), ['journeys']);
+    await Requests.writeTestRequest(h.dir, 'eggdev/clutch', tested.toUpperCase(), ['journeys']);
     await ci.tick();
     expect(h.logs).toContain(`eggdev/clutch ${tested}: test request queued for journeys`);
     expect(h.logs).toContain(`eggdev/clutch ${tested}: test request started journeys`);
@@ -244,7 +244,7 @@ test('a test request runs every main check when it names none, and survives a re
   h.world.history.add(tested);
   try {
     const before = h.start();
-    await writeTestRequest(h.dir, 'eggdev/clutch', tested, []);
+    await Requests.writeTestRequest(h.dir, 'eggdev/clutch', tested, []);
     await before.tick();
     await h.until(1);
     // Test jobs queue ahead of the first main run's.
@@ -275,7 +275,7 @@ test('a test request runs a job again at a commit that already has its result, s
     await ci.idle();
     await ci.tick();
     expect(h.finals()).toEqual(['a validate success', 'a journeys failure']);
-    await writeTestRequest(h.dir, 'eggdev/clutch', at('a'), ['journeys']);
+    await Requests.writeTestRequest(h.dir, 'eggdev/clutch', at('a'), ['journeys']);
     await ci.tick();
     await h.until(3);
     expect(h.jobs()).toEqual(['a validate', 'a journeys', 'a journeys']);
@@ -302,9 +302,9 @@ test('a test request outside the default branch history, main checks or config i
     await h.until(1);
     h.runs[0]?.release();
     await ci.idle();
-    await writeTestRequest(h.dir, 'eggdev/clutch', side, []);
-    await writeTestRequest(h.dir, 'eggdev/clutch', at('a'), ['lint']);
-    await writeTestRequest(h.dir, 'eggdev/other', at('a'), []);
+    await Requests.writeTestRequest(h.dir, 'eggdev/clutch', side, []);
+    await Requests.writeTestRequest(h.dir, 'eggdev/clutch', at('a'), ['lint']);
+    await Requests.writeTestRequest(h.dir, 'eggdev/other', at('a'), []);
     writeFileSync(path.join(h.dir, 'test', '0-garbage'), 'eggdev/clutch not-a-sha');
     await ci.tick();
     expect(h.runs).toHaveLength(1);

@@ -3,22 +3,12 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import {
-  addTicket,
-  claimPhase,
-  editTicket,
-  holdTicket,
-  linkTicket,
-  readyPhases,
-  releaseTicket,
-  routeTicket,
-  setPhase,
-} from '@/tickets/change';
-import { TicketStore } from '@/tickets/store';
+import * as Change from '@/tickets/change';
+import * as Store from '@/tickets/store';
 
 async function tempStore() {
   const folder = await mkdtemp(path.join(tmpdir(), 'tickets-'));
-  const store = new TicketStore(path.join(folder, 'tickets.sqlite'));
+  const store = new Store.TicketStore(path.join(folder, 'tickets.sqlite'));
   return Object.assign(store, {
     [Symbol.asyncDispose]: async () => {
       store[Symbol.dispose]();
@@ -27,8 +17,8 @@ async function tempStore() {
   });
 }
 
-const add = (store: TicketStore, hold = false) =>
-  addTicket(store, 'owner', {
+const add = (store: Store.TicketStore, hold = false) =>
+  Change.addTicket(store, 'owner', {
     prefix: 'T',
     title: 'Fix the login',
     description: 'The login button does nothing.',
@@ -37,7 +27,7 @@ const add = (store: TicketStore, hold = false) =>
     source: 'thread-1',
   }).data.id;
 
-const statuses = (store: TicketStore, id: string) =>
+const statuses = (store: Store.TicketStore, id: string) =>
   Object.fromEntries(store.phases(id).map((row) => [row.phase, row.status]));
 
 const complete = {
@@ -54,12 +44,12 @@ test('ids start at 1000, and a new ticket has one triage phase that a hold keeps
   expect(add(store, true)).toBe('T-1001');
   expect(statuses(store, 'T-1000')).toEqual({ triage: 'ready' });
   expect(statuses(store, 'T-1001')).toEqual({ triage: 'not_ready' });
-  releaseTicket(store, 'owner', 'T-1001');
+  Change.releaseTicket(store, 'owner', 'T-1001');
   expect(statuses(store, 'T-1001')).toEqual({ triage: 'ready' });
-  holdTicket(store, 'owner', 'T-1001', 'The route needs design.');
+  Change.holdTicket(store, 'owner', 'T-1001', 'The route needs design.');
   expect(statuses(store, 'T-1001')).toEqual({ triage: 'not_ready' });
   expect(store.ticket('T-1001').holdReason).toBe('The route needs design.');
-  releaseTicket(store, 'owner', 'T-1001');
+  Change.releaseTicket(store, 'owner', 'T-1001');
   expect(store.ticket('T-1001').holdReason).toBeNull();
 });
 
@@ -67,15 +57,15 @@ test('a route with no planning names each missing requirement, and passes once t
   await using store = await tempStore();
   const id = add(store);
   const route = { phases: ['build', 'review'], reason: 'A small fix.' };
-  expect(() => routeTicket(store, 'triage', id, route)).toThrow(
+  expect(() => Change.routeTicket(store, 'triage', id, route)).toThrow(
     'needs these first: now, expected, location, acceptance (at least one check), major: no.',
   );
-  editTicket(store, 'triage', id, { now: complete.now, major: true });
-  expect(() => routeTicket(store, 'triage', id, route)).toThrow(
+  Change.editTicket(store, 'triage', id, { now: complete.now, major: true });
+  expect(() => Change.routeTicket(store, 'triage', id, route)).toThrow(
     'needs these first: expected, location, acceptance (at least one check), major: no.',
   );
-  editTicket(store, 'triage', id, complete);
-  routeTicket(store, 'triage', id, route);
+  Change.editTicket(store, 'triage', id, complete);
+  Change.routeTicket(store, 'triage', id, route);
   expect(store.ticket(id).route).toEqual(['triage', 'build', 'review']);
   expect(statuses(store, id)).toEqual({
     triage: 'ready',
@@ -83,14 +73,14 @@ test('a route with no planning names each missing requirement, and passes once t
     review: 'not_ready',
   });
   expect(() =>
-    routeTicket(store, 'triage', id, {
+    Change.routeTicket(store, 'triage', id, {
       phases: ['review', 'build'],
       reason: 'x',
     }),
   ).toThrow('List each phase once');
   // A route with planning needs nothing else.
   const other = add(store);
-  routeTicket(store, 'triage', other, {
+  Change.routeTicket(store, 'triage', other, {
     phases: ['planning', 'build'],
     reason: 'Vague.',
   });
@@ -99,19 +89,19 @@ test('a route with no planning names each missing requirement, and passes once t
 test('done makes the next phase ready, and ready again sets every later phase to not_ready', async () => {
   await using store = await tempStore();
   const id = add(store);
-  routeTicket(store, 'triage', id, {
+  Change.routeTicket(store, 'triage', id, {
     phases: ['planning', 'build', 'review'],
     reason: 'x',
   });
-  setPhase(store, 'triage', id, {
+  Change.setPhase(store, 'triage', id, {
     phase: 'triage',
     status: 'done',
     reason: null,
   });
   expect(statuses(store, id)['planning']).toBe('ready');
-  setPhase(store, 'a', id, { phase: 'planning', status: 'done', reason: null });
-  claimPhase(store, 'builder', id, 'build', 'thread-9');
-  setPhase(store, 'builder', id, {
+  Change.setPhase(store, 'a', id, { phase: 'planning', status: 'done', reason: null });
+  Change.claimPhase(store, 'builder', id, 'build', 'thread-9');
+  Change.setPhase(store, 'builder', id, {
     phase: 'build',
     status: 'done',
     reason: null,
@@ -122,7 +112,7 @@ test('done makes the next phase ready, and ready again sets every later phase to
     thread: 'thread-9',
   });
 
-  setPhase(store, 'owner', id, {
+  Change.setPhase(store, 'owner', id, {
     phase: 'planning',
     status: 'ready',
     reason: 'Plan again.',
@@ -138,32 +128,32 @@ test('done makes the next phase ready, and ready again sets every later phase to
 test('a claim needs a ready phase, so a second claim fails', async () => {
   await using store = await tempStore();
   const id = add(store);
-  claimPhase(store, 'first', id, 'triage', null);
-  expect(() => claimPhase(store, 'second', id, 'triage', null)).toThrow(
+  Change.claimPhase(store, 'first', id, 'triage', null);
+  expect(() => Change.claimPhase(store, 'second', id, 'triage', null)).toThrow(
     'T-1000 triage is in_progress, claimed by first.',
   );
-  expect(() => claimPhase(store, 'second', id, 'build', null)).toThrow('has no build phase');
+  expect(() => Change.claimPhase(store, 'second', id, 'build', null)).toThrow('has no build phase');
 });
 
 test('each changed record gets one event in the webhook shape, and a write that changes nothing adds none', async () => {
   await using store = await tempStore();
   const id = add(store);
-  setPhase(store, 'owner', id, {
+  Change.setPhase(store, 'owner', id, {
     phase: 'triage',
     status: 'blocked',
     reason: 'Which page?',
   });
-  linkTicket(store, 'owner', id, {
+  Change.linkTicket(store, 'owner', id, {
     kind: 'evidence',
     value: 'https://example.com/shot.png',
   });
   expect(
-    linkTicket(store, 'owner', id, {
+    Change.linkTicket(store, 'owner', id, {
       kind: 'evidence',
       value: 'https://example.com/shot.png',
     }),
   ).toBeNull();
-  expect(releaseTicket(store, 'owner', id)).toBeNull();
+  expect(Change.releaseTicket(store, 'owner', id)).toBeNull();
 
   const events = store.events();
   expect(events).toHaveLength(4);
@@ -210,17 +200,21 @@ test('each changed record gets one event in the webhook shape, and a write that 
 test('done writes one event for the phase and one for the next phase that becomes ready', async () => {
   await using store = await tempStore();
   const id = add(store);
-  editTicket(store, 'owner', id, complete);
-  routeTicket(store, 'owner', id, { phases: ['build', 'review'], reason: 'x' });
+  Change.editTicket(store, 'owner', id, complete);
+  Change.routeTicket(store, 'owner', id, { phases: ['build', 'review'], reason: 'x' });
   const since = store.events().length;
-  const done = setPhase(store, 'owner', id, { phase: 'triage', status: 'done', reason: null });
+  const done = Change.setPhase(store, 'owner', id, {
+    phase: 'triage',
+    status: 'done',
+    reason: null,
+  });
   expect(done).toMatchObject({ data: { phase: 'triage' }, updatedFrom: { status: 'ready' } });
   expect(store.events({ since }).map((event) => [event.data, event.updatedFrom])).toMatchObject([
     [{ phase: 'triage', status: 'done' }, { status: 'ready' }],
     [{ phase: 'build', status: 'ready' }, { status: 'not_ready' }],
   ]);
   const held = store.events().length;
-  holdTicket(store, 'owner', id, null);
+  Change.holdTicket(store, 'owner', id, null);
   expect(store.events({ since: held }).map((event) => event.type)).toEqual(['Ticket', 'Phase']);
 });
 
@@ -229,7 +223,7 @@ test('edit never changes the description, and ready skips held tickets and open 
   const first = add(store);
   const second = add(store);
   const held = add(store, true);
-  editTicket(store, 'owner', second, {
+  Change.editTicket(store, 'owner', second, {
     ...complete,
     dependsOn: [first],
     body: '# Plan\n',
@@ -239,22 +233,22 @@ test('edit never changes the description, and ready skips held tickets and open 
     dependsOn: [first],
     body: '# Plan\n',
   });
-  expect(() => editTicket(store, 'owner', second, { dependsOn: ['T-9999'] })).toThrow(
+  expect(() => Change.editTicket(store, 'owner', second, { dependsOn: ['T-9999'] })).toThrow(
     'No ticket T-9999.',
   );
-  expect(readyPhases(store).map((row) => row.id)).toEqual([first]);
+  expect(Change.readyPhases(store).map((row) => row.id)).toEqual([first]);
 
-  routeTicket(store, 'owner', first, { phases: ['planning'], reason: 'x' });
-  setPhase(store, 'owner', first, {
+  Change.routeTicket(store, 'owner', first, { phases: ['planning'], reason: 'x' });
+  Change.setPhase(store, 'owner', first, {
     phase: 'triage',
     status: 'done',
     reason: null,
   });
-  setPhase(store, 'owner', first, {
+  Change.setPhase(store, 'owner', first, {
     phase: 'planning',
     status: 'done',
     reason: null,
   });
-  expect(readyPhases(store).map((row) => row.id)).toEqual([second]);
+  expect(Change.readyPhases(store).map((row) => row.id)).toEqual([second]);
   expect(held).toBe('T-1002');
 });

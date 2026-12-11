@@ -1,4 +1,4 @@
-import { chartEase, chartFrames } from '@repo/design-system/ui/chart-motion';
+import * as ChartMotion from '@repo/design-system/ui/chart-motion';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -138,7 +138,7 @@ export const pieBehavior = {
     }),
   },
   subscriptions: ({ model }: { model: Model }) => [
-    model.elapsed < 1900 && chartFrames((elapsed) => PieMessage.Frame({ elapsed })),
+    model.elapsed < 1900 && ChartMotion.chartFrames((elapsed) => PieMessage.Frame({ elapsed })),
   ],
 };
 
@@ -181,7 +181,7 @@ export function pieScene(name: PieChartName, model: Model) {
   if (active || interactive) {
     selected = monthIndex;
   }
-  const progress = chartEase((model.elapsed - 400) / 1500);
+  const progress = ChartMotion.chartEase((model.elapsed - 400) / 1500);
   function ring(
     key: 'desktop' | 'mobile' | 'donut' | 'visitors',
     inner: number,

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { findBase } from '@tools/check-base';
+import * as CheckBase from '@tools/check-base';
 import { Option } from 'effect';
 import { parse } from 'yaml';
 
@@ -327,7 +327,7 @@ if (import.meta.main) {
     const root = process.cwd();
     // GitHub reports a stacked PR's base as the default branch, so CI passes the
     // PR's own base commit and head. Otherwise the check counts the whole stack.
-    const base = process.env['SCOPE_BASE'] ?? findBase(root, process.env['CHECK_BASE']);
+    const base = process.env['SCOPE_BASE'] ?? CheckBase.findBase(root, process.env['CHECK_BASE']);
     const head = process.env['SCOPE_HEAD'] ?? null;
     const config = parse(readFileSync(path.join(root, 'clutch.yaml'), 'utf-8')) as {
       pr_size?: SizeLimits & { exclude?: string[] };

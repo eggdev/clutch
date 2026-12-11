@@ -1,16 +1,11 @@
-import {
-  LoadIntent,
-  loadInitial,
-  loadSimulator,
-  loadStatus,
-} from '@repo/application/ui/gallery-analytics';
+import * as GalleryAnalytics from '@repo/application/ui/gallery-analytics';
 import { replayOptions } from '@repo/application/ui/gallery-line-replay';
 import { blockLineReplay } from '@repo/design-system/ui/web/block-line-replay';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
 
-const visits = loadSimulator('GalleryBlockLineReplay');
+const visits = GalleryAnalytics.loadSimulator('GalleryBlockLineReplay');
 
 /** The visits failed to load; Retry loads them. */
 const Failing = Html.component(visits.spec).make({
@@ -19,9 +14,9 @@ const Failing = Html.component(visits.spec).make({
     blockLineReplay(h, {
       key: 'line-replay',
       ...replayOptions(model.data.status === 'ready'),
-      status: loadStatus(model.data.status),
+      status: GalleryAnalytics.loadStatus(model.data.status),
       errorMessage: 'Could not load the visits. Try again.',
-      onRetry: () => visits.ask(LoadIntent.Retried()),
+      onRetry: () => visits.ask(GalleryAnalytics.LoadIntent.Retried()),
     }),
 });
 
@@ -33,7 +28,7 @@ export function galleryBlockLineReplay<M>(h: Html.H<M>) {
         h,
         blockLineReplay(h, { key: 'line-replay', ...replayOptions() }),
         blockLineReplay(h, { key: 'loading', ...replayOptions(false), status: 'loading' }),
-        Failing(h, { key: 'error', props: loadInitial('visits', 'error') }),
+        Failing(h, { key: 'error', props: GalleryAnalytics.loadInitial('visits', 'error') }),
         blockLineReplay(h, { key: 'empty', ...replayOptions(false) }),
       ),
   };

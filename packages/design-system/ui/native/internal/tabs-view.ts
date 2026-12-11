@@ -7,21 +7,18 @@ import type {
   CompoundTabsOptions,
   TabsSubtleTriggerOptions,
 } from '@repo/design-system/ui/tabs-options';
-import {
-  tabBindings,
-  tabMessage,
-  tabSpec,
-  tabState,
-  tabValue,
-} from '@repo/design-system/ui/tabs-state';
+import * as TabsState from '@repo/design-system/ui/tabs-state';
 import type { View } from 'effect/ui';
 
-const Control = Native.component(tabSpec).make({
-  ...tabState,
+const Control = Native.component(TabsState.tabSpec).make({
+  ...TabsState.tabState,
   parts: (p, m) => ({
-    value: tabValue(p.props.value, m.value),
+    value: TabsState.tabValue(p.props.value, m.value),
     trigger: p.part('view', (b, value: string, disabled: boolean) =>
-      Pressable({ view: b }, { props: { disabled }, onPress: tabMessage.Pick({ value }) }),
+      Pressable(
+        { view: b },
+        { props: { disabled }, onPress: TabsState.tabMessage.Pick({ value }) },
+      ),
     ),
   }),
 });
@@ -70,7 +67,7 @@ export function tabsView<M, R, Parts>(
     options.tabs.flatMap((t) => (typeof t !== 'string' && t.disabled ? [t.value] : [])),
   );
   return Control(h, {
-    ...tabBindings(options, options.onValueChange),
+    ...TabsState.tabBindings(options, options.onValueChange),
     view: (p) => {
       const groupId = h.id('tabs', options.key);
       const parts: TabsParts<M> = {

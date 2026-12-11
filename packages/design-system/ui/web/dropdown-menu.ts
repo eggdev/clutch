@@ -1,5 +1,5 @@
 import type { DropdownMenuOptions } from '@repo/design-system/ui/menu-options';
-import { dropdownFamily } from '@repo/design-system/ui/web/internal/menu-family';
+import * as MenuFamily from '@repo/design-system/ui/web/internal/menu-family';
 import { renderMenu } from '@repo/design-system/ui/web/internal/menu-view';
 import type { Html } from 'effect/ui/html';
 
@@ -23,6 +23,6 @@ export function dropdownMenu<M>(h: Html.H<M>, options: DropdownMenuOptions<M, Tr
     nodes,
     trigger: (parts) => parts.trigger({ element: trigger }),
     triggerKind: 'button',
-    family: dropdownFamily,
+    family: MenuFamily.dropdownFamily,
   });
 }

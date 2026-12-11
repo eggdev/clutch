@@ -1,21 +1,13 @@
-import { AdvancedLineAnnotationPropsSchema } from '@repo/design-system/ui/advanced-line-annotation-options';
+import * as UiAdvancedLineAnnotationOptions from '@repo/design-system/ui/advanced-line-annotation-options';
 import type {
   AdvancedLineAnnotationOptions,
   AdvancedLineLoadingOptions,
   AdvancedLinePatternSwatchesOptions,
   AnnotationAspect,
 } from '@repo/design-system/ui/advanced-line-annotation-options';
-import {
-  buildAnnotationHover,
-  buildAnnotationScene,
-  buildLoadingWavePath,
-} from '@repo/design-system/ui/advanced-line-annotation-scene';
+import * as AdvancedLineAnnotationScene from '@repo/design-system/ui/advanced-line-annotation-scene';
 import { advancedLineAnnotation as styles } from '@repo/design-system/ui/styles/advanced-line-annotation';
-import {
-  AnnotationChartMessage,
-  renderPatternDef,
-  renderPlotSvg,
-} from '@repo/design-system/ui/web/internal/advanced-line-annotation-layers';
+import * as AdvancedLineAnnotationLayers from '@repo/design-system/ui/web/internal/advanced-line-annotation-layers';
 import { annotationMotion } from '@repo/design-system/ui/web/internal/advanced-line-annotation.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
@@ -33,19 +25,19 @@ function dims(aspect?: AnnotationAspect) {
 
 function keyMsg(key: string) {
   if (key === 'ArrowRight') {
-    return AnnotationChartMessage.Step({ delta: 1 });
+    return AdvancedLineAnnotationLayers.AnnotationChartMessage.Step({ delta: 1 });
   }
   if (key === 'ArrowLeft') {
-    return AnnotationChartMessage.Step({ delta: -1 });
+    return AdvancedLineAnnotationLayers.AnnotationChartMessage.Step({ delta: -1 });
   }
   if (key === 'Home') {
-    return AnnotationChartMessage.Edge({ end: false });
+    return AdvancedLineAnnotationLayers.AnnotationChartMessage.Edge({ end: false });
   }
   if (key === 'End') {
-    return AnnotationChartMessage.Edge({ end: true });
+    return AdvancedLineAnnotationLayers.AnnotationChartMessage.Edge({ end: true });
   }
   if (key === 'Escape') {
-    return AnnotationChartMessage.Hovered({ index: -1 });
+    return AdvancedLineAnnotationLayers.AnnotationChartMessage.Hovered({ index: -1 });
   }
   return null;
 }
@@ -65,7 +57,7 @@ export function advancedLineAnnotationLoading<M>(
         .children(
           h.g.attr('transform', 'translate(24,24)').children(
             h.path.class(stylex.props(annotationMotion.pulseWave).className).attrs({
-              d: buildLoadingWavePath(dim.width - 48, dim.height - 48),
+              d: AdvancedLineAnnotationScene.buildLoadingWavePath(dim.width - 48, dim.height - 48),
               fill: 'none',
               stroke: 'var(--line-strong)',
               'stroke-width': '2.5',
@@ -82,9 +74,9 @@ export function advancedLineAnnotationLoading<M>(
 
 const Chart = Html.component({
   name: 'AdvancedLineAnnotationChart',
-  props: AdvancedLineAnnotationPropsSchema,
+  props: UiAdvancedLineAnnotationOptions.AdvancedLineAnnotationPropsSchema,
   model: Schema.Struct({ hovered: Schema.Number }),
-  message: AnnotationChartMessage,
+  message: AdvancedLineAnnotationLayers.AnnotationChartMessage,
 }).make({
   init: () => ({ hovered: -1 }),
   update: {
@@ -110,8 +102,11 @@ const Chart = Html.component({
         aspectRatio: h.props.aspectRatio,
       });
     }
-    const scene = buildAnnotationScene(h.props, dim.width, dim.height);
-    const hover = model.hovered >= 0 ? buildAnnotationHover(h.props, scene, model.hovered) : null;
+    const scene = AdvancedLineAnnotationScene.buildAnnotationScene(h.props, dim.width, dim.height);
+    const hover =
+      model.hovered >= 0
+        ? AdvancedLineAnnotationScene.buildAnnotationHover(h.props, scene, model.hovered)
+        : null;
     const flipLeft = hover !== null && hover.x > scene.innerWidth * 0.6;
 
     return h.div
@@ -119,7 +114,7 @@ const Chart = Html.component({
       .attrs({ role: 'img', tabindex: '0', 'aria-label': h.props.title })
       .on('keydown', (event) => keyMsg(event.key) ?? undefined)
       .children(
-        renderPlotSvg(h, h.props, scene, hover, h.id('ala')),
+        AdvancedLineAnnotationLayers.renderPlotSvg(h, h.props, scene, hover, h.id('ala')),
         h.div.class(stylex.props(styles.layer).className).children(
           ...(h.props.showYAxis === false
             ? []
@@ -235,7 +230,7 @@ export function advancedLinePatternSwatches<M>(
             h.svg
               .attrs({ width: '128', height: '80', viewBox: '0 0 128 80', 'aria-hidden': 'true' })
               .children(
-                h.defs.children(renderPatternDef(h, item)),
+                h.defs.children(AdvancedLineAnnotationLayers.renderPatternDef(h, item)),
                 h.rect.attrs({
                   x: '0',
                   y: '0',

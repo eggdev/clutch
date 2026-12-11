@@ -2,19 +2,13 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { nativeApps } from '@tools/apps';
+import * as Apps from '@tools/apps';
 import type { BuildConfiguration } from '@tools/native/build-identity';
-import { findOrMakeBuild } from '@tools/native/build-machine';
+import * as BuildMachine from '@tools/native/build-machine';
 import type { BuildRequest } from '@tools/native/build-machine';
-import {
-  DeviceHostError,
-  deviceHost,
-  deviceName,
-  install,
-  recordInstalled,
-} from '@tools/native/device-host';
+import * as NativeDeviceHost from '@tools/native/device-host';
 import type { DeviceHost, Platform } from '@tools/native/device-host';
-import { runNativePreflight } from '@tools/native/preflight';
+import * as Preflight from '@tools/native/preflight';
 import type { PreflightCheck, PreflightOptions } from '@tools/native/preflight-checks';
 
 /**
@@ -64,7 +58,7 @@ export function appIdOfApp(root: string, app: string, platform: Platform): strin
 
 /** Whether at least one native app declares an app ID for the platform. */
 export function declaresAppId(root: string, platform: Platform): boolean {
-  return nativeApps(root).some((app) => Boolean(appIdOfApp(root, app, platform)));
+  return Apps.nativeApps(root).some((app) => Boolean(appIdOfApp(root, app, platform)));
 }
 
 /**
@@ -76,7 +70,7 @@ export async function expoFingerprint(appRoot: string): Promise<FingerprintTool>
   try {
     entry = Bun.resolveSync('@expo/fingerprint', appRoot);
   } catch {
-    throw new DeviceHostError(
+    throw new NativeDeviceHost.DeviceHostError(
       `${appRoot} cannot load @expo/fingerprint. Add it to the app's devDependencies at an exact version. See docs/contributing/setup/native.md#native-builds.`,
     );
   }
@@ -101,7 +95,7 @@ export async function expoFingerprint(appRoot: string): Promise<FingerprintTool>
         child.exited,
       ]);
       if (code !== 0) {
-        throw new DeviceHostError(`Fingerprint failed: ${error.trim()}`);
+        throw new NativeDeviceHost.DeviceHostError(`Fingerprint failed: ${error.trim()}`);
       }
       return JSON.parse(output.trim().split('\n').at(-1) ?? '') as Fingerprint;
     },
@@ -182,7 +176,7 @@ function targetOf(root: string, args: string[]): Target | string {
   if (values.record && values.configuration === 'Release') {
     return 'Record default native inputs without --configuration Release; Release identity is recorded with its artifact.';
   }
-  const apps = nativeApps(root);
+  const apps = Apps.nativeApps(root);
   const app = positionals[0] ?? (apps.length === 1 ? apps[0] : undefined);
   if (!app || !apps.includes(app)) {
     return `Name one native app: ${apps.join(', ')}. ${usage}`;
@@ -231,7 +225,7 @@ async function runBuildPreflight(
   options: BuildOptions,
 ): Promise<boolean> {
   const explicitHost = options.host;
-  const preflight = await (options.preflight ?? runNativePreflight)({
+  const preflight = await (options.preflight ?? Preflight.runNativePreflight)({
     root: options.root,
     app: run.target.app,
     platform,
@@ -264,7 +258,7 @@ async function buildAndInstall(
   const { log, relative } = run;
   const [platform] = run.target.platforms;
   if (platform === undefined) {
-    throw new DeviceHostError('A build needs a platform.');
+    throw new NativeDeviceHost.DeviceHostError('A build needs a platform.');
   }
   if (run.target.preflight && !(await runBuildPreflight(run, platform, options))) {
     return 1;
@@ -279,7 +273,7 @@ async function buildAndInstall(
       ? { NODE_ENV: 'production', EXPO_PUBLIC_API_ORIGIN: run.target.apiOrigin ?? '' }
       : undefined,
   );
-  const app = await (options.build ?? findOrMakeBuild)({
+  const app = await (options.build ?? BuildMachine.findOrMakeBuild)({
     root: options.root,
     app: run.target.app,
     platform,
@@ -306,14 +300,14 @@ async function buildAndInstall(
   const short = after.hash.slice(0, 8);
   log(`The ${platform} build of fingerprint ${short} is at ${path.relative(options.root, app)}.`);
   if (device) {
-    install(device, app);
+    NativeDeviceHost.install(device, app);
     const identityFile = path.join(app, '..', 'build.json');
     const identity =
       run.target.configuration === 'Release'
         ? JSON.parse(readFileSync(identityFile, 'utf-8'))
         : undefined;
-    recordInstalled(options.root, device, after.hash, identity);
-    log(`Installed the build of fingerprint ${short} on ${deviceName(device)}.`);
+    NativeDeviceHost.recordInstalled(options.root, device, after.hash, identity);
+    log(`Installed the build of fingerprint ${short} on ${NativeDeviceHost.deviceName(device)}.`);
   }
   return 0;
 }
@@ -324,7 +318,7 @@ async function buildAndInstall(
  */
 export async function nativeBuild(options: BuildOptions): Promise<number> {
   const log = options.log ?? console.log;
-  if (nativeApps(options.root).length === 0) {
+  if (Apps.nativeApps(options.root).length === 0) {
     log('No native app in this repository. Nothing to build.');
     return 0;
   }
@@ -348,9 +342,9 @@ export async function nativeBuild(options: BuildOptions): Promise<number> {
     if (target.record) {
       return await record(run);
     }
-    return await buildAndInstall(run, options, () => options.host ?? deviceHost());
+    return await buildAndInstall(run, options, () => options.host ?? NativeDeviceHost.deviceHost());
   } catch (error) {
-    if (!(error instanceof DeviceHostError)) {
+    if (!(error instanceof NativeDeviceHost.DeviceHostError)) {
       throw error;
     }
     log(error.message);

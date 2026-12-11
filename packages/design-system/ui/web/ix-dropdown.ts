@@ -1,9 +1,5 @@
 import type { IxDropdownOptions } from '@repo/design-system/ui/ix-dropdown-options';
-import {
-  ixDropdownMessage,
-  ixDropdownSpec,
-  ixDropdownState,
-} from '@repo/design-system/ui/ix-dropdown-state';
+import * as IxDropdownState from '@repo/design-system/ui/ix-dropdown-state';
 import { ixDropdown as styles } from '@repo/design-system/ui/styles/ix-dropdown';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixPopupsWeb as web } from '@repo/design-system/ui/web/internal/ix-popups.stylex';
@@ -22,8 +18,8 @@ const dropdownEffectArgs = {
 };
 
 const sender =
-  (queue: Queue.Queue<typeof ixDropdownMessage.Type, Cause.Done>) =>
-  (message: typeof ixDropdownMessage.Type) =>
+  (queue: Queue.Queue<typeof IxDropdownState.ixDropdownMessage.Type, Cause.Done>) =>
+  (message: typeof IxDropdownState.ixDropdownMessage.Type) =>
     Queue.offerUnsafe(queue, message);
 
 /**
@@ -35,7 +31,7 @@ const IxDropdownEffects = Mount.makeStream(
   'IxDropdownEffects',
   { args: dropdownEffectArgs },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof ixDropdownMessage.Type>((queue) =>
+    Stream.callback<typeof IxDropdownState.ixDropdownMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -55,10 +51,11 @@ const IxDropdownEffects = Mount.makeStream(
               list()?.focus();
               const onPointerDown = (event: PointerEvent) => {
                 if (!(event.target instanceof Node && node.contains(event.target))) {
-                  send(ixDropdownMessage.CloseRequested({ restore: false }));
+                  send(IxDropdownState.ixDropdownMessage.CloseRequested({ restore: false }));
                 }
               };
-              const onWindowBlur = () => send(ixDropdownMessage.CloseRequested({ restore: false }));
+              const onWindowBlur = () =>
+                send(IxDropdownState.ixDropdownMessage.CloseRequested({ restore: false }));
               document.addEventListener('pointerdown', onPointerDown, true);
               window.addEventListener('blur', onWindowBlur);
               undoDismiss = () => {
@@ -78,7 +75,7 @@ const IxDropdownEffects = Mount.makeStream(
           ) {
             const options = node.querySelectorAll<HTMLElement>('[role="option"]');
             options[next.active]?.scrollIntoView({ block: 'nearest' });
-            send(ixDropdownMessage.Scrolled());
+            send(IxDropdownState.ixDropdownMessage.Scrolled());
           }
         };
 
@@ -104,8 +101,8 @@ const IxDropdownEffects = Mount.makeStream(
     ),
 );
 
-const Control = Html.component(ixDropdownSpec).make({
-  ...ixDropdownState,
+const Control = Html.component(IxDropdownState.ixDropdownSpec).make({
+  ...IxDropdownState.ixDropdownState,
   parts: (p, model) => {
     const selected = p.props.value === undefined ? model.internal : p.props.value;
     const selectedIndex = p.props.items.findIndex((item) => item.value === selected);
@@ -126,12 +123,12 @@ const Control = Html.component(ixDropdownSpec).make({
       ),
       trigger: p.part('button', (button) =>
         button
-          .on('click', ixDropdownMessage.TriggerClicked())
+          .on('click', IxDropdownState.ixDropdownMessage.TriggerClicked())
           .on(
             'keydown',
             ({ key }) =>
               key === 'ArrowDown' || key === 'ArrowUp' || key === 'Enter' || key === ' '
-                ? ixDropdownMessage.TriggerKey({ key })
+                ? IxDropdownState.ixDropdownMessage.TriggerKey({ key })
                 : undefined,
             { preventDefault: true },
           ),
@@ -149,15 +146,15 @@ const Control = Html.component(ixDropdownSpec).make({
             key === 'Escape' ||
             key === 'Tab' ||
             (key.length === 1 && !meta && !ctrl && !alt)
-              ? ixDropdownMessage.ListKey({ key })
+              ? IxDropdownState.ixDropdownMessage.ListKey({ key })
               : undefined,
           { preventDefault: true },
         ),
       ),
       item: p.part('li', (li, index: number) =>
         li
-          .on('pointermove', ixDropdownMessage.Hovered({ index }))
-          .on('click', ixDropdownMessage.Selected({ index })),
+          .on('pointermove', IxDropdownState.ixDropdownMessage.Hovered({ index }))
+          .on('click', IxDropdownState.ixDropdownMessage.Selected({ index })),
       ),
     };
   },

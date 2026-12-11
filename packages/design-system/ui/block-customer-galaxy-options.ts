@@ -1,4 +1,4 @@
-import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockStatusLabels, BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 
 /** An account's health; its dot takes the status role. */
@@ -59,7 +59,7 @@ export type BlockCustomerGalaxyLabels = BlockStatusLabels & {
 };
 
 export const customerGalaxyLabels: BlockCustomerGalaxyLabels = {
-  ...blockStatusLabels,
+  ...BlockAnalytics.blockStatusLabels,
   group: 'Group by',
   all: 'All',
   healthy: 'Healthy',

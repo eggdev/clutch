@@ -4,37 +4,21 @@ import type {
   AdvancedBarChartOptions,
   AdvancedBarLegendOptions,
 } from '@repo/design-system/ui/advanced-bar-options';
-import {
-  advancedBarBehavior,
-  advancedBarMessages,
-  advancedBarProps,
-  advancedBarSpec,
-} from '@repo/design-system/ui/advanced-bar-options';
-import {
-  advancedBarHover,
-  advancedBarIndexAt,
-  advancedBarScene,
-  advancedBarSummary,
-} from '@repo/design-system/ui/advanced-bar-scene';
+import * as AdvancedBarOptions from '@repo/design-system/ui/advanced-bar-options';
+import * as UiAdvancedBarScene from '@repo/design-system/ui/advanced-bar-scene';
 import type { AdvancedBarHover, AdvancedBarScene } from '@repo/design-system/ui/advanced-bar-scene';
-import { groupedInteger } from '@repo/design-system/ui/advanced-cartesian/format';
-import {
-  barsShapes,
-  gridAndAnnotations,
-} from '@repo/design-system/ui/native/internal/advanced-bar-layers';
-import { chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import {
-  chartTouchSurface,
-  locateChartTouch,
-} from '@repo/design-system/ui/native/internal/chart-touch';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
+import * as AdvancedBarLayers from '@repo/design-system/ui/native/internal/advanced-bar-layers';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartTouch from '@repo/design-system/ui/native/internal/chart-touch';
 import { advancedBarChart as advancedBarChartStyles } from '@repo/design-system/ui/native/styles/advanced-bar-chart';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
 const Message = UiSchema.TaggedEnum({
-  ...advancedBarMessages,
+  ...AdvancedBarOptions.advancedBarMessages,
   Touched: { x: Schema.Number, y: Schema.Number },
   Located: { x: Schema.Number, y: Schema.Number },
 });
@@ -54,7 +38,7 @@ function step(index: number, action: string, count: number) {
 }
 
 function surface(scene: AdvancedBarScene, key: string) {
-  return chartSurface
+  return ChartSvg.chartSurface
     .key(key)
     .style(fill)
     .prop('minX', -scene.margin.left)
@@ -145,18 +129,18 @@ function tooltipView<M>(h: ThemedH<M>, hover: AdvancedBarHover) {
 }
 
 const Chart = Native.component({
-  ...advancedBarSpec,
+  ...AdvancedBarOptions.advancedBarSpec,
   message: Message,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
-  ...advancedBarBehavior,
+  ...AdvancedBarOptions.advancedBarBehavior,
   update: {
-    ...advancedBarBehavior.update,
-    Touched: ($, { x, y }) => $.run(locateChartTouch.make({ x, y })),
+    ...AdvancedBarOptions.advancedBarBehavior.update,
+    Touched: ($, { x, y }) => $.run(ChartTouch.locateChartTouch.make({ x, y })),
     Located: ($, { x, y }) => {
-      const scene = advancedBarScene($.props, $.model.width, $.model.height);
+      const scene = UiAdvancedBarScene.advancedBarScene($.props, $.model.width, $.model.height);
       return $.evolve({
-        hovered: advancedBarIndexAt(
+        hovered: UiAdvancedBarScene.advancedBarIndexAt(
           scene,
           x * scene.width - scene.margin.left,
           y * scene.height - scene.margin.top,
@@ -167,8 +151,9 @@ const Chart = Native.component({
   view: (h, model) => {
     const t = h.reads.theme;
     const reduced = t.reducedMotion === true;
-    const scene = advancedBarScene(h.props, model.width, model.height);
-    const hover = model.hovered >= 0 ? advancedBarHover(scene, model.hovered, 0) : null;
+    const scene = UiAdvancedBarScene.advancedBarScene(h.props, model.width, model.height);
+    const hover =
+      model.hovered >= 0 ? UiAdvancedBarScene.advancedBarHover(scene, model.hovered, 0) : null;
     const ratio = h.props.aspectRatio === '3 / 1' ? 3 : 2;
     const range =
       scene.rows.length > 0
@@ -177,7 +162,7 @@ const Chart = Native.component({
     const plot =
       model.width > 0
         ? [
-            surface(scene, 'grid').children(gridAndAnnotations(scene, t)),
+            surface(scene, 'grid').children(AdvancedBarLayers.gridAndAnnotations(scene, t)),
             h.view
               .key('bars')
               .style(fill)
@@ -189,7 +174,7 @@ const Chart = Native.component({
               )
               .children(
                 surface(scene, 'bars-svg').children(
-                  barsShapes(scene, model.hovered, h.props.legendHoveredIndex, t),
+                  AdvancedBarLayers.barsShapes(scene, model.hovered, h.props.legendHoveredIndex, t),
                 ),
               ),
             ...axisViews(h, scene),
@@ -203,12 +188,14 @@ const Chart = Native.component({
         ...plot,
         h.view
           .key('touch')
-          .ref(chartTouchSurface)
+          .ref(ChartTouch.chartTouchSurface)
           .style(fill)
           .prop('accessible', true)
           .prop('accessibilityRole', 'adjustable')
           .prop('accessibilityLabel', h.props.title)
-          .prop('accessibilityValue', { text: hover ? advancedBarSummary(hover) : range })
+          .prop('accessibilityValue', {
+            text: hover ? UiAdvancedBarScene.advancedBarSummary(hover) : range,
+          })
           .prop('accessibilityActions', [{ name: 'increment' }, { name: 'decrement' }])
           .on('press', ({ x, y }) => Message.Touched({ x, y }))
           .on('accessibilityAction', ({ actionName }) =>
@@ -216,7 +203,7 @@ const Chart = Native.component({
           )
           .on('pointerMove', ({ offsetX, offsetY }) =>
             Message.Hovered({
-              index: advancedBarIndexAt(
+              index: UiAdvancedBarScene.advancedBarIndexAt(
                 scene,
                 offsetX - scene.margin.left,
                 offsetY - scene.margin.top,
@@ -229,7 +216,10 @@ const Chart = Native.component({
 });
 
 export function advancedBarChart<M>(h: ThemedH<M>, options: AdvancedBarChartOptions) {
-  return Chart(h, { key: options.key ?? options.title, props: advancedBarProps(options) });
+  return Chart(h, {
+    key: options.key ?? options.title,
+    props: AdvancedBarOptions.advancedBarProps(options),
+  });
 }
 
 export function advancedBarLegend<M>(h: ThemedH<M>, options: AdvancedBarLegendOptions<M>) {
@@ -246,13 +236,13 @@ export function advancedBarLegend<M>(h: ThemedH<M>, options: AdvancedBarLegendOp
         })
         .prop('accessible', true)
         .prop('accessibilityRole', 'button')
-        .prop('accessibilityLabel', `${item.label}: ${groupedInteger(item.value)}`)
+        .prop('accessibilityLabel', `${item.label}: ${Format.groupedInteger(item.value)}`)
         .prop('accessibilityState', { selected: hovered === index })
         .on('press', () => options.onHoverChange?.(hovered === index ? null : index))
         .children(
           h.view.style({ ...s.legendMarker.view, backgroundColor: item.color }),
           h.text.style(s.legendLabel.text).children(item.label),
-          h.text.style(s.legendValue.text).children(groupedInteger(item.value)),
+          h.text.style(s.legendValue.text).children(Format.groupedInteger(item.value)),
         ),
     ),
   );

@@ -4,34 +4,29 @@ import type {
   IxLoadMoreOptions,
   IxLoadMoreStatus,
 } from '@repo/design-system/ui/ix-load-more-options';
-import {
-  ixLoadMoreEvents,
-  ixLoadMoreMessage,
-  ixLoadMoreSpec,
-  resolveIxLoadMoreLabel,
-} from '@repo/design-system/ui/ix-load-more-state';
+import * as IxLoadMoreState from '@repo/design-system/ui/ix-load-more-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { ixLoadMore as ixLoadMoreStyles } from '@repo/design-system/ui/native/styles/ix-load-more';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, ChevronDown, LoaderCircle, RotateCcw } from 'lucide';
 
-const IxLoadMoreControl = Native.component(ixLoadMoreSpec).make({
+const IxLoadMoreControl = Native.component(IxLoadMoreState.ixLoadMoreSpec).make({
   init: () => null,
   update: {
     Pressed: ($) =>
       $.props.status === 'idle' || $.props.status === 'error'
-        ? $.emit(ixLoadMoreEvents.LoadRequested({ manual: true }))
+        ? $.emit(IxLoadMoreState.ixLoadMoreEvents.LoadRequested({ manual: true }))
         : $.model,
     SentinelEntered: ($) =>
       $.props.auto && $.props.status === 'idle'
-        ? $.emit(ixLoadMoreEvents.LoadRequested({ manual: false }))
+        ? $.emit(IxLoadMoreState.ixLoadMoreEvents.LoadRequested({ manual: false }))
         : $.model,
-    SentinelLeft: ($) => $.emit(ixLoadMoreEvents.SentinelLeft()),
+    SentinelLeft: ($) => $.emit(IxLoadMoreState.ixLoadMoreEvents.SentinelLeft()),
   },
   parts: (p) => ({
     status: p.props.status,
     trigger: p.part('view', (view, label: string) =>
-      Pressable({ view }, { onPress: ixLoadMoreMessage.Pressed() })
+      Pressable({ view }, { onPress: IxLoadMoreState.ixLoadMoreMessage.Pressed() })
         .prop('accessible', true)
         .prop('accessibilityRole', 'button')
         .prop('accessibilityLabel', label)
@@ -64,7 +59,7 @@ function statusIcon<M>(h: ThemedH<M>, status: IxLoadMoreStatus, color: string) {
 export function ixLoadMore<M>(h: ThemedH<M>, options: IxLoadMoreOptions<M>) {
   const styles = ixLoadMoreStyles(h.reads.theme);
   const auto = options.auto ?? true;
-  const label = resolveIxLoadMoreLabel(options.status, options.labels);
+  const label = IxLoadMoreState.resolveIxLoadMoreLabel(options.status, options.labels);
   const interactive = options.status === 'idle' || options.status === 'error';
   const color = statusColor(options.status, h.reads.theme);
 

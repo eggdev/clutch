@@ -1,30 +1,29 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { DiffTableOptions } from '@repo/design-system/ui/diff-table-options';
-import {
-  changeWord,
-  diffTableMessage as Message,
-  diffTableProps,
-  diffTableRows,
-  diffTableSpec,
-  diffTableState,
-} from '@repo/design-system/ui/diff-table-state';
+import * as DiffTableState from '@repo/design-system/ui/diff-table-state';
 import { diffTable as diffTableStyles } from '@repo/design-system/ui/native/styles/diff-table';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const signs = { added: '+', removed: '−', unchanged: '' } as const;
 
-const Control = Native.component({ ...diffTableSpec, reads: nativeThemeReads }).make({
-  ...diffTableState,
+const Control = Native.component({
+  ...DiffTableState.diffTableSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...DiffTableState.diffTableState,
   view: (h, model) => {
     const s = diffTableStyles(h.reads.theme);
     const { title, columns, labels } = h.props;
-    const rows = diffTableRows(h.props, model);
+    const rows = DiffTableState.diffTableRows(h.props, model);
     return h.view.style({ ...s.root.view, ...s.card.view }).children(
       h.view.style(s.heading.view).children(
         h.text.style({ ...s.title.view, ...s.title.text }).children(title),
-        Pressable(h, { onPress: Message.ToggledFilter(), props: { hitSlop: 6 } })
+        Pressable(h, {
+          onPress: DiffTableState.diffTableMessage.ToggledFilter(),
+          props: { hitSlop: 6 },
+        })
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
           .prop('accessibilityLabel', labels.changedOnly)
@@ -55,10 +54,12 @@ const Control = Native.component({ ...diffTableSpec, reads: nativeThemeReads }).
             const selected = model.selected === row.id;
             const removed = row.change === 'removed';
             const added = row.change === 'added';
-            const word = changeWord(labels, row.change);
+            const word = DiffTableState.changeWord(labels, row.change);
             const first = row.cells[columns[0]?.id ?? ''] ?? '';
             const tone = { ...(removed && s.removed.text), ...(added && s.added.text) };
-            return Pressable(h, { onPress: Message.Selected({ id: row.id }) })
+            return Pressable(h, {
+              onPress: DiffTableState.diffTableMessage.Selected({ id: row.id }),
+            })
               .key(row.id)
               .prop('accessible', true)
               .prop('accessibilityRole', 'button')
@@ -102,7 +103,7 @@ const Control = Native.component({ ...diffTableSpec, reads: nativeThemeReads }).
 export function diffTable<M>(h: ThemedH<M>, options: DiffTableOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: diffTableProps(options),
+    props: DiffTableState.diffTableProps(options),
     onEmit: { SelectionChanged: ({ id }) => options.onRowSelect?.(id) },
   });
 }

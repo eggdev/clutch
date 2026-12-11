@@ -1,8 +1,4 @@
-import {
-  GARMENTS,
-  garmentPalette,
-  paintGarmentColor,
-} from '@repo/design-system/ui/block-product-listing-data';
+import * as BlockProductListingData from '@repo/design-system/ui/block-product-listing-data';
 import type { GarmentKind, GarmentPart } from '@repo/design-system/ui/block-product-listing-data';
 import { blockProductListingWeb as web } from '@repo/design-system/ui/web/internal/block-product-listing.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -13,7 +9,7 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 
 function renderPart<M>(
   h: Html.H<M>,
-  palette: ReturnType<typeof garmentPalette>,
+  palette: ReturnType<typeof BlockProductListingData.garmentPalette>,
   part: GarmentPart,
   key: string,
 ) {
@@ -22,7 +18,7 @@ function renderPart<M>(
     const el = h.path
       .key(key)
       .attr('d', attrs.d)
-      .attr('fill', paintGarmentColor(palette, attrs.fill));
+      .attr('fill', BlockProductListingData.paintGarmentColor(palette, attrs.fill));
     return attrs.strokeWidth === undefined ? el : el.attr('stroke-width', attrs.strokeWidth);
   }
   if (tag === 'rect') {
@@ -32,7 +28,7 @@ function renderPart<M>(
       .attr('y', attrs.y)
       .attr('width', attrs.width)
       .attr('height', attrs.height)
-      .attr('fill', paintGarmentColor(palette, attrs.fill));
+      .attr('fill', BlockProductListingData.paintGarmentColor(palette, attrs.fill));
     return attrs.rx === undefined ? el : el.attr('rx', attrs.rx);
   }
   return h.circle
@@ -40,7 +36,7 @@ function renderPart<M>(
     .attr('cx', attrs.cx)
     .attr('cy', attrs.cy)
     .attr('r', attrs.r)
-    .attr('fill', paintGarmentColor(palette, attrs.fill));
+    .attr('fill', BlockProductListingData.paintGarmentColor(palette, attrs.fill));
 }
 
 export function garmentArtWeb<M>(
@@ -48,9 +44,9 @@ export function garmentArtWeb<M>(
   options: { readonly kind: GarmentKind; readonly tone: string; readonly view?: 0 | 1 },
 ) {
   const viewIdx = options.view ?? 0;
-  const parts = GARMENTS[options.kind][viewIdx];
+  const parts = BlockProductListingData.GARMENTS[options.kind][viewIdx];
   const key = `${options.kind}-${viewIdx}`;
-  const palette = garmentPalette(options.tone);
+  const palette = BlockProductListingData.garmentPalette(options.tone);
 
   return h.svg
     .attr('aria-hidden', 'true')

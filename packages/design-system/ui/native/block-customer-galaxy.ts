@@ -1,33 +1,22 @@
 import { Pan, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { fill } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type {
   AccountStatus,
   BlockCustomerGalaxyOptions,
 } from '@repo/design-system/ui/block-customer-galaxy-options';
-import { buildGalaxyScene } from '@repo/design-system/ui/block-customer-galaxy-scene';
-import {
-  BlockCustomerGalaxyMessage as Message,
-  blockCustomerGalaxyEmit,
-  blockCustomerGalaxyProps,
-  blockCustomerGalaxySpec,
-  blockCustomerGalaxyState,
-  blockCustomerGalaxyView,
-} from '@repo/design-system/ui/block-customer-galaxy-state';
-import { STATUSES } from '@repo/design-system/ui/block-customer-galaxy-world';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockCustomerGalaxyScene from '@repo/design-system/ui/block-customer-galaxy-scene';
+import * as BlockCustomerGalaxyState from '@repo/design-system/ui/block-customer-galaxy-state';
+import * as BlockCustomerGalaxyWorld from '@repo/design-system/ui/block-customer-galaxy-world';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
-import {
-  chartPath,
-  chartSurface,
-  chartText,
-} from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Maximize, Minus, Plus } from 'lucide';
 
@@ -37,13 +26,16 @@ const STAGE_H = 240;
 const ringPath = (cx: number, cy: number, r: number) =>
   `M ${cx - r} ${cy} a ${r} ${r} 0 1 0 ${r * 2} 0 a ${r} ${r} 0 1 0 ${-r * 2} 0`;
 
-const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThemeReads }).make({
-  ...blockCustomerGalaxyState,
+const Control = Native.component({
+  ...BlockCustomerGalaxyState.blockCustomerGalaxySpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockCustomerGalaxyState.blockCustomerGalaxyState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const p = h.props;
-    const v = blockCustomerGalaxyView(p, model);
+    const v = BlockCustomerGalaxyState.blockCustomerGalaxyView(p, model);
     const { labels: words, flown, ranked, top, status, fmtMoney, fmtCount } = v;
     const statusFill: Readonly<globalThis.Record<AccountStatus, string>> = {
       healthy: theme.successFg,
@@ -66,7 +58,7 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
       tone.status === undefined
         ? (slots[(tone.slot ?? 1) - 1] ?? theme.data1Fill)
         : statusFill[tone.status];
-    const scene = buildGalaxyScene(
+    const scene = BlockCustomerGalaxyScene.buildGalaxyScene(
       v.world,
       { ...model, group: v.group },
       STAGE_W,
@@ -75,7 +67,7 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
     );
 
     const muted12 = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 12,
       lineHeight: 16,
       color: theme.fgMuted,
@@ -101,7 +93,8 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
           label: words.groupBy,
           options: v.groupOptions,
           value: v.group,
-          onChange: (group) => Message.SetGroup({ group }),
+          onChange: (group) =>
+            BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.SetGroup({ group }),
         }),
       );
     if (p.status !== 'ready' || v.isEmpty) {
@@ -115,7 +108,9 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
           statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
-            retry: p.canRetry ? Message.Retried() : undefined,
+            retry: p.canRetry
+              ? BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Retried()
+              : undefined,
             empty: p.empty,
             isEmpty: v.isEmpty,
             labels: words,
@@ -140,7 +135,7 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
             paddingTop: 12,
           })
           .children(
-            ...STATUSES.map((name) =>
+            ...BlockCustomerGalaxyWorld.STATUSES.map((name) =>
               h.view
                 .key(name)
                 .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
@@ -156,12 +151,16 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
             ),
           ),
         Pan(h, {
-          onMove: (g) => Message.Turned({ dyaw: g.dx * 0.01, dpitch: -g.dy * 0.01 }),
+          onMove: (g) =>
+            BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Turned({
+              dyaw: g.dx * 0.01,
+              dpitch: -g.dy * 0.01,
+            }),
         })
           .key('galaxy-pan')
           .style({ alignItems: 'center', paddingTop: 8 })
           .children(
-            chartSurface
+            ChartSvg.chartSurface
               .prop('vbWidth', STAGE_W)
               .prop('vbHeight', STAGE_H)
               .prop('bbWidth', STAGE_W)
@@ -169,21 +168,21 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
               .style({ width: STAGE_W, height: STAGE_H })
               .children(
                 ...scene.layers.map((layer) =>
-                  chartPath
+                  ChartSvg.chartPath
                     .key(layer.key)
                     .prop('d', layer.d)
                     .prop('fill', layer.color)
                     .prop('fillOpacity', layer.opacity),
                 ),
                 scene.focusRing !== null &&
-                  chartPath
+                  ChartSvg.chartPath
                     .key('focus-ring')
                     .prop('d', ringPath(scene.focusRing.x, scene.focusRing.y, scene.focusRing.r))
                     .prop('fill', 'none')
                     .prop('stroke', theme.fg)
                     .prop('strokeWidth', 2),
                 ...scene.labels.map((lbl) =>
-                  chartText(lbl.x, lbl.y, lbl.text, theme.fg, 'middle', 11, '500'),
+                  ChartSvg.chartText(lbl.x, lbl.y, lbl.text, theme.fg, 'middle', 11, '500'),
                 ),
               ),
           ),
@@ -202,19 +201,19 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
                 variant: 'outline',
                 size: 'icon-sm',
                 label: words.zoomOut,
-                onPress: Message.Zoom({ dir: 'out' }),
+                onPress: BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Zoom({ dir: 'out' }),
               }).children(icon(h, { icon: Minus, size: 14, color: theme.fg })),
               button(h, {
                 variant: 'outline',
                 size: 'icon-sm',
                 label: words.zoomIn,
-                onPress: Message.Zoom({ dir: 'in' }),
+                onPress: BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Zoom({ dir: 'in' }),
               }).children(icon(h, { icon: Plus, size: 14, color: theme.fg })),
               button(h, {
                 variant: 'outline',
                 size: 'icon-sm',
                 label: words.fit,
-                onPress: Message.Back(),
+                onPress: BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Back(),
               }).children(icon(h, { icon: Maximize, size: 14, color: theme.fg })),
             ),
           ),
@@ -230,7 +229,7 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
               h.text.style(muted12).children(words.revenue),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 22,
                   lineHeight: 28,
                   fontWeight: '600',
@@ -242,7 +241,7 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
               h.text.style(muted12).children(words.accounts),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 22,
                   lineHeight: 28,
                   fontWeight: '600',
@@ -262,20 +261,23 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
               { value: 'accounts', label: words.accounts },
             ],
             value: model.rank,
-            onChange: (rank) => Message.SetRank({ rank }),
+            onChange: (rank) =>
+              BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.SetRank({ rank }),
           }),
           ...ranked.map((r) => {
             const value = model.rank === 'revenue' ? r.c.revenue : r.c.count;
             const active = model.cluster === r.c.key;
             return Pressable(h, {
-              onPress: active ? Message.Back() : Message.Fly({ cluster: r.c.key }),
+              onPress: active
+                ? BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Back()
+                : BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Fly({ cluster: r.c.key }),
               element: h.view
                 .key(r.c.key)
                 .prop('accessible', true)
                 .prop('accessibilityRole', 'button')
                 .prop(
                   'accessibilityLabel',
-                  fill(words.rankRow, {
+                  BlockAnalytics.fill(words.rankRow, {
                     name: r.c.label,
                     revenue: fmtMoney(r.c.revenue),
                     count: fmtCount(r.c.count),
@@ -293,7 +295,7 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
                 .children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 14,
                       fontWeight: active ? '600' : '400',
                       color: theme.fg,
@@ -301,7 +303,7 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
                     .children(r.c.label),
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 14,
                       fontVariant: ['tabular-nums'],
                       color: theme.fg,
@@ -319,14 +321,16 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
         ),
         flown !== undefined &&
           h.view.style({ paddingHorizontal: 20, paddingTop: 8, gap: 6 }).children(
-            h.text.style(muted12).children(fill(words.largestIn, { name: flown.label })),
+            h.text
+              .style(muted12)
+              .children(BlockAnalytics.fill(words.largestIn, { name: flown.label })),
             ...flown.members.slice(0, 3).map((id) => {
               const a = p.accounts[id];
               if (a === undefined) {
                 return null;
               }
               return Pressable(h, {
-                onPress: Message.Pick({ account: id }),
+                onPress: BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Pick({ account: id }),
                 element: h.view
                   .key(`big-${id}`)
                   .prop('accessible', true)
@@ -339,7 +343,11 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
                   }),
               }).children(
                 h.text
-                  .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.fg })
+                  .style({
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                    fontSize: 13,
+                    color: theme.fg,
+                  })
                   .children(a.name),
                 h.text
                   .style({ ...muted12, fontVariant: ['tabular-nums'] })
@@ -362,7 +370,7 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
 export function blockCustomerGalaxy<M>(h: ThemedH<M>, options: BlockCustomerGalaxyOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockCustomerGalaxyProps(options),
-    onEmit: blockCustomerGalaxyEmit(options),
+    props: BlockCustomerGalaxyState.blockCustomerGalaxyProps(options),
+    onEmit: BlockCustomerGalaxyState.blockCustomerGalaxyEmit(options),
   });
 }

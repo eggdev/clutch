@@ -1,34 +1,29 @@
 import * as Native from '@effect/ui-native/Native';
-import { PRODUCT_SORTS, plural } from '@repo/design-system/ui/block-product-listing-data';
+import * as BlockProductListingData from '@repo/design-system/ui/block-product-listing-data';
 import type { BlockProductListingOptions } from '@repo/design-system/ui/block-product-listing-options';
-import {
-  BlockProductListingMessage as Message,
-  blockProductListingSpec,
-  blockProductListingState,
-  blockProductListingView,
-} from '@repo/design-system/ui/block-product-listing-state';
-import { menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockProductListingState from '@repo/design-system/ui/block-product-listing-state';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
 import { icon } from '@repo/design-system/ui/native/icon';
-import {
-  nativeFilterPanel,
-  nativeProductCard,
-} from '@repo/design-system/ui/native/internal/block-product-listing-views';
+import * as BlockProductListingViews from '@repo/design-system/ui/native/internal/block-product-listing-views';
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Funnel, ShoppingBag } from 'lucide';
 
-const Control = Native.component({ ...blockProductListingSpec, reads: nativeThemeReads }).make({
-  ...blockProductListingState,
+const Control = Native.component({
+  ...BlockProductListingState.blockProductListingSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockProductListingState.blockProductListingState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const sp = nativeMetrics.spacing;
-    const { shown, dirty, sortLabel } = blockProductListingView(model);
+    const sp = NativeTokens.nativeMetrics.spacing;
+    const { shown, dirty, sortLabel } = BlockProductListingState.blockProductListingView(model);
 
     return h.view
       .prop('accessible', true)
@@ -52,16 +47,16 @@ const Control = Native.component({ ...blockProductListingSpec, reads: nativeThem
             h.view.style({ flexDirection: 'row', alignItems: 'baseline', gap: sp * 2 }).children(
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textTitle,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.textTitle,
                   fontWeight: '600',
                   color: theme.fg,
                 })
                 .children('Staff uniforms'),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textLabel,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.textLabel,
                   color: theme.fgMuted,
                 })
                 .children(
@@ -73,7 +68,7 @@ const Control = Native.component({ ...blockProductListingSpec, reads: nativeThem
               button(h, {
                 variant: 'outline',
                 size: 'sm',
-                onPress: Message.ToggledFilterPanel(),
+                onPress: BlockProductListingState.BlockProductListingMessage.ToggledFilterPanel(),
               })
                 .prop('accessibilityLabel', 'Filters')
                 .children(icon(h, { icon: Funnel, size: 16, color: theme.fg }), 'Filters'),
@@ -81,24 +76,30 @@ const Control = Native.component({ ...blockProductListingSpec, reads: nativeThem
                 key: 'product-listing-sort',
                 trigger: { label: sortLabel, variant: 'outline' },
                 nodes: [
-                  menuRadioGroup(
+                  MenuNodes.menuRadioGroup(
                     {
                       value: model.sort,
-                      onValueChange: (sort) => Message.Sorted({ sort }),
+                      onValueChange: (sort) =>
+                        BlockProductListingState.BlockProductListingMessage.Sorted({ sort }),
                     },
-                    ...PRODUCT_SORTS.map((s) => menuRadioItem({ value: s.value }, s.label)),
+                    ...BlockProductListingData.PRODUCT_SORTS.map((s) =>
+                      MenuNodes.menuRadioItem({ value: s.value }, s.label),
+                    ),
                   ),
                 ],
               }),
               button(h, { variant: 'ghost', size: 'sm' })
-                .prop('accessibilityLabel', `Bag, ${plural(model.bag, 'item')}`)
+                .prop(
+                  'accessibilityLabel',
+                  `Bag, ${BlockProductListingData.plural(model.bag, 'item')}`,
+                )
                 .children(
                   icon(h, { icon: ShoppingBag, size: 16, color: theme.fg }),
                   rollingNumber(h, { key: 'product-listing-bag', text: String(model.bag) }),
                 ),
             ),
           ),
-        model.panel && nativeFilterPanel(h, theme, model, dirty),
+        model.panel && BlockProductListingViews.nativeFilterPanel(h, theme, model, dirty),
         shown.length === 0
           ? h.view
               .style({
@@ -110,8 +111,8 @@ const Control = Native.component({ ...blockProductListingSpec, reads: nativeThem
               .children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: nativeMetrics.textLabel,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                    fontSize: NativeTokens.nativeMetrics.textLabel,
                     color: theme.fgMuted,
                   })
                   .children('Nothing matches these filters.'),
@@ -119,14 +120,18 @@ const Control = Native.component({ ...blockProductListingSpec, reads: nativeThem
                   variant: 'outline',
                   size: 'sm',
                   disabled: !dirty,
-                  onPress: Message.ClearedFilters(),
+                  onPress: BlockProductListingState.BlockProductListingMessage.ClearedFilters(),
                 })
                   .prop('accessibilityLabel', 'Clear filters')
                   .children('Clear filters'),
               )
           : h.view
               .style({ flexDirection: 'column', gap: sp * 6, padding: sp * 5 })
-              .children(shown.map((product) => nativeProductCard(h, theme, product, model))),
+              .children(
+                shown.map((product) =>
+                  BlockProductListingViews.nativeProductCard(h, theme, product, model),
+                ),
+              ),
       );
   },
 });

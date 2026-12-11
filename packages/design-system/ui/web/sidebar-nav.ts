@@ -1,13 +1,7 @@
 import type { IconShape } from '@repo/design-system/ui/options';
 import { sidebarNavIcons } from '@repo/design-system/ui/sidebar-nav-icons';
 import type { SidebarNavOptions } from '@repo/design-system/ui/sidebar-nav-options';
-import {
-  sidebarNavBindings,
-  sidebarNavCurrent,
-  sidebarNavMessage,
-  sidebarNavSpec,
-  sidebarNavState,
-} from '@repo/design-system/ui/sidebar-nav-state';
+import * as SidebarNavState from '@repo/design-system/ui/sidebar-nav-state';
 import { sidebarNav as s } from '@repo/design-system/ui/styles/sidebar-nav';
 import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import { isPlainClick } from '@repo/design-system/ui/web/internal/plain-click';
@@ -19,8 +13,8 @@ import { sidebarNavPill } from '@repo/design-system/ui/web/internal/sidebar-nav-
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
-const Control = Html.component(sidebarNavSpec).make({
-  ...sidebarNavState,
+const Control = Html.component(SidebarNavState.sidebarNavSpec).make({
+  ...SidebarNavState.sidebarNavState,
   view: (h, model) => {
     const {
       workspace,
@@ -33,7 +27,7 @@ const Control = Html.component(sidebarNavSpec).make({
       actionLabel,
     } = h.props;
     const { hovered } = model;
-    const { active, query } = sidebarNavCurrent(h.props, model);
+    const { active, query } = SidebarNavState.sidebarNavCurrent(h.props, model);
     const glyph = (icon: ReadonlyArray<IconShape>, size: number, strokeWidth: number) =>
       uiIcon(h, { icon, size, strokeWidth });
     return h.nav
@@ -46,7 +40,7 @@ const Control = Html.component(sidebarNavSpec).make({
                 type: 'button',
                 'aria-label': detail ? `${workspace}, ${detail}` : workspace,
               })
-              .on('click', sidebarNavMessage.PressedWorkspace())
+              .on('click', SidebarNavState.sidebarNavMessage.PressedWorkspace())
           : h.div
         )
           .class(stylex.props(s.workspace).className)
@@ -69,14 +63,14 @@ const Control = Html.component(sidebarNavSpec).make({
             .children(glyph(sidebarNavIcons.search, 12, 2)),
           h.input
             .value(query)
-            .on('input', ({ value }) => sidebarNavMessage.Typed({ query: value }))
+            .on('input', ({ value }) => SidebarNavState.sidebarNavMessage.Typed({ query: value }))
             .attrs({ type: 'search', placeholder: searchLabel, 'aria-label': searchLabel })
             .class(stylex.props(s.searchInput).className),
         ),
         actionLabel !== undefined &&
           h.button
             .attrs({ type: 'button' })
-            .on('click', sidebarNavMessage.PressedAction())
+            .on('click', SidebarNavState.sidebarNavMessage.PressedAction())
             .class(stylex.props(s.action).className)
             .children(
               h.span.class(stylex.props(s.actionLabel).className).children(actionLabel),
@@ -86,7 +80,7 @@ const Control = Html.component(sidebarNavSpec).make({
             ),
         h.div
           .class(stylex.props(s.list).className)
-          .on('pointerleave', sidebarNavMessage.Hovered({ key: null }))
+          .on('pointerleave', SidebarNavState.sidebarNavMessage.Hovered({ key: null }))
           .onMount(sidebarNavPill({ target: hovered ?? active }))
           .children(
             h.span
@@ -101,7 +95,7 @@ const Control = Html.component(sidebarNavSpec).make({
                   h.div.class(stylex.props(s.items).className).children(
                     section.items.map((item) => {
                       const current = item.key === active;
-                      const chose = sidebarNavMessage.Chose({ key: item.key });
+                      const chose = SidebarNavState.sidebarNavMessage.Chose({ key: item.key });
                       // With an href the item is a link: a plain click stays in place, and a
                       // modified or middle click is the browser's, so it opens a new tab.
                       const target =
@@ -117,9 +111,12 @@ const Control = Html.component(sidebarNavSpec).make({
                           'data-nav-key': item.key,
                           'aria-current': current ? 'page' : undefined,
                         })
-                        .on('pointerenter', sidebarNavMessage.Hovered({ key: item.key }))
-                        .on('focus', sidebarNavMessage.Hovered({ key: item.key }))
-                        .on('blur', sidebarNavMessage.Hovered({ key: null }))
+                        .on(
+                          'pointerenter',
+                          SidebarNavState.sidebarNavMessage.Hovered({ key: item.key }),
+                        )
+                        .on('focus', SidebarNavState.sidebarNavMessage.Hovered({ key: item.key }))
+                        .on('blur', SidebarNavState.sidebarNavMessage.Hovered({ key: null }))
                         .class(
                           stylex.props(
                             s.item,
@@ -164,8 +161,14 @@ const Control = Html.component(sidebarNavSpec).make({
                           item.addLabel !== undefined &&
                             h.button
                               .attrs({ type: 'button', 'aria-label': item.addLabel })
-                              .on('click', sidebarNavMessage.Added({ key: item.key }))
-                              .on('pointerenter', sidebarNavMessage.Hovered({ key: item.key }))
+                              .on(
+                                'click',
+                                SidebarNavState.sidebarNavMessage.Added({ key: item.key }),
+                              )
+                              .on(
+                                'pointerenter',
+                                SidebarNavState.sidebarNavMessage.Hovered({ key: item.key }),
+                              )
                               .class(
                                 stylex.props(
                                   s.plus,
@@ -202,5 +205,5 @@ const Control = Html.component(sidebarNavSpec).make({
  * ```
  */
 export function sidebarNav<M>(h: Html.H<M>, options: SidebarNavOptions<M>) {
-  return Control(h, sidebarNavBindings(options));
+  return Control(h, SidebarNavState.sidebarNavBindings(options));
 }

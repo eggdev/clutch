@@ -1,6 +1,6 @@
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { accordion as uiAccordion } from '@repo/design-system/ui/native/accordion';
-import { alert, alertDescription, alertTitle } from '@repo/design-system/ui/native/alert';
+import * as NativeAlert from '@repo/design-system/ui/native/alert';
 import { badge } from '@repo/design-system/ui/native/badge';
 import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import { input } from '@repo/design-system/ui/native/input';
@@ -101,16 +101,16 @@ export function galleryVariantsA<M>(h: ThemedH<M>) {
     'alert-with-icons': () =>
       box().children(
         column(8).children(
-          alert(h, { size: 'sm', icon: Info, iconStrokeWidth: 1.5 })
+          NativeAlert.alert(h, { size: 'sm', icon: Info, iconStrokeWidth: 1.5 })
             .key('info')
             .style({ backgroundColor: t.surface })
             .children(
-              alertTitle(h, { size: 'sm' }).children('Info'),
-              alertDescription(h)
+              NativeAlert.alertTitle(h, { size: 'sm' }).children('Info'),
+              NativeAlert.alertDescription(h)
                 .style({ color: t.fgMuted })
                 .children('Your plan renews in 3 days.'),
             ),
-          alert(h, {
+          NativeAlert.alert(h, {
             variant: 'destructive',
             size: 'sm',
             icon: TriangleAlert,
@@ -119,8 +119,8 @@ export function galleryVariantsA<M>(h: ThemedH<M>) {
             .key('warning')
             .style({ backgroundColor: t.surface, borderColor: t.line })
             .children(
-              alertTitle(h, { size: 'sm' }).children('Warning'),
-              alertDescription(h).children('Disk usage is at 92% capacity.'),
+              NativeAlert.alertTitle(h, { size: 'sm' }).children('Warning'),
+              NativeAlert.alertDescription(h).children('Disk usage is at 92% capacity.'),
             ),
         ),
       ),
@@ -148,8 +148,8 @@ export function galleryVariantsA<M>(h: ThemedH<M>) {
               h.text
                 .style({
                   marginBottom: 6,
-                  fontSize: nativeMetrics.spacing * 3,
-                  lineHeight: nativeMetrics.spacing * 4,
+                  fontSize: NativeTokens.nativeMetrics.spacing * 3,
+                  lineHeight: NativeTokens.nativeMetrics.spacing * 4,
                   color: t.fgMuted,
                 })
                 .children(label),

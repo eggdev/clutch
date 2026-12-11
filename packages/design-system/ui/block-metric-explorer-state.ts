@@ -1,12 +1,5 @@
-import {
-  blockStatusProps,
-  count as countOf,
-  fill,
-  percent,
-  statusProps,
-  withLabels,
-} from '@repo/design-system/ui/block-analytics';
-import { evenTicks, fitDomain, pctChange } from '@repo/design-system/ui/block-metric-explorer-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockMetricExplorerData from '@repo/design-system/ui/block-metric-explorer-data';
 import { metricExplorerLabels } from '@repo/design-system/ui/block-metric-explorer-options';
 import type { BlockMetricExplorerOptions } from '@repo/design-system/ui/block-metric-explorer-options';
 import { Schema } from 'effect';
@@ -50,7 +43,7 @@ export const blockMetricExplorerSpec = {
     ranges: Schema.Array(Schema.Struct({ value: Schema.String, label: Schema.String })),
     defaultRange: Schema.String,
     defaultMetric: Schema.String,
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: Schema.Struct({
     range: Schema.String,
@@ -121,7 +114,7 @@ export const blockMetricExplorerProps = <M>(options: BlockMetricExplorerOptions<
   ranges: options.ranges,
   defaultRange: options.defaultRange ?? options.ranges[0]?.value ?? '',
   defaultMetric: options.defaultMetric ?? options.metrics[0]?.id ?? '',
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -148,10 +141,10 @@ const EMPTY_METRIC = {
 } as const;
 
 export function blockMetricExplorerView(props: Props, model: BlockMetricExplorerModel) {
-  const labels = withLabels(metricExplorerLabels, props.labels);
-  const int = countOf(props.locale);
-  const pct1 = percent(props.locale, 1);
-  const dec1 = countOf(props.locale, 1);
+  const labels = BlockAnalytics.withLabels(metricExplorerLabels, props.labels);
+  const int = BlockAnalytics.count(props.locale);
+  const pct1 = BlockAnalytics.percent(props.locale, 1);
+  const dec1 = BlockAnalytics.count(props.locale, 1);
   const monthDay = new Intl.DateTimeFormat(props.locale, { month: 'short', day: 'numeric' });
   const first = dayOf(props.start);
   const weekStart = (abs: number) =>
@@ -165,15 +158,15 @@ export function blockMetricExplorerView(props: Props, model: BlockMetricExplorer
     metric.kind === 'share' ? pct1(n) : `${n < 0 ? MINUS : ''}${int(Math.abs(n))}`;
   const diffText = (n: number) =>
     metric.kind === 'share'
-      ? `${sign(n)}${fill(labels.points, { n: dec1(Math.abs(n)) })}`
+      ? `${sign(n)}${BlockAnalytics.fill(labels.points, { n: dec1(Math.abs(n)) })}`
       : `${sign(n)}${int(Math.abs(n))}`;
   const signedPct = (n: number) => `${sign(n)}${pct1(Math.abs(n))}`;
   const window = metric.values.slice(offset);
   const dates = window.map((_, i) => weekStart(offset + i));
   const lo = Math.min(...window);
   const hi = Math.max(...window);
-  const fit = fitDomain(lo, hi);
-  const ticks = evenTicks(lo, hi, 4);
+  const fit = BlockMetricExplorerData.fitDomain(lo, hi);
+  const ticks = BlockMetricExplorerData.evenTicks(lo, hi, 4);
   const last = count - 1;
   const mid = Math.floor(last / 2);
 
@@ -186,7 +179,7 @@ export function blockMetricExplorerView(props: Props, model: BlockMetricExplorer
   if (diff !== null) {
     good = metric.good === 'up' ? diff >= 0 : diff <= 0;
   }
-  const pct = pinValue === null ? 0 : pctChange(shownValue, pinValue);
+  const pct = pinValue === null ? 0 : BlockMetricExplorerData.pctChange(shownValue, pinValue);
   /** The difference's role: none for the pinned week itself. */
   let tone: 'good' | 'bad' | 'even' = good ? 'good' : 'bad';
   if (pin === shown) {
@@ -200,7 +193,7 @@ export function blockMetricExplorerView(props: Props, model: BlockMetricExplorer
     signedPct,
     fmtMonthDay,
     weekOf: (d: Date | undefined) =>
-      d === undefined ? '' : fill(labels.weekOf, { date: fmtMonthDay(d) }),
+      d === undefined ? '' : BlockAnalytics.fill(labels.weekOf, { date: fmtMonthDay(d) }),
     rangeOptions: props.ranges,
     metricOptions: props.metrics.map((m) => ({ value: m.id, label: m.label })),
     isEmpty: window.length === 0,

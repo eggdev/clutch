@@ -1,24 +1,10 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { withAlpha } from '@repo/design-system/ui/block-colors';
-import {
-  ALERT_VIOLET,
-  CLINIC,
-  FORECAST,
-  ROWS,
-  SPEND_BLUE,
-  SPENT,
-  TICKS,
-  usd,
-} from '@repo/design-system/ui/block-spend-alert-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockSpendAlertData from '@repo/design-system/ui/block-spend-alert-data';
 import type { BlockSpendAlertOptions } from '@repo/design-system/ui/block-spend-alert-options';
-import {
-  BlockSpendAlertMessage as Message,
-  blockSpendAlertSpec,
-  blockSpendAlertState,
-  blockSpendAlertView,
-} from '@repo/design-system/ui/block-spend-alert-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockSpendAlertState from '@repo/design-system/ui/block-spend-alert-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { badge } from '@repo/design-system/ui/native/badge';
 import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import { input } from '@repo/design-system/ui/native/input';
@@ -26,30 +12,38 @@ import { nativeColor } from '@repo/design-system/ui/native/internal/block-color'
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { switchControl } from '@repo/design-system/ui/native/switch';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Minus, Plus } from 'lucide';
 
-const sp = nativeMetrics.spacing;
+const sp = NativeTokens.nativeMetrics.spacing;
 
-const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeReads }).make({
-  ...blockSpendAlertState,
+const Control = Native.component({
+  ...BlockSpendAlertState.blockSpendAlertSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockSpendAlertState.blockSpendAlertState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const { budget, alertAmount, at, status, channels } = blockSpendAlertView(model);
-    const blue = nativeColor(SPEND_BLUE);
-    const blueTint = nativeColor(withAlpha(SPEND_BLUE, 0.25));
-    const violet = nativeColor(ALERT_VIOLET);
+    const { budget, alertAmount, at, status, channels } =
+      BlockSpendAlertState.blockSpendAlertView(model);
+    const blue = nativeColor(BlockSpendAlertData.SPEND_BLUE);
+    const blueTint = nativeColor(BlockColors.withAlpha(BlockSpendAlertData.SPEND_BLUE, 0.25));
+    const violet = nativeColor(BlockSpendAlertData.ALERT_VIOLET);
 
     const stat = (label: string, value: string, color?: string) =>
       h.view.style({ alignItems: 'center', gap: 2 }).children(
         h.text
-          .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.fgMuted })
+          .style({
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
+            fontSize: 13,
+            color: theme.fgMuted,
+          })
           .children(label),
         h.text
           .style({
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: 18,
             fontWeight: '600',
             fontVariant: ['tabular-nums'],
@@ -60,7 +54,7 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
 
     const stepButton = (key: string, label: string, delta: number, icon: typeof Plus) =>
       Pressable(h, {
-        onPress: Message.NudgedAlert({ delta }),
+        onPress: BlockSpendAlertState.BlockSpendAlertMessage.NudgedAlert({ delta }),
         props: { pressedStyle: { opacity: 0.85 } },
       })
         .key(key)
@@ -104,7 +98,7 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
               h.view.style({ gap: sp * 1.5 }).children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 14,
                     fontWeight: '500',
                     color: theme.fg,
@@ -113,7 +107,7 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
                 h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 16,
                       color: theme.fgMuted,
                     })
@@ -127,11 +121,13 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
                       backgroundColor: theme.bg,
                       fontVariant: ['tabular-nums'],
                     })
-                    .on('input', ({ value }) => Message.EditedBudget({ value })),
+                    .on('input', ({ value }) =>
+                      BlockSpendAlertState.BlockSpendAlertMessage.EditedBudget({ value }),
+                    ),
                 ),
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 12,
                     color: theme.fgMuted,
                   })
@@ -140,8 +136,8 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
               h.view
                 .style({ flexDirection: 'row', gap: sp * 5, paddingTop: sp * 2 })
                 .children(
-                  stat('Spent', usd(SPENT)),
-                  stat('Forecast', usd(FORECAST)),
+                  stat('Spent', BlockSpendAlertData.usd(BlockSpendAlertData.SPENT)),
+                  stat('Forecast', BlockSpendAlertData.usd(BlockSpendAlertData.FORECAST)),
                   stat('Alert at', `${model.alertPct}%`, violet),
                 ),
             ),
@@ -151,14 +147,14 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
               .prop('accessibilityRole', 'adjustable')
               .prop('accessibilityLabel', 'Alert threshold')
               .prop('accessibilityValue', {
-                text: `${model.alertPct}% of the budget, ${usd(alertAmount)}`,
+                text: `${model.alertPct}% of the budget, ${BlockSpendAlertData.usd(alertAmount)}`,
               })
               .style({ height: sp * 10, justifyContent: 'center', position: 'relative' })
               .children(
                 h.view
                   .style({
                     height: sp * 2.5,
-                    borderRadius: nativeMetrics.radiusPill,
+                    borderRadius: NativeTokens.nativeMetrics.radiusPill,
                     backgroundColor: blueTint,
                     overflow: 'hidden',
                     position: 'relative',
@@ -169,10 +165,10 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
                       top: 0,
                       bottom: 0,
                       left: 0,
-                      width: `${at(SPENT)}%`,
+                      width: `${at(BlockSpendAlertData.SPENT)}%`,
                       backgroundColor: blue,
                     }),
-                    ...TICKS.map((t) =>
+                    ...BlockSpendAlertData.TICKS.map((t) =>
                       h.view.key(`tick-${t}`).style({
                         position: 'absolute',
                         top: 0,
@@ -202,25 +198,25 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
                 h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 3 }).children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 12,
                       color: theme.fgMuted,
                     })
-                    .children(`Spent, ${usd(SPENT)}`),
+                    .children(`Spent, ${BlockSpendAlertData.usd(BlockSpendAlertData.SPENT)}`),
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 12,
                       color: theme.fgMuted,
                     })
-                    .children(`Forecast, ${usd(FORECAST)}`),
+                    .children(`Forecast, ${BlockSpendAlertData.usd(BlockSpendAlertData.FORECAST)}`),
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 12,
                       color: theme.fgMuted,
                     })
-                    .children(`Alert, ${usd(alertAmount)}`),
+                    .children(`Alert, ${BlockSpendAlertData.usd(alertAmount)}`),
                 ),
                 h.view
                   .style({ flexDirection: 'row', gap: sp * 2 })
@@ -233,13 +229,13 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
           h.view.style({ gap: sp * 2 }).children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 14,
                 fontWeight: '500',
                 color: theme.fg,
               })
               .children('Send the alert to'),
-            ...ROWS.map((r, i) =>
+            ...BlockSpendAlertData.ROWS.map((r, i) =>
               h.view
                 .key(r.id)
                 .style({
@@ -247,7 +243,7 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
                   alignItems: 'center',
                   gap: sp * 3,
                   paddingVertical: sp * 2.5,
-                  borderBottomWidth: i < ROWS.length - 1 ? 1 : 0,
+                  borderBottomWidth: i < BlockSpendAlertData.ROWS.length - 1 ? 1 : 0,
                   borderColor: theme.line,
                 })
                 .children(
@@ -255,7 +251,7 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
                   h.view.style({ flex: 1, minWidth: 0 }).children(
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: 14,
                         fontWeight: '500',
                         color: theme.fg,
@@ -263,7 +259,7 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
                       .children(r.title),
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: 12,
                         color: theme.fgMuted,
                       })
@@ -273,7 +269,8 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
                     key: `spend-alert-${r.id}`,
                     attrs: { 'aria-label': r.title },
                     checked: model.on.includes(r.id),
-                    onCheckedChange: (on) => Message.ToggledRow({ id: r.id, on }),
+                    onCheckedChange: (on) =>
+                      BlockSpendAlertState.BlockSpendAlertMessage.ToggledRow({ id: r.id, on }),
                   }),
                 ),
             ),
@@ -281,7 +278,7 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
           h.view.style({ gap: sp * 2 }).children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 14,
                 fontWeight: '500',
                 color: theme.fg,
@@ -300,7 +297,7 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
               .children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 12,
                     color: theme.fgMuted,
                   })
@@ -308,9 +305,13 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
                     channels.length === 0 ? 'No channel is on' : `To ${channels.join(', ')}`,
                   ),
                 h.text
-                  .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 14, color: theme.fg })
+                  .style({
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                    fontSize: 14,
+                    color: theme.fg,
+                  })
                   .children(
-                    `${CLINIC} has reached ${model.alertPct}% (${usd(alertAmount)}) of its ${usd(budget)} reminder text budget for November. At this pace the month ends near ${usd(FORECAST)}.`,
+                    `${BlockSpendAlertData.CLINIC} has reached ${model.alertPct}% (${BlockSpendAlertData.usd(alertAmount)}) of its ${BlockSpendAlertData.usd(budget)} reminder text budget for November. At this pace the month ends near ${BlockSpendAlertData.usd(BlockSpendAlertData.FORECAST)}.`,
                   ),
               ),
           ),

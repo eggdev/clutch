@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { buildBinaries } from '@tools/release/binaries';
-import { applyRelease } from '@tools/release/changeset';
+import * as Changeset from '@tools/release/changeset';
 
 /**
  * Releases the default branch of a remote from this machine, with the user's
@@ -99,7 +99,7 @@ async function defaultBranchOf(root: string, remote: string) {
 
 /** Commits the release, or the tracker alone. Returns the release, `tracker`, or null when there is nothing to commit. */
 async function commitRelease(dir: string) {
-  const released = await applyRelease(dir, new Date().toISOString().slice(0, 10));
+  const released = await Changeset.applyRelease(dir, new Date().toISOString().slice(0, 10));
   if (existsSync(path.join(dir, '.clutch/issues'))) {
     // In a project, tools/clutch.ts runs the clutch binary that mise installs.
     await must(['bun', 'tools/clutch.ts', 'issues', '--write'], dir);

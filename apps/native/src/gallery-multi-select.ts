@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { multiSelect } from '@repo/design-system/ui/native/multi-select';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -18,7 +18,7 @@ const Demo = Native.component({
   name: 'GalleryMultiSelect',
   model: Schema.Struct({ flavors: Schema.Array(Schema.String), many: Schema.Array(Schema.String) }),
   message: Message,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ flavors: ['vanilla'], many: [] }),
   update: { Changed: ($, { field, value }) => $.evolve({ [field]: value }) },

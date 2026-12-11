@@ -1,6 +1,6 @@
-import { BAR_DRAW_MS, barToken, hoverOf } from '@repo/design-system/ui/cartesian-state';
+import * as CartesianState from '@repo/design-system/ui/cartesian-state';
 import type { CartesianModel, CartesianProps } from '@repo/design-system/ui/cartesian-state';
-import { chartEase } from '@repo/design-system/ui/chart-motion';
+import * as ChartMotion from '@repo/design-system/ui/chart-motion';
 
 type Rect = { x: number; y: number; width: number; height: number };
 type Corner = 'top' | 'bottom' | 'right' | 'all' | 'none';
@@ -167,8 +167,10 @@ export function barScene(
   const reach = props.horizontal ? w : h;
   // Where a value falls along the value axis, in px from the axis start.
   const along = (v: number) => ((v - props.lo) / span) * reach;
-  const progress = props.reducedMotion ? 1 : chartEase(model.elapsed / BAR_DRAW_MS);
-  const hover = hoverOf(props, model);
+  const progress = props.reducedMotion
+    ? 1
+    : ChartMotion.chartEase(model.elapsed / CartesianState.BAR_DRAW_MS);
+  const hover = CartesianState.hoverOf(props, model);
 
   const bars = props.rows.flatMap((row, index) => {
     let up = 0;
@@ -211,7 +213,7 @@ export function barScene(
           text: row.texts[j] ?? '',
           ...rect,
           d: barPath(rect, props.radius, cornerOf(props, value, j)),
-          token: barToken(props, row.token, value, series?.token ?? 'data-1'),
+          token: CartesianState.barToken(props, row.token, value, series?.token ?? 'data-1'),
           selected: props.selectedIndex === index,
         },
       ];

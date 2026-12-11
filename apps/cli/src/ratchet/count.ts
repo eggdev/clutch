@@ -1,16 +1,16 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { git, gitOrThrow } from '@/git';
-import { compareCounts, countText, parseCommandCounts } from '@/ratchet/compare';
+import * as Git from '@/git';
+import * as Compare from '@/ratchet/compare';
 import type { Counts } from '@/ratchet/compare';
 import type { Ratchet } from '@/ratchet/config';
 
 /** The tracked files that `glob` matches, in the working tree or at `ref`. */
 async function trackedFiles(root: string, glob: string, ref?: string) {
   const out = ref
-    ? await gitOrThrow(root, 'ls-tree', '-r', '--name-only', ref)
-    : await gitOrThrow(root, 'ls-files');
+    ? await Git.gitOrThrow(root, 'ls-tree', '-r', '--name-only', ref)
+    : await Git.gitOrThrow(root, 'ls-files');
   const match = new Bun.Glob(glob);
   return out.split('\n').filter((file) => file && match.match(file));
 }
@@ -18,7 +18,7 @@ async function trackedFiles(root: string, glob: string, ref?: string) {
 /** The text of `file` in the working tree, or at `ref`. A file that is gone reads as empty. */
 async function fileText(root: string, file: string, ref?: string) {
   if (ref) {
-    const shown = await git(root, 'show', `${ref}:${file}`);
+    const shown = await Git.git(root, 'show', `${ref}:${file}`);
     return shown.ok ? shown.out : '';
   }
   return readFile(path.join(root, file), 'utf-8').catch(() => '');
@@ -28,7 +28,7 @@ async function fileText(root: string, file: string, ref?: string) {
 async function countFiles(root: string, pattern: string, files: string[], ref?: string) {
   const counts: Counts = {};
   for (const file of files) {
-    const count = countText(await fileText(root, file, ref), pattern);
+    const count = Compare.countText(await fileText(root, file, ref), pattern);
     if (count > 0) {
       counts[file] = count;
     }
@@ -47,7 +47,7 @@ async function runCommand(root: string, command: string) {
   if (code !== 0) {
     throw new Error(`The ratchet command failed: ${command}\n${err.trim()}`);
   }
-  return parseCommandCounts(out);
+  return Compare.parseCommandCounts(out);
 }
 
 /** The counts of a ratchet in the working tree. */
@@ -66,11 +66,11 @@ export async function countNow(root: string, ratchet: Ratchet) {
 export async function checkRatchet(root: string, ratchet: Ratchet, base: string | null) {
   const now = await countNow(root, ratchet);
   if (!base || !ratchet.pattern) {
-    return { now, ...compareCounts(ratchet, now) };
+    return { now, ...Compare.compareCounts(ratchet, now) };
   }
   const match = new Bun.Glob(ratchet.files);
-  const diff = await gitOrThrow(root, 'diff', '--name-only', base);
+  const diff = await Git.gitOrThrow(root, 'diff', '--name-only', base);
   const touched = diff.split('\n').filter((file) => file && match.match(file));
   const counts = await countFiles(root, ratchet.pattern, touched, base);
-  return { now, ...compareCounts(ratchet, now, { counts, touched }) };
+  return { now, ...Compare.compareCounts(ratchet, now, { counts, touched }) };
 }

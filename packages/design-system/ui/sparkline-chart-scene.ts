@@ -1,4 +1,4 @@
-import { sparklineDefaultColor } from '@repo/design-system/ui/sparkline-chart-options';
+import * as UiSparklineChartOptions from '@repo/design-system/ui/sparkline-chart-options';
 import type { SparklineChartOptions } from '@repo/design-system/ui/sparkline-chart-options';
 
 const sparklineDefaultWidth = 192;
@@ -51,7 +51,7 @@ export function sparklineScene<M>(
   const padX = options.kind === 'bar' ? 2 : 4;
   const innerWidth = Math.max(1, width - padX * 2);
   const innerHeight = Math.max(1, height - padY * 2);
-  const color = options.color ?? sparklineDefaultColor;
+  const color = options.color ?? UiSparklineChartOptions.sparklineDefaultColor;
 
   let min = Number.POSITIVE_INFINITY;
   let max = Number.NEGATIVE_INFINITY;

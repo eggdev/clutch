@@ -4,7 +4,7 @@ import { githubStars } from '@repo/design-system/ui/native/github-stars';
 import { holoSticker } from '@repo/design-system/ui/native/holo-sticker';
 import { scrollFadeList } from '@repo/design-system/ui/native/scroll-fade-list';
 import { slideToUnlock } from '@repo/design-system/ui/native/slide-to-unlock';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { ScrollFadeItem } from '@repo/design-system/ui/scroll-fade-list-options';
 import { Schema } from 'effect';
@@ -40,7 +40,7 @@ const Gate = UiSchema.TaggedEnum({ Opened: {}, Relocked: {} });
 // The control is controlled here, so a button outside it can lock it again.
 const SlideDemo = Native.component({
   name: 'GalleryMicroCraftSlide',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ locked: Schema.Boolean }),
   message: Gate,
 }).make({

@@ -1,22 +1,18 @@
-import {
-  ISSUE_PRIORITY_ICON,
-  blockIssueTrackerLabels,
-  issueErrorTitle,
-} from '@repo/design-system/ui/block-issue-tracker-options';
+import * as UiBlockIssueTrackerOptions from '@repo/design-system/ui/block-issue-tracker-options';
 import type {
   BlockIssueTrackerOptions,
   Issue,
 } from '@repo/design-system/ui/block-issue-tracker-options';
-import { withLabels } from '@repo/design-system/ui/block-labels';
+import * as BlockLabels from '@repo/design-system/ui/block-labels';
 import type { Priority } from '@repo/design-system/ui/block-priority-badges-options';
 import { fillLabel } from '@repo/design-system/ui/labels';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { avatar } from '@repo/design-system/ui/native/avatar';
 import { button } from '@repo/design-system/ui/native/button';
 import { emptyState } from '@repo/design-system/ui/native/empty-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { blockOpenRow } from '@repo/design-system/ui/native/internal/block-open';
-import { blockEmptyState } from '@repo/design-system/ui/native/internal/block-states';
+import * as BlockStates from '@repo/design-system/ui/native/internal/block-states';
 import { skeleton } from '@repo/design-system/ui/native/skeleton';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -28,8 +24,11 @@ const SKELETON_ROWS = 4;
  */
 export function blockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOptions<M>) {
   const { theme } = h.reads;
-  const sp = nativeMetrics.spacing;
-  const l = withLabels(blockIssueTrackerLabels, options.labels);
+  const sp = NativeTokens.nativeMetrics.spacing;
+  const l = BlockLabels.withLabels(
+    UiBlockIssueTrackerOptions.blockIssueTrackerLabels,
+    options.labels,
+  );
   const status = options.status ?? 'ready';
   const root = h.view.style({ width: '100%', flexDirection: 'column' });
   const keyed = options.key === undefined ? root : root.key(options.key);
@@ -40,14 +39,14 @@ export function blockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOp
     low: theme.fgMuted,
   };
   const caption = {
-    fontFamily: nativeMetrics.fontFamily,
-    fontSize: nativeMetrics.textCaption,
-    lineHeight: nativeMetrics.captionLineHeight,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
+    fontSize: NativeTokens.nativeMetrics.textCaption,
+    lineHeight: NativeTokens.nativeMetrics.captionLineHeight,
   };
   const rowStyle = {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
-    minHeight: nativeMetrics.controlHeight,
+    minHeight: NativeTokens.nativeMetrics.controlHeight,
     paddingVertical: sp,
     paddingHorizontal: sp * 2,
     gap: sp * 2,
@@ -56,7 +55,7 @@ export function blockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOp
   if (status === 'error') {
     return keyed.children(
       emptyState(h, {
-        title: issueErrorTitle(options, l),
+        title: UiBlockIssueTrackerOptions.issueErrorTitle(options, l),
         tone: 'error',
         action:
           options.onRetry === undefined
@@ -85,7 +84,10 @@ export function blockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOp
   }
   if (options.issues.length === 0) {
     return keyed.children(
-      blockEmptyState(h, { message: options.emptyMessage, action: options.emptyAction }),
+      BlockStates.blockEmptyState(h, {
+        message: options.emptyMessage,
+        action: options.emptyAction,
+      }),
     );
   }
 
@@ -106,13 +108,17 @@ export function blockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOp
         })
         .children(
           icon(h, {
-            icon: ISSUE_PRIORITY_ICON[issue.priority],
+            icon: UiBlockIssueTrackerOptions.ISSUE_PRIORITY_ICON[issue.priority],
             size: 14,
             color: dotColor[issue.priority],
           }),
           h.text
             .prop('numberOfLines', 1)
-            .style({ ...caption, fontFamily: nativeMetrics.monoFamily, color: theme.fgMuted })
+            .style({
+              ...caption,
+              fontFamily: NativeTokens.nativeMetrics.monoFamily,
+              color: theme.fgMuted,
+            })
             .children(issue.id),
         ),
       h.text
@@ -137,7 +143,7 @@ export function blockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOp
                 .style({
                   width: sp * 6,
                   height: sp * 6,
-                  borderRadius: nativeMetrics.radiusPill,
+                  borderRadius: NativeTokens.nativeMetrics.radiusPill,
                   backgroundColor: theme.accent,
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -146,7 +152,7 @@ export function blockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOp
                   a
                     .fallback()
                     ?.style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 10,
                       fontWeight: '600',
                       color: theme.onAccent,

@@ -1,14 +1,4 @@
-import {
-  BASE_MEMBERS,
-  COLLEAGUES,
-  JOIN_MS,
-  SAMPLE_EMAILS,
-  SEATS,
-  emailOk,
-  firstName,
-  splitAddresses,
-  suggestionsFor,
-} from '@repo/design-system/ui/block-invite-people-data';
+import * as BlockInvitePeopleData from '@repo/design-system/ui/block-invite-people-data';
 import { Effect, Schema } from 'effect';
 import { Command, Component, UiSchema } from 'effect/ui';
 
@@ -64,12 +54,12 @@ const Message = BlockInvitePeopleMessage;
 export type BlockInvitePeopleModel = (typeof blockInvitePeopleSpec.model)['Type'];
 
 const JoinTimer = Command.make('InvitePeopleJoin', { args: { id: Schema.String } }, ({ id }) =>
-  Effect.sleep(JOIN_MS).pipe(Effect.as(Message.Joined({ id }))),
+  Effect.sleep(BlockInvitePeopleData.JOIN_MS).pipe(Effect.as(Message.Joined({ id }))),
 );
 
 const state = {
   init: definition.init(() => ({
-    members: BASE_MEMBERS,
+    members: BlockInvitePeopleData.BASE_MEMBERS,
     joined: [],
     invites: [
       {
@@ -91,12 +81,16 @@ const state = {
   })),
   update: definition.update({
     Typed: ($, { value }) => {
-      if (!/[,;\n]/u.test(value) && !(/\s/u.test(value) && splitAddresses(value).length > 1)) {
+      if (
+        !/[,;\n]/u.test(value) &&
+        !(/\s/u.test(value) && BlockInvitePeopleData.splitAddresses(value).length > 1)
+      ) {
         return $.evolve({ text: value, open: true, active: '', notice: '' });
       }
       const endsOpen =
-        !/[,;\n]\s*$/u.test(value) && !(/\s$/u.test(value) && splitAddresses(value).length > 1);
-      const parts = splitAddresses(value);
+        !/[,;\n]\s*$/u.test(value) &&
+        !(/\s$/u.test(value) && BlockInvitePeopleData.splitAddresses(value).length > 1);
+      const parts = BlockInvitePeopleData.splitAddresses(value);
       const rest = endsOpen ? (parts.at(-1) ?? '') : '';
       const done = endsOpen ? parts.slice(0, -1) : parts;
       return $.evolve({
@@ -108,9 +102,12 @@ const state = {
     },
     Key: ($, { key }) => {
       const m = $.model;
-      const rows = suggestionsFor(m.text, m.chips, m.invites, m.joined).filter(
-        (r) => r.reason === null,
-      );
+      const rows = BlockInvitePeopleData.suggestionsFor(
+        m.text,
+        m.chips,
+        m.invites,
+        m.joined,
+      ).filter((r) => r.reason === null);
       const at = rows.findIndex((r) => r.c.id === m.active);
       if (key === 'ArrowDown' || key === 'ArrowUp') {
         let nextIdx = rows.length - 1;
@@ -164,7 +161,7 @@ const state = {
       }),
     Hovered: ($, { id }) => $.evolve({ active: id }),
     Picked: ($, { id }) => {
-      const c = COLLEAGUES.find((x) => x.id === id);
+      const c = BlockInvitePeopleData.COLLEAGUES.find((x) => x.id === id);
       if (c === undefined) {
         return $.model;
       }
@@ -180,7 +177,10 @@ const state = {
     SetRole: ($, { role }) => $.evolve({ role }),
     PastedSample: ($) =>
       $.evolve({
-        chips: [...$.model.chips, ...SAMPLE_EMAILS.map((text) => ({ text, cid: '' }))],
+        chips: [
+          ...$.model.chips,
+          ...BlockInvitePeopleData.SAMPLE_EMAILS.map((text) => ({ text, cid: '' })),
+        ],
         text: '',
         notice: '',
       }),
@@ -195,7 +195,7 @@ const state = {
       let bad = 0;
       for (const chip of m.chips) {
         const email = chip.text.toLowerCase();
-        if (!emailOk(chip.text) || taken.has(email) || seen.has(email)) {
+        if (!BlockInvitePeopleData.emailOk(chip.text) || taken.has(email) || seen.has(email)) {
           bad += 1;
         }
         seen.add(email);
@@ -205,7 +205,7 @@ const state = {
           notice: `${bad} ${bad === 1 ? 'address is' : 'addresses are'} not valid.`,
         });
       }
-      const over = m.members + m.invites.length + m.chips.length - SEATS;
+      const over = m.members + m.invites.length + m.chips.length - BlockInvitePeopleData.SEATS;
       if (over > 0) {
         return $.evolve({
           notice: `${over} over the plan. Remove ${over === 1 ? 'one person' : `${over} people`} or add seats.`,
@@ -254,7 +254,9 @@ const state = {
       if (inv === undefined) {
         return $.model;
       }
-      const who = COLLEAGUES.find((c) => c.id === inv.cid)?.name ?? firstName(inv.email);
+      const who =
+        BlockInvitePeopleData.COLLEAGUES.find((c) => c.id === inv.cid)?.name ??
+        BlockInvitePeopleData.firstName(inv.email);
       return $.evolve({
         invites: $.model.invites.filter((i) => i.id !== id),
         members: $.model.members + 1,
@@ -284,7 +286,7 @@ export function blockInvitePeopleView(model: BlockInvitePeopleModel) {
   const chipInfo = model.chips.map((chip) => {
     const email = chip.text.toLowerCase();
     let reason: string | null = null;
-    if (!emailOk(chip.text)) {
+    if (!BlockInvitePeopleData.emailOk(chip.text)) {
       reason = 'not a valid address';
     } else if (taken.has(email)) {
       reason = 'already invited';
@@ -296,10 +298,15 @@ export function blockInvitePeopleView(model: BlockInvitePeopleModel) {
   });
   const newCount = model.chips.length;
   const total = model.members + pendingCount + newCount;
-  const over = Math.max(0, total - SEATS);
+  const over = Math.max(0, total - BlockInvitePeopleData.SEATS);
   const bad = chipInfo.filter((c) => c.reason !== null).length;
-  const denominator = Math.max(total, SEATS);
-  const rows = suggestionsFor(model.text, model.chips, model.invites, model.joined);
+  const denominator = Math.max(total, BlockInvitePeopleData.SEATS);
+  const rows = BlockInvitePeopleData.suggestionsFor(
+    model.text,
+    model.chips,
+    model.invites,
+    model.joined,
+  );
   const listOpen = model.open && rows.length > 0;
 
   return {

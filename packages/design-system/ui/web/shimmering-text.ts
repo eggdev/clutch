@@ -1,9 +1,4 @@
-import {
-  SHIMMER_PAUSE,
-  SHIMMER_RISE,
-  SHIMMER_STAGGER,
-  shimmerCycle,
-} from '@repo/design-system/ui/shimmering-text-options';
+import * as UiShimmeringTextOptions from '@repo/design-system/ui/shimmering-text-options';
 import type { ShimmeringTextOptions } from '@repo/design-system/ui/shimmering-text-options';
 import { textEffects } from '@repo/design-system/ui/styles/text-effects';
 import { textEffectsWeb } from '@repo/design-system/ui/web/internal/text-effects.stylex';
@@ -16,8 +11,13 @@ import type { Html } from 'effect/ui/html';
  * letters still in the base color.
  */
 export const shimmeringText = <M>(h: Html.H<M>, options: ShimmeringTextOptions) => {
-  const { text, stagger = SHIMMER_STAGGER, rise = SHIMMER_RISE, pause = SHIMMER_PAUSE } = options;
-  const cycle = shimmerCycle([...text].length, stagger, rise, pause);
+  const {
+    text,
+    stagger = UiShimmeringTextOptions.SHIMMER_STAGGER,
+    rise = UiShimmeringTextOptions.SHIMMER_RISE,
+    pause = UiShimmeringTextOptions.SHIMMER_PAUSE,
+  } = options;
+  const cycle = UiShimmeringTextOptions.shimmerCycle([...text].length, stagger, rise, pause);
   const letters = h.span
     .key('letters')
     .attr('aria-hidden', 'true')

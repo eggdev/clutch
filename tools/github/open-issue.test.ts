@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
 import path from 'node:path';
 
-import { branchPrefix } from '@tools/github/branch';
-import { fake, noWrite, trunk } from '@tools/github/fake-run';
-import { runPr } from '@tools/github/pr';
+import * as Branch from '@tools/github/branch';
+import * as FakeRun from '@tools/github/fake-run';
+import * as Pr from '@tools/github/pr';
 import type { Result, Run } from '@tools/github/stack';
 
 // pr open reads the prefix of this checkout, so a stripped project's prefix works too.
-const branch = `${await branchPrefix(path.resolve(import.meta.dir, '../..'))}123-x`;
+const branch = `${await Branch.branchPrefix(path.resolve(import.meta.dir, '../..'))}123-x`;
 
 const issueRecord = (status: string, pr = ''): [string, Partial<Result>] => [
   'bun tools/clutch.ts issues --json',
@@ -26,8 +26,8 @@ const marked =
 
 test('open marks the branch issue done in its own commit, before the push', async () => {
   let created = false;
-  const gh = fake([
-    trunk,
+  const gh = FakeRun.fake([
+    FakeRun.trunk,
     ['git branch --show-current', { out: `${branch}\n` }],
     issueRecord('in_progress'),
   ]);
@@ -49,7 +49,11 @@ test('open marks the branch issue done in its own commit, before the push', asyn
     return gh.run(command, options);
   };
   expect(
-    await runPr(['open', '--title', 'feat: add it', '--body-file', 'body.md'], run, noWrite),
+    await Pr.runPr(
+      ['open', '--title', 'feat: add it', '--body-file', 'body.md'],
+      run,
+      FakeRun.noWrite,
+    ),
   ).toBe(0);
   const set = gh.calls.indexOf('bun tools/clutch.ts issues set CL-123 done');
   const commit = gh.calls.indexOf(marked);
@@ -61,14 +65,18 @@ test('open marks the branch issue done in its own commit, before the push', asyn
 });
 
 test('open on an issue that is done with this PR link makes no tracker commit, and still pushes', async () => {
-  const gh = fake([
-    trunk,
+  const gh = FakeRun.fake([
+    FakeRun.trunk,
     ['git branch --show-current', { out: `${branch}\n` }],
     issueRecord('done', 'https://github.com/o/r/pull/12'),
     openPr(),
   ]);
   expect(
-    await runPr(['open', '--title', 'feat: add it', '--body-file', 'body.md'], gh.run, noWrite),
+    await Pr.runPr(
+      ['open', '--title', 'feat: add it', '--body-file', 'body.md'],
+      gh.run,
+      FakeRun.noWrite,
+    ),
   ).toBe(0);
   expect(gh.calls.some((call) => call.includes(' issues set '))).toBe(false);
   expect(gh.calls).not.toContain(marked);
@@ -76,13 +84,17 @@ test('open on an issue that is done with this PR link makes no tracker commit, a
 });
 
 test('open adds the PR link to an issue that is done without one', async () => {
-  const gh = fake([
-    trunk,
+  const gh = FakeRun.fake([
+    FakeRun.trunk,
     ['git branch --show-current', { out: `${branch}\n` }],
     issueRecord('done'),
     openPr(),
   ]);
-  await runPr(['open', '--title', 'feat: add it', '--body-file', 'body.md'], gh.run, noWrite);
+  await Pr.runPr(
+    ['open', '--title', 'feat: add it', '--body-file', 'body.md'],
+    gh.run,
+    FakeRun.noWrite,
+  );
   expect(gh.calls).toContain(
     'bun tools/clutch.ts issues set CL-123 done --pr https://github.com/o/r/pull/12',
   );
@@ -90,8 +102,8 @@ test('open adds the PR link to an issue that is done without one', async () => {
 });
 
 test('open on a branch with no issue id makes no tracker call and no tracker commit', async () => {
-  const gh = fake([
-    trunk,
+  const gh = FakeRun.fake([
+    FakeRun.trunk,
     ['git branch --show-current', { out: 'clutch/notes\n' }],
     [
       'gh pr list --state open --head clutch/notes',
@@ -99,7 +111,11 @@ test('open on a branch with no issue id makes no tracker call and no tracker com
     ],
   ]);
   expect(
-    await runPr(['open', '--title', 'feat: add it', '--body-file', 'body.md'], gh.run, noWrite),
+    await Pr.runPr(
+      ['open', '--title', 'feat: add it', '--body-file', 'body.md'],
+      gh.run,
+      FakeRun.noWrite,
+    ),
   ).toBe(0);
   expect(gh.calls.some((call) => call.includes('issues'))).toBe(false);
   expect(gh.calls.some((call) => call.includes('chore(tracker)'))).toBe(false);

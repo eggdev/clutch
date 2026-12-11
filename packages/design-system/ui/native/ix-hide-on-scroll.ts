@@ -1,25 +1,20 @@
 import { LayoutAnimation } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxHideOnScrollOptions } from '@repo/design-system/ui/ix-hide-on-scroll-options';
-import {
-  ixHideOnScrollEvents,
-  ixHideOnScrollMessage,
-  ixHideOnScrollSpec,
-  stepIxHideOnScroll,
-} from '@repo/design-system/ui/ix-hide-on-scroll-state';
+import * as IxHideOnScrollState from '@repo/design-system/ui/ix-hide-on-scroll-state';
 import { ixHideOnScroll as ixHideOnScrollStyles } from '@repo/design-system/ui/native/styles/ix-hide-on-scroll';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
 const IxHideOnScrollControl = Native.component({
-  ...ixHideOnScrollSpec,
-  reads: nativeThemeReads,
+  ...IxHideOnScrollState.ixHideOnScrollSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ hidden: false, atTop: true, focusWithin: false, lastY: 0, accum: 0 }),
   update: {
     Scrolled: ($, sample) => {
-      const next = stepIxHideOnScroll($.model, $.props, sample);
+      const next = IxHideOnScrollState.stepIxHideOnScroll($.model, $.props, sample);
       if (
         next.hidden === $.model.hidden &&
         next.atTop === $.model.atTop &&
@@ -38,7 +33,9 @@ const IxHideOnScrollControl = Native.component({
       if (!changed) {
         return evolved;
       }
-      const step = evolved.emit(ixHideOnScrollEvents.HiddenChanged({ hidden: next.hidden }));
+      const step = evolved.emit(
+        IxHideOnScrollState.ixHideOnScrollEvents.HiddenChanged({ hidden: next.hidden }),
+      );
       return $.reads.theme.reducedMotion ? step : step.viewTransition([LayoutAnimation.spring]);
     },
     FocusedWithin: ($) => {
@@ -47,7 +44,9 @@ const IxHideOnScrollControl = Native.component({
       if (!wasHidden) {
         return evolved;
       }
-      const step = evolved.emit(ixHideOnScrollEvents.HiddenChanged({ hidden: false }));
+      const step = evolved.emit(
+        IxHideOnScrollState.ixHideOnScrollEvents.HiddenChanged({ hidden: false }),
+      );
       return $.reads.theme.reducedMotion ? step : step.viewTransition([LayoutAnimation.spring]);
     },
     BlurredWithin: ($) => $.evolve({ focusWithin: false }),
@@ -57,7 +56,7 @@ const IxHideOnScrollControl = Native.component({
     atTop: model.atTop,
     region: p.part('scroll', (scroll) =>
       scroll.scrollEventThrottle(16).on('scroll', ({ y, contentHeight, height }) =>
-        ixHideOnScrollMessage.Scrolled({
+        IxHideOnScrollState.ixHideOnScrollMessage.Scrolled({
           scrollTop: y,
           maxScroll: Math.max(0, contentHeight - height),
         }),

@@ -2,19 +2,12 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { defaultBranch, must } from '@tools/github/github';
-import {
-  RefusalError,
-  gate,
-  judgeReview,
-  landingTier,
-  localCiReviewer,
-  writeRecord,
-} from '@tools/github/land-gates';
+import * as Github from '@tools/github/github';
+import * as LandGates from '@tools/github/land-gates';
 import type { Reviewer } from '@tools/github/land-gates';
-import { landable, parseSprig } from '@tools/github/sprig-config';
+import * as SprigConfig from '@tools/github/sprig-config';
 import type { Run } from '@tools/github/stack';
-import { ghGit as pushGit, movedBranch } from '@tools/release/publish';
+import * as Publish from '@tools/release/publish';
 
 /**
  * `bun run pr land`: Sprig's landing. From an agent's task branch, it merges
@@ -79,7 +72,7 @@ async function mergeCommit(run: Run, base: string, branch: string, message: stri
   ]);
   if (!tree.ok) {
     const files = tree.out.split('\n').slice(1).filter(Boolean);
-    throw new RefusalError(
+    throw new LandGates.RefusalError(
       [
         `${branch} does not merge cleanly into the default branch. Merge origin/<default> into ${branch}, resolve the conflicts, commit, and run land again.`,
         ...files.map((file) => `  ${file}`),
@@ -87,7 +80,7 @@ async function mergeCommit(run: Run, base: string, branch: string, message: stri
     );
   }
   const oid = tree.out.split('\n')[0]?.trim() ?? '';
-  return must(run, ['git', 'commit-tree', oid, '-p', base, '-p', branch, '-m', message]);
+  return Github.must(run, ['git', 'commit-tree', oid, '-p', base, '-p', branch, '-m', message]);
 }
 
 export type LandOptions = { issue?: string; dryRun?: boolean };
@@ -103,29 +96,37 @@ type Branch = { branch: string; trunk: string; subjects: string[]; issue?: strin
 
 /** Refuses a run that cannot land, and reads the branch. */
 async function readBranch(run: Run, options: LandOptions): Promise<Branch> {
-  const branch = await must(run, ['git', 'branch', '--show-current']);
-  const trunk = await defaultBranch(run);
+  const branch = await Github.must(run, ['git', 'branch', '--show-current']);
+  const trunk = await Github.defaultBranch(run);
   if (!branch) {
-    throw new RefusalError('HEAD is detached. Run land from your task branch.');
+    throw new LandGates.RefusalError('HEAD is detached. Run land from your task branch.');
   }
   if (branch === trunk) {
-    throw new RefusalError(`land runs from a task branch, not ${trunk}.`);
+    throw new LandGates.RefusalError(`land runs from a task branch, not ${trunk}.`);
   }
-  const porcelain = await must(run, ['git', 'status', '--porcelain']);
+  const porcelain = await Github.must(run, ['git', 'status', '--porcelain']);
   const dirty = porcelain
     .split('\n')
     .map((line) => line.trim().replace(/^\S+\s+/u, ''))
     .filter((file) => file && !notCode.test(file));
   if (dirty.length > 0) {
-    throw new RefusalError(
+    throw new LandGates.RefusalError(
       `The checkout has changes that are not committed: ${dirty.join(', ')}. Commit them, then run land again.`,
     );
   }
-  await must(run, ['git', 'fetch', '--quiet', 'origin', trunk]);
-  const log = await must(run, ['git', 'log', '--reverse', '--format=%s', `origin/${trunk}..HEAD`]);
+  await Github.must(run, ['git', 'fetch', '--quiet', 'origin', trunk]);
+  const log = await Github.must(run, [
+    'git',
+    'log',
+    '--reverse',
+    '--format=%s',
+    `origin/${trunk}..HEAD`,
+  ]);
   const subjects = log.split('\n').filter(Boolean);
   if (subjects.length === 0) {
-    throw new RefusalError(`${branch} has no commits ahead of origin/${trunk}. Nothing to land.`);
+    throw new LandGates.RefusalError(
+      `${branch} has no commits ahead of origin/${trunk}. Nothing to land.`,
+    );
   }
   const issue = options.issue ?? issueOf(branch);
   return { branch, trunk, subjects, ...(issue ? { issue } : {}) };
@@ -140,13 +141,13 @@ async function check(
   log: (line: string) => void,
 ) {
   if (command[0] === 'mise') {
-    await must(run, ['mise', 'trust', '--quiet'], { cwd: dir });
+    await Github.must(run, ['mise', 'trust', '--quiet'], { cwd: dir });
   }
   log(`Checking the merged tree: ${command.join(' ')}`);
   const start = now();
   const result = await run(command, { inherit: true, cwd: dir });
   if (!result.ok) {
-    throw new RefusalError(
+    throw new LandGates.RefusalError(
       `${command.join(' ')} failed on the merged tree. Fix it on the branch, then run land again.`,
     );
   }
@@ -166,12 +167,12 @@ async function push(
   let { sha } = facts;
   for (let attempt = 1; ; attempt += 1) {
     const pushed = await run(
-      pushGit('push', '--no-follow-tags', 'origin', `${sha}:refs/heads/${facts.trunk}`),
+      Publish.ghGit('push', '--no-follow-tags', 'origin', `${sha}:refs/heads/${facts.trunk}`),
     );
     if (pushed.ok) {
       return sha;
     }
-    if (!movedBranch.test(pushed.err)) {
+    if (!Publish.movedBranch.test(pushed.err)) {
       throw new Error(`The push to ${facts.trunk} failed: ${(pushed.err || pushed.out).trim()}`);
     }
     if (attempt >= attempts) {
@@ -180,8 +181,8 @@ async function push(
       );
     }
     log(`origin/${facts.trunk} moved. Merging again on the new tip.`);
-    await must(run, ['git', 'fetch', '--quiet', 'origin', facts.trunk]);
-    const base = await must(run, ['git', 'rev-parse', `origin/${facts.trunk}`]);
+    await Github.must(run, ['git', 'fetch', '--quiet', 'origin', facts.trunk]);
+    const base = await Github.must(run, ['git', 'rev-parse', `origin/${facts.trunk}`]);
     sha = await mergeCommit(run, base, facts.branch, facts.message);
   }
 }
@@ -190,7 +191,7 @@ async function push(
 async function deleteRemote(run: Run, branch: string, log: (line: string) => void) {
   const heads = await run(['git', 'ls-remote', '--heads', 'origin', branch]);
   if (heads.ok && heads.out.trim()) {
-    const deleted = await run(pushGit('push', 'origin', '--delete', branch));
+    const deleted = await run(Publish.ghGit('push', 'origin', '--delete', branch));
     log(
       deleted.ok
         ? `Deleted origin/${branch}.`
@@ -203,20 +204,20 @@ async function deleteRemote(run: Run, branch: string, log: (line: string) => voi
 export async function land(run: Run, options: LandOptions = {}, deps: LandDeps = {}) {
   const log = deps.log ?? console.log;
   const now = deps.now ?? Date.now;
-  const reviewer = deps.reviewer ?? localCiReviewer(run);
+  const reviewer = deps.reviewer ?? LandGates.localCiReviewer(run);
   try {
     const facts = await readBranch(run, options);
     const { branch, trunk } = facts;
     const shown = await run(['git', 'show', `origin/${trunk}:clutch.yaml`]);
     const yaml = shown.ok ? shown.out : '';
-    const sprig = parseSprig(yaml);
+    const sprig = SprigConfig.parseSprig(yaml);
     if (sprig.land === 'off') {
-      throw new RefusalError(
+      throw new LandGates.RefusalError(
         `sprig.land is off in the clutch.yaml of ${trunk}, so changes merge through PRs: bun run pr open.`,
       );
     }
-    const base = await must(run, ['git', 'rev-parse', `origin/${trunk}`]);
-    const commonDir = await must(run, [
+    const base = await Github.must(run, ['git', 'rev-parse', `origin/${trunk}`]);
+    const commonDir = await Github.must(run, [
       'git',
       'rev-parse',
       '--path-format=absolute',
@@ -224,18 +225,18 @@ export async function land(run: Run, options: LandOptions = {}, deps: LandDeps =
     ]);
     const dir = await mkdtemp(path.join(tmpdir(), 'clutch-land-'));
     try {
-      await must(run, ['git', 'worktree', 'add', '--quiet', '--detach', dir, base]);
+      await Github.must(run, ['git', 'worktree', 'add', '--quiet', '--detach', dir, base]);
       // Without scripts, so the install sets no Git hooks.
       const install = ['bun', 'install', '--frozen-lockfile', '--ignore-scripts'];
-      await must(run, install, { cwd: dir });
+      await Github.must(run, install, { cwd: dir });
       const subject = facts.subjects[0] ?? branch;
       const draft = await mergeCommit(run, base, branch, `Land ${branch}`);
-      const risk = await landingTier(run, dir, base, draft);
+      const risk = await LandGates.landingTier(run, dir, base, draft);
       log(`The landing is risk/${risk.tier}; sprig.land reaches ${sprig.land}.`);
-      await gate(
+      await LandGates.gate(
         run,
         { trunk, base, head: draft, subjects: facts.subjects, yaml },
-        { ...risk, landable: landable(sprig.land, risk.tier), reach: sprig.land },
+        { ...risk, landable: SprigConfig.landable(sprig.land, risk.tier), reach: sprig.land },
       );
       const message = landMessage({
         branch,
@@ -244,7 +245,7 @@ export async function land(run: Run, options: LandOptions = {}, deps: LandDeps =
         ...(facts.issue ? { issue: facts.issue } : {}),
       });
       const merged = await mergeCommit(run, base, branch, message);
-      const repo = await must(run, [
+      const repo = await Github.must(run, [
         'gh',
         'repo',
         'view',
@@ -266,9 +267,9 @@ export async function land(run: Run, options: LandOptions = {}, deps: LandDeps =
         repo,
         branch,
       });
-      judgeReview(review, log);
-      await must(run, ['git', 'checkout', '--quiet', '--detach', merged], { cwd: dir });
-      await must(run, install, { cwd: dir });
+      LandGates.judgeReview(review, log);
+      await Github.must(run, ['git', 'checkout', '--quiet', '--detach', merged], { cwd: dir });
+      await Github.must(run, install, { cwd: dir });
       const checkSeconds = await check(run, dir, sprig.check, now, log);
       if (options.dryRun) {
         log(
@@ -278,7 +279,7 @@ export async function land(run: Run, options: LandOptions = {}, deps: LandDeps =
       }
       const sha = await push(run, { trunk, branch, message, sha: merged }, log);
       await deleteRemote(run, branch, log);
-      const record = await writeRecord(commonDir, {
+      const record = await LandGates.writeRecord(commonDir, {
         sha,
         base,
         branch,
@@ -300,7 +301,7 @@ export async function land(run: Run, options: LandOptions = {}, deps: LandDeps =
       await rm(dir, { recursive: true, force: true });
     }
   } catch (error) {
-    if (error instanceof RefusalError) {
+    if (error instanceof LandGates.RefusalError) {
       log(`Not landed. ${error.message}`);
       return 1;
     }

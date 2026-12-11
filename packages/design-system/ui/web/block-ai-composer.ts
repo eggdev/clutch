@@ -1,24 +1,15 @@
-import { SUGGESTIONS } from '@repo/design-system/ui/block-ai-composer-data';
+import * as BlockAiComposerData from '@repo/design-system/ui/block-ai-composer-data';
 import type { BlockAiComposerOptions } from '@repo/design-system/ui/block-ai-composer-options';
-import {
-  ComposerMessage as Message,
-  composerSpec,
-  composerState,
-  composerView,
-} from '@repo/design-system/ui/block-ai-composer-state';
+import * as BlockAiComposerState from '@repo/design-system/ui/block-ai-composer-state';
 import type { ComposerModel } from '@repo/design-system/ui/block-ai-composer-state';
-import { SUCCESS } from '@repo/design-system/ui/block-reply-data';
+import * as BlockReplyData from '@repo/design-system/ui/block-reply-data';
 import { agentKit } from '@repo/design-system/ui/styles/agent-kit';
 import { blockAiComposer as styles } from '@repo/design-system/ui/styles/block-ai-composer';
 import { textField } from '@repo/design-system/ui/styles/text-field';
 import { icon } from '@repo/design-system/ui/web/icon';
-import { css, srOnly } from '@repo/design-system/ui/web/internal/agent-kit';
+import * as AgentKit from '@repo/design-system/ui/web/internal/agent-kit';
 import { replyPanel } from '@repo/design-system/ui/web/internal/block-ai-composer-reply';
-import {
-  chips,
-  listbox,
-  toolbar,
-} from '@repo/design-system/ui/web/internal/block-ai-composer-toolbar';
+import * as BlockAiComposerToolbar from '@repo/design-system/ui/web/internal/block-ai-composer-toolbar';
 import { blockAiComposerWeb as web } from '@repo/design-system/ui/web/internal/block-ai-composer.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -33,20 +24,22 @@ type KeyInfo = {
 /** The keys of the open `/command` or `@mention` list. */
 const listKey = (e: KeyInfo, pick: number) => {
   if (e.key === 'ArrowDown') {
-    return Message.Moved({ delta: 1 });
+    return BlockAiComposerState.ComposerMessage.Moved({ delta: 1 });
   }
   if (e.key === 'ArrowUp') {
-    return Message.Moved({ delta: -1 });
+    return BlockAiComposerState.ComposerMessage.Moved({ delta: -1 });
   }
   if (e.key === 'Enter' || e.key === 'Tab') {
-    return Message.Chose({ index: pick });
+    return BlockAiComposerState.ComposerMessage.Chose({ index: pick });
   }
-  return e.key === 'Escape' ? Message.Dismissed() : undefined;
+  return e.key === 'Escape' ? BlockAiComposerState.ComposerMessage.Dismissed() : undefined;
 };
 
 /** Enter sends; with nothing to send, or while a reply streams, it does nothing (and keeps the line from breaking). */
 const enter = (model: ComposerModel, busy: boolean) =>
-  model.draft.trim() === '' || busy ? Message.Moved({ delta: 0 }) : Message.Submitted();
+  model.draft.trim() === '' || busy
+    ? BlockAiComposerState.ComposerMessage.Moved({ delta: 0 })
+    : BlockAiComposerState.ComposerMessage.Submitted();
 
 /** What a key in the field does: pick from the list, stop a reply, or send. */
 const composerKey = (e: KeyInfo, model: ComposerModel, menuOpen: boolean, busy: boolean) => {
@@ -54,37 +47,38 @@ const composerKey = (e: KeyInfo, model: ComposerModel, menuOpen: boolean, busy: 
     return;
   }
   const picked = menuOpen ? listKey(e, model.pick) : undefined;
-  const stop = e.key === 'Escape' && busy ? Message.Stopped() : undefined;
+  const stop =
+    e.key === 'Escape' && busy ? BlockAiComposerState.ComposerMessage.Stopped() : undefined;
   const send = e.key === 'Enter' && !e.shift ? enter(model, busy) : undefined;
   return picked ?? stop ?? send;
 };
 
-const Control = Html.component(composerSpec).make({
-  ...composerState,
+const Control = Html.component(BlockAiComposerState.composerSpec).make({
+  ...BlockAiComposerState.composerState,
   view: (h, model) => {
-    const v = composerView(model);
+    const v = BlockAiComposerState.composerView(model);
     const { busy, menuOpen } = v;
     return h.section
       .attr('aria-label', 'Prompt box')
-      .class(css(agentKit.surface, styles.section), h.props.className)
+      .class(AgentKit.css(agentKit.surface, styles.section), h.props.className)
       .on(
         'keydown',
         ({ key }: { readonly key: string }) =>
-          key === 'Escape' && busy ? Message.Stopped() : undefined,
+          key === 'Escape' && busy ? BlockAiComposerState.ComposerMessage.Stopped() : undefined,
         {
           preventDefault: false,
         },
       )
       .children(
         h.h2
-          .class(css(styles.title, web.tight))
+          .class(AgentKit.css(styles.title, web.tight))
           .children(
-            icon(h, { icon: Sparkles, size: 20, color: SUCCESS }),
+            icon(h, { icon: Sparkles, size: 20, color: BlockReplyData.SUCCESS }),
             'What should Fern help with today?',
           ),
         h.form
-          .class(css(styles.form))
-          .on('submit', Message.Submitted(), { preventDefault: true })
+          .class(AgentKit.css(styles.form))
+          .on('submit', BlockAiComposerState.ComposerMessage.Submitted(), { preventDefault: true })
           .children(
             h.textarea
               .class(
@@ -111,14 +105,20 @@ const Control = Html.component(composerSpec).make({
                 }: {
                   readonly value: string;
                   readonly selectionStart: number | null;
-                }) => Message.Typed({ value, caret: selectionStart ?? value.length }),
+                }) =>
+                  BlockAiComposerState.ComposerMessage.Typed({
+                    value,
+                    caret: selectionStart ?? value.length,
+                  }),
               )
               .on('keydown', (e: KeyInfo) => composerKey(e, model, menuOpen, busy), {
                 preventDefault: true,
               }),
-            chips(h, model),
-            toolbar(h, model, busy),
-            menuOpen && v.token !== null && listbox(h, model, v.token.kind, v.items),
+            BlockAiComposerToolbar.chips(h, model),
+            BlockAiComposerToolbar.toolbar(h, model, busy),
+            menuOpen &&
+              v.token !== null &&
+              BlockAiComposerToolbar.listbox(h, model, v.token.kind, v.items),
           ),
         model.phase !== 'idle' && replyPanel(h, model, v),
         model.phase === 'idle' &&
@@ -126,18 +126,18 @@ const Control = Html.component(composerSpec).make({
           h.div
             .attr('role', 'group')
             .attr('aria-label', 'Suggestions')
-            .class(css(styles.suggestions))
+            .class(AgentKit.css(styles.suggestions))
             .children(
-              SUGGESTIONS.map((text) =>
+              BlockAiComposerData.SUGGESTIONS.map((text) =>
                 h.button
                   .key(`suggest-${text}`)
                   .attr('type', 'button')
-                  .class(css(styles.suggestion, web.suggestion))
-                  .on('click', Message.Suggested({ text }))
+                  .class(AgentKit.css(styles.suggestion, web.suggestion))
+                  .on('click', BlockAiComposerState.ComposerMessage.Suggested({ text }))
                   .children(text),
               ),
             ),
-        h.p.attr('role', 'status').class(srOnly).children(v.status),
+        h.p.attr('role', 'status').class(AgentKit.srOnly).children(v.status),
       );
   },
 });

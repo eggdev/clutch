@@ -1,5 +1,5 @@
-import { buttonLook, buttonState } from '@repo/design-system/ui/button-face';
-import { buttonParts } from '@repo/design-system/ui/options';
+import * as ButtonFace from '@repo/design-system/ui/button-face';
+import * as Options from '@repo/design-system/ui/options';
 import type { ButtonOptions } from '@repo/design-system/ui/options';
 import { button as buttonStyles } from '@repo/design-system/ui/styles/button';
 import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
@@ -16,9 +16,9 @@ type Link<M> = ReturnType<Html.H<M>['a']['attr']>;
 type WebButton<M> = ReturnType<Html.H<M>['button']['attr']>;
 /** The button's classes: its variant and size, then its states. */
 function buttonClass(
-  variant: ReturnType<typeof buttonParts>['variant'],
-  size: ReturnType<typeof buttonParts>['size'],
-  look: ReturnType<typeof buttonLook>,
+  variant: ReturnType<typeof Options.buttonParts>['variant'],
+  size: ReturnType<typeof Options.buttonParts>['size'],
+  look: ReturnType<typeof ButtonFace.buttonLook>,
   resting: boolean,
 ) {
   return stylex.props(
@@ -60,11 +60,11 @@ function target<M>(
 export function button<M>(h: Html.H<M>, options?: ButtonOptions<M>): WebButton<M>;
 export function button<M>(h: Html.H<M>, options: ButtonOptions<M, Link<M>>): WebButton<M> | Link<M>;
 export function button<M>(h: Html.H<M>, options: ButtonOptions<M, Link<M>> = {}) {
-  const { size, variant } = buttonParts(options);
+  const { size, variant } = Options.buttonParts(options);
   const disabled = options.loading === true || options.disabled === true;
-  const { face, shown, resting, onPress } = buttonState(options);
+  const { face, shown, resting, onPress } = ButtonFace.buttonState(options);
   const element = target(h, options.element, { disabled, resting, onPress });
-  const look = buttonLook(options, variant);
+  const look = ButtonFace.buttonLook(options, variant);
   const { failed } = look;
   const styled = element
     .class(buttonClass(variant, size, look, resting), options.className)

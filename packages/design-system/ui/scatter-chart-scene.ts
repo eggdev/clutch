@@ -1,14 +1,5 @@
-import {
-  axisValue,
-  groupedInteger,
-  shortDate,
-  weekdayDate,
-} from '@repo/design-system/ui/advanced-cartesian/format';
-import {
-  linearTicks,
-  niceDomain,
-  timeSeriesYDomain,
-} from '@repo/design-system/ui/advanced-cartesian/scales';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Scales from '@repo/design-system/ui/advanced-cartesian/scales';
 import type { ScatterProps } from '@repo/design-system/ui/scatter-chart-options';
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -72,7 +63,7 @@ export function circlePath(cx: number, cy: number, r: number): string {
 }
 
 function formatX(date: Date, mode: 'shortDate' | 'month'): string {
-  return mode === 'month' ? (months[date.getMonth()] ?? '') : shortDate(date);
+  return mode === 'month' ? (months[date.getMonth()] ?? '') : Format.shortDate(date);
 }
 
 function collectValues(props: ScatterProps): ReadonlyArray<number> {
@@ -152,9 +143,10 @@ function buildPoints(
         strokeWidth: series.strokeWidth,
         inactiveMode: series.inactiveMode,
         value: val,
-        formattedValue: groupedInteger(val),
+        formattedValue: Format.groupedInteger(val),
         dateLabel: formatX(date, props.xLabelFormat),
-        fullDateLabel: props.xLabelFormat === 'month' ? formatX(date, 'month') : weekdayDate(date),
+        fullDateLabel:
+          props.xLabelFormat === 'month' ? formatX(date, 'month') : Format.weekdayDate(date),
       });
       pointIndex += 1;
     }
@@ -184,7 +176,7 @@ export function scatterScene(
   const uniqueTimes = [...new Set(times)].toSorted((a, b) => a - b);
   const bandStep = uniqueTimes.length > 1 ? innerWidth / (uniqueTimes.length - 1) : innerWidth / 2;
 
-  const [yMin, yMax] = niceDomain(timeSeriesYDomain(collectValues(props)), 5);
+  const [yMin, yMax] = Scales.niceDomain(Scales.timeSeriesYDomain(collectValues(props)), 5);
   const ySpan = yMax - yMin || 1;
 
   const xScale = (t: number) =>
@@ -201,9 +193,9 @@ export function scatterScene(
     innerHeight,
     points: buildPoints(props, innerWidth, innerHeight, bandStep, xScale, yScale),
     xTicks: buildXTicks(uniqueTimes, props.xLabelFormat, xScale),
-    yTicks: linearTicks([yMin, yMax], 5).map((v) => ({
+    yTicks: Scales.linearTicks([yMin, yMax], 5).map((v) => ({
       y: yScale(v),
-      label: axisValue(v),
+      label: Format.axisValue(v),
     })),
     showGrid: props.showGrid,
   };

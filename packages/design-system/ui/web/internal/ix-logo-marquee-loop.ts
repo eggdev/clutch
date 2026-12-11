@@ -1,12 +1,4 @@
-import {
-  MARQUEE_RAMP,
-  MARQUEE_SETTLE,
-  clampMarquee,
-  foldMarqueeOffset,
-  ixLogoMarqueeMessage,
-  ixMarqueeDirectionSchema,
-  marqueeCopyCount,
-} from '@repo/design-system/ui/ix-logo-marquee-state';
+import * as IxLogoMarqueeState from '@repo/design-system/ui/ix-logo-marquee-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
@@ -33,14 +25,14 @@ export const marqueeLoop = Mount.makeStream(
   {
     args: {
       speed: Schema.Number,
-      direction: ixMarqueeDirectionSchema,
+      direction: IxLogoMarqueeState.ixMarqueeDirectionSchema,
       gap: Schema.Number,
       paused: Schema.Boolean,
       reduced: Schema.Boolean,
     },
   },
   (node: unknown, args, changes) =>
-    Stream.callback<typeof ixLogoMarqueeMessage.Type>((queue) =>
+    Stream.callback<typeof IxLogoMarqueeState.ixLogoMarqueeMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -61,7 +53,10 @@ export const marqueeLoop = Mount.makeStream(
         const setHeld = (next: boolean) => {
           if (held !== next) {
             held = next;
-            Queue.offerUnsafe(queue, ixLogoMarqueeMessage.HeldChanged({ held: next }));
+            Queue.offerUnsafe(
+              queue,
+              IxLogoMarqueeState.ixLogoMarqueeMessage.HeldChanged({ held: next }),
+            );
           }
         };
 
@@ -86,12 +81,19 @@ export const marqueeLoop = Mount.makeStream(
           const { width } = g.getBoundingClientRect();
           const loop = width > 0 ? width + current.gap : 0;
           span = loop;
-          offset = loop > 0 ? clampMarquee(offset, -loop, loop) : 0;
+          offset = loop > 0 ? IxLogoMarqueeState.clampMarquee(offset, -loop, loop) : 0;
           paint();
-          const next = marqueeCopyCount(v.getBoundingClientRect().width, loop, current.reduced);
+          const next = IxLogoMarqueeState.marqueeCopyCount(
+            v.getBoundingClientRect().width,
+            loop,
+            current.reduced,
+          );
           if (next !== copies) {
             copies = next;
-            Queue.offerUnsafe(queue, ixLogoMarqueeMessage.MeasuredCopies({ copies: next }));
+            Queue.offerUnsafe(
+              queue,
+              IxLogoMarqueeState.ixLogoMarqueeMessage.MeasuredCopies({ copies: next }),
+            );
           }
         };
         const v0 = viewport();
@@ -129,16 +131,16 @@ export const marqueeLoop = Mount.makeStream(
             return;
           }
           const moving = !(held || current.paused) && !current.reduced;
-          rate += ((moving ? 1 : 0) - rate) * (1 - Math.exp(-dt / MARQUEE_RAMP));
-          const pull = nudge * (1 - Math.exp(-dt / MARQUEE_SETTLE));
+          rate += ((moving ? 1 : 0) - rate) * (1 - Math.exp(-dt / IxLogoMarqueeState.MARQUEE_RAMP));
+          const pull = nudge * (1 - Math.exp(-dt / IxLogoMarqueeState.MARQUEE_SETTLE));
           nudge -= pull;
           const sign = current.direction === 'right' ? 1 : -1;
           let x = offset + sign * current.speed * rate * dt + pull;
           if (rate > 0.002 && Math.abs(nudge) < 0.25) {
             nudge = 0;
-            x = foldMarqueeOffset(x, loop);
+            x = IxLogoMarqueeState.foldMarqueeOffset(x, loop);
           } else {
-            x = clampMarquee(x, -loop, loop);
+            x = IxLogoMarqueeState.clampMarquee(x, -loop, loop);
           }
           offset = x;
           paint();
@@ -211,7 +213,7 @@ export const marqueeLoop = Mount.makeStream(
             delta = view.right - pad - box.right;
           }
           if (delta !== 0) {
-            nudge = clampMarquee(offset + nudge + delta, -loop, loop) - offset;
+            nudge = IxLogoMarqueeState.clampMarquee(offset + nudge + delta, -loop, loop) - offset;
           }
         };
 

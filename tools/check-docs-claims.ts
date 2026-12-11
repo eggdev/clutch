@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-import { listDocs, readDoc, unitsOf } from '@tools/docs-files';
+import * as DocsFiles from '@tools/docs-files';
 import { Option } from 'effect';
 
 /**
@@ -103,7 +103,7 @@ export function findClaims(file: string, content: string, enforcers: Enforcers):
     return [];
   }
   const claims: Claim[] = [];
-  for (const unit of unitsOf(content)) {
+  for (const unit of DocsFiles.unitsOf(content)) {
     const references: string[] = [];
     const masked = unit.text
       .replaceAll(/`([^`]+)`/gu, (_, code: string) => `\uE000${references.push(code) - 1}\uE000`)
@@ -239,8 +239,8 @@ async function checkPrinciples(root: string, enforcers: Enforcers): Promise<stri
 export async function checkDocsClaims(root: string): Promise<string[]> {
   const enforcers = await enforcersOf(root);
   const problems: string[] = await checkPrinciples(root, enforcers);
-  for (const file of await listDocs(root)) {
-    for (const claim of findClaims(file, await readDoc(root, file), enforcers)) {
+  for (const file of await DocsFiles.listDocs(root)) {
+    for (const claim of findClaims(file, await DocsFiles.readDoc(root, file), enforcers)) {
       problems.push(`${claim.file}:${claim.line}: ${claim.problem}`);
     }
   }

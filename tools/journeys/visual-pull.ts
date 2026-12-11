@@ -14,8 +14,8 @@ import { mkdtemp, readFile, readdir, rm, writeFile, mkdir } from 'node:fs/promis
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { retrying } from '@tools/github/command';
-import { must } from '@tools/github/github';
+import * as GithubCommand from '@tools/github/command';
+import * as Github from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 
 export const artifactName = 'visual-screenshots';
@@ -65,7 +65,7 @@ export async function pull(
   log = console.log,
   stateDir = path.join(homedir(), '.local/state/local-ci'),
 ) {
-  const head = await must(run, [
+  const head = await Github.must(run, [
     'gh',
     'pr',
     'view',
@@ -75,7 +75,7 @@ export async function pull(
     '-q',
     '.headRefOid',
   ]);
-  const repo = await must(run, [
+  const repo = await Github.must(run, [
     'gh',
     'repo',
     'view',
@@ -109,7 +109,7 @@ export async function pull(
       return 1;
     }
     for (const zip of zips) {
-      await must(run, ['unzip', '-o', path.join(artifacts, zip), '-d', folder]);
+      await Github.must(run, ['unzip', '-o', path.join(artifacts, zip), '-d', folder]);
     }
     const { added, changed } = await copyShots(folder, root);
     for (const file of added) {
@@ -136,7 +136,11 @@ if (import.meta.main) {
     process.exit(2);
   }
   try {
-    process.exitCode = await pull(retrying, path.resolve(import.meta.dir, '../..'), pr);
+    process.exitCode = await pull(
+      GithubCommand.retrying,
+      path.resolve(import.meta.dir, '../..'),
+      pr,
+    );
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;

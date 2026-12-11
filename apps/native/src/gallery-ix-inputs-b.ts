@@ -5,7 +5,7 @@ import { ixOtpInput } from '@repo/design-system/ui/native/ix-otp-input';
 import { ixPasswordStrength } from '@repo/design-system/ui/native/ix-password-strength';
 import { ixTagInput } from '@repo/design-system/ui/native/ix-tag-input';
 import { label } from '@repo/design-system/ui/native/label';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -16,7 +16,7 @@ const TagDemoMessage = UiSchema.TaggedEnum({
 
 const TagDemo = Native.component({
   name: 'NativeGalleryIxTagInputDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ tags: Schema.Array(Schema.String) }),
   message: TagDemoMessage,
 }).make({
@@ -55,7 +55,7 @@ const OtpDemoMessage = UiSchema.TaggedEnum({
 
 const OtpDemo = Native.component({
   name: 'NativeGalleryIxOtpInputDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
     status: Schema.Literals(['idle', 'error', 'success']),
     clearToken: Schema.Number,
@@ -116,7 +116,7 @@ const PwDemoMessage = UiSchema.TaggedEnum({
 
 const PasswordDemo = Native.component({
   name: 'NativeGalleryIxPasswordStrengthDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
     value: Schema.String,
     visible: Schema.Boolean,

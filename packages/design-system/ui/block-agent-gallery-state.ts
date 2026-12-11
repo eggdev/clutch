@@ -1,12 +1,6 @@
 import { app } from '@repo/design-system/fixtures/agent-apps';
-import { beatSubscription } from '@repo/design-system/ui/agent-kit';
-import {
-  ALLOW_BEATS,
-  INSTALL_BEATS,
-  agentOf,
-  previewTotal,
-  whereName,
-} from '@repo/design-system/ui/block-agent-gallery-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAgentGalleryData from '@repo/design-system/ui/block-agent-gallery-data';
 import { Match, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import type { Component } from 'effect/ui';
@@ -74,14 +68,21 @@ type Msgs = typeof GalleryMessage.Type;
 
 const previewBeat = (model: Model) => {
   const { preview } = model;
-  const agent = preview === null ? undefined : agentOf(preview.id);
-  if (preview === null || agent === undefined || preview.beats >= previewTotal(agent)) {
+  const agent = preview === null ? undefined : BlockAgentGalleryData.agentOf(preview.id);
+  if (
+    preview === null ||
+    agent === undefined ||
+    preview.beats >= BlockAgentGalleryData.previewTotal(agent)
+  ) {
     return { preview, note: '' };
   }
   const next = { ...preview, beats: preview.beats + 1 };
   return {
     preview: next,
-    note: next.beats === previewTotal(agent) ? `Sample run of ${agent.name} finished.` : '',
+    note:
+      next.beats === BlockAgentGalleryData.previewTotal(agent)
+        ? `Sample run of ${agent.name} finished.`
+        : '',
   };
 };
 
@@ -93,7 +94,7 @@ const flowBeat = (model: Model) => {
   const beats = flow.beats + 1;
   if (flow.step === 'allow' && flow.allowing !== '') {
     const next =
-      beats >= ALLOW_BEATS
+      beats >= BlockAgentGalleryData.ALLOW_BEATS
         ? { ...flow, allowed: [...flow.allowed, flow.allowing], allowing: '', beats: 0 }
         : { ...flow, beats };
     return { flow: next, installed: model.installed, note: '' };
@@ -101,13 +102,13 @@ const flowBeat = (model: Model) => {
   if (flow.step !== 'installing') {
     return { flow, installed: model.installed, note: '' };
   }
-  if (beats < INSTALL_BEATS) {
+  if (beats < BlockAgentGalleryData.INSTALL_BEATS) {
     return { flow: { ...flow, beats }, installed: model.installed, note: '' };
   }
   return {
     flow: null,
     installed: { ...model.installed, [String(flow.id)]: flow.where },
-    note: `${agentOf(flow.id)?.name ?? 'Agent'} is installed in ${whereName(flow.where)}.`,
+    note: `${BlockAgentGalleryData.agentOf(flow.id)?.name ?? 'Agent'} is installed in ${BlockAgentGalleryData.whereName(flow.where)}.`,
   };
 };
 
@@ -187,7 +188,7 @@ const allow = ($: Update, id: string) => {
 const doInstall = ($: Update) => {
   const { model } = $;
   const f = model.flow;
-  const a = f === null ? undefined : agentOf(f.id);
+  const a = f === null ? undefined : BlockAgentGalleryData.agentOf(f.id);
   if (f === null || a === undefined || f.step !== 'allow' || f.allowing !== '') {
     return model;
   }
@@ -203,7 +204,10 @@ const doInstall = ($: Update) => {
 
 const remove = ($: Update, id: number) => {
   const { [String(id)]: _gone, ...rest } = $.model.installed;
-  return $.evolve({ installed: rest, note: `${agentOf(id)?.name ?? 'Agent'} removed.` });
+  return $.evolve({
+    installed: rest,
+    note: `${BlockAgentGalleryData.agentOf(id)?.name ?? 'Agent'} removed.`,
+  });
 };
 
 export const galleryState = {
@@ -258,13 +262,16 @@ export const galleryState = {
     readonly model: Model;
     readonly props: { readonly beatMs: number };
   }) => {
-    const agent = model.preview === null ? undefined : agentOf(model.preview.id);
+    const agent =
+      model.preview === null ? undefined : BlockAgentGalleryData.agentOf(model.preview.id);
     const previewing =
-      model.preview !== null && agent !== undefined && model.preview.beats < previewTotal(agent);
+      model.preview !== null &&
+      agent !== undefined &&
+      model.preview.beats < BlockAgentGalleryData.previewTotal(agent);
     const flowing =
       model.flow !== null && (model.flow.allowing !== '' || model.flow.step === 'installing');
     return [
-      beatSubscription(
+      AgentKit.beatSubscription(
         'agent-gallery-beat',
         previewing || flowing,
         [model.run, model.beat],

@@ -1,11 +1,6 @@
-import { disclosureChevron } from '@repo/design-system/ui/disclosure-state';
+import * as DisclosureState from '@repo/design-system/ui/disclosure-state';
 import type { IxShowMoreOptions } from '@repo/design-system/ui/ix-show-more-options';
-import {
-  deriveIxShowMore,
-  ixShowMoreEvents,
-  ixShowMoreMessage,
-  ixShowMoreSpec,
-} from '@repo/design-system/ui/ix-show-more-state';
+import * as IxShowMoreState from '@repo/design-system/ui/ix-show-more-state';
 import { ixShowMore as ixShowMoreStyles } from '@repo/design-system/ui/styles/ix-show-more';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixDisclosureWeb } from '@repo/design-system/ui/web/internal/ix-disclosure.stylex';
@@ -16,7 +11,7 @@ import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
 const measureContent = Mount.makeStream('IxShowMoreMeasure', { args: {} }, (node: unknown) =>
-  Stream.callback<typeof ixShowMoreMessage.Type>((queue) =>
+  Stream.callback<typeof IxShowMoreState.ixShowMoreMessage.Type>((queue) =>
     Effect.acquireRelease(
       Effect.sync(() => {
         if (!(node instanceof HTMLElement)) {
@@ -36,7 +31,7 @@ const measureContent = Mount.makeStream('IxShowMoreMeasure', { args: {} }, (node
           } else if (Number.isFinite(fontSize) && fontSize > 0) {
             line = fontSize * 1.5;
           }
-          Queue.offerUnsafe(queue, ixShowMoreMessage.Measured({ line, full }));
+          Queue.offerUnsafe(queue, IxShowMoreState.ixShowMoreMessage.Measured({ line, full }));
         };
         read();
         if (typeof ResizeObserver === 'undefined') {
@@ -86,7 +81,7 @@ const resetScrollOnClose = Mount.make(
     }).pipe(Effect.scoped),
 );
 
-const IxShowMoreControl = Html.component(ixShowMoreSpec).make({
+const IxShowMoreControl = Html.component(IxShowMoreState.ixShowMoreSpec).make({
   init: ($) => ({ uncontrolled: $.props.defaultExpanded, metrics: null }),
   update: {
     Measured: ($, { line, full }) =>
@@ -97,12 +92,12 @@ const IxShowMoreControl = Html.component(ixShowMoreSpec).make({
       const expanded = $.props.expanded ?? $.model.uncontrolled;
       const next = !expanded;
       return ($.props.expanded === undefined ? $.evolve({ uncontrolled: next }) : $).emit(
-        ixShowMoreEvents.ExpandedChange({ expanded: next }),
+        IxShowMoreState.ixShowMoreEvents.ExpandedChange({ expanded: next }),
       );
     },
   },
   parts: (p, model) => {
-    const derived = deriveIxShowMore(p.props, model);
+    const derived = IxShowMoreState.deriveIxShowMore(p.props, model);
     const regionId = p.id('region');
     return {
       ...derived,
@@ -110,7 +105,7 @@ const IxShowMoreControl = Html.component(ixShowMoreSpec).make({
       content: p.part('div', (element) => element.onMount(measureContent({}))),
       toggle: p.part('button', (button) =>
         button
-          .on('click', ixShowMoreMessage.Pressed())
+          .on('click', IxShowMoreState.ixShowMoreMessage.Pressed())
           .onMount(resetScrollOnClose({ open: derived.open, regionId })),
       ),
     };
@@ -218,7 +213,7 @@ export function ixShowMore<M, R = never>(
                   .children(lessLabel),
               ),
               icon(h, {
-                icon: disclosureChevron,
+                icon: DisclosureState.disclosureChevron,
                 size: 12,
                 strokeWidth: 1.75,
                 className: stylex.props(

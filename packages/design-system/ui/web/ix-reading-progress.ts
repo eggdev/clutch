@@ -1,11 +1,5 @@
 import type { IxReadingProgressOptions } from '@repo/design-system/ui/ix-reading-progress-options';
-import {
-  deriveIxReadingProgress,
-  ixReadingProgressMessage,
-  ixReadingProgressProps,
-  ixReadingProgressSpec,
-  stepFromReadingRatio,
-} from '@repo/design-system/ui/ix-reading-progress-state';
+import * as IxReadingProgressState from '@repo/design-system/ui/ix-reading-progress-state';
 import { ixReadingProgress as ixReadingProgressStyles } from '@repo/design-system/ui/styles/ix-reading-progress';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixProgressWeb } from '@repo/design-system/ui/web/internal/ix-progress.stylex';
@@ -56,7 +50,10 @@ const TrackReading = Mount.makeStream(
               const travel = doc.scrollHeight - viewport;
               ratio = travel <= 0 ? 1 : window.scrollY / travel;
             }
-            Queue.offerUnsafe(queue, stepFromReadingRatio(ratio, current.steps));
+            Queue.offerUnsafe(
+              queue,
+              IxReadingProgressState.stepFromReadingRatio(ratio, current.steps),
+            );
           };
 
           const schedule = () => {
@@ -112,7 +109,7 @@ const TrackReading = Mount.makeStream(
     ),
 );
 
-const IxReadingProgressControl = Html.component(ixReadingProgressSpec).make({
+const IxReadingProgressControl = Html.component(IxReadingProgressState.ixReadingProgressSpec).make({
   init: () => ({ step: 0 }),
   update: {
     Read: ($, { step }) => ($.model.step === step ? $.model : $.evolve({ step })),
@@ -130,8 +127,10 @@ const IxReadingProgressControl = Html.component(ixReadingProgressSpec).make({
       className,
     } = h.props;
     const controlled = controlledProgress !== undefined;
-    const activeStep = controlled ? stepFromReadingRatio(controlledProgress, steps) : model.step;
-    const derived = deriveIxReadingProgress({
+    const activeStep = controlled
+      ? IxReadingProgressState.stepFromReadingRatio(controlledProgress, steps)
+      : model.step;
+    const derived = IxReadingProgressState.deriveIxReadingProgress({
       step: activeStep,
       steps,
       words,
@@ -143,7 +142,7 @@ const IxReadingProgressControl = Html.component(ixReadingProgressSpec).make({
       .class(stylex.props(ixReadingProgressStyles.root).className, className)
       .onMount(
         TrackReading({ target, scroller, steps, controlled }).pipe(
-          Mount.map((step) => ixReadingProgressMessage.Read({ step })),
+          Mount.map((step) => IxReadingProgressState.ixReadingProgressMessage.Read({ step })),
         ),
       )
       .children(
@@ -222,6 +221,6 @@ const IxReadingProgressControl = Html.component(ixReadingProgressSpec).make({
 export function ixReadingProgress<M>(h: Html.H<M>, options: IxReadingProgressOptions = {}) {
   return IxReadingProgressControl(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: ixReadingProgressProps(options),
+    props: IxReadingProgressState.ixReadingProgressProps(options),
   });
 }

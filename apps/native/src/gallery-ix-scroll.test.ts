@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -11,7 +11,7 @@ import { galleryIxScroll } from '@/src/gallery-ix-scroll';
 const route = (name: 'ix-scroll-spy' | 'ix-sticky-header' | 'ix-hide-on-scroll') => {
   const Inner = Native.component({
     name: `NativeGalleryIxScrollInner-${name}`,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
     model: Schema.Null,
     message: Schema.Never,
   }).make({ init: () => null, update: {}, view: (h) => galleryIxScroll(h)[name]() });
@@ -22,7 +22,7 @@ const route = (name: 'ix-scroll-spy' | 'ix-sticky-header' | 'ix-hide-on-scroll')
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
   });
 };
 

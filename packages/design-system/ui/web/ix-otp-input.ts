@@ -1,13 +1,5 @@
 import type { IxOtpInputOptions } from '@repo/design-system/ui/ix-otp-input-options';
-import {
-  ixOtpBindings,
-  ixOtpEffectiveChars,
-  ixOtpHasStatus,
-  ixOtpMessage,
-  ixOtpSpec,
-  ixOtpState,
-  ixOtpStatusMessage,
-} from '@repo/design-system/ui/ix-otp-input-state';
+import * as IxOtpInputState from '@repo/design-system/ui/ix-otp-input-state';
 import { ixOtpInput as ixOtpInputStyles } from '@repo/design-system/ui/styles/ix-otp-input';
 import { ixInputsBWeb } from '@repo/design-system/ui/web/internal/ix-inputs-b.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -70,8 +62,8 @@ const otpFocus = Mount.make(
 
 const handledKeys = new Set(['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Home', 'End']);
 
-const Control = Html.component(ixOtpSpec).make({
-  ...ixOtpState,
+const Control = Html.component(IxOtpInputState.ixOtpSpec).make({
+  ...IxOtpInputState.ixOtpState,
   view: (h, model) => {
     const {
       length,
@@ -87,11 +79,11 @@ const Control = Html.component(ixOtpSpec).make({
       fill,
       className,
     } = h.props;
-    const chars = ixOtpEffectiveChars(h.props, model);
+    const chars = IxOtpInputState.ixOtpEffectiveChars(h.props, model);
     const error = status === 'error';
     const success = status === 'success';
-    const hasStatus = ixOtpHasStatus(h.props);
-    const statusText = ixOtpStatusMessage(h.props);
+    const hasStatus = IxOtpInputState.ixOtpHasStatus(h.props);
+    const statusText = IxOtpInputState.ixOtpStatusMessage(h.props);
     const statusId = h.id('ix-otp-status');
 
     return h.div
@@ -162,18 +154,26 @@ const Control = Html.component(ixOtpSpec).make({
                       'aria-describedby': hasStatus ? statusId : undefined,
                     })
                     .class(stylex.props(ixInputsBWeb.otpCellInput).className)
-                    .on('input', ({ value }) => ixOtpMessage.InputCell({ index, raw: value }))
+                    .on('input', ({ value }) =>
+                      IxOtpInputState.ixOtpMessage.InputCell({ index, raw: value }),
+                    )
                     .on(
                       'keydown',
                       ({ key }) =>
-                        handledKeys.has(key) ? ixOtpMessage.KeyCell({ index, key }) : undefined,
+                        handledKeys.has(key)
+                          ? IxOtpInputState.ixOtpMessage.KeyCell({ index, key })
+                          : undefined,
                       { preventDefault: true },
                     )
-                    .on('paste', ({ text }) => ixOtpMessage.PastedCell({ index, text }), {
-                      preventDefault: true,
-                    })
-                    .on('focus', ixOtpMessage.Focused({ index }))
-                    .on('blur', ixOtpMessage.Blurred()),
+                    .on(
+                      'paste',
+                      ({ text }) => IxOtpInputState.ixOtpMessage.PastedCell({ index, text }),
+                      {
+                        preventDefault: true,
+                      },
+                    )
+                    .on('focus', IxOtpInputState.ixOtpMessage.Focused({ index }))
+                    .on('blur', IxOtpInputState.ixOtpMessage.Blurred()),
                   h.span
                     .key('overlay')
                     .attr('aria-hidden', 'true')
@@ -211,5 +211,5 @@ const Control = Html.component(ixOtpSpec).make({
 });
 
 export function ixOtpInput<M>(h: Html.H<M>, options: IxOtpInputOptions<M> = {}) {
-  return Control(h, ixOtpBindings(options));
+  return Control(h, IxOtpInputState.ixOtpBindings(options));
 }

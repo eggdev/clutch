@@ -1,56 +1,48 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import {
-  HELP_ARTICLES,
-  HELP_TOPICS,
-  POPULAR_ARTICLE_IDS,
-  TOPIC_LOOK,
-  TRY_QUERIES,
-  plural,
-} from '@repo/design-system/ui/block-help-center-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockHelpCenterData from '@repo/design-system/ui/block-help-center-data';
 import type { HelpArticle } from '@repo/design-system/ui/block-help-center-data';
 import type { BlockHelpCenterOptions } from '@repo/design-system/ui/block-help-center-options';
-import {
-  BlockHelpCenterMessage as Message,
-  blockHelpCenterSpec,
-  blockHelpCenterState,
-  blockHelpCenterView,
-} from '@repo/design-system/ui/block-help-center-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockHelpCenterState from '@repo/design-system/ui/block-help-center-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronLeft, ChevronRight, LifeBuoy, Search, ThumbsDown, ThumbsUp, X, Zap } from 'lucide';
 
-const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeReads }).make({
-  ...blockHelpCenterState,
+const Control = Native.component({
+  ...BlockHelpCenterState.blockHelpCenterSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockHelpCenterState.blockHelpCenterState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const { searching, hits, topic, article, countIn } = blockHelpCenterView(model);
+    const { searching, hits, topic, article, countIn } =
+      BlockHelpCenterState.blockHelpCenterView(model);
 
     const bodyText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 14,
       lineHeight: 20,
       color: theme.fg,
     };
     const mutedText = { ...bodyText, color: theme.fgMuted };
     const smallMuted = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 12,
       lineHeight: 16,
       color: theme.fgMuted,
     };
 
     const tile = (id: string, large = false) => {
-      const look = TOPIC_LOOK[id] ?? { icon: Zap, hue: 'sky' as const };
-      const tone = hueColors[look.hue];
+      const look = BlockHelpCenterData.TOPIC_LOOK[id] ?? { icon: Zap, hue: 'sky' as const };
+      const tone = BlockColors.hueColors[look.hue];
       const size = large ? 40 : 32;
       return h.view
         .style({
@@ -59,7 +51,7 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
           borderRadius: 8,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: nativeColor(withAlpha(tone.fill, 0.2)),
+          backgroundColor: nativeColor(BlockColors.withAlpha(tone.fill, 0.2)),
         })
         .children(
           icon(h, { icon: look.icon, size: large ? 20 : 16, color: nativeColor(tone.ink) }),
@@ -67,7 +59,9 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
     };
 
     const articleRow = (a: HelpArticle) =>
-      Pressable(h, { onPress: Message.OpenedArticle({ id: a.id }) })
+      Pressable(h, {
+        onPress: BlockHelpCenterState.BlockHelpCenterMessage.OpenedArticle({ id: a.id }),
+      })
         .key(a.id)
         .prop('accessible', true)
         .prop('accessibilityLabel', a.title)
@@ -96,18 +90,21 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
         );
 
     const backBar = (label: string) =>
-      h.view
-        .style({ paddingHorizontal: 20, paddingTop: 16, alignItems: 'flex-start' })
-        .children(
-          button(h, { variant: 'ghost', size: 'sm', onPress: Message.Back(), label }).children(
-            h.view
-              .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
-              .children(
-                icon(h, { icon: ChevronLeft, size: 16, color: theme.fg }),
-                h.text.style({ ...bodyText, fontWeight: '600' }).children(label),
-              ),
-          ),
-        );
+      h.view.style({ paddingHorizontal: 20, paddingTop: 16, alignItems: 'flex-start' }).children(
+        button(h, {
+          variant: 'ghost',
+          size: 'sm',
+          onPress: BlockHelpCenterState.BlockHelpCenterMessage.Back(),
+          label,
+        }).children(
+          h.view
+            .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
+            .children(
+              icon(h, { icon: ChevronLeft, size: 16, color: theme.fg }),
+              h.text.style({ ...bodyText, fontWeight: '600' }).children(label),
+            ),
+        ),
+      );
 
     const home = h.view
       .key('home')
@@ -116,7 +113,7 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
         h.view.style({ alignItems: 'center', paddingTop: 24, gap: 14 }).children(
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 24,
               lineHeight: 30,
               fontWeight: '600',
@@ -133,10 +130,15 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
                   .prop('accessibilityLabel', 'Search the help centre')
                   .prop('placeholder', 'Search, like reminders or waitlist')
                   .prop('value', model.query)
-                  .on('input', ({ value }) => Message.Typed({ value })),
+                  .on('input', ({ value }) =>
+                    BlockHelpCenterState.BlockHelpCenterMessage.Typed({ value }),
+                  ),
               ),
               searching &&
-                Pressable(h, { onPress: Message.Cleared(), props: { hitSlop: 6 } })
+                Pressable(h, {
+                  onPress: BlockHelpCenterState.BlockHelpCenterMessage.Cleared(),
+                  props: { hitSlop: 6 },
+                })
                   .prop('accessible', true)
                   .prop('accessibilityLabel', 'Clear search')
                   .children(icon(h, { icon: X, size: 16, color: theme.fg })),
@@ -160,7 +162,11 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
                       .children(`No articles match “${model.query.trim()}”. Try a shorter word.`)
                   : h.view.children(
                       hits.map((a) =>
-                        Pressable(h, { onPress: Message.OpenedArticle({ id: a.id }) })
+                        Pressable(h, {
+                          onPress: BlockHelpCenterState.BlockHelpCenterMessage.OpenedArticle({
+                            id: a.id,
+                          }),
+                        })
                           .key(a.id)
                           .prop('accessible', true)
                           .prop('accessibilityLabel', a.title)
@@ -176,11 +182,11 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
             .style({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 })
             .children(
               h.text.style(mutedText).children('Try'),
-              ...TRY_QUERIES.map((word) =>
+              ...BlockHelpCenterData.TRY_QUERIES.map((word) =>
                 button(h, {
                   variant: 'outline',
                   size: 'sm',
-                  onPress: Message.Tried({ text: word }),
+                  onPress: BlockHelpCenterState.BlockHelpCenterMessage.Tried({ text: word }),
                   label: word,
                 }).key(`try-${word}`),
               ),
@@ -188,8 +194,10 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
         ),
         h.text.style(mutedText).children('Browse by topic'),
         h.view.style({ gap: 10 }).children(
-          HELP_TOPICS.map((t) =>
-            Pressable(h, { onPress: Message.OpenedTopic({ id: t.id }) })
+          BlockHelpCenterData.HELP_TOPICS.map((t) =>
+            Pressable(h, {
+              onPress: BlockHelpCenterState.BlockHelpCenterMessage.OpenedTopic({ id: t.id }),
+            })
               .key(t.id)
               .prop('accessible', true)
               .prop('accessibilityLabel', t.title)
@@ -205,14 +213,16 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
                 tile(t.id),
                 h.text.style({ ...bodyText, fontWeight: '600' }).children(t.title),
                 h.text.style(mutedText).children(t.blurb),
-                h.text.style(smallMuted).children(plural(countIn(t.id), 'article')),
+                h.text
+                  .style(smallMuted)
+                  .children(BlockHelpCenterData.plural(countIn(t.id), 'article')),
               ),
           ),
         ),
         h.text.style({ ...mutedText, marginTop: 8 }).children('Popular articles'),
         h.view.children(
-          POPULAR_ARTICLE_IDS.flatMap((id) => {
-            const found = HELP_ARTICLES.find((a) => a.id === id);
+          BlockHelpCenterData.POPULAR_ARTICLE_IDS.flatMap((id) => {
+            const found = BlockHelpCenterData.HELP_ARTICLES.find((a) => a.id === id);
             return found === undefined ? [] : [articleRow(found)];
           }),
         ),
@@ -231,7 +241,7 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
                 h.view.style({ flex: 1 }).children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 20,
                       fontWeight: '600',
                       color: theme.fg,
@@ -242,7 +252,11 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
               ),
             h.view
               .style({ paddingHorizontal: 8 })
-              .children(HELP_ARTICLES.filter((a) => a.topic === topic.id).map(articleRow)),
+              .children(
+                BlockHelpCenterData.HELP_ARTICLES.filter((a) => a.topic === topic.id).map(
+                  articleRow,
+                ),
+              ),
           )
       : undefined;
 
@@ -257,7 +271,7 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
                 h.view.style({ gap: 4 }).children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 20,
                       fontWeight: '600',
                       color: theme.fg,
@@ -303,7 +317,9 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
                             button(h, {
                               variant: 'outline',
                               size: 'sm',
-                              onPress: Message.Helpful({ value: 'yes' }),
+                              onPress: BlockHelpCenterState.BlockHelpCenterMessage.Helpful({
+                                value: 'yes',
+                              }),
                               label: 'Yes',
                             }).children(
                               h.view
@@ -316,7 +332,9 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
                             button(h, {
                               variant: 'outline',
                               size: 'sm',
-                              onPress: Message.Helpful({ value: 'no' }),
+                              onPress: BlockHelpCenterState.BlockHelpCenterMessage.Helpful({
+                                value: 'no',
+                              }),
                               label: 'No',
                             }).children(
                               h.view

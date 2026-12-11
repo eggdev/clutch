@@ -1,5 +1,5 @@
 import type { WorktreeBackend } from '@/worktree/backend';
-import { issueOf } from '@/worktree/names';
+import * as Names from '@/worktree/names';
 
 export type ListedWorktree = {
   readonly path: string;
@@ -31,7 +31,7 @@ export async function listWorktrees(
     records.map(async (record, index) => ({
       ...record,
       main: index === 0,
-      issue: issueOf(record.branch),
+      issue: Names.issueOf(record.branch),
       pr: record.branch && index > 0 ? await findPr(record.branch) : null,
     })),
   );

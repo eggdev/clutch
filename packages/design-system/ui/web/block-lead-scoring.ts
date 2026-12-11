@@ -1,12 +1,5 @@
 import type { BlockLeadScoringOptions } from '@repo/design-system/ui/block-lead-scoring-options';
-import {
-  BlockLeadScoringMessage as Message,
-  blockLeadScoringEmit,
-  blockLeadScoringProps,
-  blockLeadScoringSpec,
-  blockLeadScoringState,
-  blockLeadScoringView,
-} from '@repo/design-system/ui/block-lead-scoring-state';
+import * as BlockLeadScoringState from '@repo/design-system/ui/block-lead-scoring-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
@@ -30,11 +23,11 @@ const RING_STROKE = {
 const RING_RADIUS = 15;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
-const Control = Html.component(blockLeadScoringSpec).make({
-  ...blockLeadScoringState,
+const Control = Html.component(BlockLeadScoringState.blockLeadScoringSpec).make({
+  ...BlockLeadScoringState.blockLeadScoringState,
   view: (h, model) => {
     const { props } = h;
-    const v = blockLeadScoringView(props, model);
+    const v = BlockLeadScoringState.blockLeadScoringView(props, model);
     const { l } = v;
 
     const sortTab = (by: 'score' | 'newest', label: string) =>
@@ -50,7 +43,7 @@ const Control = Html.component(blockLeadScoringSpec).make({
             model.sort === by ? web.sortTabActive : blockChromeWeb.hoverInk,
           ),
         )
-        .on('click', Message.Sort({ by }))
+        .on('click', BlockLeadScoringState.BlockLeadScoringMessage.Sort({ by }))
         .children(label);
 
     const ring = (
@@ -129,7 +122,7 @@ const Control = Html.component(blockLeadScoringSpec).make({
               loading: r.sending,
               loadingLabel: r.sendingText,
               disabled: r.sent,
-              onPress: Message.Send({ id: lead.id }),
+              onPress: BlockLeadScoringState.BlockLeadScoringMessage.Send({ id: lead.id }),
             }).key(`send-${lead.id}`),
             r.sent &&
               props.sentNote !== '' &&
@@ -156,7 +149,7 @@ const Control = Html.component(blockLeadScoringSpec).make({
                 blockChromeWeb.hoverFill,
               ),
             )
-            .on('click', Message.Toggled({ id: lead.id }))
+            .on('click', BlockLeadScoringState.BlockLeadScoringMessage.Toggled({ id: lead.id }))
             .children(
               h.span.class(css(web.avatar)).attr('aria-hidden', 'true').children(r.initials),
               h.span
@@ -190,7 +183,9 @@ const Control = Html.component(blockLeadScoringSpec).make({
       .on(
         'keydown',
         ({ key }: { readonly key: string }) =>
-          key === 'Escape' && props.rescoring ? Message.Stopped() : undefined,
+          key === 'Escape' && props.rescoring
+            ? BlockLeadScoringState.BlockLeadScoringMessage.Stopped()
+            : undefined,
         { preventDefault: false },
       )
       .children(
@@ -217,14 +212,18 @@ const Control = Html.component(blockLeadScoringSpec).make({
               label: props.rescoring ? l.stop : l.rescore,
               accessibleName: props.rescoring ? l.stop : l.rescoreName,
               disabled: props.status !== 'ready' || props.leads.length === 0,
-              onPress: props.rescoring ? Message.Stopped() : Message.Rescore(),
+              onPress: props.rescoring
+                ? BlockLeadScoringState.BlockLeadScoringMessage.Stopped()
+                : BlockLeadScoringState.BlockLeadScoringMessage.Rescore(),
             }).key('rescore'),
           ),
         ),
         statusBody(h, {
           status: props.status,
           errorMessage: props.errorMessage,
-          retry: props.canRetry ? Message.Retried() : undefined,
+          retry: props.canRetry
+            ? BlockLeadScoringState.BlockLeadScoringMessage.Retried()
+            : undefined,
           empty: props.empty,
           isEmpty: props.leads.length === 0,
           labels: l,
@@ -246,7 +245,7 @@ const Control = Html.component(blockLeadScoringSpec).make({
 export function blockLeadScoring<M>(h: Html.H<M>, options: BlockLeadScoringOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockLeadScoringProps(options),
-    onEmit: blockLeadScoringEmit(options),
+    props: BlockLeadScoringState.blockLeadScoringProps(options),
+    onEmit: BlockLeadScoringState.blockLeadScoringEmit(options),
   });
 }

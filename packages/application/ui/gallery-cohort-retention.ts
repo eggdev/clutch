@@ -1,12 +1,12 @@
-import { cohortSegments, cohortsFor } from '@repo/design-system/fixtures/cohort-retention';
+import * as CohortRetention from '@repo/design-system/fixtures/cohort-retention';
 
 /** What the gallery passes the cohort retention for a segment: fixture cohorts and clinic copy. */
 export const cohortOptions = (segment: string, loaded = true) => ({
   title: 'Clinic retention',
   subtitle: 'Signups, Feb to Oct 2026',
   locale: 'en-US',
-  cohorts: loaded ? cohortsFor(segment) : [],
-  segments: cohortSegments,
+  cohorts: loaded ? CohortRetention.cohortsFor(segment) : [],
+  segments: CohortRetention.cohortSegments,
   segment,
   labels: {
     segment: 'Clinics',

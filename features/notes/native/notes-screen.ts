@@ -1,84 +1,88 @@
 import { VirtualList } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { NoteDrafts } from '@features/notes/model/note-drafts';
-import {
-  notesDefinition,
-  notesContent,
-  notesLayers,
-  notesLogic,
-  NotesMessage,
-} from '@features/notes/model/notes';
+import * as ModelNoteDrafts from '@features/notes/model/note-drafts';
+import * as Notes from '@features/notes/model/notes';
 import { NoteRow } from '@features/notes/native/note-row';
 import { SpacesPanel } from '@features/notes/native/spaces-panel';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { alert } from '@repo/design-system/ui/native/alert';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import * as NativeAlert from '@repo/design-system/ui/native/alert';
 import { button } from '@repo/design-system/ui/native/button';
 import { heading } from '@repo/design-system/ui/native/heading';
-import {
-  list as uiList,
-  listHeader,
-  listItem,
-  listNote,
-  listRow,
-} from '@repo/design-system/ui/native/list';
+import * as NativeList from '@repo/design-system/ui/native/list';
 import { screen } from '@repo/design-system/ui/native/screen';
 import { textField } from '@repo/design-system/ui/native/text-field';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { muted } from '@repo/design-system/ui/native/typography';
-import { maxTitleLength } from '@repo/notes/contract/notes';
+import * as Theme from '@repo/design-system/ui/native/theme';
+import * as Typography from '@repo/design-system/ui/native/typography';
+import * as ContractNotes from '@repo/notes/contract/notes';
 import type { ClientSync } from '@repo/sync/ui/client';
 import type { Router } from 'effect/ui';
 import { Component } from 'effect/ui';
 
-export const NotesScreen = Native.component({ ...notesDefinition, reads: nativeThemeReads })
+export const NotesScreen = Native.component({
+  ...Notes.notesDefinition,
+  reads: Theme.nativeThemeReads,
+})
   .make({
-    ...notesLogic,
+    ...Notes.notesLogic,
     view: (
       h,
       model,
     ): Native.ViewElement<
-      typeof NotesMessage.Type,
+      typeof Notes.NotesMessage.Type,
       ClientSync | Router.Router | Component.Shared<'NativeThemeProvider'>,
       Native.ViewEvents,
       'safeArea'
     > => {
-      const { member, space, count, ids, rejection } = notesContent(h.props.spaceId, h.queries);
+      const { member, space, count, ids, rejection } = Notes.notesContent(
+        h.props.spaceId,
+        h.queries,
+      );
       return screen(h).children(
         h.view
-          .style({ padding: nativeMetrics.spacing * 4, gap: nativeMetrics.spacing * 3 })
+          .style({
+            padding: NativeTokens.nativeMetrics.spacing * 4,
+            gap: NativeTokens.nativeMetrics.spacing * 3,
+          })
           .children(
-            listHeader(h).children(
+            NativeList.listHeader(h).children(
               heading(h).children(space?.name ?? 'General'),
-              count !== undefined && muted(h).children(count === 1 ? '1 note' : `${count} notes`),
+              count !== undefined &&
+                Typography.muted(h).children(count === 1 ? '1 note' : `${count} notes`),
             ),
             !member &&
-              listNote(h).children('You are not in this space. Join it below to see its notes.'),
-            uiList(h).children(
-              listItem(h).children(
+              NativeList.listNote(h).children(
+                'You are not in this space. Join it below to see its notes.',
+              ),
+            NativeList.list(h).children(
+              NativeList.listItem(h).children(
                 textField(h, {
                   label: 'New note',
                   value: model.title,
-                  maxLength: maxTitleLength,
-                  onUpdate: (title) => NotesMessage.UpdatedTitle({ title }),
-                }).on('submit', NotesMessage.SubmittedNote()),
+                  maxLength: ContractNotes.maxTitleLength,
+                  onUpdate: (title) => Notes.NotesMessage.UpdatedTitle({ title }),
+                }).on('submit', Notes.NotesMessage.SubmittedNote()),
                 button(h, {
                   label: 'Add',
                   variant: 'primary',
-                  onPress: NotesMessage.SubmittedNote(),
+                  onPress: Notes.NotesMessage.SubmittedNote(),
                 }),
               ),
             ),
             rejection &&
-              alert(h, { variant: 'destructive', size: 'sm', description: rejection.reason }),
+              NativeAlert.alert(h, {
+                variant: 'destructive',
+                size: 'sm',
+                description: rejection.reason,
+              }),
             ids.length === 0 &&
-              listNote(h).children('No notes yet. Type a title above, then press Add.'),
+              NativeList.listNote(h).children('No notes yet. Type a title above, then press Add.'),
           ),
-        NoteDrafts(h, {
+        ModelNoteDrafts.NoteDrafts(h, {
           view: () =>
             VirtualList(h, {
               props: {
                 count: ids.length,
-                itemSize: nativeMetrics.rowHeight,
+                itemSize: NativeTokens.nativeMetrics.rowHeight,
                 measure: false,
                 initialCount: 10,
               },
@@ -92,7 +96,7 @@ export const NotesScreen = Native.component({ ...notesDefinition, reads: nativeT
                         ? null
                         : list
                             .item({
-                              element: listRow(h, {
+                              element: NativeList.listRow(h, {
                                 first: index === 0,
                                 last: index === ids.length - 1,
                               }).key(id),
@@ -101,7 +105,7 @@ export const NotesScreen = Native.component({ ...notesDefinition, reads: nativeT
                             .children(NoteRow(h, { key: id, props: { id } }));
                     }),
                     h.view
-                      .style({ padding: nativeMetrics.spacing * 4 })
+                      .style({ padding: NativeTokens.nativeMetrics.spacing * 4 })
                       .children(SpacesPanel(h, { props: { spaceId: h.props.spaceId } })),
                   ),
             }),
@@ -109,4 +113,4 @@ export const NotesScreen = Native.component({ ...notesDefinition, reads: nativeT
       );
     },
   })
-  .pipe(Component.provide(notesLayers));
+  .pipe(Component.provide(Notes.notesLayers));

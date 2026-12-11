@@ -1,34 +1,14 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import { icon } from '@repo/design-system/ui/native/icon';
-import {
-  chartPath,
-  chartSurface,
-  chartText,
-} from '@repo/design-system/ui/native/internal/chart-svg';
-import {
-  chartTouchSurface,
-  locateChartTouch,
-} from '@repo/design-system/ui/native/internal/chart-touch';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartTouch from '@repo/design-system/ui/native/internal/chart-touch';
 import { studioKit } from '@repo/design-system/ui/native/styles/studio-kit';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as NativeTheme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import {
-  paymentsProps,
-  PaymentsEvents,
-  PaymentsMessage,
-  paymentsSpec,
-  formatMoney,
-  rangeOf,
-} from '@repo/design-system/ui/studio-charts-options';
+import * as StudioChartsOptions from '@repo/design-system/ui/studio-charts-options';
 import type { StudioPaymentsChartOptions } from '@repo/design-system/ui/studio-charts-options';
-import {
-  PAYMENTS_VIEW,
-  paymentsPins,
-  paymentsScene,
-  paymentsState,
-  segmentAt,
-} from '@repo/design-system/ui/studio-charts-scene';
+import * as StudioChartsScene from '@repo/design-system/ui/studio-charts-scene';
 import type { PaymentsScene } from '@repo/design-system/ui/studio-charts-scene';
 import { CreditCard } from 'lucide';
 
@@ -36,7 +16,7 @@ const tabular = { fontVariant: ['tabular-nums'] } as const;
 type Theme = ThemedH<never>['reads']['theme'];
 
 function surface(scene: PaymentsScene, t: Theme) {
-  return chartSurface
+  return ChartSvg.chartSurface
     .style({ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 })
     .prop('minX', -scene.left)
     .prop('minY', -scene.top)
@@ -46,7 +26,7 @@ function surface(scene: PaymentsScene, t: Theme) {
     .prop('bbHeight', '100%')
     .children(
       scene.ticks.map((tick, i) =>
-        chartPath
+        ChartSvg.chartPath
           .key(`grid-${i}`)
           .prop('d', `M0 ${tick.y}H${scene.innerWidth}`)
           .prop('fill', 'none')
@@ -56,18 +36,18 @@ function surface(scene: PaymentsScene, t: Theme) {
           .prop('strokeDasharray', i === 4 ? [] : [3, 3]),
       ),
       scene.ticks.map((tick, i) =>
-        chartText(-5, tick.y + 3, tick.label, t.fgMuted, 'end', 10).key(`tick-${i}`),
+        ChartSvg.chartText(-5, tick.y + 3, tick.label, t.fgMuted, 'end', 10).key(`tick-${i}`),
       ),
       scene.segments.flatMap((seg) => [
         seg.fillD
-          ? chartPath
+          ? ChartSvg.chartPath
               .key(`fill-${seg.key}`)
               .prop('d', seg.fillD)
               .prop('fill', seg.color)
               .prop('fillOpacity', seg.dim ? 0.06 : 0.2)
           : null,
         seg.dotsD
-          ? chartPath
+          ? ChartSvg.chartPath
               .key(`dots-${seg.key}`)
               .prop('d', seg.dotsD)
               .prop('fill', 'none')
@@ -80,26 +60,37 @@ function surface(scene: PaymentsScene, t: Theme) {
     );
 }
 
-const Control = Native.component({ ...paymentsSpec, reads: nativeThemeReads }).make({
-  init: paymentsState.init,
+const Control = Native.component({
+  ...StudioChartsOptions.paymentsSpec,
+  reads: NativeTheme.nativeThemeReads,
+}).make({
+  init: StudioChartsScene.paymentsState.init,
   update: {
-    ...paymentsState.update,
-    Touched: ($, m) => $.run(locateChartTouch.make({ x: m.x, y: m.y })),
+    ...StudioChartsScene.paymentsState.update,
+    Touched: ($, m) => $.run(ChartTouch.locateChartTouch.make({ x: m.x, y: m.y })),
     Located: ($, m) => {
-      const range = rangeOf($.props.ranges, $.model.range);
+      const range = StudioChartsOptions.rangeOf($.props.ranges, $.model.range);
       const seg =
         range &&
-        segmentAt(
-          paymentsScene({ range, methods: $.props.methods, litMethod: -1, litBranch: -1 }),
-          m.x * PAYMENTS_VIEW.width - PAYMENTS_VIEW.left,
-          m.y * PAYMENTS_VIEW.height - PAYMENTS_VIEW.top,
+        StudioChartsScene.segmentAt(
+          StudioChartsScene.paymentsScene({
+            range,
+            methods: $.props.methods,
+            litMethod: -1,
+            litBranch: -1,
+          }),
+          m.x * StudioChartsScene.PAYMENTS_VIEW.width - StudioChartsScene.PAYMENTS_VIEW.left,
+          m.y * StudioChartsScene.PAYMENTS_VIEW.height - StudioChartsScene.PAYMENTS_VIEW.top,
         );
       if (!seg) {
         return $.evolve({ hoverMethod: -1, hoverBranch: -1 });
       }
-      const pins = paymentsPins($.model, seg.method, seg.branch);
+      const pins = StudioChartsScene.paymentsPins($.model, seg.method, seg.branch);
       return $.evolve({ ...pins, hoverMethod: seg.method, hoverBranch: seg.branch }).emit(
-        PaymentsEvents.SelectionChanged({ method: pins.pinMethod, branch: pins.pinBranch }),
+        StudioChartsOptions.PaymentsEvents.SelectionChanged({
+          method: pins.pinMethod,
+          branch: pins.pinBranch,
+        }),
       );
     },
   },
@@ -107,20 +98,24 @@ const Control = Native.component({ ...paymentsSpec, reads: nativeThemeReads }).m
     const { title, methods, ranges, className } = h.props;
     const t = h.reads.theme;
     const s = studioKit(t);
-    const range = rangeOf(ranges, model.range);
+    const range = StudioChartsOptions.rangeOf(ranges, model.range);
     if (!range) {
       return h.view.prop('className', className).style(s.stack.view);
     }
     const litMethod = model.hoverMethod >= 0 ? model.hoverMethod : model.pinMethod;
     const litBranch = model.hoverBranch >= 0 ? model.hoverBranch : model.pinBranch;
-    const scene = paymentsScene({ range, methods, litMethod, litBranch });
+    const scene = StudioChartsScene.paymentsScene({ range, methods, litMethod, litBranch });
     const tip = scene.segments.find(
       (seg) => seg.method === model.hoverMethod && seg.branch === model.hoverBranch,
     );
     const up = range.change >= 0;
     const unit = (offsetX: number, offsetY: number) => ({
-      x: (offsetX / Math.max(1, model.width)) * PAYMENTS_VIEW.width - PAYMENTS_VIEW.left,
-      y: (offsetY / Math.max(1, model.height)) * PAYMENTS_VIEW.height - PAYMENTS_VIEW.top,
+      x:
+        (offsetX / Math.max(1, model.width)) * StudioChartsScene.PAYMENTS_VIEW.width -
+        StudioChartsScene.PAYMENTS_VIEW.left,
+      y:
+        (offsetY / Math.max(1, model.height)) * StudioChartsScene.PAYMENTS_VIEW.height -
+        StudioChartsScene.PAYMENTS_VIEW.top,
     });
     return h.view
       .prop('className', className)
@@ -142,7 +137,9 @@ const Control = Native.component({ ...paymentsSpec, reads: nativeThemeReads }).m
                 h.text.style(s.caption.text).children(range.caption),
               ),
             h.view.style(s.figures.view).children(
-              h.text.style({ ...s.total.text, ...tabular }).children(formatMoney(scene.total)),
+              h.text
+                .style({ ...s.total.text, ...tabular })
+                .children(StudioChartsOptions.formatMoney(scene.total)),
               h.text
                 .style({
                   ...s.delta.text,
@@ -159,7 +156,9 @@ const Control = Native.component({ ...paymentsSpec, reads: nativeThemeReads }).m
           .children(
             h.view.style(s.legendInline.view).children(
               methods.map((method, i) =>
-                Pressable(h, { onPress: PaymentsMessage.Pinned({ method: i, branch: -1 }) })
+                Pressable(h, {
+                  onPress: StudioChartsOptions.PaymentsMessage.Pinned({ method: i, branch: -1 }),
+                })
                   .key(`method-${i}`)
                   .prop('accessible', true)
                   .prop('accessibilityRole', 'button')
@@ -176,9 +175,16 @@ const Control = Native.component({ ...paymentsSpec, reads: nativeThemeReads }).m
               ),
             ),
             h.view
-              .style({ ...s.plot.view, aspectRatio: PAYMENTS_VIEW.width / PAYMENTS_VIEW.height })
+              .style({
+                ...s.plot.view,
+                aspectRatio:
+                  StudioChartsScene.PAYMENTS_VIEW.width / StudioChartsScene.PAYMENTS_VIEW.height,
+              })
               .on('layout', ({ layout }) =>
-                PaymentsMessage.Resized({ width: layout.width, height: layout.height }),
+                StudioChartsOptions.PaymentsMessage.Resized({
+                  width: layout.width,
+                  height: layout.height,
+                }),
               )
               .children(
                 surface(scene, t),
@@ -193,11 +199,11 @@ const Control = Native.component({ ...paymentsSpec, reads: nativeThemeReads }).m
                       h.text.style(s.tooltipTitle.text).children(tip.title),
                       h.text
                         .style({ ...s.tooltipValue.text, ...tabular })
-                        .children(formatMoney(tip.amount)),
+                        .children(StudioChartsOptions.formatMoney(tip.amount)),
                     ),
                 h.view
                   .key('touch')
-                  .ref(chartTouchSurface)
+                  .ref(ChartTouch.chartTouchSurface)
                   .style(s.fill.view)
                   .prop('accessible', true)
                   .prop('accessibilityRole', 'image')
@@ -206,20 +212,25 @@ const Control = Native.component({ ...paymentsSpec, reads: nativeThemeReads }).m
                     'accessibilityHint',
                     'Press a bar to inspect it. The legend and branch names keep one lit.',
                   )
-                  .on('press', ({ x, y }) => PaymentsMessage.Touched({ x, y }))
+                  .on('press', ({ x, y }) => StudioChartsOptions.PaymentsMessage.Touched({ x, y }))
                   .on('pointerMove', ({ offsetX, offsetY }) => {
                     const point = unit(offsetX, offsetY);
-                    const seg = segmentAt(scene, point.x, point.y);
-                    return PaymentsMessage.Hovered({
+                    const seg = StudioChartsScene.segmentAt(scene, point.x, point.y);
+                    return StudioChartsOptions.PaymentsMessage.Hovered({
                       method: seg?.method ?? -1,
                       branch: seg?.branch ?? -1,
                     });
                   })
-                  .on('pointerLeave', PaymentsMessage.Hovered({ method: -1, branch: -1 })),
+                  .on(
+                    'pointerLeave',
+                    StudioChartsOptions.PaymentsMessage.Hovered({ method: -1, branch: -1 }),
+                  ),
               ),
             h.view.style(s.branchRow.view).children(
               range.branches.map((branch, i) =>
-                Pressable(h, { onPress: PaymentsMessage.Pinned({ method: -1, branch: i }) })
+                Pressable(h, {
+                  onPress: StudioChartsOptions.PaymentsMessage.Pinned({ method: -1, branch: i }),
+                })
                   .key(`branch-${model.range}-${i}`)
                   .prop('accessible', true)
                   .prop('accessibilityRole', 'button')
@@ -244,7 +255,7 @@ const Control = Native.component({ ...paymentsSpec, reads: nativeThemeReads }).m
           .children(
             ranges.map((item) =>
               Pressable(h, {
-                onPress: PaymentsMessage.Picked({ range: item.value }),
+                onPress: StudioChartsOptions.PaymentsMessage.Picked({ range: item.value }),
                 props: { pressedStyle: { opacity: 0.8 } },
               })
                 .key(item.value)
@@ -282,7 +293,7 @@ export function studioPaymentsChart<M = never>(
 ) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: paymentsProps(options),
+    props: StudioChartsOptions.paymentsProps(options),
     onEmit: {
       RangeChanged: ({ range }) => options.onRangeChange?.(range),
       SelectionChanged: ({ method, branch }) => options.onSelectionChange?.({ method, branch }),

@@ -1,9 +1,9 @@
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-import { nativeApps } from '@tools/apps';
-import { journeys } from '@tools/journeys/journeys';
-import { main } from '@tools/journeys/run';
+import * as Apps from '@tools/apps';
+import * as Journeys from '@tools/journeys/journeys';
+import * as Run from '@tools/journeys/run';
 
 /**
  * Runs the web journeys and prints one report of them: each journey, each device,
@@ -157,22 +157,22 @@ export function measuredJourney(root: string, id: string, since: number): Measur
 /** Runs the journeys, then prints the report. Returns the exit code. */
 export async function verifyMain(root: string, ids: ReadonlyArray<string>): Promise<number> {
   const since = Date.now();
-  const web = journeys(root)
+  const web = Journeys.journeys(root)
     .filter((journey) => journey.platform === 'web')
     .map((journey) => journey.id);
   let runnerCode = 0;
   if (ids.length === 0) {
-    runnerCode = await main(root, '--all');
+    runnerCode = await Run.main(root, '--all');
   } else {
     for (const id of ids) {
-      runnerCode = Math.max(runnerCode, await main(root, id));
+      runnerCode = Math.max(runnerCode, await Run.main(root, id));
     }
   }
   const selected = ids.length === 0 ? web : [...ids];
   const report = reportOf(
     selected.map((id) => measuredJourney(root, id, since)),
     runnerCode,
-    nativeApps(root),
+    Apps.nativeApps(root),
   );
   console.log(report.text);
   return report.exitCode;

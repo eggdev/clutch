@@ -1,23 +1,15 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { BlockMagicLinkOptions } from '@repo/design-system/ui/block-magic-link-options';
-import {
-  BlockMagicLinkMessage as Message,
-  blockMagicLinkEmit,
-  blockMagicLinkProps,
-  blockMagicLinkSpec,
-  blockMagicLinkState,
-  magicLinkLabels,
-  magicLinkView,
-} from '@repo/design-system/ui/block-magic-link-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { alert } from '@repo/design-system/ui/native/alert';
+import * as BlockMagicLinkState from '@repo/design-system/ui/block-magic-link-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import * as NativeAlert from '@repo/design-system/ui/native/alert';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import { input } from '@repo/design-system/ui/native/input';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import {
   Building2,
@@ -33,14 +25,14 @@ import {
 import type { IconNode } from 'lucide';
 
 function envelopeNative(surface: string, warningColor: string, infoColor: string) {
-  return chartSurface
+  return ChartSvg.chartSurface
     .style({ width: 96, height: 72 })
     .prop('vbWidth', 96)
     .prop('vbHeight', 72)
     .prop('bbWidth', 96)
     .prop('bbHeight', 72)
     .children(
-      chartPath
+      ChartSvg.chartPath
         .prop(
           'd',
           'M25,2 H71 A3,3 0 0 1 74,5 V33 A3,3 0 0 1 71,36 H25 A3,3 0 0 1 22,33 V5 A3,3 0 0 1 25,2 Z',
@@ -48,19 +40,19 @@ function envelopeNative(surface: string, warningColor: string, infoColor: string
         .prop('fill', 'transparent')
         .prop('stroke', warningColor)
         .prop('strokeWidth', 2),
-      chartPath
+      ChartSvg.chartPath
         .prop('d', 'M30 12H66M30 19H58')
         .prop('fill', 'transparent')
         .prop('stroke', warningColor)
         .prop('strokeWidth', 2)
         .prop('strokeLinecap', 1),
-      chartPath
+      ChartSvg.chartPath
         .prop('d', 'M2 22H94V62a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6Z')
         .prop('fill', surface)
         .prop('stroke', infoColor)
         .prop('strokeWidth', 2)
         .prop('strokeLinejoin', 1),
-      chartPath
+      ChartSvg.chartPath
         .prop('d', 'M2 22L48 46L94 22')
         .prop('fill', 'transparent')
         .prop('stroke', infoColor)
@@ -70,23 +62,26 @@ function envelopeNative(surface: string, warningColor: string, infoColor: string
     );
 }
 
-const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeReads }).make({
-  ...blockMagicLinkState,
+const Control = Native.component({
+  ...BlockMagicLinkState.blockMagicLinkSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockMagicLinkState.blockMagicLinkState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const { props } = h;
-    const l = magicLinkLabels(props);
+    const l = BlockMagicLinkState.magicLinkLabels(props);
 
     const titleText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 18,
       lineHeight: 26,
       fontWeight: '500' as const,
       color: theme.fg,
     };
     const ledeText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 14,
       lineHeight: 20,
       color: theme.fgMuted,
@@ -96,11 +91,11 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
       key: string,
       label: string,
       icon: IconNode,
-      onPress: typeof Message.Type,
+      onPress: typeof BlockMagicLinkState.BlockMagicLinkMessage.Type,
       loading = false,
     ) => h.view.key(key).children(button(h, { variant: 'outline', icon, label, loading, onPress }));
 
-    const { copyWord, error, serverError } = magicLinkView(model, props, l);
+    const { copyWord, error, serverError } = BlockMagicLinkState.magicLinkView(model, props, l);
     const hasError = error !== null;
     const hasSuggestion = model.suggestion !== null;
 
@@ -127,22 +122,36 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
               'work',
               l.workAccount,
               Building2,
-              Message.UsedWorkAccount(),
+              BlockMagicLinkState.BlockMagicLinkMessage.UsedWorkAccount(),
               props.pending === 'workAccount',
             ),
-            outlineBtn('sso', l.sso, ShieldCheck, Message.UsedSso(), props.pending === 'sso'),
+            outlineBtn(
+              'sso',
+              l.sso,
+              ShieldCheck,
+              BlockMagicLinkState.BlockMagicLinkMessage.UsedSso(),
+              props.pending === 'sso',
+            ),
           ),
         h.view
           .style({ flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 20 })
           .children(
-            h.view.style({ flex: 1, height: nativeMetrics.hairline, backgroundColor: theme.line }),
+            h.view.style({
+              flex: 1,
+              height: NativeTokens.nativeMetrics.hairline,
+              backgroundColor: theme.line,
+            }),
             h.text.style({ ...ledeText, fontSize: 12 }).children(l.orEmail),
-            h.view.style({ flex: 1, height: nativeMetrics.hairline, backgroundColor: theme.line }),
+            h.view.style({
+              flex: 1,
+              height: NativeTokens.nativeMetrics.hairline,
+              backgroundColor: theme.line,
+            }),
           ),
         h.view.style({ marginTop: 22 }).children(
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 14,
               fontWeight: '500',
               color: theme.fg,
@@ -155,13 +164,15 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
             .prop('autoCapitalize', 'none')
             .prop('accessibilityLabel', l.workEmail)
             .prop('value', model.email)
-            .on('input', ({ value }) => Message.Edited({ value })),
+            .on('input', ({ value }) =>
+              BlockMagicLinkState.BlockMagicLinkMessage.Edited({ value }),
+            ),
           (() => {
             if (hasError) {
               return h.text
                 .prop('accessibilityRole', 'alert')
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 12,
                   lineHeight: 16,
                   color: theme.errorFg,
@@ -182,14 +193,14 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
                 .children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 12,
                       lineHeight: 16,
                       color: theme.fgMuted,
                     })
                     .children(`${l.didYouMean} `),
                   Pressable(h, {
-                    onPress: Message.AcceptedSuggestion(),
+                    onPress: BlockMagicLinkState.BlockMagicLinkMessage.AcceptedSuggestion(),
                     props: { pressedStyle: { opacity: 0.7 } },
                   })
                     .prop('accessible', true)
@@ -198,7 +209,7 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
                     .children(
                       h.text
                         .style({
-                          fontFamily: nativeMetrics.fontFamily,
+                          fontFamily: NativeTokens.nativeMetrics.fontFamily,
                           fontSize: 12,
                           lineHeight: 16,
                           fontWeight: '500',
@@ -209,7 +220,7 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
                     ),
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 12,
                       lineHeight: 16,
                       color: theme.fgMuted,
@@ -222,7 +233,7 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
         ),
         serverError !== '' &&
           h.view.style({ marginTop: 8 }).children(
-            alert(h, {
+            NativeAlert.alert(h, {
               variant: 'destructive',
               size: 'sm',
               icon: CircleAlert,
@@ -235,13 +246,13 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
             icon: Mail,
             label: l.submit,
             loading: props.pending === 'email',
-            onPress: Message.Submitted(),
+            onPress: BlockMagicLinkState.BlockMagicLinkMessage.Submitted(),
           }),
         ),
         props.termsHref !== '' &&
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 12,
               lineHeight: 20,
               color: theme.fgMuted,
@@ -252,8 +263,22 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
 
     const copyIcon = { idle: Copy, copied: CircleCheck, failed: CircleX }[model.copied];
     const sentActions = [
-      props.hasOpenMail ? outlineBtn('mail', l.openMail, MailOpen, Message.OpenedMail()) : null,
-      props.subject === '' ? null : outlineBtn('copy', copyWord, copyIcon, Message.CopyPressed()),
+      props.hasOpenMail
+        ? outlineBtn(
+            'mail',
+            l.openMail,
+            MailOpen,
+            BlockMagicLinkState.BlockMagicLinkMessage.OpenedMail(),
+          )
+        : null,
+      props.subject === ''
+        ? null
+        : outlineBtn(
+            'copy',
+            copyWord,
+            copyIcon,
+            BlockMagicLinkState.BlockMagicLinkMessage.CopyPressed(),
+          ),
     ].filter((node) => node !== null);
 
     const sentView = h.view
@@ -274,7 +299,7 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
             .key('sent-error')
             .style({ marginTop: 16 })
             .children(
-              alert(h, {
+              NativeAlert.alert(h, {
                 variant: 'destructive',
                 size: 'sm',
                 icon: CircleAlert,
@@ -286,7 +311,7 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
             .key('notice')
             .prop('accessibilityLiveRegion', 'polite')
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 12,
               color: theme.successFg,
               textAlign: 'center',
@@ -305,7 +330,7 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
             button(h, {
               variant: 'link',
               label: l.changeEmail,
-              onPress: Message.ChangedEmail(),
+              onPress: BlockMagicLinkState.BlockMagicLinkMessage.ChangedEmail(),
             }),
             props.resendInSeconds > 0
               ? h.text
@@ -317,7 +342,7 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
                     variant: 'link',
                     label: l.resend,
                     loading: props.pending === 'resend',
-                    onPress: Message.ResentLink(),
+                    onPress: BlockMagicLinkState.BlockMagicLinkMessage.ResentLink(),
                   }),
                 ),
           ),
@@ -370,9 +395,9 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
 export function blockMagicLink<M>(h: ThemedH<M>, options: BlockMagicLinkOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockMagicLinkProps(options, {
+    props: BlockMagicLinkState.blockMagicLinkProps(options, {
       labels: { keepTyped: '? Tap the button again to keep what you typed.' },
     }),
-    onEmit: blockMagicLinkEmit(options),
+    onEmit: BlockMagicLinkState.blockMagicLinkEmit(options),
   });
 }

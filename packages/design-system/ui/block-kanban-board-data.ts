@@ -1,14 +1,14 @@
-import { hueColors } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import { Schema } from 'effect';
 
 export type KanbanTone = 'blue' | 'green' | 'orange' | 'violet' | 'pink';
 
 export const KANBAN_TONE_COLORS: Readonly<globalThis.Record<KanbanTone, string>> = {
-  blue: hueColors.sky.fill,
-  green: hueColors.emerald.fill,
-  orange: hueColors.orange.fill,
-  violet: hueColors.violet.fill,
-  pink: hueColors.pink.fill,
+  blue: BlockColors.hueColors.sky.fill,
+  green: BlockColors.hueColors.emerald.fill,
+  orange: BlockColors.hueColors.orange.fill,
+  violet: BlockColors.hueColors.violet.fill,
+  pink: BlockColors.hueColors.pink.fill,
 };
 
 export type KanbanPerson = {

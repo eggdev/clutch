@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
-import { flush, measureOf } from '@repo/journeys/testing/measure';
+import * as Measure from '@repo/journeys/testing/measure';
 
 /**
  * The screenshot check of web journeys. A journey calls `snap(page, 'name')` at
@@ -211,8 +211,8 @@ async function shoot(page: Page, name: string, options: SnapOptions) {
  * not count toward the budget, because the snap makes it, not the app.
  */
 export async function snap(page: Page, name: string, options: SnapOptions = {}) {
-  const measure = measureOf(page);
-  await flush(page);
+  const measure = Measure.measureOf(page);
+  await Measure.flush(page);
   const shiftsBefore = measure?.shifts.length ?? 0;
   try {
     await shoot(page, name, options);
@@ -222,7 +222,7 @@ export async function snap(page: Page, name: string, options: SnapOptions = {}) 
     await page.evaluate(
       'new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))',
     );
-    await flush(page);
+    await Measure.flush(page);
     measure?.shifts.splice(shiftsBefore);
   }
 }

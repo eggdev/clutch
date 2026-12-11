@@ -1,25 +1,17 @@
 import { LayoutAnimation, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxSortableTableOptions } from '@repo/design-system/ui/ix-sortable-table-options';
-import {
-  ariaSortState,
-  currentIxSort,
-  ixSortableEvents,
-  ixSortableMessage,
-  ixSortableSpec,
-  nextIxSort,
-  orderIxSortableRows,
-} from '@repo/design-system/ui/ix-sortable-table-state';
+import * as IxSortableTableState from '@repo/design-system/ui/ix-sortable-table-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { ixSortableTable as ixSortableTableStyles } from '@repo/design-system/ui/native/styles/ix-sortable-table';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 import { ArrowUp, Check } from 'lucide';
 
 const IxSortableTableControl = Native.component({
-  ...ixSortableSpec,
-  reads: nativeThemeReads,
+  ...IxSortableTableState.ixSortableSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: ($) => ({
     internal: $.props.defaultSort ?? null,
@@ -29,32 +21,34 @@ const IxSortableTableControl = Native.component({
   update: {
     Toggled: ($, { columnId }) => {
       const controlled = $.props.sort !== undefined;
-      const current = currentIxSort($.props, $.model);
-      const next = nextIxSort(current, columnId, $.props.restoreOriginal);
+      const current = IxSortableTableState.currentIxSort($.props, $.model);
+      const next = IxSortableTableState.nextIxSort(current, columnId, $.props.restoreOriginal);
       const draft = (
         controlled ? $.evolve({ touched: true }) : $.evolve({ internal: next, touched: true })
-      ).emit(ixSortableEvents.SortChanged({ sort: next }));
+      ).emit(IxSortableTableState.ixSortableEvents.SortChanged({ sort: next }));
       return $.reads.theme.reducedMotion ? draft : draft.viewTransition([LayoutAnimation.spring]);
     },
     MarkToggled: ($, { id }) => {
       const next = $.model.marked === id ? null : id;
-      const step = $.evolve({ marked: next }).emit(ixSortableEvents.MarkChanged({ id: next }));
+      const step = $.evolve({ marked: next }).emit(
+        IxSortableTableState.ixSortableEvents.MarkChanged({ id: next }),
+      );
       return $.reads.theme.reducedMotion ? step : step.viewTransition([LayoutAnimation.spring]);
     },
   },
   parts: (p, model) => ({
-    sort: currentIxSort(p.props, model),
+    sort: IxSortableTableState.currentIxSort(p.props, model),
     marked: model.marked,
     touched: model.touched,
     header: p.part('view', (view, columnId: string, label: string, selected: boolean) =>
-      Pressable({ view }, { onPress: ixSortableMessage.Toggled({ columnId }) })
+      Pressable({ view }, { onPress: IxSortableTableState.ixSortableMessage.Toggled({ columnId }) })
         .prop('accessible', true)
         .prop('accessibilityRole', 'button')
         .prop('accessibilityLabel', label)
         .prop('accessibilityState', { selected }),
     ),
     mark: p.part('view', (view, id: string, label: string, checked: boolean) =>
-      Pressable({ view }, { onPress: ixSortableMessage.MarkToggled({ id }) })
+      Pressable({ view }, { onPress: IxSortableTableState.ixSortableMessage.MarkToggled({ id }) })
         .prop('accessible', true)
         .prop('accessibilityRole', 'checkbox')
         .prop('accessibilityLabel', label)
@@ -101,7 +95,12 @@ export function ixSortableTable<M, T, R = never>(
     },
     view: (parts) => {
       const { marked, sort: current } = parts;
-      const ordered = orderIxSortableRows(options.rows, options.columns, options.getRowId, current);
+      const ordered = IxSortableTableState.orderIxSortableRows(
+        options.rows,
+        options.columns,
+        options.getRowId,
+        current,
+      );
       const nameOf = (row: T) =>
         options.getRowLabel?.(row) ??
         String(options.columns[0]?.value?.(row) ?? options.getRowId(row));
@@ -113,7 +112,7 @@ export function ixSortableTable<M, T, R = never>(
           h.view.style(styles.headerRow.view).children(
             markable && h.view.key('follow').style(styles.markCell.view),
             ...options.columns.map((column) => {
-              const state = ariaSortState(current, column.id);
+              const state = IxSortableTableState.ariaSortState(current, column.id);
               const active = state !== 'none';
               const end = column.align === 'end';
               const sizing = columnFlex(column.width);

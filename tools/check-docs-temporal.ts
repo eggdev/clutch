@@ -1,4 +1,4 @@
-import { blankFences, listDocs, maskInlineCode, readDoc } from '@tools/docs-files';
+import * as DocsFiles from '@tools/docs-files';
 
 /**
  * Changelog phrases in durable docs. Keep the list narrow, and in line with
@@ -35,8 +35,8 @@ export function findPhrases(file: string, content: string): Match[] {
     return [];
   }
   const matches: Match[] = [];
-  for (const [index, line] of blankFences(content).split('\n').entries()) {
-    const prose = maskInlineCode(line);
+  for (const [index, line] of DocsFiles.blankFences(content).split('\n').entries()) {
+    const prose = DocsFiles.maskInlineCode(line);
     for (const [label, pattern] of phrases) {
       const match = pattern.exec(prose);
       if (match) {
@@ -49,8 +49,8 @@ export function findPhrases(file: string, content: string): Match[] {
 
 export async function checkDocsTemporal(root: string): Promise<Match[]> {
   const matches: Match[] = [];
-  for (const file of await listDocs(root)) {
-    matches.push(...findPhrases(file, await readDoc(root, file)));
+  for (const file of await DocsFiles.listDocs(root)) {
+    matches.push(...findPhrases(file, await DocsFiles.readDoc(root, file)));
   }
   return matches;
 }

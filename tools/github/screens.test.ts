@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { keepScreens, noCamera, screensOnOpen, shots } from '@tools/github/screens';
+import * as Screens from '@tools/github/screens';
 import type { Camera, Shot } from '@tools/github/screens-capture';
 import type { Result, Run } from '@tools/github/stack';
 
@@ -85,7 +85,7 @@ const checkout = (diff: string): [string, Partial<Result>][] => [
 
 test('pr shots writes the screens of the head into the section, between the other sections', async () => {
   const gh = github([pr(), ...checkout('features/notes/web/notes-screen.ts\n')]);
-  expect(await shots(gh.run, root, '17', camera)).toBe(0);
+  expect(await Screens.shots(gh.run, root, '17', camera)).toBe(0);
   expect(gh.calls).toContain('git fetch --quiet origin main');
   const [body = ''] = gh.bodies;
   expect(body).toStartWith('## Intent\n\nA change.\n\n## Screens\n\n');
@@ -97,24 +97,24 @@ test('pr shots writes the screens of the head into the section, between the othe
 
 test('pr shots leaves a change that a user cannot see, and fails when the capture fails', async () => {
   const docs = github([pr(), ...checkout('tools/github/pr.ts\n')]);
-  expect(await shots(docs.run, root, '17', camera)).toBe(0);
+  expect(await Screens.shots(docs.run, root, '17', camera)).toBe(0);
   expect(docs.bodies).toEqual([]);
   const failed = github([pr(), ...checkout('features/notes/web/notes-screen.ts\n')]);
-  expect(await shots(failed.run, root, '17', noCamera)).toBe(1);
+  expect(await Screens.shots(failed.run, root, '17', Screens.noCamera)).toBe(1);
   expect(failed.bodies).toEqual([]);
 });
 
 test('pr shots needs the PR branch at its pushed head', async () => {
   const other = github([pr({ headRefName: 'cl-028' }), ...checkout('')]);
-  await expect(shots(other.run, root, '17', camera)).rejects.toThrow(
+  await expect(Screens.shots(other.run, root, '17', camera)).rejects.toThrow(
     'Switch to cl-028, the branch of #17, to capture its screens.',
   );
   const ahead = github([pr({ headRefOid: 'c'.repeat(40) }), ...checkout('')]);
-  await expect(shots(ahead.run, root, '17', camera)).rejects.toThrow(
+  await expect(Screens.shots(ahead.run, root, '17', camera)).rejects.toThrow(
     'This checkout is at aaaaaaa, and #17 is at ccccccc.',
   );
   const missing = github([['gh pr view 17', { ok: false, err: 'no pull requests found' }]]);
-  await expect(shots(missing.run, root, '17', camera)).rejects.toThrow(
+  await expect(Screens.shots(missing.run, root, '17', camera)).rejects.toThrow(
     'gh cannot read PR 17: no pull requests found',
   );
 });
@@ -124,17 +124,17 @@ test('pr open writes the screens into the body file, and keeps a body that says 
   await writeFile(file, '## Intent\n\nA change.\n');
   const gh = github(checkout('features/notes/web/notes-screen.ts\n'));
   const options = { base: 'main', branch: 'cl-027', bodyFile: file, camera };
-  await screensOnOpen(gh.run, root, options);
+  await Screens.screensOnOpen(gh.run, root, options);
   expect(await readFile(file, 'utf-8')).toContain(`<!-- clutch-screens head=${head}`);
   const none = '## Screens\n\nScreens: none (only the test names change)\n';
   await writeFile(file, none);
   const kept = github(checkout('features/notes/web/notes-screen.ts\n'));
-  await screensOnOpen(kept.run, root, options);
+  await Screens.screensOnOpen(kept.run, root, options);
   expect(await readFile(file, 'utf-8')).toBe(none);
   expect(kept.calls).toEqual([]);
   // A failed capture leaves the body as it was, so the PR still opens.
   await writeFile(file, '## Intent\n');
-  await screensOnOpen(gh.run, root, { ...options, camera: noCamera });
+  await Screens.screensOnOpen(gh.run, root, { ...options, camera: Screens.noCamera });
   expect(await readFile(file, 'utf-8')).toBe('## Intent\n');
 });
 
@@ -146,12 +146,12 @@ test('a new body keeps the screens that pr shots wrote, unless it brings its own
     file,
     '## Intent\n\nNew.\n\n## Screens\n\n`bun run pr shots` fills this section.\n',
   );
-  await keepScreens(gh.run, '17', file);
+  await Screens.keepScreens(gh.run, '17', file);
   expect(await readFile(file, 'utf-8')).toBe(
     `## Intent\n\nNew.\n\n## Screens\n\n<!-- clutch-screens head=${head} evidence=${evidence} -->\n![home](https://github.com/acme/shop/raw/${evidence}/x/notes/home-mobile-light.png)\n`,
   );
   const own = '## Screens\n\nScreens: none (copy only)\n';
   await writeFile(file, own);
-  await keepScreens(gh.run, '17', file);
+  await Screens.keepScreens(gh.run, '17', file);
   expect(await readFile(file, 'utf-8')).toBe(own);
 });

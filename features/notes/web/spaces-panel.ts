@@ -1,57 +1,51 @@
-import { notesHref } from '@features/notes/gate';
-import {
-  CreateSpace,
-  spacesDefinition,
-  spacesLayers,
-  spacesLogic,
-  SpacesMessage,
-} from '@features/notes/model/spaces';
+import * as Gate from '@features/notes/gate';
+import * as Spaces from '@features/notes/model/spaces';
 import { SpaceRow } from '@features/notes/web/space-row';
-import { generalSpaceId, maxSpaceNameLength } from '@repo/access/contract/access';
+import * as Access from '@repo/access/contract/access';
 import { button } from '@repo/design-system/ui/web/button';
-import { card } from '@repo/design-system/ui/web/card';
-import { sidebarGroup, sidebarGroupLabel, sidebarItem } from '@repo/design-system/ui/web/sidebar';
+import * as WebCard from '@repo/design-system/ui/web/card';
+import * as WebSidebar from '@repo/design-system/ui/web/sidebar';
 import { textField } from '@repo/design-system/ui/web/text-field';
 import { AsyncResult } from 'effect/reactivity';
 import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
-export const SpacesPanel = Html.component(spacesDefinition)
+export const SpacesPanel = Html.component(Spaces.spacesDefinition)
   .make({
-    ...spacesLogic,
+    ...Spaces.spacesLogic,
     view: (h, model) => {
       const pending =
-        h.isRunning(CreateSpace) ||
+        h.isRunning(Spaces.CreateSpace) ||
         (AsyncResult.isSuccess(h.queries.pending) && h.queries.pending.value);
       return h.nav
         .attr('aria-label', 'Spaces')
         .class('flex flex-col gap-3')
         .children(
           h.div.class('flex items-center justify-between gap-2').children(
-            sidebarGroupLabel(h).children('Spaces'),
+            WebSidebar.sidebarGroupLabel(h).children('Spaces'),
             !model.naming &&
               button(h, {
                 label: pending ? 'Creating…' : 'New space',
                 variant: 'secondary',
                 size: 'sm',
                 disabled: pending,
-                onPress: SpacesMessage.ClickedNewSpace(),
+                onPress: Spaces.SpacesMessage.ClickedNewSpace(),
               }),
           ),
-          sidebarGroup(h)
+          WebSidebar.sidebarGroup(h)
             .attr('role', 'list')
             .children(
               h.div
                 .attr('role', 'listitem')
                 .class('flex pointer-coarse:min-h-11')
                 .children(
-                  sidebarItem(h, {
+                  WebSidebar.sidebarItem(h, {
                     label: 'General',
-                    active: h.props.spaceId === generalSpaceId,
+                    active: h.props.spaceId === Access.generalSpaceId,
                     className: 'flex-1',
-                    href: notesHref(generalSpaceId),
-                    onPress: SpacesMessage.ClickedOpen({
-                      spaceId: generalSpaceId,
+                    href: Gate.notesHref(Access.generalSpaceId),
+                    onPress: Spaces.SpacesMessage.ClickedOpen({
+                      spaceId: Access.generalSpaceId,
                     }),
                   }),
                 ),
@@ -64,34 +58,34 @@ export const SpacesPanel = Html.component(spacesDefinition)
                 ),
             ),
           model.naming &&
-            card(h, { size: 'sm' }).children(
+            WebCard.card(h, { size: 'sm' }).children(
               h.div.class('flex flex-col gap-3').children(
                 textField(h, {
                   label: 'Space name',
                   value: model.name,
-                  maxLength: maxSpaceNameLength,
-                  onUpdate: (name) => SpacesMessage.UpdatedName({ name }),
+                  maxLength: Access.maxSpaceNameLength,
+                  onUpdate: (name) => Spaces.SpacesMessage.UpdatedName({ name }),
                 })
                   .attr('autofocus', '')
                   .on('keydown', ({ key }) => {
                     if (key === 'Escape') {
-                      return SpacesMessage.CancelledNaming();
+                      return Spaces.SpacesMessage.CancelledNaming();
                     }
-                    return key === 'Enter' ? SpacesMessage.SubmittedSpace() : undefined;
+                    return key === 'Enter' ? Spaces.SpacesMessage.SubmittedSpace() : undefined;
                   }),
                 h.div.class('flex justify-end gap-2').children(
                   button(h, {
                     label: 'Cancel',
                     variant: 'ghost',
                     size: 'sm',
-                    onPress: SpacesMessage.CancelledNaming(),
+                    onPress: Spaces.SpacesMessage.CancelledNaming(),
                   }),
                   button(h, {
                     label: 'Create',
                     variant: 'secondary',
                     size: 'sm',
                     disabled: pending,
-                    onPress: SpacesMessage.SubmittedSpace(),
+                    onPress: Spaces.SpacesMessage.SubmittedSpace(),
                   }),
                 ),
               ),
@@ -99,4 +93,4 @@ export const SpacesPanel = Html.component(spacesDefinition)
         );
     },
   })
-  .pipe(Component.provide(spacesLayers));
+  .pipe(Component.provide(Spaces.spacesLayers));

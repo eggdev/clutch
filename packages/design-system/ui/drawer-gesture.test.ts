@@ -1,13 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import {
-  clampDrawerSnapOffset,
-  drawerDraggedDistance,
-  drawerSnapGeometry,
-  nextDrawerHandleSnap,
-  releaseDrawerSnap,
-  releaseDrawerWithoutSnaps,
-} from '@repo/design-system/ui/drawer-gesture';
+import * as DrawerGesture from '@repo/design-system/ui/drawer-gesture';
 
 describe('drawer gesture geometry', () => {
   test.each([
@@ -18,7 +11,7 @@ describe('drawer gesture geometry', () => {
   ] as const)(
     'resolves %s points from viewport fractions and px strings',
     (direction, expected) => {
-      const geometry = drawerSnapGeometry(direction, { width: 1000, height: 800 }, [
+      const geometry = DrawerGesture.drawerSnapGeometry(direction, { width: 1000, height: 800 }, [
         0.125,
         0.5,
         '100px',
@@ -29,12 +22,12 @@ describe('drawer gesture geometry', () => {
   );
 
   test('uses signed axis distance and clamps backwards at the most open point', () => {
-    expect(drawerDraggedDistance('bottom', -30)).toBe(30);
-    expect(drawerDraggedDistance('top', 30)).toBe(30);
-    expect(drawerDraggedDistance('right', -30)).toBe(30);
-    expect(drawerDraggedDistance('left', 30)).toBe(30);
-    expect(clampDrawerSnapOffset('bottom', 10, [700, 200])).toBe(200);
-    expect(clampDrawerSnapOffset('top', -10, [-700, -200])).toBe(-200);
+    expect(DrawerGesture.drawerDraggedDistance('bottom', -30)).toBe(30);
+    expect(DrawerGesture.drawerDraggedDistance('top', 30)).toBe(30);
+    expect(DrawerGesture.drawerDraggedDistance('right', -30)).toBe(30);
+    expect(DrawerGesture.drawerDraggedDistance('left', 30)).toBe(30);
+    expect(DrawerGesture.clampDrawerSnapOffset('bottom', 10, [700, 200])).toBe(200);
+    expect(DrawerGesture.clampDrawerSnapOffset('top', -10, [-700, -200])).toBe(-200);
   });
 
   test('chooses closest point, sequential step, and velocity fling targets', () => {
@@ -44,27 +37,46 @@ describe('drawer gesture geometry', () => {
       activeIndex: 1,
       dimension: 800,
     };
-    expect(releaseDrawerSnap({ ...base, draggedDistance: 120, velocity: 0.1 })).toEqual({
+    expect(
+      DrawerGesture.releaseDrawerSnap({ ...base, draggedDistance: 120, velocity: 0.1 }),
+    ).toEqual({
       kind: 'snap',
       index: 1,
       offset: 400,
     });
     expect(
-      releaseDrawerSnap({ ...base, draggedDistance: 0, velocity: 0.5, sequential: true }),
+      DrawerGesture.releaseDrawerSnap({
+        ...base,
+        draggedDistance: 0,
+        velocity: 0.5,
+        sequential: true,
+      }),
     ).toEqual({ kind: 'snap', index: 0, offset: 700 });
-    expect(releaseDrawerSnap({ ...base, draggedDistance: 10, velocity: 2.1 })).toEqual({
+    expect(
+      DrawerGesture.releaseDrawerSnap({ ...base, draggedDistance: 10, velocity: 2.1 }),
+    ).toEqual({
       kind: 'snap',
       index: 2,
       offset: 100,
     });
     expect(
-      releaseDrawerSnap({ ...base, draggedDistance: 0, velocity: 2.1, sequential: true }),
+      DrawerGesture.releaseDrawerSnap({
+        ...base,
+        draggedDistance: 0,
+        velocity: 2.1,
+        sequential: true,
+      }),
     ).toEqual({ kind: 'snap', index: 0, offset: 700 });
     expect(
-      releaseDrawerSnap({ ...base, activeIndex: 0, draggedDistance: -20, velocity: 0.5 }),
+      DrawerGesture.releaseDrawerSnap({
+        ...base,
+        activeIndex: 0,
+        draggedDistance: -20,
+        velocity: 0.5,
+      }),
     ).toEqual({ kind: 'close' });
     expect(
-      releaseDrawerSnap({
+      DrawerGesture.releaseDrawerSnap({
         ...base,
         activeIndex: 0,
         draggedDistance: -20,
@@ -73,13 +85,18 @@ describe('drawer gesture geometry', () => {
       }),
     ).toEqual({ kind: 'snap', index: 0, offset: 700 });
     expect(
-      releaseDrawerSnap({ ...base, activeIndex: 2, draggedDistance: 20, velocity: 0.5 }),
+      DrawerGesture.releaseDrawerSnap({
+        ...base,
+        activeIndex: 2,
+        draggedDistance: 20,
+        velocity: 0.5,
+      }),
     ).toEqual({ kind: 'snap', index: 2, offset: 100 });
   });
 
   test('uses distance threshold and refuses closes when not dismissible without snaps', () => {
     expect(
-      releaseDrawerWithoutSnaps({
+      DrawerGesture.releaseDrawerWithoutSnaps({
         swipeOffset: 25,
         draggedDistance: -25,
         velocity: 0,
@@ -88,7 +105,7 @@ describe('drawer gesture geometry', () => {
       }),
     ).toEqual({ kind: 'close' });
     expect(
-      releaseDrawerWithoutSnaps({
+      DrawerGesture.releaseDrawerWithoutSnaps({
         swipeOffset: 24,
         draggedDistance: -24,
         velocity: 0,
@@ -96,7 +113,7 @@ describe('drawer gesture geometry', () => {
       }),
     ).toEqual({ kind: 'stay' });
     expect(
-      releaseDrawerWithoutSnaps({
+      DrawerGesture.releaseDrawerWithoutSnaps({
         swipeOffset: 1,
         draggedDistance: -1,
         velocity: 0.41,
@@ -104,7 +121,7 @@ describe('drawer gesture geometry', () => {
       }),
     ).toEqual({ kind: 'close' });
     expect(
-      releaseDrawerWithoutSnaps({
+      DrawerGesture.releaseDrawerWithoutSnaps({
         swipeOffset: 90,
         draggedDistance: -90,
         velocity: 1,
@@ -113,7 +130,7 @@ describe('drawer gesture geometry', () => {
       }),
     ).toEqual({ kind: 'stay' });
     expect(
-      releaseDrawerWithoutSnaps({
+      DrawerGesture.releaseDrawerWithoutSnaps({
         swipeOffset: 0,
         draggedDistance: 10,
         velocity: 1,
@@ -123,10 +140,10 @@ describe('drawer gesture geometry', () => {
   });
 
   test('cycles handle points and honors dismissible', () => {
-    expect(nextDrawerHandleSnap(0, 3)).toEqual({ kind: 'snap', index: 1 });
-    expect(nextDrawerHandleSnap(2, 3)).toEqual({ kind: 'close' });
-    expect(nextDrawerHandleSnap(2, 3, false)).toEqual({ kind: 'snap', index: 2 });
-    expect(nextDrawerHandleSnap(0, 0, false)).toEqual({ kind: 'close' });
-    expect(nextDrawerHandleSnap(-1, 3)).toEqual({ kind: 'stay' });
+    expect(DrawerGesture.nextDrawerHandleSnap(0, 3)).toEqual({ kind: 'snap', index: 1 });
+    expect(DrawerGesture.nextDrawerHandleSnap(2, 3)).toEqual({ kind: 'close' });
+    expect(DrawerGesture.nextDrawerHandleSnap(2, 3, false)).toEqual({ kind: 'snap', index: 2 });
+    expect(DrawerGesture.nextDrawerHandleSnap(0, 0, false)).toEqual({ kind: 'close' });
+    expect(DrawerGesture.nextDrawerHandleSnap(-1, 3)).toEqual({ kind: 'stay' });
   });
 });

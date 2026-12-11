@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 
-import { SyncRpcs } from '@repo/sync/types/protocol';
+import * as Protocol from '@repo/sync/types/protocol';
 import type { SyncMessage } from '@repo/sync/types/protocol';
 import { Deferred, Effect, Fiber, Stream } from 'effect';
 import type { Scope } from 'effect';
 import { RpcClient } from 'effect/rpc';
 
-import { socketClient, syncUrl, testServer } from '@/test/socket';
+import * as Socket from '@/test/socket';
 
 const at = '2026-10-28T12:00:00.000Z';
 
@@ -35,15 +35,15 @@ function summary(message: SyncMessage) {
 test('two users in different spaces get only the records of their groups', async () => {
   const result = await Effect.runPromise(
     Effect.gen(function* () {
-      const url = yield* syncUrl;
+      const url = yield* Socket.syncUrl;
       const asUser = <A, E>(
         userId: string,
         body: Effect.Effect<A, E, RpcClient.Protocol | Scope.Scope>,
-      ) => body.pipe(Effect.scoped, Effect.provide(socketClient(url, userId)));
+      ) => body.pipe(Effect.scoped, Effect.provide(Socket.socketClient(url, userId)));
       const push = (userId: string, transaction: ReturnType<typeof item> | object) =>
         asUser(
           userId,
-          Effect.flatMap(RpcClient.make(SyncRpcs), (rpc) =>
+          Effect.flatMap(RpcClient.make(Protocol.SyncRpcs), (rpc) =>
             rpc.Push({ transactions: [transaction as never] }),
           ),
         );
@@ -58,7 +58,7 @@ test('two users in different spaces get only the records of their groups', async
       const countWritten = asUser(
         'user-a',
         Effect.gen(function* () {
-          const rpc = yield* RpcClient.make(SyncRpcs);
+          const rpc = yield* RpcClient.make(Protocol.SyncRpcs);
           yield* rpc.Pull({ lastSyncId: 0, groups: ['space:design'] }).pipe(
             Stream.takeUntil((message) =>
               changesOf(message).some(
@@ -73,7 +73,7 @@ test('two users in different spaces get only the records of their groups', async
       return yield* asUser(
         'user-b',
         Effect.gen(function* () {
-          const rpc = yield* RpcClient.make(SyncRpcs);
+          const rpc = yield* RpcClient.make(Protocol.SyncRpcs);
           const connected = yield* Deferred.make<boolean>();
           const sawHello = yield* Deferred.make<boolean>();
           const sawJoin = yield* Deferred.make<boolean>();
@@ -118,7 +118,7 @@ test('two users in different spaces get only the records of their groups', async
           return { refused, messages };
         }),
       );
-    }).pipe(Effect.provide(testServer)),
+    }).pipe(Effect.provide(Socket.testServer)),
   );
   expect(result.refused).toMatchObject({ _tag: 'GroupNotAllowed', group: 'space:design' });
   const summaries = result.messages.map(summary);

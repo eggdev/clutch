@@ -1,4 +1,4 @@
-import { agentsIn, isRevert, percentile } from '@/metrics/compute';
+import * as Compute from '@/metrics/compute';
 
 /**
  * The version of the rules in this file. C-Suite pins it, so bump it when a
@@ -84,7 +84,7 @@ export function humanCommits(pull: Pick<FactoryPull, 'commits'>) {
       !commit.bot &&
       !commit.merge &&
       !isToolCommit(commit.message) &&
-      agentsIn(commit.message).length === 0,
+      Compute.agentsIn(commit.message).length === 0,
   );
 }
 
@@ -99,7 +99,7 @@ export function openedByPerson(pull: Pick<FactoryPull, 'commits' | 'headRef'>, p
     !pull.headRef.startsWith(prefix) &&
     first !== undefined &&
     !first.bot &&
-    agentsIn(first.message).length === 0
+    Compute.agentsIn(first.message).length === 0
   );
 }
 
@@ -153,15 +153,15 @@ const hasDrillLabel = (pull: FactoryPull) => pull.labels.includes('drill');
 /** Whether a pull request is a revert at all, before `reverts` finds its target. */
 const looksLikeRevert = (pull: FactoryPull) =>
   pull.headRef.startsWith('revert/') ||
-  isRevert(pull.title) ||
-  pull.commits.some((commit) => isRevert(commit.message));
+  Compute.isRevert(pull.title) ||
+  pull.commits.some((commit) => Compute.isRevert(commit.message));
 
 const round = (value: number, places: number) => Math.round(value * 10 ** places) / 10 ** places;
 const share = (part: number, whole: number) => (whole === 0 ? null : round(part / whole, 3));
 
 const spread = (values: number[]) => ({
-  p50: percentile(values, 50),
-  p90: percentile(values, 90),
+  p50: Compute.percentile(values, 50),
+  p90: Compute.percentile(values, 90),
   count: values.length,
 });
 

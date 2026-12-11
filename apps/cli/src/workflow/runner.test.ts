@@ -6,8 +6,8 @@ import path from 'node:path';
 import { Deferred, Effect } from 'effect';
 
 import { workflowCommand } from '@/workflow-command';
-import { parseStepOutcome } from '@/workflow/handlers';
-import { runWorkflow, WorkflowRunError } from '@/workflow/runner';
+import * as Handlers from '@/workflow/handlers';
+import * as Runner from '@/workflow/runner';
 import type { StepHandlerMap } from '@/workflow/runner';
 import type { WorkflowDefinition } from '@/workflow/schema';
 
@@ -56,7 +56,7 @@ describe('Effect workflow runner', () => {
               return { outcome: 'pass', note: 'beta ok' };
             }),
         };
-        return yield* runWorkflow({ definition, handlers, root: process.cwd() });
+        return yield* Runner.runWorkflow({ definition, handlers, root: process.cwd() });
       }),
     );
 
@@ -97,7 +97,7 @@ describe('Effect workflow runner', () => {
     };
 
     const result = await Effect.runPromise(
-      runWorkflow({ definition, handlers, execution: 'sequential', root: process.cwd() }),
+      Runner.runWorkflow({ definition, handlers, execution: 'sequential', root: process.cwd() }),
     );
     expect(result.status).toBe('passed');
     expect(result.execution).toBe('sequential');
@@ -126,7 +126,7 @@ describe('Effect workflow runner', () => {
     };
 
     const result = await Effect.runPromise(
-      runWorkflow({ definition, handlers, root: process.cwd() }),
+      Runner.runWorkflow({ definition, handlers, root: process.cwd() }),
     );
     expect(result.status).toBe('passed');
     expect(result.round).toBe(2);
@@ -152,7 +152,7 @@ describe('Effect workflow runner', () => {
     };
     const called: string[] = [];
     const cancelled = await Effect.runPromise(
-      runWorkflow({
+      Runner.runWorkflow({
         definition,
         handlers: {
           a: () =>
@@ -174,24 +174,26 @@ describe('Effect workflow runner', () => {
 
     const missing = await Effect.runPromise(
       Effect.flip(
-        runWorkflow({
+        Runner.runWorkflow({
           definition,
           handlers: {} as StepHandlerMap<'a' | 'b'>,
           root: process.cwd(),
         }),
       ),
     );
-    expect(missing).toBeInstanceOf(WorkflowRunError);
+    expect(missing).toBeInstanceOf(Runner.WorkflowRunError);
     expect(missing.kind).toBe('missing-handler');
   });
 
   test('parses explicit WORKFLOW_OUTCOME markers and falls back to exit code', () => {
-    expect(parseStepOutcome('logs\nWORKFLOW_OUTCOME: cancel aborted by user\n', 0)).toEqual({
+    expect(
+      Handlers.parseStepOutcome('logs\nWORKFLOW_OUTCOME: cancel aborted by user\n', 0),
+    ).toEqual({
       outcome: 'cancel',
       note: 'aborted by user',
     });
-    expect(parseStepOutcome('ok', 0)).toEqual({ outcome: 'pass' });
-    expect(parseStepOutcome('boom', 1)).toEqual({ outcome: 'fail' });
+    expect(Handlers.parseStepOutcome('ok', 0)).toEqual({ outcome: 'pass' });
+    expect(Handlers.parseStepOutcome('boom', 1)).toEqual({ outcome: 'fail' });
   });
 });
 

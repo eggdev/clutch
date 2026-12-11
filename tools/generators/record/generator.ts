@@ -2,13 +2,8 @@ import path from 'node:path';
 
 import type { Tree } from '@nx/devkit';
 import { generateFiles, logger, names } from '@nx/devkit';
-import {
-  addToArray,
-  declaresConstant,
-  insertBeforeContract,
-  mergeNamedImport,
-} from '@tools/generators/shared/registry.ts';
-import { addDependencies, afterWrite } from '@tools/generators/shared/workspace.ts';
+import * as RegistryTs from '@tools/generators/shared/registry.ts';
+import * as WorkspaceTs from '@tools/generators/shared/workspace.ts';
 import { Option } from 'effect';
 
 export type RecordOptions = {
@@ -206,23 +201,23 @@ export function addRecord(tree: Tree, options: RecordOptions): GroupChoice {
   const name = names(options.name);
   const property = `${name.propertyName}Record`;
   const source = tree.read(contractFile, 'utf-8') ?? '';
-  if (declaresConstant(source, property)) {
+  if (RegistryTs.declaresConstant(source, property)) {
     throw new Error(
       `${contractFile} already declares \`${property}\`. Choose another record name.`,
     );
   }
   const group = chosenGroup(options);
   const values = groupValues(group);
-  let next = insertBeforeContract(
+  let next = RegistryTs.insertBeforeContract(
     source,
     recordDeclaration(name.className, name.propertyName, values),
   );
-  next = mergeNamedImport(next, '@repo/sync/contract/record', ['record'], false);
-  next = mergeNamedImport(next, '@repo/sync/contract/record', ['RowOf'], true);
-  next = mergeNamedImport(next, values.groupModule, [values.groupImport], false);
-  next = addToArray(next, { property: 'records' }, property);
+  next = RegistryTs.mergeNamedImport(next, '@repo/sync/contract/record', ['record'], false);
+  next = RegistryTs.mergeNamedImport(next, '@repo/sync/contract/record', ['RowOf'], true);
+  next = RegistryTs.mergeNamedImport(next, values.groupModule, [values.groupImport], false);
+  next = RegistryTs.addToArray(next, { property: 'records' }, property);
   tree.write(contractFile, next);
-  addDependencies(tree, directory, { '@repo/sync': 'workspace:*' }, ['../sync']);
+  WorkspaceTs.addDependencies(tree, directory, { '@repo/sync': 'workspace:*' }, ['../sync']);
   if (tree.exists(`${directory}/repo/migrations/.gitkeep`)) {
     addTable(tree, options.package, options.name, group);
   } else {
@@ -236,5 +231,5 @@ export function addRecord(tree: Tree, options: RecordOptions): GroupChoice {
 /** A record in the contract, and its table when the package has `repo/`. */
 export function recordGenerator(tree: Tree, options: RecordOptions) {
   addRecord(tree, options);
-  return afterWrite(tree, true);
+  return WorkspaceTs.afterWrite(tree, true);
 }

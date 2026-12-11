@@ -1,10 +1,4 @@
-import {
-  checkOptions,
-  checkSpec,
-  checkState,
-  checkValue,
-  CheckMessage,
-} from '@repo/design-system/ui/checkbox-state';
+import * as CheckboxState from '@repo/design-system/ui/checkbox-state';
 import type { CheckboxOptions } from '@repo/design-system/ui/choice-options';
 import { checks } from '@repo/design-system/ui/styles/checkbox';
 import { choice } from '@repo/design-system/ui/styles/choice-group';
@@ -13,7 +7,7 @@ import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
-type CheckProps = typeof checkSpec.props.Type;
+type CheckProps = typeof CheckboxState.checkSpec.props.Type;
 type CardIds = { readonly title: string; readonly description: string };
 
 /** The title and description ids of a card, which name and describe its control. */
@@ -63,11 +57,11 @@ const checkCard = <M>(
       ),
     );
 
-export const CheckControl = Html.component(checkSpec).make({
-  ...checkState,
+export const CheckControl = Html.component(CheckboxState.checkSpec).make({
+  ...CheckboxState.checkState,
   view: (h, model) => {
     const { props } = h;
-    const value = checkValue(props, model.checked);
+    const value = CheckboxState.checkValue(props, model.checked);
     const checked = value === true;
     const mixed = value === 'indeterminate';
     const isSwitch = props.kind === 'switch';
@@ -99,10 +93,11 @@ export const CheckControl = Html.component(checkSpec).make({
         value: props.value ?? 'on',
       })
       .disabled(disabled)
-      .on('click', CheckMessage.Changed({ checked: !checked }))
+      .on('click', CheckboxState.CheckMessage.Changed({ checked: !checked }))
       .on(
         'keydown',
-        ({ key }) => (!isSwitch && key === 'Enter' ? CheckMessage.PressedEnter() : undefined),
+        ({ key }) =>
+          !isSwitch && key === 'Enter' ? CheckboxState.CheckMessage.PressedEnter() : undefined,
         { preventDefault: true },
       )
       .onMount(
@@ -154,5 +149,5 @@ export const CheckControl = Html.component(checkSpec).make({
 });
 
 export function checkbox<M>(h: Html.H<M>, options: CheckboxOptions<M>) {
-  return CheckControl(h, checkOptions('checkbox', options));
+  return CheckControl(h, CheckboxState.checkOptions('checkbox', options));
 }

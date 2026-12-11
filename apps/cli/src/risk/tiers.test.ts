@@ -4,10 +4,10 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { journeysPresent } from '@repo/journeys/types/catalog';
+import * as Catalog from '@repo/journeys/types/catalog';
 import { parse } from 'yaml';
 
-import { changeTier, classify, heldRules, validateRiskConfig } from '@/risk/tiers';
+import * as Tiers from '@/risk/tiers';
 import type { RiskConfig } from '@/risk/tiers';
 import { defined } from '@/testing/defined';
 
@@ -20,7 +20,7 @@ const config: RiskConfig = {
   ],
 };
 
-const tierOf = (file: string) => classify(config, [file])[0];
+const tierOf = (file: string) => Tiers.classify(config, [file])[0];
 
 test('the highest matching tier wins, whatever the rule order', () => {
   expect(tierOf('AGENTS.md')).toEqual({
@@ -41,15 +41,17 @@ test('a file that no rule matches gets the unmatched tier and no pattern', () =>
 });
 
 test('a change takes the highest tier of its files, and an empty change is low', () => {
-  expect(changeTier(classify(config, ['docs/a.md', 'apps/web/src/app.ts']))).toBe('medium');
-  expect(changeTier(classify(config, ['docs/a.md', '.github/workflows/ci.yml']))).toBe(
+  expect(Tiers.changeTier(Tiers.classify(config, ['docs/a.md', 'apps/web/src/app.ts']))).toBe(
+    'medium',
+  );
+  expect(Tiers.changeTier(Tiers.classify(config, ['docs/a.md', '.github/workflows/ci.yml']))).toBe(
     'one-way-door',
   );
-  expect(changeTier([])).toBe('low');
+  expect(Tiers.changeTier([])).toBe('low');
 });
 
 test('the validator names the path of each bad value', () => {
-  const { config: parsed, errors } = validateRiskConfig({
+  const { config: parsed, errors } = Tiers.validateRiskConfig({
     schemaVersion: 1,
     unmatched: 'severe',
     rules: [{ tier: 'low', paths: 'docs/**', colour: 'red' }],
@@ -63,7 +65,7 @@ test('the validator names the path of each bad value', () => {
 });
 
 test('a valid config fills in an empty except list', () => {
-  const { config: parsed } = validateRiskConfig({
+  const { config: parsed } = Tiers.validateRiskConfig({
     schemaVersion: 1,
     unmatched: 'medium',
     rules: [{ tier: 'one-way-door', guardrails: 'tools/guardrail-files.json' }],
@@ -90,7 +92,7 @@ test.each([
   ['empty journeys', { rules: [{ tier: 'low', journeys: [] }] }, 'rules.0.journeys'],
   ['nonstring journey', { rules: [{ tier: 'low', journeys: [1] }] }, 'rules.0.journeys.0'],
 ])('the risk schema rejects %s before classification', (_name, invalid, errorPath) => {
-  const result = validateRiskConfig({
+  const result = Tiers.validateRiskConfig({
     schemaVersion: 1,
     unmatched: 'high',
     rules: [{ tier: 'low' }],
@@ -101,7 +103,7 @@ test.each([
 });
 
 test('guardrail expansion cannot mutate another rule’s default paths', () => {
-  const { config: parsed } = validateRiskConfig({
+  const { config: parsed } = Tiers.validateRiskConfig({
     schemaVersion: 1,
     unmatched: 'high',
     rules: [{ tier: 'low' }, { tier: 'high' }],
@@ -127,7 +129,7 @@ test('a lines rule matches a file only by a changed line, and a file with no dif
     ['.github/workflows/b.yml', ['permissions:']],
   ]);
   const files = ['.github/workflows/a.yml', '.github/workflows/b.yml', '.github/workflows/c.yml'];
-  expect(classify(lines, files, changed).map((file) => file.tier)).toEqual([
+  expect(Tiers.classify(lines, files, changed).map((file) => file.tier)).toEqual([
     'medium',
     'one-way-door',
     'one-way-door',
@@ -141,21 +143,23 @@ const linesRule = (lines: unknown) => ({
 });
 
 test('lines must be a list of valid regular expressions', () => {
-  expect(validateRiskConfig(linesRule(['('])).errors).toEqual([
+  expect(Tiers.validateRiskConfig(linesRule(['('])).errors).toEqual([
     { path: 'rules.0.lines', message: 'Expected a list of regular expressions.' },
   ]);
-  expect(defined(validateRiskConfig(linesRule(['^a'])).config?.rules[0]).lines).toEqual(['^a']);
+  expect(defined(Tiers.validateRiskConfig(linesRule(['^a'])).config?.rules[0]).lines).toEqual([
+    '^a',
+  ]);
 });
 
 test("this repository's risk file holds only a migration that can lose data", () => {
   const file = path.join(import.meta.dir, '../../../../.clutch/risk.yaml');
-  const { config: real } = validateRiskConfig(parse(readFileSync(file, 'utf-8')));
+  const { config: real } = Tiers.validateRiskConfig(parse(readFileSync(file, 'utf-8')));
   if (!real) {
     throw new Error('.clutch/risk.yaml is not valid');
   }
   const migration = 'packages/notes/migrations/0007_x.sql';
   const tierFor = (line: string) =>
-    classify(real, [migration], new Map([[migration, [line]]]))[0]?.tier;
+    Tiers.classify(real, [migration], new Map([[migration, [line]]]))[0]?.tier;
   for (const line of [
     'ALTER TABLE "a" ADD COLUMN "b" text;',
     'CREATE TABLE "a" ("b" text);',
@@ -181,10 +185,10 @@ test("this repository's risk file holds only a migration that can lose data", ()
   ]) {
     expect(tierFor(line)).toBe('one-way-door');
   }
-  expect(classify(real, ['docs/principles/x.md'])[0]?.tier).toBe('low');
-  expect(classify(real, ['docs/contributing/project-intent.md'])[0]?.tier).toBe('low');
+  expect(Tiers.classify(real, ['docs/principles/x.md'])[0]?.tier).toBe('low');
+  expect(Tiers.classify(real, ['docs/contributing/project-intent.md'])[0]?.tier).toBe('low');
   // The command test cannot change these two: its run reads them.
-  expect(classify(real, ['.clutch/risk.yaml', 'tools/guardrail-files.json'])).toMatchObject([
+  expect(Tiers.classify(real, ['.clutch/risk.yaml', 'tools/guardrail-files.json'])).toMatchObject([
     { tier: 'medium' },
     { tier: 'medium' },
   ]);
@@ -192,12 +196,12 @@ test("this repository's risk file holds only a migration that can lose data", ()
 
 test("this repository's risk file holds the owner's login and a workflow grant, by line", () => {
   const file = path.join(import.meta.dir, '../../../../.clutch/risk.yaml');
-  const { config: real } = validateRiskConfig(parse(readFileSync(file, 'utf-8')));
+  const { config: real } = Tiers.validateRiskConfig(parse(readFileSync(file, 'utf-8')));
   if (!real) {
     throw new Error('.clutch/risk.yaml is not valid');
   }
   const tierFor = (name: string, line: string) =>
-    classify(real, [name], new Map([[name, [line]]]))[0]?.tier;
+    Tiers.classify(real, [name], new Map([[name, [line]]]))[0]?.tier;
   expect(tierFor('clutch.yaml', '  owner: someone')).toBe('one-way-door');
   for (const line of ['automerge:', '  step: medium', '  mode: on', '  ci: adopted']) {
     expect(tierFor('clutch.yaml', line)).toBe('medium');
@@ -214,8 +218,8 @@ test("this repository's risk file holds the owner's login and a workflow grant, 
 test('a rule with journeys holds until each one exists', () => {
   const rule = { journeys: ['sign-in', 'sign-up'] };
   const plain = {};
-  expect(heldRules([rule, plain], new Set(['sign-in']))).toEqual([rule, plain]);
-  expect(heldRules([rule, plain], new Set(['sign-in', 'sign-up']))).toEqual([plain]);
+  expect(Tiers.heldRules([rule, plain], new Set(['sign-in']))).toEqual([rule, plain]);
+  expect(Tiers.heldRules([rule, plain], new Set(['sign-in', 'sign-up']))).toEqual([plain]);
 });
 
 test('journeysPresent names each file and its Core line', async () => {
@@ -228,7 +232,7 @@ test('journeysPresent names each file and its Core line', async () => {
     );
     expect(
       [
-        ...journeysPresent(
+        ...Catalog.journeysPresent(
           [...new Bun.Glob('features/*/journeys/*').scanSync(root)].map((journeyFile) => ({
             file: journeyFile,
             source: readFileSync(path.join(root, journeyFile), 'utf-8'),
@@ -256,7 +260,7 @@ test('journeysPresent gives the names of the shared fixture', async () => {
     }
     expect(
       [
-        ...journeysPresent(
+        ...Catalog.journeysPresent(
           [...new Bun.Glob('features/*/journeys/*').scanSync(root)].map((journeyFile) => ({
             file: journeyFile,
             source: readFileSync(path.join(root, journeyFile), 'utf-8'),

@@ -1,12 +1,7 @@
 import { Data, Effect } from 'effect';
 
 import type { Pull } from '@/agent/prompt';
-import {
-  applyStepOutcome,
-  eligibleStepIds,
-  initialWorkflowState,
-  stopAfterRework,
-} from '@/workflow/kernel.machine';
+import * as KernelMachine from '@/workflow/kernel.machine';
 import type {
   ExecutionMode,
   Outcome,
@@ -144,7 +139,10 @@ export function runWorkflow<StepIds extends string, E = never, R = never>(
   return Effect.gen(function* () {
     const { definition, handlers, pr, onStep, onRoundReset, readRoundPull } = options;
     const execution = options.execution ?? definition.execution;
-    let state: WorkflowState = initialWorkflowState(definition.steps, definition.maxRounds);
+    let state: WorkflowState = KernelMachine.initialWorkflowState(
+      definition.steps,
+      definition.maxRounds,
+    );
     const trace: WorkflowTraceEntry[] = [];
 
     if (pr !== undefined && !readRoundPull) {
@@ -165,7 +163,7 @@ export function runWorkflow<StepIds extends string, E = never, R = never>(
         pull = yield* readRoundPull(pr);
         pinnedRound = state.round;
       }
-      const eligible = eligibleStepIds(definition.steps, state, execution);
+      const eligible = KernelMachine.eligibleStepIds(definition.steps, state, execution);
       if (eligible.length === 0) {
         return yield* new WorkflowRunError({
           kind: 'stalled',
@@ -221,7 +219,12 @@ export function runWorkflow<StepIds extends string, E = never, R = never>(
           outcomeOrder[a.outcome] - outcomeOrder[b.outcome] || codeUnitOrder(a.stepId, b.stepId),
       );
       for (const entry of ordered) {
-        state = applyStepOutcome(definition.steps, state, entry.stepId, entry.outcome);
+        state = KernelMachine.applyStepOutcome(
+          definition.steps,
+          state,
+          entry.stepId,
+          entry.outcome,
+        );
         if (state.status !== 'running' || state.revision !== currentRevision) {
           break;
         }
@@ -242,7 +245,7 @@ export function runWorkflow<StepIds extends string, E = never, R = never>(
         const rework = yield* onRoundReset({ ...baseContext, stepId }, previousRound);
         trace.push(yield* record(stepId, rework));
         if (rework.outcome !== 'pass') {
-          state = stopAfterRework(state, rework.outcome);
+          state = KernelMachine.stopAfterRework(state, rework.outcome);
         }
       }
     }

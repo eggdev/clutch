@@ -1,15 +1,9 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  ClipboardWriter,
-  writeClipboard,
-  CopyMessage,
-  CopyModel,
-  copySubscriptions,
-} from '@repo/design-system/ui/copy-state';
+import * as CopyState from '@repo/design-system/ui/copy-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { copy } from '@repo/design-system/ui/native/styles/copy.stylex';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { Check, Copy } from 'lucide';
@@ -26,14 +20,14 @@ export const NativeCopyControl = Native.component({
     copiedLabel: Schema.String,
     mode: Schema.Literals(['button', 'input']),
     id: Schema.String,
-    writeText: Schema.optional(ClipboardWriter),
+    writeText: Schema.optional(CopyState.ClipboardWriter),
     attrs: Schema.Record(Schema.String, Schema.String),
     className: Schema.optional(Schema.String),
   }),
-  model: CopyModel,
-  message: CopyMessage,
+  model: CopyState.CopyModel,
+  message: CopyState.CopyMessage,
   events: CopyEvents,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ copied: false, generation: 0 }),
   update: {
@@ -41,7 +35,7 @@ export const NativeCopyControl = Native.component({
       $.props.disabled
         ? $.model
         : $.emit(CopyEvents.Clicked()).run(
-            writeClipboard.make({
+            CopyState.writeClipboard.make({
               value: $.props.value,
               writeText: $.props.writeText,
             }),
@@ -51,7 +45,7 @@ export const NativeCopyControl = Native.component({
     Reset: ($, { generation }) =>
       generation === $.model.generation ? $.evolve({ copied: false }) : $.model,
   },
-  subscriptions: ({ model, props }) => copySubscriptions(model, props.timeout),
+  subscriptions: ({ model, props }) => CopyState.copySubscriptions(model, props.timeout),
   view: (h, model) => {
     const styles = copy(h.reads.theme);
     const { copiedLabel, copyLabel: inputCopyLabel } = h.props;
@@ -62,7 +56,7 @@ export const NativeCopyControl = Native.component({
       copyLabel = inputCopyLabel;
     }
     let trigger = Pressable(h, {
-      onPress: CopyMessage.Pressed(),
+      onPress: CopyState.CopyMessage.Pressed(),
       props: { disabled: h.props.disabled },
     })
       .prop('accessible', true)

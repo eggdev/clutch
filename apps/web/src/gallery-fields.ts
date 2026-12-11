@@ -1,21 +1,9 @@
-import {
-  exampleFields,
-  profileDefaults,
-  profileErrors,
-  profileFields,
-  profileMessage,
-  profileSpec,
-  profileState,
-  profileSubmit,
-} from '@repo/application/ui/gallery-fields';
+import * as GalleryFields from '@repo/application/ui/gallery-fields';
 import { button } from '@repo/design-system/ui/styles/button';
 import { field } from '@repo/design-system/ui/web/field';
 import { form } from '@repo/design-system/ui/web/form';
 import { input } from '@repo/design-system/ui/web/input';
-import {
-  labelSampleCheckbox,
-  labelSampleInput,
-} from '@repo/design-system/ui/web/internal/label-sample';
+import * as LabelSample from '@repo/design-system/ui/web/internal/label-sample';
 import { label as uiLabel } from '@repo/design-system/ui/web/label';
 import { textarea } from '@repo/design-system/ui/web/textarea';
 import * as stylex from '@stylexjs/stylex';
@@ -30,22 +18,22 @@ const layout = stylex.create({
   row: { display: 'flex', alignItems: 'center', gap: 8 },
   status: { fontSize: 14, lineHeight: '20px', color: 'var(--fg-muted)' },
 });
-const Profile = Html.component(profileSpec).make({
-  ...profileState,
+const Profile = Html.component(GalleryFields.profileSpec).make({
+  ...GalleryFields.profileState,
   view: (h, { status }) =>
     h.div.class(stylex.props(layout.form).className).children(
       form(h, {
         key: 'profile',
-        defaultValues: profileDefaults,
-        resolver: profileErrors,
-        onSubmit: profileSubmit,
-        onInvalid: () => profileMessage.Failed(),
+        defaultValues: GalleryFields.profileDefaults,
+        resolver: GalleryFields.profileErrors,
+        onSubmit: GalleryFields.profileSubmit,
+        onInvalid: () => GalleryFields.profileMessage.Failed(),
         view: (f) =>
           f
             .root()
             .class(stylex.props(layout.group).className)
             .children(
-              profileFields.map(({ name, label, placeholder, description }) => {
+              GalleryFields.profileFields.map(({ name, label, placeholder, description }) => {
                 const part = f.field(name);
                 return part.item().children(
                   part.label().children(label),
@@ -83,12 +71,12 @@ export function galleryFields<M>(h: Html.H<M>) {
             .class(stylex.props(layout.stack).className)
             .children(
               uiLabel(h, { htmlFor: 'label-demo-email' }).children('Email'),
-              labelSampleInput(h, 'label-demo-email'),
+              LabelSample.labelSampleInput(h, 'label-demo-email'),
             ),
           h.div
             .class(stylex.props(layout.row).className)
             .children(
-              labelSampleCheckbox(h, 'label-demo-off'),
+              LabelSample.labelSampleCheckbox(h, 'label-demo-off'),
               uiLabel(h, { htmlFor: 'label-demo-off', disabled: true }).children(
                 'Disabled checkbox',
               ),
@@ -96,7 +84,7 @@ export function galleryFields<M>(h: Html.H<M>) {
         ),
     field: () =>
       h.div.class(stylex.props(layout.group, layout.field).className).children(
-        exampleFields.map((spec) =>
+        GalleryFields.exampleFields.map((spec) =>
           field(h, {
             ...spec,
             children: input(h).attrs({

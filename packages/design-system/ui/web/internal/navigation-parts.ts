@@ -1,6 +1,6 @@
 import { behaviorOf } from '@repo/design-system/ui/web/internal/navigation-behavior';
-import { afterExit } from '@repo/design-system/ui/web/internal/navigation-dom';
-import { navigationMessage } from '@repo/design-system/ui/web/internal/navigation-menu-model';
+import * as NavigationDom from '@repo/design-system/ui/web/internal/navigation-dom';
+import * as NavigationMenuModel from '@repo/design-system/ui/web/internal/navigation-menu-model';
 import type { NavigationMessage } from '@repo/design-system/ui/web/internal/navigation-menu-model';
 import { Schema } from 'effect';
 
@@ -20,7 +20,7 @@ function presence(
       present = false;
       generation += 1;
       const id = generation;
-      afterExit(node, () => {
+      NavigationDom.afterExit(node, () => {
         if (id === generation && !present) {
           exited();
         }
@@ -49,7 +49,7 @@ export const navigationViewport = behaviorOf<NavigationMessage>()(
       frame = requestAnimationFrame(() => {
         if (observed !== null) {
           send(
-            navigationMessage.Sized({
+            NavigationMenuModel.navigationMessage.Sized({
               width: observed.offsetWidth,
               height: observed.offsetHeight,
             }),
@@ -74,7 +74,9 @@ export const navigationViewport = behaviorOf<NavigationMessage>()(
       observer.observe(element);
     };
     observe(args.active);
-    const track = presence(node, args.present, () => send(navigationMessage.ViewportExited()));
+    const track = presence(node, args.present, () =>
+      send(NavigationMenuModel.navigationMessage.ViewportExited()),
+    );
     const cleanup = () => {
       cancelAnimationFrame(frame);
       observer?.disconnect();
@@ -95,7 +97,7 @@ export const navigationContent = behaviorOf<NavigationMessage>()(
   ({ args, node, send }) => {
     let { id } = args;
     const track = presence(node, args.present, () =>
-      send(navigationMessage.ContentExited({ value: id })),
+      send(NavigationMenuModel.navigationMessage.ContentExited({ value: id })),
     );
     const cleanup = () => track(args.present);
     cleanup.update = (next: typeof args) => {
@@ -155,7 +157,9 @@ export const navigationIndicator = behaviorOf<NavigationMessage>()(
       observer.observe(track);
     }
     watch();
-    const exit = presence(node, args.present, () => send(navigationMessage.IndicatorExited()));
+    const exit = presence(node, args.present, () =>
+      send(NavigationMenuModel.navigationMessage.IndicatorExited()),
+    );
     const cleanup = () => observer.disconnect();
     cleanup.update = (next: typeof args) => {
       ({ value, vertical } = next);

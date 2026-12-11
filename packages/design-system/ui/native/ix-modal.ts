@@ -1,13 +1,7 @@
 import { AccessibilityInfo, Modal, Pressable, SafeArea } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxModalOptions } from '@repo/design-system/ui/ix-modal-options';
-import {
-  ixModalDefaults,
-  ixModalEvent,
-  ixModalMessage,
-  ixModalSpec,
-  shouldDismissIxModal,
-} from '@repo/design-system/ui/ix-modal-state';
+import * as IxModalState from '@repo/design-system/ui/ix-modal-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { ixModal as ixModalStyles } from '@repo/design-system/ui/native/styles/ix-modal';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -22,19 +16,21 @@ const focusTitle = Command.make('IxModalFocusTitle', {}, () =>
   AccessibilityInfo.focus(titleRef).pipe(Effect.as(Component.noop)),
 );
 
-const Control = Native.component(ixModalSpec).make({
+const Control = Native.component(IxModalState.ixModalSpec).make({
   init: () => null,
   update: {
     Shown: ($) => $.run(focusTitle.make()),
     DismissRequested: ($, { reason }) =>
-      shouldDismissIxModal(reason, $.props) ? $.emit(ixModalEvent.CloseRequested()) : $.model,
+      IxModalState.shouldDismissIxModal(reason, $.props)
+        ? $.emit(IxModalState.ixModalEvent.CloseRequested())
+        : $.model,
   },
   parts: (p) => ({
     open: p.props.open,
     close: p.part('view', (b) =>
       Pressable(
         { view: b },
-        { onPress: ixModalMessage.DismissRequested({ reason: 'close-press' }) },
+        { onPress: IxModalState.ixModalMessage.DismissRequested({ reason: 'close-press' }) },
       )
         .prop('accessible', true)
         .prop('accessibilityRole', 'button'),
@@ -42,13 +38,16 @@ const Control = Native.component(ixModalSpec).make({
     backdrop: p.part('view', (b) =>
       Pressable(
         { view: b },
-        { onPress: ixModalMessage.DismissRequested({ reason: 'outside-press' }) },
+        { onPress: IxModalState.ixModalMessage.DismissRequested({ reason: 'outside-press' }) },
       ).prop('accessible', false),
     ),
     portal: p.part((b) =>
       b
-        .on('requestClose', ixModalMessage.DismissRequested({ reason: 'close-watcher' }))
-        .on('show', ixModalMessage.Shown()),
+        .on(
+          'requestClose',
+          IxModalState.ixModalMessage.DismissRequested({ reason: 'close-watcher' }),
+        )
+        .on('show', IxModalState.ixModalMessage.Shown()),
     ),
     title: p.part('text', (b) => b.ref(titleRef)),
     id: p.id('ix-modal'),
@@ -59,7 +58,7 @@ export function ixModal<M, R = never>(
   h: ThemedH<M>,
   options: IxModalOptions<M, Exclude<View.Content<M, R>, View.Text>>,
 ): View.Child<M, R> {
-  const defaults = ixModalDefaults(options);
+  const defaults = IxModalState.ixModalDefaults(options);
   const styles = ixModalStyles(h.reads.theme);
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),

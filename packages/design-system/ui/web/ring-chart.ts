@@ -1,10 +1,10 @@
 import type { RingChartOptions } from '@repo/design-system/ui/ring-chart-options';
 import { ringChartScene } from '@repo/design-system/ui/ring-chart-scene';
-import { stepIndex } from '@repo/design-system/ui/specialty-chart-shared';
+import * as SpecialtyChartShared from '@repo/design-system/ui/specialty-chart-shared';
 import { chartsSpecialty as s } from '@repo/design-system/ui/styles/charts-specialty';
 import { advancedPieCenter } from '@repo/design-system/ui/web/advanced-pie-center';
 import { specialtyWeb as web } from '@repo/design-system/ui/web/internal/charts-specialty.stylex';
-import { specialtyTip } from '@repo/design-system/ui/web/internal/specialty-tip';
+import * as SpecialtyTip from '@repo/design-system/ui/web/internal/specialty-tip';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -29,7 +29,7 @@ export function ringChart<M>(h: Html.H<M>, props: RingChartOptions<M>) {
           'aria-label': scene.ariaLabel,
         })
         .on('keydown', (event) => {
-          const next = stepIndex(hovered, event.key, scene.rings.length);
+          const next = SpecialtyChartShared.stepIndex(hovered, event.key, scene.rings.length);
           return next === false ? undefined : props.onHoverChange?.(next);
         })
         .on('pointerleave', hover(null))
@@ -71,6 +71,6 @@ export function ringChart<M>(h: Html.H<M>, props: RingChartOptions<M>) {
         h.div
           .class(stylex.props(s.center, web.center).className)
           .children(advancedPieCenter(h, { ...props.center, innerRadius: scene.baseInnerRadius })),
-      tip && specialtyTip(h, tip, scene),
+      tip && SpecialtyTip.specialtyTip(h, tip, scene),
     );
 }

@@ -1,4 +1,4 @@
-import { shortDate } from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -213,7 +213,7 @@ export const legendHoverChart: MiniChartSpec = {
   height: 213,
   margin: { top: 5, right: 12, bottom: 5, left: 5 },
   data: globalThis.Array.from({ length: 24 }, (_, i) => ({
-    date: shortDate(new Date(2025, 0, 1 + i)),
+    date: Format.shortDate(new Date(2025, 0, 1 + i)),
     revenue: wave(i),
     cost: Math.round(520 + Math.cos(i * 0.5) * 140 + i * 8),
   })),

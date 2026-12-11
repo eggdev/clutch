@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 
-import { checkFactoryTree } from '@/factory/check';
-import { linkTargets } from '@/factory/reads';
-import { gitRepo } from '@/testing/git-repo';
+import * as Check from '@/factory/check';
+import * as Reads from '@/factory/reads';
+import * as GitRepo from '@/testing/git-repo';
 
 const models = 'models:\n  - id: opus\n    harness: claude\n';
 const runner = 'description: A box.\nmachine: box\nt3_environment: local\nworkspace: worktree\n';
@@ -11,7 +11,7 @@ const agent = (reads: string, body: string) =>
 
 /** A project with docs at its root and the tree at `factory/`. */
 const project = (agentFile: string) =>
-  gitRepo(
+  GitRepo.gitRepo(
     {
       'AGENTS.md': '# Agents\n',
       'docs/contributing/testing.md': '# Testing\n',
@@ -25,7 +25,7 @@ const project = (agentFile: string) =>
 
 async function problems(agentFile: string) {
   await using dir = await project(agentFile);
-  const result = await checkFactoryTree(`${dir.root}/factory`, dir.root);
+  const result = await Check.checkFactoryTree(`${dir.root}/factory`, dir.root);
   return result.problems;
 }
 
@@ -87,5 +87,5 @@ test('linkTargets reads inline and reference links, and skips fenced code', () =
   const body = ['[a](a.md) and ![b](<b.png> "B")', '~~~', '[c](c.md)', '~~~', '  [d]: d.md'].join(
     '\n',
   );
-  expect(linkTargets(body)).toEqual(['a.md', 'b.png', 'd.md']);
+  expect(Reads.linkTargets(body)).toEqual(['a.md', 'b.png', 'd.md']);
 });

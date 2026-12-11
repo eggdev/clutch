@@ -2,10 +2,7 @@ import type {
   IxPasswordStrengthOptions,
   IxPasswordStrengthTone,
 } from '@repo/design-system/ui/ix-password-strength-options';
-import {
-  evaluateIxPasswordStrength,
-  ixPasswordCheckIcon,
-} from '@repo/design-system/ui/ix-password-strength-state';
+import * as IxPasswordStrengthState from '@repo/design-system/ui/ix-password-strength-state';
 import { ixPasswordStrength as ixPasswordStrengthStyles } from '@repo/design-system/ui/styles/ix-password-strength';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixInputsBWeb } from '@repo/design-system/ui/web/internal/ix-inputs-b.stylex';
@@ -40,7 +37,7 @@ const textTone = (tone: IxPasswordStrengthTone) => {
 
 export function ixPasswordStrength<M>(h: Html.H<M>, options: IxPasswordStrengthOptions) {
   const { value, rules, labels, showRules = true, className } = options;
-  const evaluated = evaluateIxPasswordStrength(value, { rules, labels });
+  const evaluated = IxPasswordStrengthState.evaluateIxPasswordStrength(value, { rules, labels });
   const barToneStyle = fillTone(evaluated.tone);
   const labelToneStyle = textTone(evaluated.tone);
 
@@ -106,7 +103,12 @@ export function ixPasswordStrength<M>(h: Html.H<M>, options: IxPasswordStrengthO
                     ).className,
                   )
                   .children(
-                    rule.met && icon(h, { icon: ixPasswordCheckIcon, size: 10, strokeWidth: 2.2 }),
+                    rule.met &&
+                      icon(h, {
+                        icon: IxPasswordStrengthState.ixPasswordCheckIcon,
+                        size: 10,
+                        strokeWidth: 2.2,
+                      }),
                   ),
                 h.span
                   .class(

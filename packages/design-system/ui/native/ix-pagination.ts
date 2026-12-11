@@ -1,46 +1,42 @@
 import { LayoutAnimation, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxPaginationOptions } from '@repo/design-system/ui/ix-pagination-options';
-import {
-  clampIxPage,
-  deriveIxPagination,
-  ixPaginationEvents,
-  ixPaginationMessage,
-  ixPaginationSlotWidth,
-  ixPaginationSpec,
-} from '@repo/design-system/ui/ix-pagination-state';
+import * as IxPaginationState from '@repo/design-system/ui/ix-pagination-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { ixPagination as ixPaginationStyles } from '@repo/design-system/ui/native/styles/ix-pagination';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronLeft, ChevronRight } from 'lucide';
 
 const IxPaginationView = Native.component({
-  ...ixPaginationSpec,
-  reads: nativeThemeReads,
+  ...IxPaginationState.ixPaginationSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: ($) => ({
-    internal: clampIxPage($.props.defaultPage ?? 1, $.props.count),
+    internal: IxPaginationState.clampIxPage($.props.defaultPage ?? 1, $.props.count),
     spoken: '',
   }),
   update: {
     Went: ($, { page }) => {
-      const current = clampIxPage($.props.page ?? $.model.internal, $.props.count);
-      const next = clampIxPage(page, $.props.count);
+      const current = IxPaginationState.clampIxPage(
+        $.props.page ?? $.model.internal,
+        $.props.count,
+      );
+      const next = IxPaginationState.clampIxPage(page, $.props.count);
       if (next === current) {
         return $.model;
       }
       const spoken = `Page ${next} of ${Math.max(1, Math.trunc($.props.count))}`;
       const updated = (
         $.props.page === undefined ? $.evolve({ internal: next, spoken }) : $.evolve({ spoken })
-      ).emit(ixPaginationEvents.ChangedPage({ page: next }));
+      ).emit(IxPaginationState.ixPaginationEvents.ChangedPage({ page: next }));
       return $.reads.theme.reducedMotion
         ? updated
         : updated.viewTransition([LayoutAnimation.spring]);
     },
   },
   parts: (p, model) => {
-    const state = deriveIxPagination(p.props, model);
+    const state = IxPaginationState.deriveIxPagination(p.props, model);
     return {
       ...state,
       prev: p.part('view', (view) =>
@@ -48,7 +44,9 @@ const IxPaginationView = Native.component({
           { view },
           {
             props: { disabled: !state.canPrev },
-            onPress: state.canPrev ? ixPaginationMessage.Went({ page: state.page - 1 }) : undefined,
+            onPress: state.canPrev
+              ? IxPaginationState.ixPaginationMessage.Went({ page: state.page - 1 })
+              : undefined,
           },
         )
           .prop('accessible', true)
@@ -61,7 +59,9 @@ const IxPaginationView = Native.component({
           { view },
           {
             props: { disabled: !state.canNext },
-            onPress: state.canNext ? ixPaginationMessage.Went({ page: state.page + 1 }) : undefined,
+            onPress: state.canNext
+              ? IxPaginationState.ixPaginationMessage.Went({ page: state.page + 1 })
+              : undefined,
           },
         )
           .prop('accessible', true)
@@ -70,7 +70,10 @@ const IxPaginationView = Native.component({
           .prop('accessibilityState', { disabled: !state.canNext }),
       ),
       pageButton: p.part('view', (view, pageNumber: number, selected: boolean) =>
-        Pressable({ view }, { onPress: ixPaginationMessage.Went({ page: pageNumber }) })
+        Pressable(
+          { view },
+          { onPress: IxPaginationState.ixPaginationMessage.Went({ page: pageNumber }) },
+        )
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
           .prop('accessibilityLabel', `Page ${pageNumber}`)
@@ -84,7 +87,7 @@ export function ixPagination<M>(h: ThemedH<M>, options: IxPaginationOptions<M>) 
   const siblings = options.siblings ?? 1;
   const boundaries = options.boundaries ?? 1;
   const label = options.label ?? 'Pagination';
-  const slot = ixPaginationSlotWidth(options.count);
+  const slot = IxPaginationState.ixPaginationSlotWidth(options.count);
   const styles = ixPaginationStyles(h.reads.theme);
 
   return IxPaginationView(h, {

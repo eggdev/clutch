@@ -1,4 +1,4 @@
-import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 
 /** A field to group by, with its values in order. */
@@ -31,7 +31,7 @@ export type PivotZones = {
 
 /** The words of the block, with English defaults. A template fills its `{name}` slots. */
 export const pivotBuilderLabels = {
-  ...blockStatusLabels,
+  ...BlockAnalytics.blockStatusLabels,
   filters: 'Filters',
   columns: 'Columns',
   rows: 'Rows',

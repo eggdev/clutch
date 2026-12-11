@@ -1,14 +1,7 @@
-import { fill } from '@repo/design-system/ui/block-analytics';
-import { clamp, metricChartPaths } from '@repo/design-system/ui/block-metric-explorer-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockMetricExplorerData from '@repo/design-system/ui/block-metric-explorer-data';
 import type { BlockMetricExplorerOptions } from '@repo/design-system/ui/block-metric-explorer-options';
-import {
-  BlockMetricExplorerMessage as Message,
-  blockMetricExplorerEmit,
-  blockMetricExplorerProps,
-  blockMetricExplorerSpec,
-  blockMetricExplorerState,
-  blockMetricExplorerView,
-} from '@repo/design-system/ui/block-metric-explorer-state';
+import * as BlockMetricExplorerState from '@repo/design-system/ui/block-metric-explorer-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
@@ -23,11 +16,11 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
   stylex.props(...styles).className;
 
 function pillPicker(
-  h: Html.H<typeof Message.Type>,
+  h: Html.H<typeof BlockMetricExplorerState.BlockMetricExplorerMessage.Type>,
   label: string,
   options: ReadonlyArray<{ readonly value: string; readonly label: string }>,
   current: string,
-  onSelect: (value: string) => typeof Message.Type,
+  onSelect: (value: string) => typeof BlockMetricExplorerState.BlockMetricExplorerMessage.Type,
 ) {
   return h.div
     .attr('role', 'radiogroup')
@@ -63,7 +56,7 @@ function pillPicker(
     );
 }
 
-type H = Html.H<typeof Message.Type>;
+type H = Html.H<typeof BlockMetricExplorerState.BlockMetricExplorerMessage.Type>;
 
 const subtitleOf = (h: H, subtitle: string) =>
   subtitle === '' ? '' : h.p.class(css(blockChrome.subtitle)).children(subtitle);
@@ -71,9 +64,9 @@ const subtitleOf = (h: H, subtitle: string) =>
 /** The card while the weeks load, fail or have none. */
 function statusCard(
   h: H,
-  p: typeof blockMetricExplorerSpec.props.Type,
-  v: ReturnType<typeof blockMetricExplorerView>,
-  header: View.Content<typeof Message.Type, never>,
+  p: typeof BlockMetricExplorerState.blockMetricExplorerSpec.props.Type,
+  v: ReturnType<typeof BlockMetricExplorerState.blockMetricExplorerView>,
+  header: View.Content<typeof BlockMetricExplorerState.BlockMetricExplorerMessage.Type, never>,
   titleId: string,
 ) {
   return h.section
@@ -85,7 +78,9 @@ function statusCard(
       statusBody(h, {
         status: p.status,
         errorMessage: p.errorMessage,
-        retry: p.canRetry ? Message.Retried() : undefined,
+        retry: p.canRetry
+          ? BlockMetricExplorerState.BlockMetricExplorerMessage.Retried()
+          : undefined,
         empty: p.empty,
         isEmpty: v.isEmpty,
         labels: v.labels,
@@ -95,11 +90,11 @@ function statusCard(
     );
 }
 
-const Control = Html.component(blockMetricExplorerSpec).make({
-  ...blockMetricExplorerState,
+const Control = Html.component(BlockMetricExplorerState.blockMetricExplorerSpec).make({
+  ...BlockMetricExplorerState.blockMetricExplorerState,
   view: (h, model) => {
     const p = h.props;
-    const v = blockMetricExplorerView(p, model);
+    const v = BlockMetricExplorerState.blockMetricExplorerView(p, model);
     const titleId = h.id('metric-explorer-title');
     const {
       labels: words,
@@ -119,7 +114,13 @@ const Control = Html.component(blockMetricExplorerSpec).make({
       hasHover,
     } = v;
 
-    const { stroke, xOf, yOf } = metricChartPaths(window, fit.min, fit.max, 100, 100);
+    const { stroke, xOf, yOf } = BlockMetricExplorerData.metricChartPaths(
+      window,
+      fit.min,
+      fit.max,
+      100,
+      100,
+    );
     const shownDate = dates[shown];
     const hoverIdx = hasHover ? shown : null;
     const hoverX = hoverIdx === null ? 0 : xOf(hoverIdx);
@@ -135,19 +136,23 @@ const Control = Html.component(blockMetricExplorerSpec).make({
         : v.diffText(value - base);
 
     const onChartKey = (key: string) => {
-      let msg: typeof Message.Type | undefined;
+      let msg: typeof BlockMetricExplorerState.BlockMetricExplorerMessage.Type | undefined;
       if (key === 'ArrowRight') {
-        msg = Message.Hovered({ index: clamp(shown + 1, 0, last) });
+        msg = BlockMetricExplorerState.BlockMetricExplorerMessage.Hovered({
+          index: BlockMetricExplorerData.clamp(shown + 1, 0, last),
+        });
       } else if (key === 'ArrowLeft') {
-        msg = Message.Hovered({ index: clamp(shown - 1, 0, last) });
+        msg = BlockMetricExplorerState.BlockMetricExplorerMessage.Hovered({
+          index: BlockMetricExplorerData.clamp(shown - 1, 0, last),
+        });
       } else if (key === 'Home') {
-        msg = Message.Hovered({ index: 0 });
+        msg = BlockMetricExplorerState.BlockMetricExplorerMessage.Hovered({ index: 0 });
       } else if (key === 'End') {
-        msg = Message.Hovered({ index: last });
+        msg = BlockMetricExplorerState.BlockMetricExplorerMessage.Hovered({ index: last });
       } else if (key === 'Enter' || key === ' ') {
-        msg = Message.Activated({ index: shown });
+        msg = BlockMetricExplorerState.BlockMetricExplorerMessage.Activated({ index: shown });
       } else if (key === 'Escape') {
-        msg = Message.Unpinned();
+        msg = BlockMetricExplorerState.BlockMetricExplorerMessage.Unpinned();
       }
       return msg;
     };
@@ -160,7 +165,7 @@ const Control = Html.component(blockMetricExplorerSpec).make({
           subtitleOf(h, p.subtitle),
         ),
       pillPicker(h, words.range, v.rangeOptions, model.range, (range) =>
-        Message.PickedRange({ range }),
+        BlockMetricExplorerState.BlockMetricExplorerMessage.PickedRange({ range }),
       ),
     );
     if (p.status !== 'ready' || v.isEmpty) {
@@ -176,7 +181,7 @@ const Control = Html.component(blockMetricExplorerSpec).make({
           .class(css(web.pickerRow))
           .children(
             pillPicker(h, words.metric, v.metricOptions, metric.id, (id) =>
-              Message.PickedMetric({ metric: id }),
+              BlockMetricExplorerState.BlockMetricExplorerMessage.PickedMetric({ metric: id }),
             ),
           ),
         h.div.class(css(web.bodyGrid)).children(
@@ -200,7 +205,7 @@ const Control = Html.component(blockMetricExplorerSpec).make({
                 .class(css(web.plotArea))
                 .attr('tabindex', '0')
                 .attr('role', 'application')
-                .attr('aria-label', fill(words.chartHelp, { title: metric.title }))
+                .attr('aria-label', BlockAnalytics.fill(words.chartHelp, { title: metric.title }))
                 .on('keydown', ({ key }) => onChartKey(key))
                 .onMount(metricExplorerTrack({ count }))
                 .children(
@@ -361,7 +366,7 @@ const Control = Html.component(blockMetricExplorerSpec).make({
 export function blockMetricExplorer<M>(h: Html.H<M>, options: BlockMetricExplorerOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockMetricExplorerProps(options),
-    onEmit: blockMetricExplorerEmit(options),
+    props: BlockMetricExplorerState.blockMetricExplorerProps(options),
+    onEmit: BlockMetricExplorerState.blockMetricExplorerEmit(options),
   });
 }

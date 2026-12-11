@@ -5,9 +5,9 @@ import path from 'node:path';
 
 import { parse } from 'yaml';
 
-import { paths, readPrivate } from '@/config';
-import { readToken } from '@/github';
-import { stickyCaches, stickyRoot } from '@/sandbox-options';
+import * as Config from '@/config';
+import * as Github from '@/github';
+import * as SandboxOptions from '@/sandbox-options';
 
 export type RunnerRepoConfig = {
   image: string;
@@ -123,14 +123,14 @@ const defaultIo: RunnersIo = {
     await githubFetch(token, 'DELETE', route);
   },
   spawnRunner: liveSpawnRunner,
-  readPrivate,
+  readPrivate: Config.readPrivate,
   mkdir: (dir) => mkdir(dir, { recursive: true }),
   exists: existsSync,
   now: Date.now,
   hostname: () => os.hostname().split('.')[0] ?? 'spark',
 };
 
-function loadRunnersConfig(file = path.join(paths.config, 'runners.yaml')): RunnersConfig {
+function loadRunnersConfig(file = path.join(Config.paths.config, 'runners.yaml')): RunnersConfig {
   const raw = parse(readFileSync(file, 'utf-8')) as Partial<RunnersConfig>;
   return {
     poll_seconds: raw.poll_seconds ?? 10,
@@ -155,7 +155,7 @@ function buildRunnerArgs(
   const cpus = rc.cpus ?? config.defaults.cpus;
   const mem = rc.memory ?? config.defaults.memory;
   const shm = rc.shm_size ?? config.defaults.shm_size;
-  const cacheBase = config.cache_base ?? paths.cache;
+  const cacheBase = config.cache_base ?? Config.paths.cache;
   const args = [
     ...`run --rm -i --name ${name} --label spark-ci=1 --privileged`.split(' '),
     ...`--cpus ${cpus} --memory ${mem} --memory-swap ${mem} --shm-size ${shm}`.split(' '),
@@ -165,8 +165,10 @@ function buildRunnerArgs(
   }
   const hostDirs: string[] = [];
   if (rc.sticky_caches ?? true) {
-    const root = stickyRoot(repo, cacheBase);
-    const slots = config.nx_cache_url ? stickyCaches.filter((s) => s.key !== 'nx') : stickyCaches;
+    const root = SandboxOptions.stickyRoot(repo, cacheBase);
+    const slots = config.nx_cache_url
+      ? SandboxOptions.stickyCaches.filter((s) => s.key !== 'nx')
+      : SandboxOptions.stickyCaches;
     for (const s of slots) {
       const hostDir = path.join(root, s.key);
       hostDirs.push(hostDir);
@@ -301,7 +303,7 @@ export function createRunnerPool(overrides: Partial<RunnersIo> = {}) {
       config.nx_cache_url && config.nx_cache_token_file
         ? io.readPrivate(config.nx_cache_token_file).trim()
         : '';
-    const cacheBase = config.cache_base ?? paths.cache;
+    const cacheBase = config.cache_base ?? Config.paths.cache;
     const prefix = `spark-ci-${io.hostname()}-`;
 
     for (const item of candidates) {
@@ -353,7 +355,7 @@ export async function runRunnersCli(args: ReadonlyArray<string>) {
   );
   while (!stop.signal.aborted) {
     try {
-      await pool.poll(config, readToken());
+      await pool.poll(config, Github.readToken());
     } catch (error) {
       console.error(`runners poll failed: ${String(error)}`);
     }

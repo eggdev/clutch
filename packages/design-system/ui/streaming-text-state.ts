@@ -1,4 +1,4 @@
-import { ClipboardWriter, DeviceClipboard } from '@repo/design-system/ui/copy-state';
+import * as CopyState from '@repo/design-system/ui/copy-state';
 import type { StreamingSource } from '@repo/design-system/ui/streaming-text-options';
 import { Effect, Schema, Stream } from 'effect';
 import { Command, Subscription, UiSchema } from 'effect/ui';
@@ -82,7 +82,7 @@ export const StreamingTextProps = Schema.Struct({
   loop: Schema.Boolean,
   autoplay: Schema.Boolean,
   reducedMotion: Schema.Boolean,
-  writeText: Schema.optional(ClipboardWriter),
+  writeText: Schema.optional(CopyState.ClipboardWriter),
   className: Schema.optional(Schema.String),
 });
 export type StreamingTextProp = typeof StreamingTextProps.Type;
@@ -139,9 +139,9 @@ export const textSubscriptions = (model: StreamingTextModelType, props: Streamin
 
 export const writeText = Command.make(
   'StreamingTextWrite',
-  { args: { value: Schema.String, writeText: Schema.optional(ClipboardWriter) } },
+  { args: { value: Schema.String, writeText: Schema.optional(CopyState.ClipboardWriter) } },
   ({ value, writeText: write }) =>
-    DeviceClipboard.pipe(
+    CopyState.DeviceClipboard.pipe(
       Effect.flatMap((platform) => Effect.tryPromise(() => (write ?? platform)(value))),
       Effect.match({
         onFailure: () => StreamingTextMessage.CopyFailed(),

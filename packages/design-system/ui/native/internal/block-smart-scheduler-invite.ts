@@ -1,9 +1,9 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import { PERSON_COLOR, slotLabel } from '@repo/design-system/ui/block-smart-scheduler-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockSmartSchedulerData from '@repo/design-system/ui/block-smart-scheduler-data';
 import type { Guest, Parsed, Suggestion } from '@repo/design-system/ui/block-smart-scheduler-data';
-import { BlockSmartSchedulerMessage as Message } from '@repo/design-system/ui/block-smart-scheduler-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockSmartSchedulerState from '@repo/design-system/ui/block-smart-scheduler-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { input } from '@repo/design-system/ui/native/input';
@@ -12,28 +12,28 @@ import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleCheck, Copy, Video } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
-const sp = nativeMetrics.spacing;
+type H = ThemedH<typeof BlockSmartSchedulerState.BlockSmartSchedulerMessage.Type>;
+const sp = NativeTokens.nativeMetrics.spacing;
 
 export function nativePersonChip(h: H, theme: NativePalette, g: Guest) {
-  const tone = PERSON_COLOR[g.color] ?? hueColors.sky;
+  const tone = BlockSmartSchedulerData.PERSON_COLOR[g.color] ?? BlockColors.hueColors.sky;
   return h.view
     .key(`chip-${g.id}`)
     .prop('accessible', false)
     .style({
       width: sp * 7,
       height: sp * 7,
-      borderRadius: nativeMetrics.radiusPill,
+      borderRadius: NativeTokens.nativeMetrics.radiusPill,
       borderWidth: 2,
       borderColor: nativeColor(tone.fill),
-      backgroundColor: nativeColor(withAlpha(tone.fill, 0.2)),
+      backgroundColor: nativeColor(BlockColors.withAlpha(tone.fill, 0.2)),
       alignItems: 'center',
       justifyContent: 'center',
     })
     .children(
       h.text
         .style({
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: 11,
           fontWeight: '600',
           color: theme.fg,
@@ -67,32 +67,45 @@ export function nativeInviteCard(
     .children(
       h.view.style({ gap: sp }).children(
         h.text
-          .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color: theme.fgMuted })
+          .style({
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
+            fontSize: 12,
+            color: theme.fgMuted,
+          })
           .children('Title'),
         input(h, { disabled: opts.sent })
           .prop('accessibilityLabel', 'Title')
           .prop('value', opts.title)
           .style({ backgroundColor: theme.bg })
-          .on('input', ({ value }) => Message.Edited2({ value })),
+          .on('input', ({ value }) =>
+            BlockSmartSchedulerState.BlockSmartSchedulerMessage.Edited2({ value }),
+          ),
       ),
       h.text
-        .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 14, color: theme.fg })
-        .children(slotLabel(opts.s, opts.p.minutes)),
-      h.view
-        .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 })
-        .children(
-          ...opts.p.guests.map((g) => nativePersonChip(h, theme, g)),
-          h.text
-            .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 14, color: theme.fgMuted })
-            .children(`${opts.p.guests.length} guests`),
-        ),
+        .style({ fontFamily: NativeTokens.nativeMetrics.fontFamily, fontSize: 14, color: theme.fg })
+        .children(BlockSmartSchedulerData.slotLabel(opts.s, opts.p.minutes)),
+      h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
+        ...opts.p.guests.map((g) => nativePersonChip(h, theme, g)),
+        h.text
+          .style({
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
+            fontSize: 14,
+            color: theme.fgMuted,
+          })
+          .children(`${opts.p.guests.length} guests`),
+      ),
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
         icon(h, { icon: Video, size: 16, color: theme.fgMuted }),
         h.text
           .prop('numberOfLines', 1)
-          .style({ flex: 1, fontFamily: nativeMetrics.fontFamily, fontSize: 14, color: theme.fg })
+          .style({
+            flex: 1,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
+            fontSize: 14,
+            color: theme.fg,
+          })
           .children(link),
-        Pressable(h, { onPress: Message.Copied() })
+        Pressable(h, { onPress: BlockSmartSchedulerState.BlockSmartSchedulerMessage.Copied() })
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
           .prop('accessibilityLabel', opts.copied ? 'Copied' : 'Copy link')
@@ -113,30 +126,38 @@ export function nativeInviteCard(
         })
         .children(
           opts.sent
-            ? h.view
-                .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 1.5 })
-                .children(
-                  icon(h, { icon: CircleCheck, size: 16, color: theme.successFg }),
-                  h.text
-                    .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 14, color: theme.fg })
-                    .children(`Invite sent to ${opts.p.guests.length} people`),
-                )
+            ? h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 1.5 }).children(
+                icon(h, { icon: CircleCheck, size: 16, color: theme.successFg }),
+                h.text
+                  .style({
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                    fontSize: 14,
+                    color: theme.fg,
+                  })
+                  .children(`Invite sent to ${opts.p.guests.length} people`),
+              )
             : h.view,
           opts.sent
-            ? Pressable(h, { onPress: Message.Restarted() })
+            ? Pressable(h, {
+                onPress: BlockSmartSchedulerState.BlockSmartSchedulerMessage.Restarted(),
+              })
                 .prop('accessible', true)
                 .prop('accessibilityRole', 'button')
                 .prop('accessibilityLabel', 'Find another time')
                 .style({ ...chrome.button.view, ...chrome.h9.view, ...chrome.secondary.view })
                 .children(h.text.style(chrome.secondary.text).children('Find another time'))
             : h.view.style({ flexDirection: 'row', gap: sp * 2 }).children(
-                Pressable(h, { onPress: Message.WentBack() })
+                Pressable(h, {
+                  onPress: BlockSmartSchedulerState.BlockSmartSchedulerMessage.WentBack(),
+                })
                   .prop('accessible', true)
                   .prop('accessibilityRole', 'button')
                   .prop('accessibilityLabel', 'Back')
                   .style({ ...chrome.button.view, ...chrome.h9.view, ...chrome.ghostOnFg.view })
                   .children(h.text.style(chrome.ghostOnFg.text).children('Back')),
-                Pressable(h, { onPress: Message.Sent() })
+                Pressable(h, {
+                  onPress: BlockSmartSchedulerState.BlockSmartSchedulerMessage.Sent(),
+                })
                   .prop('accessible', true)
                   .prop('accessibilityRole', 'button')
                   .prop('accessibilityLabel', 'Send invite')

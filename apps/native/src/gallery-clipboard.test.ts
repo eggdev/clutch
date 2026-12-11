@@ -2,7 +2,7 @@ import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { copyButton } from '@repo/design-system/ui/native/copy-button';
 import { inputCopy } from '@repo/design-system/ui/native/input-copy';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test, vi } from 'vitest';
@@ -13,7 +13,7 @@ const RootSample = Native.component({
   name: 'ClipboardNativeSample',
   model: Schema.Null,
   message: Schema.Never,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => null,
   update: {},
@@ -32,13 +32,13 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => RootSample(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => RootSample(h, {}) }),
 });
 const InputRootSample = Native.component({
   name: 'InputClipboardNativeSample',
   model: Schema.Null,
   message: Schema.Never,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => null,
   update: {},
@@ -58,7 +58,7 @@ const InputRoot = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => InputRootSample(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => InputRootSample(h, {}) }),
 });
 const accessible = (label: string) =>
   Locator.make(label, (root) =>

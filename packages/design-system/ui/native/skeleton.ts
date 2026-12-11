@@ -1,5 +1,5 @@
 import { Animation } from '@effect/ui-native/kit';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { skeleton as skeletonStyles } from '@repo/design-system/ui/native/styles/skeleton';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { SkeletonLength, SkeletonOptions } from '@repo/design-system/ui/skeleton-options';
@@ -37,7 +37,7 @@ const pulse = {
 
 /** A length in points: spacing steps become a multiple of the spacing unit. */
 const points = (length: SkeletonLength | undefined) =>
-  typeof length === 'number' ? nativeMetrics.spacing * length : length;
+  typeof length === 'number' ? NativeTokens.nativeMetrics.spacing * length : length;
 
 export function skeleton<M>(h: ThemedH<M>, options: SkeletonOptions = {}) {
   const styles = skeletonStyles(h.reads.theme);

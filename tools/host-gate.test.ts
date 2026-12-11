@@ -3,17 +3,17 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { loadAdjustedParallel, localNxCacheEnv, withHostSlot } from '@tools/host-gate';
+import * as HostGate from '@tools/host-gate';
 
 test('withHostSlot bypasses locking in GitHub Actions or when CLUTCH_HOST_GATE=off', async () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'host-gate-bypass-'));
   try {
     writeFileSync(path.join(dir, 'validate-0.lock'), `${process.pid}\n`);
-    const a = await withHostSlot('validate', 1, () => Promise.resolve('ci'), {
+    const a = await HostGate.withHostSlot('validate', 1, () => Promise.resolve('ci'), {
       dir,
       env: { GITHUB_ACTIONS: 'true' },
     });
-    const b = await withHostSlot('validate', 1, () => Promise.resolve('off'), {
+    const b = await HostGate.withHostSlot('validate', 1, () => Promise.resolve('off'), {
       dir,
       env: { CLUTCH_HOST_GATE: 'off' },
     });
@@ -29,7 +29,7 @@ test('withHostSlot acquires a slot, reclaims stale PID locks, waits on live lock
     writeFileSync(path.join(dir, 'validate-0.lock'), '999999\n');
     let insideLockText = '';
     await expect(
-      withHostSlot(
+      HostGate.withHostSlot(
         'validate',
         1,
         () => {
@@ -46,7 +46,7 @@ test('withHostSlot acquires a slot, reclaims stale PID locks, waits on live lock
     writeFileSync(path.join(dir, 'journeys-0.lock'), `${process.pid}\n`);
     const logs: string[] = [];
     let waits = 0;
-    const result = await withHostSlot('journeys', 1, () => Promise.resolve(42), {
+    const result = await HostGate.withHostSlot('journeys', 1, () => Promise.resolve(42), {
       dir,
       env: {},
       log: (line) => logs.push(line),
@@ -66,10 +66,10 @@ test('withHostSlot acquires a slot, reclaims stale PID locks, waits on live lock
 });
 
 test('loadAdjustedParallel scales down only when 1m load crosses host thresholds', () => {
-  expect(loadAdjustedParallel(12, 20, 4)).toBe(12);
-  expect(loadAdjustedParallel(12, 20, 12)).toBe(6);
-  expect(loadAdjustedParallel(12, 20, 20)).toBe(4);
-  expect(loadAdjustedParallel(4, 20, 30)).toBe(2);
+  expect(HostGate.loadAdjustedParallel(12, 20, 4)).toBe(12);
+  expect(HostGate.loadAdjustedParallel(12, 20, 12)).toBe(6);
+  expect(HostGate.loadAdjustedParallel(12, 20, 20)).toBe(4);
+  expect(HostGate.loadAdjustedParallel(4, 20, 30)).toBe(2);
 });
 
 test('localNxCacheEnv reads token when healthy and falls back cleanly otherwise', async () => {
@@ -77,13 +77,13 @@ test('localNxCacheEnv reads token when healthy and falls back cleanly otherwise'
   try {
     const tokenFile = path.join(dir, 'token');
     mkdirSync(dir, { recursive: true });
-    expect(await localNxCacheEnv({}, { tokenFile, probe: () => Promise.resolve(true) })).toEqual(
-      {},
-    );
+    expect(
+      await HostGate.localNxCacheEnv({}, { tokenFile, probe: () => Promise.resolve(true) }),
+    ).toEqual({});
 
     writeFileSync(tokenFile, 'tok-abc\n');
     expect(
-      await localNxCacheEnv(
+      await HostGate.localNxCacheEnv(
         {},
         { tokenFile, url: 'http://127.0.0.1:4190', probe: () => Promise.resolve(true) },
       ),
@@ -91,17 +91,17 @@ test('localNxCacheEnv reads token when healthy and falls back cleanly otherwise'
       NX_SELF_HOSTED_REMOTE_CACHE_SERVER: 'http://127.0.0.1:4190',
       NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN: 'tok-abc',
     });
-    expect(await localNxCacheEnv({}, { tokenFile, probe: () => Promise.resolve(false) })).toEqual(
-      {},
-    );
     expect(
-      await localNxCacheEnv(
+      await HostGate.localNxCacheEnv({}, { tokenFile, probe: () => Promise.resolve(false) }),
+    ).toEqual({});
+    expect(
+      await HostGate.localNxCacheEnv(
         { NX_SELF_HOSTED_REMOTE_CACHE_SERVER: 'http://already' },
         { tokenFile, probe: () => Promise.resolve(true) },
       ),
     ).toEqual({});
     expect(
-      await localNxCacheEnv(
+      await HostGate.localNxCacheEnv(
         { CLUTCH_LOCAL_NX_CACHE: 'off' },
         { tokenFile, probe: () => Promise.resolve(true) },
       ),

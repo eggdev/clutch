@@ -1,35 +1,21 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  DIFF,
-  PAGE_SOURCE,
-  PAGE_TITLE,
-  PARAGRAPHS,
-} from '@repo/design-system/ui/block-ai-side-panel-data';
+import * as BlockAiSidePanelData from '@repo/design-system/ui/block-ai-side-panel-data';
 import type { BlockAiSidePanelOptions } from '@repo/design-system/ui/block-ai-side-panel-options';
-import {
-  PanelMessage as Message,
-  panelSpec,
-  panelState,
-  panelView,
-} from '@repo/design-system/ui/block-ai-side-panel-state';
+import * as BlockAiSidePanelState from '@repo/design-system/ui/block-ai-side-panel-state';
 import type { PanelModel } from '@repo/design-system/ui/block-ai-side-panel-state';
 import { icon } from '@repo/design-system/ui/native/icon';
-import { iconButton, textButton } from '@repo/design-system/ui/native/internal/agent-kit';
-import {
-  composer,
-  introView,
-  turnsView,
-} from '@repo/design-system/ui/native/internal/block-ai-side-panel-parts';
+import * as AgentKit from '@repo/design-system/ui/native/internal/agent-kit';
+import * as BlockAiSidePanelParts from '@repo/design-system/ui/native/internal/block-ai-side-panel-parts';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
 import { blockAiSidePanel as blockAiSidePanelStyles } from '@repo/design-system/ui/native/styles/block-ai-side-panel';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { MessageSquare, Sparkles, X } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
-type View = ReturnType<typeof panelView>;
+type H = ThemedH<typeof BlockAiSidePanelState.PanelMessage.Type>;
+type View = ReturnType<typeof BlockAiSidePanelState.panelView>;
 
 const textOf = (s: { readonly view: object; readonly text: object }) => ({ ...s.view, ...s.text });
 
@@ -38,14 +24,16 @@ const paraFill = (h: H, picked: boolean, lit: boolean) => {
   if (picked) {
     return `${h.reads.theme.accent}33`;
   }
-  return lit ? nativeColor(DIFF.lit) : 'transparent';
+  return lit ? nativeColor(BlockAiSidePanelData.DIFF.lit) : 'transparent';
 };
 
 const paragraph = (h: H, p: string, i: number, model: PanelModel) => {
   const s = blockAiSidePanelStyles(h.reads.theme);
   const picked = model.selected === p;
-  const lit = model.lit === i && p !== PARAGRAPHS[i];
-  return Pressable(h, { onPress: Message.Selected({ text: picked ? '' : p }) })
+  const lit = model.lit === i && p !== BlockAiSidePanelData.PARAGRAPHS[i];
+  return Pressable(h, {
+    onPress: BlockAiSidePanelState.PanelMessage.Selected({ text: picked ? '' : p }),
+  })
     .key(`para-${i}`)
     .prop('accessible', true)
     .prop('accessibilityRole', 'button')
@@ -66,30 +54,33 @@ const page = (h: H, model: PanelModel) => {
   const s = blockAiSidePanelStyles(h.reads.theme);
   return h.view.style({ ...s.doc.view, height: 300, flexGrow: 0 }).children(
     h.view.style({ ...s.bar.view, height: undefined, minHeight: 53, paddingVertical: 8 }).children(
-      textButton(h, {
+      AgentKit.textButton(h, {
         label: 'Ask about selection',
         variant: 'ghost',
         icon: MessageSquare,
         iconColor: h.reads.theme.fgMuted,
         disabled: model.selected === '',
-        onPress: Message.AskSelection(),
+        onPress: BlockAiSidePanelState.PanelMessage.AskSelection(),
       }).key('ask-selection'),
       !model.open &&
-        textButton(h, {
+        AgentKit.textButton(h, {
           label: 'Ask Fern',
           variant: 'ghost',
           icon: Sparkles,
           iconColor: h.reads.theme.accent,
-          onPress: Message.PanelToggled({ open: true }),
+          onPress: BlockAiSidePanelState.PanelMessage.PanelToggled({ open: true }),
         }).key('open-panel'),
     ),
     h.scroll
       .prop('nestedScrollEnabled', true)
-      .prop('accessibilityLabel', PAGE_TITLE)
+      .prop('accessibilityLabel', BlockAiSidePanelData.PAGE_TITLE)
       .style({ ...s.article.view, paddingHorizontal: 20 })
       .children(
-        h.text.prop('accessibilityRole', 'header').style(textOf(s.pageTitle)).children(PAGE_TITLE),
-        h.text.style(textOf(s.pageSource)).children(PAGE_SOURCE),
+        h.text
+          .prop('accessibilityRole', 'header')
+          .style(textOf(s.pageTitle))
+          .children(BlockAiSidePanelData.PAGE_TITLE),
+        h.text.style(textOf(s.pageSource)).children(BlockAiSidePanelData.PAGE_SOURCE),
         h.view
           .style({ ...s.paras.view, maxWidth: undefined })
           .children(model.paras.map((p, i) => paragraph(h, p, i, model))),
@@ -119,28 +110,34 @@ const panel = (h: H, model: PanelModel, v: View) => {
               .style(textOf(s.panelTitle))
               .children('Ask about this page'),
           ),
-        iconButton(h, {
+        AgentKit.iconButton(h, {
           variant: 'ghost',
           px: 8,
           label: 'Close the assistant',
-          onPress: Message.PanelToggled({ open: false }),
+          onPress: BlockAiSidePanelState.PanelMessage.PanelToggled({ open: false }),
         }).children(icon(h, { icon: X, size: 14, color: h.reads.theme.fgMuted })),
       ),
       h.scroll
         .prop('nestedScrollEnabled', true)
         .prop('accessibilityLabel', 'Conversation')
         .style(s.log.view)
-        .children(introView(h), ...turnsView(h, model, v)),
-      composer(h, model),
+        .children(
+          BlockAiSidePanelParts.introView(h),
+          ...BlockAiSidePanelParts.turnsView(h, model, v),
+        ),
+      BlockAiSidePanelParts.composer(h, model),
     );
 };
 
-const Control = Native.component({ ...panelSpec, reads: nativeThemeReads }).make({
-  ...panelState,
+const Control = Native.component({
+  ...BlockAiSidePanelState.panelSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockAiSidePanelState.panelState,
   view: (h, model) => {
     const s = blockAiSidePanelStyles(h.reads.theme);
     const kit = agentKit(h.reads.theme);
-    const v = panelView(model);
+    const v = BlockAiSidePanelState.panelView(model);
     return h.view
       .prop('accessibilityLabel', 'Page assistant')
       .style({ ...kit.surface.view, ...s.card.view, flexDirection: 'column', height: 760 })

@@ -1,18 +1,5 @@
-import {
-  blockStatusProps,
-  count,
-  fill,
-  percent,
-  slotAt,
-  statusProps,
-  withLabels,
-} from '@repo/design-system/ui/block-analytics';
-import {
-  clamp,
-  clinicOf,
-  sortedClinics,
-  totalsOf,
-} from '@repo/design-system/ui/block-small-multiples-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockSmallMultiplesData from '@repo/design-system/ui/block-small-multiples-data';
 import { smallMultiplesLabels } from '@repo/design-system/ui/block-small-multiples-options';
 import type { BlockSmallMultiplesOptions } from '@repo/design-system/ui/block-small-multiples-options';
 import { Schema } from 'effect';
@@ -50,7 +37,7 @@ export const blockSmallMultiplesSpec = {
     defaultSort: Schema.String,
     defaultScale: Schema.String,
     defaultDimFlat: Schema.Boolean,
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: Schema.Struct({
     sort: Schema.String,
@@ -93,7 +80,7 @@ export const blockSmallMultiplesState = {
         }
         const last = $.props.periods.length - 1;
         const base = $.model.hover < 0 ? last : $.model.hover;
-        return $.evolve({ hover: clamp(base + delta, 0, last) });
+        return $.evolve({ hover: BlockSmallMultiplesData.clamp(base + delta, 0, last) });
       },
       Retried: () => $.emit(BlockSmallMultiplesEvents.RetryAsked()),
     }),
@@ -113,7 +100,7 @@ export const blockSmallMultiplesProps = <M>(options: BlockSmallMultiplesOptions<
   defaultSort: options.defaultSort ?? 'latest',
   defaultScale: options.defaultScale ?? 'own',
   defaultDimFlat: options.defaultDimFlat ?? true,
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -129,34 +116,34 @@ const dayOf = (iso: string) => {
 
 /** The cells in order, the shown period and its total, and the words each host prints. */
 export function blockSmallMultiplesView(props: Props, model: Model) {
-  const labels = withLabels(smallMultiplesLabels, props.labels);
+  const labels = BlockAnalytics.withLabels(smallMultiplesLabels, props.labels);
   const monthDay = new Intl.DateTimeFormat(props.locale, { month: 'short', day: 'numeric' });
   const periodLabel = (k: number) => {
     const iso = props.periods[k];
     return iso === undefined ? '' : monthDay.format(dayOf(iso));
   };
-  const clinics = props.series.map(clinicOf);
-  const all = totalsOf(clinics, props.periods.length);
+  const clinics = props.series.map(BlockSmallMultiplesData.clinicOf);
+  const all = BlockSmallMultiplesData.totalsOf(clinics, props.periods.length);
   const last = props.periods.length - 1;
   const at = model.hover >= 0 ? model.hover : last;
-  const pct = percent(props.locale);
+  const pct = BlockAnalytics.percent(props.locale);
   return {
     labels,
-    int: count(props.locale),
+    int: BlockAnalytics.count(props.locale),
     pct,
-    order: sortedClinics(clinics, model.sort),
+    order: BlockSmallMultiplesData.sortedClinics(clinics, model.sort),
     all,
     at,
     last,
     total: all.totals[at] ?? 0,
     shared: model.scale === 'shared',
-    slot: (index: number) => slotAt(index),
+    slot: (index: number) => BlockAnalytics.slotAt(index),
     periodLabel,
     summary:
       model.hover < 0
-        ? fill(labels.latestPeriod, { date: periodLabel(last) })
-        : fill(labels.periodOf, { date: periodLabel(model.hover) }),
-    flatNote: fill(labels.flatNote, { pct: pct(props.flatBelow) }),
+        ? BlockAnalytics.fill(labels.latestPeriod, { date: periodLabel(last) })
+        : BlockAnalytics.fill(labels.periodOf, { date: periodLabel(model.hover) }),
+    flatNote: BlockAnalytics.fill(labels.flatNote, { pct: pct(props.flatBelow) }),
     sorts: [
       { value: 'latest', label: labels.latest },
       { value: 'growth', label: labels.growth },

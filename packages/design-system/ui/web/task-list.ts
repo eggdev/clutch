@@ -1,17 +1,6 @@
 import { taskList as taskListStyles } from '@repo/design-system/ui/styles/task-list';
 import type { TaskListOptions } from '@repo/design-system/ui/task-list-options';
-import {
-  headKind,
-  progressLabel,
-  progressPercent,
-  statusLabel,
-  taskListProps,
-  taskListPropValues,
-  TaskListMessage,
-  TaskListModel,
-  taskListSubscriptions,
-  taskStatus,
-} from '@repo/design-system/ui/task-list-state';
+import * as TaskListState from '@repo/design-system/ui/task-list-state';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { taskListWeb } from '@repo/design-system/ui/web/internal/task-list.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -23,7 +12,7 @@ const itemIcon = { pending: CircleDashed, active: CircleArrowRight, done: Circle
 function headIcon<M>(
   h: Html.H<M>,
   collapsed: boolean,
-  head: ReturnType<typeof headKind>,
+  head: ReturnType<typeof TaskListState.headKind>,
   percent: number,
 ) {
   if (collapsed) {
@@ -48,9 +37,9 @@ function headIcon<M>(
 
 const Control = Html.component({
   name: 'TaskList',
-  props: taskListProps,
-  model: TaskListModel,
-  message: TaskListMessage,
+  props: TaskListState.taskListProps,
+  model: TaskListState.TaskListModel,
+  message: TaskListState.TaskListMessage,
 }).make({
   init: () => ({ collapsed: false, current: -1 }),
   update: {
@@ -58,7 +47,7 @@ const Control = Html.component({
     Advanced: ($, { current }) => $.evolve({ current }),
   },
   subscriptions: ({ model, props }) =>
-    taskListSubscriptions(model, {
+    TaskListState.taskListSubscriptions(model, {
       count: props.tasks.length,
       startDelayMs: props.startDelayMs,
       stepMs: props.stepMs,
@@ -66,14 +55,14 @@ const Control = Html.component({
   view: (h, model) => {
     const { tasks, className } = h.props;
     const count = tasks.length;
-    const head = headKind(model.current, count);
-    const percent = progressPercent(model.current, count);
+    const head = TaskListState.headKind(model.current, count);
+    const percent = TaskListState.progressPercent(model.current, count);
     return h.div.class(stylex.props(taskListStyles.root).className, className).children(
       h.button
         .attr('type', 'button')
         .attr('aria-expanded', model.collapsed ? 'false' : 'true')
         .class(stylex.props(taskListStyles.head, taskListWeb.head).className)
-        .on('click', TaskListMessage.Toggled())
+        .on('click', TaskListState.TaskListMessage.Toggled())
         .children(
           h.span
             .class(
@@ -84,12 +73,12 @@ const Control = Html.component({
           h.span.class(stylex.props(taskListStyles.title).className).children('To-dos'),
           h.span
             .class(stylex.props(taskListStyles.count, taskListWeb.count).className)
-            .children(progressLabel(model.current, count)),
+            .children(TaskListState.progressLabel(model.current, count)),
         ),
       !model.collapsed &&
         h.ul.class(stylex.props(taskListStyles.list, taskListWeb.list).className).children(
           tasks.map((label, i) => {
-            const status = taskStatus(i, model.current, count);
+            const status = TaskListState.taskStatus(i, model.current, count);
             return h.li
               .key(String(i))
               .attr('data-state', status)
@@ -109,7 +98,7 @@ const Control = Html.component({
                     icon(h, {
                       icon: itemIcon[status],
                       size: 16,
-                      label: statusLabel[status],
+                      label: TaskListState.statusLabel[status],
                     }),
                   ),
                 h.span
@@ -133,7 +122,7 @@ const Control = Html.component({
 export const taskList = <M>(h: Html.H<M>, options: TaskListOptions = {}) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: taskListPropValues(options),
+    props: TaskListState.taskListPropValues(options),
   });
 
 export { taskList as todoList };

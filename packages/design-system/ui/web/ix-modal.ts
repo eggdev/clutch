@@ -1,11 +1,5 @@
 import type { IxModalOptions } from '@repo/design-system/ui/ix-modal-options';
-import {
-  ixModalDefaults,
-  ixModalEvent,
-  ixModalMessage,
-  ixModalSpec,
-  shouldDismissIxModal,
-} from '@repo/design-system/ui/ix-modal-state';
+import * as IxModalState from '@repo/design-system/ui/ix-modal-state';
 import { ixModal as ixModalStyles } from '@repo/design-system/ui/styles/ix-modal';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixOverlaysWeb } from '@repo/design-system/ui/web/internal/ix-overlays.stylex';
@@ -39,12 +33,14 @@ const selectorFocus = Mount.make(
     }).pipe(Effect.scoped),
 );
 
-const Control = Html.component(ixModalSpec).make({
+const Control = Html.component(IxModalState.ixModalSpec).make({
   init: () => null,
   update: {
     Shown: ($) => $.model,
     DismissRequested: ($, { reason }) =>
-      shouldDismissIxModal(reason, $.props) ? $.emit(ixModalEvent.CloseRequested()) : $.model,
+      IxModalState.shouldDismissIxModal(reason, $.props)
+        ? $.emit(IxModalState.ixModalEvent.CloseRequested())
+        : $.model,
   },
   parts: (p) =>
     p.child(KitDialog, {
@@ -56,7 +52,7 @@ const Control = Html.component(ixModalSpec).make({
       },
       onEmit: {
         RequestedOpen: constUndefined,
-        RequestedClose: ({ reason }) => ixModalMessage.DismissRequested({ reason }),
+        RequestedClose: ({ reason }) => IxModalState.ixModalMessage.DismissRequested({ reason }),
         Settled: constUndefined,
       },
       parts: (kit) => kit,
@@ -67,7 +63,7 @@ export function ixModal<M, R = never>(
   h: Html.H<M>,
   options: IxModalOptions<M, View.Content<M, R>>,
 ): View.Content<M, R> {
-  const defaults = ixModalDefaults(options);
+  const defaults = IxModalState.ixModalDefaults(options);
   const maxHeight =
     typeof defaults.maxHeight === 'number' ? `${defaults.maxHeight}px` : defaults.maxHeight;
   return Control(h, {

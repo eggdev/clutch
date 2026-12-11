@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import type { ThinkingTraceVariant } from '@repo/design-system/ui/thinking-trace-options';
-import { thinkingTrace } from '@repo/design-system/ui/web/thinking-trace';
+import * as ThinkingTrace from '@repo/design-system/ui/web/thinking-trace';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -39,7 +39,7 @@ const pinned = (variant: ThinkingTraceVariant, stage: number) =>
   }).make({
     init: () => null,
     update: {},
-    view: (h) => thinkingTrace(h, { variant, stage, autoplay: false }),
+    view: (h) => ThinkingTrace.thinkingTrace(h, { variant, stage, autoplay: false }),
   });
 
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>

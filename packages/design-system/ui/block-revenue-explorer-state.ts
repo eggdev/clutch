@@ -1,16 +1,5 @@
-import {
-  blockStatusProps,
-  fill,
-  percent,
-  statusProps,
-  withLabels,
-} from '@repo/design-system/ui/block-analytics';
-import {
-  MIN_LEN,
-  clamp,
-  niceStep,
-  revenueOf,
-} from '@repo/design-system/ui/block-revenue-explorer-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockRevenueExplorerData from '@repo/design-system/ui/block-revenue-explorer-data';
 import type { FlowRow, SeriesId } from '@repo/design-system/ui/block-revenue-explorer-data';
 import { revenueExplorerLabels } from '@repo/design-system/ui/block-revenue-explorer-options';
 import type { BlockRevenueExplorerOptions } from '@repo/design-system/ui/block-revenue-explorer-options';
@@ -40,12 +29,26 @@ const BlockRevenueExplorerEvents = UiSchema.TaggedEnum({
 export const nudgeWindow = (s: number, e: number, part: string, delta: number, count: number) => {
   const len = e - s;
   if (part === 'start') {
-    return { start: clamp(s + delta, 0, e - (MIN_LEN - 1)), end: e };
+    return {
+      start: BlockRevenueExplorerData.clamp(
+        s + delta,
+        0,
+        e - (BlockRevenueExplorerData.MIN_LEN - 1),
+      ),
+      end: e,
+    };
   }
   if (part === 'end') {
-    return { start: s, end: clamp(e + delta, s + (MIN_LEN - 1), count - 1) };
+    return {
+      start: s,
+      end: BlockRevenueExplorerData.clamp(
+        e + delta,
+        s + (BlockRevenueExplorerData.MIN_LEN - 1),
+        count - 1,
+      ),
+    };
   }
-  const start = clamp(s + delta, 0, count - 1 - len);
+  const start = BlockRevenueExplorerData.clamp(s + delta, 0, count - 1 - len);
   return { start, end: start + len };
 };
 
@@ -65,7 +68,7 @@ export const blockRevenueExplorerSpec = {
     ),
     currency: Schema.String,
     defaultMonths: Schema.Number,
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: Schema.Struct({
     start: Schema.Number,
@@ -125,7 +128,11 @@ export const blockRevenueExplorerState = {
       ToggledEarlier: ({ on }) => $.evolve({ earlier: on }),
       SetWindow: ({ start, end }) => {
         const count = $.props.months.length;
-        return moveTo($, clamp(start, 0, count - MIN_LEN), clamp(end, MIN_LEN - 1, count - 1));
+        return moveTo(
+          $,
+          BlockRevenueExplorerData.clamp(start, 0, count - BlockRevenueExplorerData.MIN_LEN),
+          BlockRevenueExplorerData.clamp(end, BlockRevenueExplorerData.MIN_LEN - 1, count - 1),
+        );
       },
       Nudged: ({ part, delta }) => {
         const next = nudgeWindow($.model.start, $.model.end, part, delta, $.props.months.length);
@@ -145,7 +152,7 @@ export const blockRevenueExplorerProps = <M>(options: BlockRevenueExplorerOption
   months: options.months,
   currency: options.currency,
   defaultMonths: options.defaultMonths ?? 12,
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -164,8 +171,8 @@ const monthOf = (iso: string) => {
 };
 
 export function blockRevenueExplorerView(props: Props, model: Model) {
-  const labels = withLabels(revenueExplorerLabels, props.labels);
-  const r = revenueOf(props.startingMrr, props.months);
+  const labels = BlockAnalytics.withLabels(revenueExplorerLabels, props.labels);
+  const r = BlockRevenueExplorerData.revenueOf(props.startingMrr, props.months);
   const { count } = r;
   const money = new Intl.NumberFormat(props.locale, {
     style: 'currency',
@@ -181,12 +188,12 @@ export function blockRevenueExplorerView(props: Props, model: Model) {
   const monthYear = new Intl.DateTimeFormat(props.locale, { month: 'short', year: 'numeric' });
   const fmtMoney = (n: number) => money.format(Math.round(Math.abs(n)));
   const fmtSignedMoney = (n: number) => `${n < 0 ? MINUS : '+'}${fmtMoney(n)}`;
-  const fmtPct = (n: number) => percent(props.locale, 1)(Math.abs(n));
+  const fmtPct = (n: number) => BlockAnalytics.percent(props.locale, 1)(Math.abs(n));
   const tickLabel = (n: number) => `${n < 0 ? MINUS : ''}${short.format(Math.abs(n))}`;
   const dateAt = (i: number) => monthOf(props.months[i]?.period ?? '1970-01');
   const monthLabel = (i: number) => monthYear.format(dateAt(i));
-  const start = clamp(model.start, 0, Math.max(0, count - 1));
-  const end = clamp(model.end, start, Math.max(0, count - 1));
+  const start = BlockRevenueExplorerData.clamp(model.start, 0, Math.max(0, count - 1));
+  const end = BlockRevenueExplorerData.clamp(model.end, start, Math.max(0, count - 1));
   const stats = r.windowStats(start, end);
   const shown = (id: SeriesId) => !model.hidden.includes(id);
   const ranges = RANGES.filter((m) => m <= count);
@@ -203,7 +210,7 @@ export function blockRevenueExplorerView(props: Props, model: Model) {
   );
   const lostMax = shown('lost') ? Math.max(0, ...idx.map((i) => r.lost[i] ?? 0)) : 0;
   /** About two gridlines above zero for the tallest month, whatever the flows' size. */
-  const step = niceStep(Math.max(posMax, lostMax, 1) / 2);
+  const step = BlockRevenueExplorerData.niceStep(Math.max(posMax, lostMax, 1) / 2);
   const top = Math.max(step, Math.ceil(posMax / step) * step);
   const bottom = shown('lost') ? -Math.max(step, Math.ceil(lostMax / step) * step) : 0;
 
@@ -228,7 +235,7 @@ export function blockRevenueExplorerView(props: Props, model: Model) {
   const from = monthLabel(start);
   const to = monthLabel(end);
 
-  const ready = props.status === 'ready' && count >= MIN_LEN;
+  const ready = props.status === 'ready' && count >= BlockRevenueExplorerData.MIN_LEN;
   return {
     labels,
     count,
@@ -240,24 +247,24 @@ export function blockRevenueExplorerView(props: Props, model: Model) {
     rangeOptions: [
       ...ranges.map((m) => ({
         value: String(m),
-        label: fill(labels.rangeMonths, { n: String(m) }),
+        label: BlockAnalytics.fill(labels.rangeMonths, { n: String(m) }),
       })),
       ...(activeRange === 'custom' ? [{ value: 'custom', label: labels.custom }] : []),
     ],
     /** Empty until the chart can draw, so loading, failed and short cards name no window. */
-    windowText: ready ? fill(labels.window, { from, to, n: String(stats.len) }) : '',
-    since: fill(labels.since, { month: from }),
-    trend: fill(stats.end >= stats.start ? labels.grew : labels.fell, {
+    windowText: ready ? BlockAnalytics.fill(labels.window, { from, to, n: String(stats.len) }) : '',
+    since: BlockAnalytics.fill(labels.since, { month: from }),
+    trend: BlockAnalytics.fill(stats.end >= stats.start ? labels.grew : labels.fell, {
       from: fmtMoney(stats.start),
       to: fmtMoney(stats.end),
     }),
-    summary: fill(labels.summary, {
+    summary: BlockAnalytics.fill(labels.summary, {
       n: String(stats.len),
       added: fmtMoney(stats.sumAdded),
       upgrades: fmtMoney(stats.sumUpgrades),
       lost: fmtMoney(stats.sumLost),
     }),
-    chartLabel: fill(labels.chart, { from, to }),
+    chartLabel: BlockAnalytics.fill(labels.chart, { from, to }),
     seriesLabel: { new: labels.new, upgrades: labels.upgrades, lost: labels.lost },
     top,
     bottom,
@@ -270,13 +277,18 @@ export function blockRevenueExplorerView(props: Props, model: Model) {
     monthLabel,
     monthOfDate: (d: Date) => monthYear.format(d),
     strip: r.strip(),
-    isEmpty: count < MIN_LEN,
+    isEmpty: count < BlockRevenueExplorerData.MIN_LEN,
     /** Loaded, with enough months to draw: the chart, its range picker and its subtitle show. */
     ready,
     /** Fewer billed months than the explorer draws, or none: the empty state says which. */
     empty:
-      count > 0 && count < MIN_LEN
-        ? { title: labels.shortTitle, description: fill(labels.shortHelp, { n: String(MIN_LEN) }) }
+      count > 0 && count < BlockRevenueExplorerData.MIN_LEN
+        ? {
+            title: labels.shortTitle,
+            description: BlockAnalytics.fill(labels.shortHelp, {
+              n: String(BlockRevenueExplorerData.MIN_LEN),
+            }),
+          }
         : props.empty,
   };
 }

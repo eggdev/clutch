@@ -1,25 +1,17 @@
 import { LayoutAnimation, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxTreeNode, IxTreeViewOptions } from '@repo/design-system/ui/ix-tree-view-options';
-import {
-  currentIxTreeOpen,
-  currentIxTreeSelected,
-  flattenIxTree,
-  ixTreeEvents,
-  ixTreeMessage,
-  ixTreeSpec,
-  toggleIxTreeExpanded,
-} from '@repo/design-system/ui/ix-tree-view-state';
+import * as IxTreeViewState from '@repo/design-system/ui/ix-tree-view-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { ixTreeView as ixTreeViewStyles } from '@repo/design-system/ui/native/styles/ix-tree-view';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 import { ChevronRight } from 'lucide';
 
 const IxTreeViewControl = Native.component({
-  ...ixTreeSpec,
-  reads: nativeThemeReads,
+  ...IxTreeViewState.ixTreeSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: ($) => ({
     internalOpen: $.props.defaultExpanded ? [...$.props.defaultExpanded] : [],
@@ -32,32 +24,32 @@ const IxTreeViewControl = Native.component({
     Focused: ($) => $.model,
     Pressed: ($) => $.model,
     Clicked: ($, { id }) => {
-      const openList = currentIxTreeOpen($.props, $.model);
-      const rows = flattenIxTree($.props.nodes, new Set(openList));
+      const openList = IxTreeViewState.currentIxTreeOpen($.props, $.model);
+      const rows = IxTreeViewState.flattenIxTree($.props.nodes, new Set(openList));
       const row = rows.find((item) => item.node.id === id);
-      const nextOpen = row?.branch ? toggleIxTreeExpanded(openList, id) : undefined;
+      const nextOpen = row?.branch ? IxTreeViewState.toggleIxTreeExpanded(openList, id) : undefined;
       const draft = $.evolve({
         ...($.props.selected === undefined ? { internalSel: id } : {}),
         ...(nextOpen !== undefined && $.props.expanded === undefined
           ? { internalOpen: nextOpen }
           : {}),
-      }).emit(ixTreeEvents.SelectedChanged({ selected: id }));
+      }).emit(IxTreeViewState.ixTreeEvents.SelectedChanged({ selected: id }));
       if (nextOpen === undefined) {
         return draft;
       }
-      const step = draft.emit(ixTreeEvents.ExpandedChanged({ expanded: nextOpen }));
+      const step = draft.emit(IxTreeViewState.ixTreeEvents.ExpandedChanged({ expanded: nextOpen }));
       return $.reads.theme.reducedMotion ? step : step.viewTransition([LayoutAnimation.spring]);
     },
   },
   parts: (p, model) => {
-    const openList = currentIxTreeOpen(p.props, model);
+    const openList = IxTreeViewState.currentIxTreeOpen(p.props, model);
     return {
       openSet: new Set(openList),
-      selectedId: currentIxTreeSelected(p.props, model),
+      selectedId: IxTreeViewState.currentIxTreeSelected(p.props, model),
       item: p.part(
         'view',
         (view, id: string, label: string, selected: boolean, branch: boolean, open: boolean) =>
-          Pressable({ view }, { onPress: ixTreeMessage.Clicked({ id }) })
+          Pressable({ view }, { onPress: IxTreeViewState.ixTreeMessage.Clicked({ id }) })
             .prop('accessible', true)
             .prop('accessibilityRole', 'button')
             .prop('accessibilityLabel', label)

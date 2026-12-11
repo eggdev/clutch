@@ -1,8 +1,8 @@
 import { icon } from '@repo/design-system/ui/native/icon';
-import { dataError } from '@repo/design-system/ui/native/internal/data-state';
+import * as DataState from '@repo/design-system/ui/native/internal/data-state';
 import { statCard as statCardStyles } from '@repo/design-system/ui/native/styles/stat-card';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { statCardLabels, statCardValue } from '@repo/design-system/ui/stat-card-options';
+import * as UiStatCardOptions from '@repo/design-system/ui/stat-card-options';
 import type { StatCardOptions } from '@repo/design-system/ui/stat-card-options';
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide';
 
@@ -16,7 +16,7 @@ const trendIcons = { up: ArrowUpRight, down: ArrowDownRight, neutral: Minus } as
  */
 export function statCard<M>(h: ThemedH<M>, options: StatCardOptions<M>) {
   const s = statCardStyles(h.reads.theme);
-  const labels = { ...statCardLabels, ...options.labels };
+  const labels = { ...UiStatCardOptions.statCardLabels, ...options.labels };
   const loading = options.status === 'loading';
   const failed = options.status === 'error';
   const value = () => {
@@ -27,12 +27,14 @@ export function statCard<M>(h: ThemedH<M>, options: StatCardOptions<M>) {
         .style(s.valueSkeleton.view);
     }
     return failed
-      ? dataError(h, {
+      ? DataState.dataError(h, {
           message: options.errorMessage ?? labels.error,
           retryLabel: labels.retry,
           onRetry: options.onRetry?.(),
         })
-      : h.text.style(s.value.text).children(statCardValue(options.value, options.locale));
+      : h.text
+          .style(s.value.text)
+          .children(UiStatCardOptions.statCardValue(options.value, options.locale));
   };
   const { change } = options;
   const trend = s[change?.trend ?? 'neutral'];
@@ -58,14 +60,14 @@ export function statCard<M>(h: ThemedH<M>, options: StatCardOptions<M>) {
               .prop('accessible', true)
               .prop(
                 'accessibilityLabel',
-                `${labels[change.trend]} ${statCardValue(change.value, options.locale)}`,
+                `${labels[change.trend]} ${UiStatCardOptions.statCardValue(change.value, options.locale)}`,
               )
               .style({ ...s.change.view, ...trend.view })
               .children(
                 icon(h, { icon: trendIcons[change.trend], size: 12, color: trend.text.color }),
                 h.text
                   .style({ ...s.change.text, ...trend.text })
-                  .children(statCardValue(change.value, options.locale)),
+                  .children(UiStatCardOptions.statCardValue(change.value, options.locale)),
               ),
           options.description !== undefined &&
             options.description !== '' &&

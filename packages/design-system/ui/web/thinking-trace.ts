@@ -4,14 +4,7 @@ import type {
   ThinkingTraceOptions,
   TraceRow,
 } from '@repo/design-system/ui/thinking-trace-options';
-import {
-  diffText,
-  ThinkingTraceMessage,
-  thinkingTraceProps,
-  thinkingTraceSpec,
-  thinkingTraceState,
-  traceView,
-} from '@repo/design-system/ui/thinking-trace-state';
+import * as ThinkingTraceState from '@repo/design-system/ui/thinking-trace-state';
 import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import {
   rowDelays,
@@ -25,10 +18,10 @@ import { Check, ChevronDown, ChevronUp, Globe, Search, Sparkles } from 'lucide';
 const classes = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className ?? '';
 
-const Control = Html.component(thinkingTraceSpec).make({
-  ...thinkingTraceState,
+const Control = Html.component(ThinkingTraceState.thinkingTraceSpec).make({
+  ...ThinkingTraceState.thinkingTraceState,
   view: (h, model) => {
-    const view = traceView(model, h.props);
+    const view = ThinkingTraceState.traceView(model, h.props);
     const { variant, className } = h.props;
     const motion = (index: number) =>
       classes(thinkingTraceMotion.row, rowDelays[Math.min(index, rowDelays.length - 1)]);
@@ -39,7 +32,10 @@ const Control = Html.component(thinkingTraceSpec).make({
             .key('secondary')
             .class(classes(thinkingTraceStyles.secondary, row.mono && thinkingTraceStyles.mono))
             .children(row.secondary);
-    const body = (row: TraceRow, icon: View.Content<typeof ThinkingTraceMessage.Type> | null) => [
+    const body = (
+      row: TraceRow,
+      icon: View.Content<typeof ThinkingTraceState.ThinkingTraceMessage.Type> | null,
+    ) => [
       icon,
       h.span.key('primary').class(classes(thinkingTraceStyles.primary)).children(row.primary),
       secondary(row),
@@ -49,8 +45,12 @@ const Control = Html.component(thinkingTraceSpec).make({
             .key('diff')
             .class(classes(thinkingTraceStyles.diff))
             .children(
-              h.span.class(classes(thinkingTraceStyles.added)).children(diffText('+', row.add)),
-              h.span.class(classes(thinkingTraceStyles.removed)).children(diffText('-', row.del)),
+              h.span
+                .class(classes(thinkingTraceStyles.added))
+                .children(ThinkingTraceState.diffText('+', row.add)),
+              h.span
+                .class(classes(thinkingTraceStyles.removed))
+                .children(ThinkingTraceState.diffText('-', row.del)),
             ),
     ];
     const rowView = (row: TraceRow, index: number) => {
@@ -77,7 +77,7 @@ const Control = Html.component(thinkingTraceSpec).make({
         return h.button
           .key(row.primary)
           .attrs({ type: 'button', 'aria-pressed': selected ? 'true' : 'false' })
-          .on('click', ThinkingTraceMessage.ToolPicked({ primary: row.primary }))
+          .on('click', ThinkingTraceState.ThinkingTraceMessage.ToolPicked({ primary: row.primary }))
           .class(
             classes(
               thinkingTraceStyles.row,
@@ -104,7 +104,7 @@ const Control = Html.component(thinkingTraceSpec).make({
       .children(
         h.button
           .attrs({ type: 'button', 'aria-expanded': view.expanded ? 'true' : 'false' })
-          .on('click', ThinkingTraceMessage.Toggled())
+          .on('click', ThinkingTraceState.ThinkingTraceMessage.Toggled())
           .class(classes(thinkingTraceStyles.trigger))
           .children(
             uiIcon(h, {
@@ -169,7 +169,7 @@ const Control = Html.component(thinkingTraceSpec).make({
 export function thinkingTrace<M>(h: Html.H<M>, options: ThinkingTraceOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: thinkingTraceProps(options),
+    props: ThinkingTraceState.thinkingTraceProps(options),
   });
 }
 

@@ -1,11 +1,11 @@
 import { homedir } from 'node:os';
 import path from 'node:path';
 
-import { replyMarker } from '@tools/github/babysit';
+import * as Babysit from '@tools/github/babysit';
 import type { Plan } from '@tools/github/babysit';
 import type { Decision, Item } from '@tools/github/babysit-log';
-import { isBlocking } from '@tools/github/babysit-read';
-import { must } from '@tools/github/github';
+import * as BabysitRead from '@tools/github/babysit-read';
+import * as Github from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 
 /**
@@ -58,7 +58,7 @@ export function afterApproval(answers: Answer[], approved: boolean): Answer[] {
 }
 
 const replyBody = (answer: Answer, action: string) =>
-  `${answer.reply.trim()}\n\n_${answer.decision}: ${action}._\n\n${replyMarker}`;
+  `${answer.reply.trim()}\n\n_${answer.decision}: ${action}._\n\n${Babysit.replyMarker}`;
 
 export type Context = {
   run: Run;
@@ -80,7 +80,7 @@ const firstLine = (body = '') => body.trimStart().split('\n')[0]?.slice(0, 200) 
  * its thread. A model that answers it any other way leaves it for the owner.
  */
 export function blockingGuard(answer: Answer | undefined, finding: string): Answer | undefined {
-  if (!answer || !isBlocking(finding) || fixes.has(answer.decision)) {
+  if (!answer || !BabysitRead.isBlocking(finding) || fixes.has(answer.decision)) {
     return answer;
   }
   return {
@@ -118,7 +118,7 @@ export async function answerThreads({ run, repo, plan, answers, pushed }: Contex
       continue;
     }
     const action = actionOf(answer.decision, pushed);
-    await must(run, [
+    await Github.must(run, [
       'gh',
       'api',
       '--method',
@@ -129,7 +129,7 @@ export async function answerThreads({ run, repo, plan, answers, pushed }: Contex
     ]);
     const resolved = resolves(answer.decision, pushed);
     if (resolved) {
-      await must(run, [
+      await Github.must(run, [
         'gh',
         'api',
         'graphql',
@@ -171,8 +171,17 @@ export async function answerComments({ run, repo, plan, answers, pushed }: Conte
     });
   }
   if (lines.length > 0) {
-    const body = `Babysitter replies, head \`${plan.head.slice(0, 7)}\`:\n\n${lines.join('\n')}\n\n${replyMarker}`;
-    await must(run, ['gh', 'pr', 'comment', String(plan.number), '--repo', repo, '--body', body]);
+    const body = `Babysitter replies, head \`${plan.head.slice(0, 7)}\`:\n\n${lines.join('\n')}\n\n${Babysit.replyMarker}`;
+    await Github.must(run, [
+      'gh',
+      'pr',
+      'comment',
+      String(plan.number),
+      '--repo',
+      repo,
+      '--body',
+      body,
+    ]);
   }
   return items;
 }
@@ -192,7 +201,7 @@ export async function answerChecks({ run, repo, plan, answers, pushed }: Context
     const answer = answers.find((a) => a.kind === 'check' && a.ref === check.name);
     const decision = answer?.decision ?? 'owner';
     if (decision === 'flaky') {
-      await must(run, [localCi(), 'rerun', `${repo}#${plan.number}`, check.name]);
+      await Github.must(run, [localCi(), 'rerun', `${repo}#${plan.number}`, check.name]);
     }
     items.push({
       kind: 'check',

@@ -1,19 +1,9 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
-import { coreJourneys } from '@repo/journeys/types/catalog';
-import { appNames, isNativeApp, isWebApp, manifestOf } from '@tools/apps';
-import {
-  coreWithout,
-  requiredOutcomes,
-  coreFailureStates,
-  fieldOf,
-  headerOf,
-  hasContractSteps,
-  isDataJourney,
-  journeys,
-  verificationFile,
-} from '@tools/journeys/journeys';
+import * as Catalog from '@repo/journeys/types/catalog';
+import * as Apps from '@tools/apps';
+import * as Journeys from '@tools/journeys/journeys';
 import type { Journey } from '@tools/journeys/journeys';
 import ts from 'typescript';
 
@@ -47,15 +37,15 @@ function readJson(file: string) {
  */
 function shippedOn(root: string, feature: string): (keyof typeof platforms)[] {
   const found = new Set<keyof typeof platforms>();
-  for (const app of appNames(root)) {
-    const manifest = manifestOf(root, app);
+  for (const app of Apps.appNames(root)) {
+    const manifest = Apps.manifestOf(root, app);
     if (!manifest.dependencies?.[`@features/${feature}`]) {
       continue;
     }
-    if (isNativeApp(manifest)) {
+    if (Apps.isNativeApp(manifest)) {
       found.add('native');
     }
-    if (isWebApp(manifest)) {
+    if (Apps.isWebApp(manifest)) {
       found.add('web');
     }
   }
@@ -179,12 +169,12 @@ function coreSeen(
 
 /** Core proof uses literal steps so the source check and runtime see the same sequence. */
 function sharedCoreProblems(journey: Journey, source: string, root: string): string[] {
-  const name = fieldOf(headerOf(source), 'Core');
+  const name = Journeys.fieldOf(Journeys.headerOf(source), 'Core');
   if (!name) {
     return [];
   }
   const fail = (why: string) => [`${journey.file}: ${why}`];
-  if (!(coreJourneys as ReadonlyArray<string>).includes(name)) {
+  if (!(Catalog.coreJourneys as ReadonlyArray<string>).includes(name)) {
     return fail(`Core: ${name} names no core journey.`);
   }
   const file = ts.createSourceFile(journey.file, source, ts.ScriptTarget.Latest, true);
@@ -242,17 +232,19 @@ function sharedCoreProblems(journey: Journey, source: string, root: string): str
   if (typeof seen === 'string') {
     return fail(seen);
   }
-  const without = coreWithout(root, name);
+  const without = Journeys.coreWithout(root, name);
   if (
     without.some(
-      (state) => !coreFailureStates[name as (typeof coreJourneys)[number]].includes(state),
+      (state) =>
+        !Journeys.coreFailureStates[name as (typeof Catalog.coreJourneys)[number]].includes(state),
     )
   ) {
     return fail('Only catalog failure states may be omitted from a core journey.');
   }
-  const missing = requiredOutcomes(name as (typeof coreJourneys)[number], without).filter(
-    (outcome) => !seen.includes(outcome),
-  );
+  const missing = Journeys.requiredOutcomes(
+    name as (typeof Catalog.coreJourneys)[number],
+    without,
+  ).filter((outcome) => !seen.includes(outcome));
   return seen[0] === 'signed-up' && missing.length === 0
     ? []
     : fail(`Assert signed-up first and every required outcome; missing: ${missing.join(', ')}.`);
@@ -260,14 +252,16 @@ function sharedCoreProblems(journey: Journey, source: string, root: string): str
 
 function headerProblems(root: string, journey: Journey): string[] {
   const source = readFileSync(path.join(root, journey.file), 'utf-8');
-  const header = headerOf(source);
+  const header = Journeys.headerOf(source);
   const problems: string[] = [];
   if (!header[0]?.startsWith(`${journey.id}: `)) {
     problems.push(
       `${journey.file}: the header starts with \`${journey.id}: <user goal>\`. Write the goal on the first header line.`,
     );
   }
-  for (const name of requiredFields.filter((field) => fieldOf(header, field) === undefined)) {
+  for (const name of requiredFields.filter(
+    (field) => Journeys.fieldOf(header, field) === undefined,
+  )) {
     problems.push(`${journey.file}: the header has no \`${name}:\` line. Add it.`);
   }
   const syntax = ts.createSourceFile(journey.file, source, ts.ScriptTarget.Latest, true);
@@ -311,8 +305,8 @@ function headerProblems(root: string, journey: Journey): string[] {
       `${journey.file}: import journey from @repo/journeys/testing/journey and declare one exported journey() call.`,
     );
   }
-  const contract = fieldOf(header, 'Contract');
-  if (contract === 'none (UI only)' && hasContractSteps(syntax)) {
+  const contract = Journeys.fieldOf(header, 'Contract');
+  if (contract === 'none (UI only)' && Journeys.hasContractSteps(syntax)) {
     problems.push(
       `${journey.file}: Contract: none (UI only) cannot use tool, holds or serverHolds steps. Name their records, commands or loads in contract.json.`,
     );
@@ -336,7 +330,8 @@ function headerProblems(root: string, journey: Journey): string[] {
 }
 
 function registrationProblems(root: string, all: ReadonlyArray<Journey>): string[] {
-  const flows: Record<string, Flow> = readJson(path.join(root, verificationFile))?.flows ?? {};
+  const flows: Record<string, Flow> =
+    readJson(path.join(root, Journeys.verificationFile))?.flows ?? {};
   const problems: string[] = [];
   const ids = new Set(all.map((journey) => journey.id));
   for (const [name, flow] of Object.entries(flows)) {
@@ -350,7 +345,7 @@ function registrationProblems(root: string, all: ReadonlyArray<Journey>): string
         !ids.has(id === '--native' ? (argv[at + 3] ?? '') : id)
       ) {
         problems.push(
-          `${verificationFile}: the flow \`${name}\` runs the journey \`${id}\`, which does not exist. Remove the flow, or restore the journey file.`,
+          `${Journeys.verificationFile}: the flow \`${name}\` runs the journey \`${id}\`, which does not exist. Remove the flow, or restore the journey file.`,
         );
       }
     }
@@ -359,7 +354,7 @@ function registrationProblems(root: string, all: ReadonlyArray<Journey>): string
 }
 
 export function checkJourneys(root: string): string[] {
-  const all = journeys(root);
+  const all = Journeys.journeys(root);
   // A data journey has two entries with one file, so an ID is unique per platform.
   const seen = new Map<string, string>();
   const duplicates = all.flatMap((journey) => {
@@ -375,7 +370,7 @@ export function checkJourneys(root: string): string[] {
     ...missingJourneys(root, all),
     // Each data journey is checked once, as its web entry.
     ...all
-      .filter((journey) => !(isDataJourney(journey) && journey.platform === 'native'))
+      .filter((journey) => !(Journeys.isDataJourney(journey) && journey.platform === 'native'))
       .flatMap((journey) => headerProblems(root, journey)),
     ...registrationProblems(root, all),
   ].toSorted();

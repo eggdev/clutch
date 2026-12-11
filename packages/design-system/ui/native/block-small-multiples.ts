@@ -1,46 +1,42 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { cellGeometry } from '@repo/design-system/ui/block-small-multiples-data';
+import * as BlockSmallMultiplesData from '@repo/design-system/ui/block-small-multiples-data';
 import type { Clinic } from '@repo/design-system/ui/block-small-multiples-data';
 import type { BlockSmallMultiplesOptions } from '@repo/design-system/ui/block-small-multiples-options';
-import {
-  BlockSmallMultiplesMessage as Message,
-  blockSmallMultiplesEmit,
-  blockSmallMultiplesProps,
-  blockSmallMultiplesSpec,
-  blockSmallMultiplesState,
-  blockSmallMultiplesView,
-} from '@repo/design-system/ui/block-small-multiples-state';
+import * as BlockSmallMultiplesState from '@repo/design-system/ui/block-small-multiples-state';
 import { dotPath } from '@repo/design-system/ui/chart-traces';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { switchControl } from '@repo/design-system/ui/native/switch';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight } from 'lucide';
 
-const sp = nativeMetrics.spacing;
+const sp = NativeTokens.nativeMetrics.spacing;
 const PLOT_W = 140;
 const PLOT_H = 68;
 
-const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThemeReads }).make({
-  ...blockSmallMultiplesState,
+const Control = Native.component({
+  ...BlockSmallMultiplesState.blockSmallMultiplesSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockSmallMultiplesState.blockSmallMultiplesState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const p = h.props;
-    const v = blockSmallMultiplesView(p, model);
+    const v = BlockSmallMultiplesState.blockSmallMultiplesView(p, model);
     const { labels, order, at, total, shared } = v;
     const goodColor = theme.successFg;
     const badColor = theme.errorFg;
 
     const renderCell = (c: Clinic, index: number) => {
-      const geom = cellGeometry(c, v.all, shared, PLOT_W, PLOT_H);
+      const geom = BlockSmallMultiplesData.cellGeometry(c, v.all, shared, PLOT_W, PLOT_H);
       const value = c.values[at] ?? 0;
       const flat = Math.abs(c.growth) < p.flatBelow;
       const up = c.growth >= 0;
@@ -79,7 +75,7 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
                 .prop('numberOfLines', 1)
                 .style({
                   flex: 1,
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 13,
                   fontWeight: '500',
                   color: theme.fg,
@@ -87,7 +83,7 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
                 .children(c.name),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 13,
                   fontWeight: '600',
                   fontVariant: ['tabular-nums'],
@@ -105,7 +101,7 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
               }),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 12,
                   fontWeight: '500',
                   fontVariant: ['tabular-nums'],
@@ -121,20 +117,20 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
               marginTop: sp * 2.5,
             })
             .children(
-              chartSurface
+              ChartSvg.chartSurface
                 .style({ width: PLOT_W, height: PLOT_H })
                 .prop('vbWidth', PLOT_W)
                 .prop('vbHeight', PLOT_H)
                 .prop('bbWidth', PLOT_W)
                 .prop('bbHeight', PLOT_H)
                 .children(
-                  chartPath
+                  ChartSvg.chartPath
                     .key('area')
                     .prop('d', geom.areaD)
                     .prop('fill', fillHex)
                     .prop('fillOpacity', 0.14)
                     .prop('stroke', 'none'),
-                  chartPath
+                  ChartSvg.chartPath
                     .key('total')
                     .prop('d', geom.totalD)
                     .prop('fill', 'none')
@@ -142,21 +138,21 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
                     .prop('strokeOpacity', 0.55)
                     .prop('strokeWidth', 1)
                     .prop('strokeDasharray', [2, 2]),
-                  chartPath
+                  ChartSvg.chartPath
                     .key('line')
                     .prop('d', geom.lineD)
                     .prop('fill', 'none')
                     .prop('stroke', colorHex)
                     .prop('strokeWidth', 1.75),
                   model.hover >= 0 &&
-                    chartPath
+                    ChartSvg.chartPath
                       .key('cross')
                       .prop('d', `M ${cx} 0 L ${cx} ${PLOT_H}`)
                       .prop('fill', 'none')
                       .prop('stroke', theme.fgMuted)
                       .prop('strokeOpacity', 0.5)
                       .prop('strokeWidth', 1),
-                  chartPath
+                  ChartSvg.chartPath
                     .key('dot')
                     .prop(
                       'd',
@@ -177,7 +173,7 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
               h.view.style({ justifyContent: 'space-between', alignItems: 'flex-end' }).children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 11,
                     fontVariant: ['tabular-nums'],
                     color: theme.fgMuted,
@@ -185,7 +181,7 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
                   .children(v.int(geom.hi)),
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 11,
                     fontVariant: ['tabular-nums'],
                     color: theme.fgMuted,
@@ -229,14 +225,16 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
               label: labels.sortBy,
               options: v.sorts,
               value: model.sort,
-              onChange: (sort) => Message.PickedSort({ sort }),
+              onChange: (sort) =>
+                BlockSmallMultiplesState.BlockSmallMultiplesMessage.PickedSort({ sort }),
             }),
             blockRangePicker(h, {
               key: 'small-multiples-scale',
               label: labels.scale,
               options: v.scales,
               value: model.scale,
-              onChange: (scale) => Message.PickedScale({ scale }),
+              onChange: (scale) =>
+                BlockSmallMultiplesState.BlockSmallMultiplesMessage.PickedScale({ scale }),
             }),
             h.view
               .style({
@@ -247,7 +245,7 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
               .children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 14,
                     color: theme.fgMuted,
                   })
@@ -256,14 +254,17 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
                   key: 'small-multiples-dim',
                   label: labels.dimFlat,
                   checked: model.dim,
-                  onCheckedChange: (on) => Message.DimmedFlat({ on }),
+                  onCheckedChange: (on) =>
+                    BlockSmallMultiplesState.BlockSmallMultiplesMessage.DimmedFlat({ on }),
                 }),
               ),
           ),
         statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
-          retry: p.canRetry ? Message.Retried() : undefined,
+          retry: p.canRetry
+            ? BlockSmallMultiplesState.BlockSmallMultiplesMessage.Retried()
+            : undefined,
           empty: p.empty,
           isEmpty: order.length === 0 || p.periods.length === 0,
           labels,
@@ -287,7 +288,7 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
                     .children(
                       h.text
                         .style({
-                          fontFamily: nativeMetrics.fontFamily,
+                          fontFamily: NativeTokens.nativeMetrics.fontFamily,
                           fontSize: 14,
                           fontWeight: '500',
                           color: theme.fg,
@@ -295,14 +296,14 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
                         .children(v.summary),
                       h.text
                         .style({
-                          fontFamily: nativeMetrics.fontFamily,
+                          fontFamily: NativeTokens.nativeMetrics.fontFamily,
                           fontSize: 14,
                           color: theme.fgMuted,
                         })
                         .children(labels.total),
                       h.text
                         .style({
-                          fontFamily: nativeMetrics.fontFamily,
+                          fontFamily: NativeTokens.nativeMetrics.fontFamily,
                           fontSize: 14,
                           fontWeight: '500',
                           color: theme.fg,
@@ -312,13 +313,21 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
                         ),
                     ),
                   h.view.style({ flexDirection: 'row', gap: sp * 1.5 }).children(
-                    Pressable(h, { onPress: Message.Nudged({ delta: -1 }) })
+                    Pressable(h, {
+                      onPress: BlockSmallMultiplesState.BlockSmallMultiplesMessage.Nudged({
+                        delta: -1,
+                      }),
+                    })
                       .prop('accessible', true)
                       .prop('accessibilityRole', 'button')
                       .prop('accessibilityLabel', labels.previous)
                       .style({ ...chrome.button.view, ...chrome.h8.view, ...chrome.outline.view })
                       .children(icon(h, { icon: ChevronLeft, size: 14, color: theme.fg })),
-                    Pressable(h, { onPress: Message.Nudged({ delta: 1 }) })
+                    Pressable(h, {
+                      onPress: BlockSmallMultiplesState.BlockSmallMultiplesMessage.Nudged({
+                        delta: 1,
+                      }),
+                    })
                       .prop('accessible', true)
                       .prop('accessibilityRole', 'button')
                       .prop('accessibilityLabel', labels.next)
@@ -339,7 +348,7 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
                 .children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 12,
                       color: theme.fgMuted,
                     })
@@ -358,7 +367,7 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
 export function blockSmallMultiples<M>(h: ThemedH<M>, options: BlockSmallMultiplesOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockSmallMultiplesProps(options),
-    onEmit: blockSmallMultiplesEmit(options),
+    props: BlockSmallMultiplesState.blockSmallMultiplesProps(options),
+    onEmit: BlockSmallMultiplesState.blockSmallMultiplesEmit(options),
   });
 }

@@ -3,8 +3,8 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { isDesignFile, validateDesignSystem } from '@tools/check-design-system';
-import { readBaseline } from '@tools/design-system/baseline';
+import * as CheckDesignSystem from '@tools/check-design-system';
+import * as Baseline from '@tools/design-system/baseline';
 import { checkParity } from '@tools/design-system/parity';
 
 const repoRoot = path.resolve(import.meta.dir, '..');
@@ -225,15 +225,18 @@ async function makeValidatorRepository(files: Record<string, string> = {}) {
 test('the validator records a baseline, lowers it locally and fails CI on a stale or new finding', async () => {
   const root = await makeValidatorRepository();
   try {
-    validateDesignSystem(root, { ci: false });
-    const recorded = validateDesignSystem(root, { ci: false, writeBaseline: true });
+    CheckDesignSystem.validateDesignSystem(root, { ci: false });
+    const recorded = CheckDesignSystem.validateDesignSystem(root, {
+      ci: false,
+      writeBaseline: true,
+    });
     expect(recorded.baseline).toEqual({
       'features/notes/web/screen.ts': { 'repo-components/no-restyle': { "class('px-8')": 1 } },
       'packages/kit/ui/web/card.ts': {
         'design-system/missing-meta': { 'packages/kit/ui/card.meta.ts': 1 },
       },
     });
-    expect(validateDesignSystem(root, { ci: true }).errors).toEqual([]);
+    expect(CheckDesignSystem.validateDesignSystem(root, { ci: true }).errors).toEqual([]);
 
     await writeFile(
       path.join(root, 'features/notes/web/screen.ts'),
@@ -243,7 +246,7 @@ test('the validator records a baseline, lowers it locally and fails CI on a stal
       path.join(root, 'packages/kit/ui/web/badge.ts'),
       'export function Badge(h: unknown) { return h; }',
     );
-    const ci = validateDesignSystem(root, { ci: true });
+    const ci = CheckDesignSystem.validateDesignSystem(root, { ci: true });
     expect(ci.errors.map(({ id, file }) => `${id} ${file}`)).toEqual([
       'design-system/stale-index .clutch/design-system.json',
       'design-system/missing-meta packages/kit/ui/web/badge.ts',
@@ -258,10 +261,10 @@ test('the validator records a baseline, lowers it locally and fails CI on a stal
       },
     ]);
 
-    const local = validateDesignSystem(root, { ci: false });
+    const local = CheckDesignSystem.validateDesignSystem(root, { ci: false });
     expect(local.wrote).toEqual(['.clutch/design-system.json', '.clutch/design-baseline.json']);
     expect(local.errors.map(({ id }) => id)).toEqual(['design-system/missing-meta']);
-    expect(Object.keys(readBaseline(root))).toEqual(['packages/kit/ui/web/card.ts']);
+    expect(Object.keys(Baseline.readBaseline(root))).toEqual(['packages/kit/ui/web/card.ts']);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -272,13 +275,16 @@ test('a hook run checks only the edited design files, and a meta that breaks the
     'packages/kit/ui/card.meta.ts': "export const cardMeta = { component: 'Card' };",
   });
   try {
-    validateDesignSystem(root, { ci: false, writeBaseline: true });
+    CheckDesignSystem.validateDesignSystem(root, { ci: false, writeBaseline: true });
     expect(
-      validateDesignSystem(root, { ci: false, hook: ['features/notes/web/screen.ts'] }).errors,
+      CheckDesignSystem.validateDesignSystem(root, {
+        ci: false,
+        hook: ['features/notes/web/screen.ts'],
+      }).errors,
     ).toEqual([]);
-    expect(isDesignFile(root, 'features/notes/web/screen.ts')).toBe(false);
-    expect(isDesignFile(root, 'packages/kit/ui/card.meta.ts')).toBe(true);
-    const hook = validateDesignSystem(root, {
+    expect(CheckDesignSystem.isDesignFile(root, 'features/notes/web/screen.ts')).toBe(false);
+    expect(CheckDesignSystem.isDesignFile(root, 'packages/kit/ui/card.meta.ts')).toBe(true);
+    const hook = CheckDesignSystem.validateDesignSystem(root, {
       ci: false,
       hook: ['packages/kit/ui/card.meta.ts'],
     });

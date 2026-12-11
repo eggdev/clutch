@@ -1,7 +1,7 @@
-import { matches } from '@repo/sync/contract/fields';
+import * as Fields from '@repo/sync/contract/fields';
 import type { TypeOf } from '@repo/sync/contract/fields';
 import type { JobDeclaration, PayloadFields } from '@repo/sync/contract/job';
-import { insertJob } from '@repo/sync/repo/jobs';
+import * as Jobs from '@repo/sync/repo/jobs';
 import type { SqlDatabase } from '@repo/sync/service/database';
 import { transactionSafe } from '@repo/sync/service/transaction-safe';
 import { JobPayloadMismatch } from '@repo/sync/types/job-payload-mismatch';
@@ -48,7 +48,7 @@ export function defineJob<const Name extends string, const F extends PayloadFiel
     encode: (payload) => payload,
     execute: (payload, context) =>
       Effect.gen(function* () {
-        if (!matches(declaration.payload, payload)) {
+        if (!Fields.matches(declaration.payload, payload)) {
           return yield* new JobPayloadMismatch({
             job: declaration.name,
             reason: `The payload of the job ${declaration.name} does not match its declaration. Check what enqueued it.`,
@@ -90,7 +90,7 @@ export const OutboxLive = Layer.succeed(Outbox)({
     Effect.gen(function* () {
       const now = yield* Clock.currentTimeMillis;
       const wait = options.delay === undefined ? 0 : Duration.toMillis(options.delay);
-      yield* insertJob(
+      yield* Jobs.insertJob(
         db,
         {
           id: options.id,

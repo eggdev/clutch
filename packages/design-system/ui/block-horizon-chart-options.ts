@@ -1,4 +1,4 @@
-import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockStatusLabels, BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 
 /** One row: a value per day, from `start`. Its gap is against its own average. */
@@ -32,7 +32,7 @@ export type BlockHorizonChartLabels = BlockStatusLabels & {
 };
 
 export const horizonChartLabels: BlockHorizonChartLabels = {
-  ...blockStatusLabels,
+  ...BlockAnalytics.blockStatusLabels,
   sort: 'Sort',
   sortBy: 'Sort rows by',
   name: 'Name',

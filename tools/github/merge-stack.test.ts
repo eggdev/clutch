@@ -3,9 +3,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { fakeClock, fakeShip, noWrite } from '@tools/github/fake-run';
-import { headSha, mergingWithFinding, openPr, printing } from '@tools/github/merge-fake';
-import { runPr } from '@tools/github/pr';
+import * as FakeRun from '@tools/github/fake-run';
+import * as MergeFake from '@tools/github/merge-fake';
+import * as Pr from '@tools/github/pr';
 
 /** An empty local CI state folder, so no test reads this machine's job logs. */
 let stateDir = '';
@@ -26,7 +26,7 @@ afterEach(async () => {
 /** GitHub's answer to a plain merge of a PR in a linked stack. */
 const stacked =
   'GraphQL: This pull request is part of a stack and must be merged using the asynchronous merge REST API.';
-const pinned = `gh pr merge 17 --merge --match-head-commit ${headSha}`;
+const pinned = `gh pr merge 17 --merge --match-head-commit ${MergeFake.headSha}`;
 const unstack = 'gh api --method POST repos/{owner}/{repo}/stacks/487/unstack';
 const merges = (calls: string[]) => calls.filter((call) => call.startsWith('gh pr merge'));
 /** No call merges around the pin: no asynchronous merge API and no `gh stack`. */
@@ -35,7 +35,7 @@ const unpinned = (calls: string[]) =>
 const owner = ['merge', '17', '--owner'];
 
 test('the bottom PR of a linked stack is unlinked, merged at its pinned head, and the next PR points at main', async () => {
-  const gh = mergingWithFinding(
+  const gh = MergeFake.mergingWithFinding(
     [],
     [
       [pinned, [{ ok: false, err: stacked }, { ok: true }]],
@@ -43,9 +43,9 @@ test('the bottom PR of a linked stack is unlinked, merged at its pinned head, an
       ['gh pr list --state open --base cl-027', { out: '[{"number":18}]' }],
     ],
   );
-  const ship = fakeShip();
-  const { code, printed } = await printing(() =>
-    runPr(owner, gh.run, noWrite, fakeClock(), ship.after),
+  const ship = FakeRun.fakeShip();
+  const { code, printed } = await MergeFake.printing(() =>
+    Pr.runPr(owner, gh.run, FakeRun.noWrite, FakeRun.fakeClock(), ship.after),
   );
   expect(code).toBe(0);
   // The same pin before and after the unlink.
@@ -63,10 +63,10 @@ test('the bottom PR of a linked stack is unlinked, merged at its pinned head, an
 });
 
 test('a PR above the bottom of its stack is refused, with the bottom PR to merge first', async () => {
-  const gh = mergingWithFinding(
+  const gh = MergeFake.mergingWithFinding(
     [],
     [
-      openPr('17', headSha, { baseRefName: 'cl-026' }),
+      MergeFake.openPr('17', MergeFake.headSha, { baseRefName: 'cl-026' }),
       [
         'gh pr list --state open --head cl-026',
         { out: '[{"number":16,"baseRefName":"cl-025","url":"u16","isDraft":false}]' },
@@ -78,7 +78,9 @@ test('a PR above the bottom of its stack is refused, with the bottom PR to merge
     ],
   );
   for (const args of [['merge', '17'], owner]) {
-    await expect(runPr(args, gh.run, noWrite, fakeClock(), fakeShip().after)).rejects.toThrow(
+    await expect(
+      Pr.runPr(args, gh.run, FakeRun.noWrite, FakeRun.fakeClock(), FakeRun.fakeShip().after),
+    ).rejects.toThrow(
       '#17 is not the bottom of its stack: #15 is. Merge #15 first with `bun run pr merge 15`. Each merge points the next PR at main, so the stack merges from the bottom up.',
     );
   }
@@ -91,16 +93,16 @@ test('a PR above the bottom of its stack is refused, with the bottom PR to merge
 });
 
 test('the bottom PR of a plain chain merges at once, and each PR on its branch points at main', async () => {
-  const gh = mergingWithFinding(
+  const gh = MergeFake.mergingWithFinding(
     [],
     [
       ['gh pr list --state open --base cl-027', { out: '[{"number":18},{"number":19}]' }],
       ['gh pr edit 19', { ok: false, err: 'HTTP 422' }],
     ],
   );
-  const ship = fakeShip();
-  const { code, printed } = await printing(() =>
-    runPr(owner, gh.run, noWrite, fakeClock(), ship.after),
+  const ship = FakeRun.fakeShip();
+  const { code, printed } = await MergeFake.printing(() =>
+    Pr.runPr(owner, gh.run, FakeRun.noWrite, FakeRun.fakeClock(), ship.after),
   );
   // The merge happened, so a retarget that fails is a note and the release still runs.
   expect(code).toBe(0);
@@ -116,9 +118,9 @@ test('the bottom PR of a plain chain merges at once, and each PR on its branch p
 });
 
 test('a PR whose base already merged points at main, waits for GitHub to say it merges, then merges', async () => {
-  const onMerged = openPr('17', headSha, { baseRefName: 'cl-026' })[1];
-  const onMain = openPr('17', headSha)[1];
-  const gh = mergingWithFinding(
+  const onMerged = MergeFake.openPr('17', MergeFake.headSha, { baseRefName: 'cl-026' })[1];
+  const onMain = MergeFake.openPr('17', MergeFake.headSha)[1];
+  const gh = MergeFake.mergingWithFinding(
     [],
     [
       ['gh pr view 17 --json mergeCommit', { out: 'm3rge' }],
@@ -127,9 +129,9 @@ test('a PR whose base already merged points at main, waits for GitHub to say it 
       ['gh api repos/{owner}/{repo}/compare/main...cl-026', { out: '0\n' }],
     ],
   );
-  const clock = fakeClock();
-  const { code, printed } = await printing(() =>
-    runPr(owner, gh.run, noWrite, clock, fakeShip().after),
+  const clock = FakeRun.fakeClock();
+  const { code, printed } = await MergeFake.printing(() =>
+    Pr.runPr(owner, gh.run, FakeRun.noWrite, clock, FakeRun.fakeShip().after),
   );
   expect(code).toBe(0);
   expect(printed).toContain('#17 targeted cl-026, which main already holds. It now targets main.');
@@ -139,14 +141,16 @@ test('a PR whose base already merged points at main, waits for GitHub to say it 
 });
 
 test('a PR whose base has no open PR and is not in main is refused', async () => {
-  const gh = mergingWithFinding(
+  const gh = MergeFake.mergingWithFinding(
     [],
     [
-      openPr('17', headSha, { baseRefName: 'cl-026' }),
+      MergeFake.openPr('17', MergeFake.headSha, { baseRefName: 'cl-026' }),
       ['gh api repos/{owner}/{repo}/compare/main...cl-026', { out: '3\n' }],
     ],
   );
-  await expect(runPr(owner, gh.run, noWrite, fakeClock(), fakeShip().after)).rejects.toThrow(
+  await expect(
+    Pr.runPr(owner, gh.run, FakeRun.noWrite, FakeRun.fakeClock(), FakeRun.fakeShip().after),
+  ).rejects.toThrow(
     '#17 targets cl-026, which has no open PR and is not in main. Open or merge the PR of cl-026 first.',
   );
   expect(
@@ -155,7 +159,7 @@ test('a PR whose base has no open PR and is not in main is refused', async () =>
 });
 
 test('a merge that GitHub still refuses after the unlink fails, and points no PR at main', async () => {
-  const gh = mergingWithFinding(
+  const gh = MergeFake.mergingWithFinding(
     [],
     [
       [
@@ -169,9 +173,9 @@ test('a merge that GitHub still refuses after the unlink fails, and points no PR
       ['gh pr list --state open --base cl-027', { out: '[{"number":18}]' }],
     ],
   );
-  await expect(runPr(owner, gh.run, noWrite, fakeClock(), fakeShip().after)).rejects.toThrow(
-    'gh pr merge 17 failed: Head branch was modified',
-  );
+  await expect(
+    Pr.runPr(owner, gh.run, FakeRun.noWrite, FakeRun.fakeClock(), FakeRun.fakeShip().after),
+  ).rejects.toThrow('gh pr merge 17 failed: Head branch was modified');
   expect(gh.calls.some((call) => call.startsWith('gh pr edit'))).toBe(false);
   expect(unpinned(gh.calls)).toBe(false);
 });

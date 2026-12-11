@@ -1,9 +1,9 @@
 import { copyFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
-import { formatJson } from '@tools/design-system/baseline';
-import { systemIndex, systemModules } from '@tools/design-system/system';
-import { indexFile } from '@tools/lint/component-policy.mjs';
+import * as Baseline from '@tools/design-system/baseline';
+import * as System from '@tools/design-system/system';
+import * as ComponentPolicyMjs from '@tools/lint/component-policy.mjs';
 
 /**
  * Git custom merge driver for `.clutch/design-system.json` (%O %A %B %P).
@@ -16,8 +16,11 @@ const other = process.argv[4] ?? '';
 const root = process.cwd();
 
 try {
-  const rendered = formatJson(indexFile, systemIndex(root, systemModules(root)));
-  const indexPath = path.join(root, indexFile);
+  const rendered = Baseline.formatJson(
+    ComponentPolicyMjs.indexFile,
+    System.systemIndex(root, System.systemModules(root)),
+  );
+  const indexPath = path.join(root, ComponentPolicyMjs.indexFile);
   if (current) {
     await Bun.write(current, rendered);
     if (existsSync(path.dirname(indexPath))) {

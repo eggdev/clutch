@@ -1,4 +1,4 @@
-import { hueColors } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 
 export const PROFILE_SITE = 'fernhill.clinic/amara';
 
@@ -26,22 +26,22 @@ export const PROFILE_STATS = [
 
 export const PROFILE_ACTIVITY = [
   {
-    color: hueColors.sky.fill,
+    color: BlockColors.hueColors.sky.fill,
     text: 'Signed off the new knee rehab plan for Mill Lane and Harbour Street.',
     when: 'Today, 09:12',
   },
   {
-    color: hueColors.green.fill,
+    color: BlockColors.hueColors.green.fill,
     text: 'Led the Monday case review: four patients, two plans changed.',
     when: 'Yesterday',
   },
   {
-    color: hueColors.orange.fill,
+    color: BlockColors.hueColors.orange.fill,
     text: 'Opened two Saturday morning slots for post-surgery checks.',
     when: 'Nov 6',
   },
   {
-    color: hueColors.violet.fill,
+    color: BlockColors.hueColors.violet.fill,
     text: 'Welcomed Luca Bianchi to the evening clinic.',
     when: 'Nov 3',
   },
@@ -50,28 +50,28 @@ export const PROFILE_ACTIVITY = [
 export const PROFILE_PROJECTS = [
   {
     id: 'knee',
-    color: hueColors.sky.fill,
+    color: BlockColors.hueColors.sky.fill,
     title: 'Knee rehab protocol',
     stars: 18,
     text: 'Six-week plan after a knee replacement, shared across three clinics.',
   },
   {
     id: 'saturday',
-    color: hueColors.green.fill,
+    color: BlockColors.hueColors.green.fill,
     title: 'Saturday clinic pilot',
     stars: 11,
     text: 'Two extra mornings a month for patients who work weekdays.',
   },
   {
     id: 'mentoring',
-    color: hueColors.orange.fill,
+    color: BlockColors.hueColors.orange.fill,
     title: 'Graduate mentoring',
     stars: 7,
     text: 'A first-year plan for newly qualified physiotherapists.',
   },
   {
     id: 'triage',
-    color: hueColors.violet.fill,
+    color: BlockColors.hueColors.violet.fill,
     title: 'Waiting list triage',
     stars: 23,
     text: 'Sorting referrals by urgency before the first visit.',

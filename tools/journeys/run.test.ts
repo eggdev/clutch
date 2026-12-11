@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 import path from 'node:path';
 
-import { unprovenCore } from '@tools/journeys/core-proof';
+import * as CoreProof from '@tools/journeys/core-proof';
 import type { DeviceRun } from '@tools/journeys/measures';
-import { collect, main } from '@tools/journeys/run';
+import * as Run from '@tools/journeys/run';
 import type { Sink } from '@tools/journeys/run';
 import { inRepo } from '@tools/testing/in-repo';
 
@@ -44,7 +44,7 @@ test('with no web journey, --all exits 0 and warns, and the step summary names t
         GITHUB_REPOSITORY: 'eggdev/neighborhood',
         GITHUB_SHA: 'abc123',
       });
-      expect(await main(root, '--all', sink)).toBe(0);
+      expect(await Run.main(root, '--all', sink)).toBe(0);
       const link =
         'https://github.com/eggdev/neighborhood/blob/abc123/docs/contributing/end-to-end-testing.md';
       expect(lines).toEqual([
@@ -61,7 +61,7 @@ test('with no web journey, --all exits 0 and warns, and the step summary names t
 test('production with no URL fails', async () => {
   await inRepo({ 'package.json': JSON.stringify({ name: 'shop' }) }, async (root) => {
     const { sink, lines } = capture({});
-    expect(await main(root, '--production', sink)).toBe(1);
+    expect(await Run.main(root, '--production', sink)).toBe(1);
     expect(lines.join('\n')).toContain('needs the URL');
   });
 });
@@ -74,7 +74,7 @@ test('production with no core journey fails, since it has no proof', async () =>
     },
     async (root) => {
       const { sink, lines } = capture({});
-      expect(await main(root, '--production', sink, 'https://x.test')).toBe(1);
+      expect(await Run.main(root, '--production', sink, 'https://x.test')).toBe(1);
       expect(lines.join('\n')).toContain('No core journey exists');
     },
   );
@@ -88,7 +88,7 @@ test('production in public mode with no visitor journey fails, since it has no p
     },
     async (root) => {
       const { sink, lines } = capture({ APP_ACCESS: 'public' });
-      expect(await main(root, '--production', sink, 'https://x.test')).toBe(1);
+      expect(await Run.main(root, '--production', sink, 'https://x.test')).toBe(1);
       expect(lines.join('\n')).toContain('production has no proof. Add a visitor journey.');
     },
   );
@@ -119,7 +119,7 @@ test('production in public mode refuses a journey that proves no deployment, bef
     },
     async (root) => {
       const { sink, lines } = capture({ APP_ACCESS: 'public' });
-      expect(await main(root, '--production', sink, 'http://127.0.0.1:1')).toBe(1);
+      expect(await Run.main(root, '--production', sink, 'http://127.0.0.1:1')).toBe(1);
       expect(lines.join('\n')).toContain(
         'no journey header has an `Actor and platform: a visitor` field',
       );
@@ -135,7 +135,7 @@ test('--hunt with no whole number of runs fails, and names the form', async () =
     },
     async (root) => {
       const { sink, lines } = capture({});
-      expect(await main(root, '--hunt', sink, undefined, Number.NaN)).toBe(1);
+      expect(await Run.main(root, '--hunt', sink, undefined, Number.NaN)).toBe(1);
       expect(lines.join('\n')).toContain('`--hunt 20`');
     },
   );
@@ -156,7 +156,7 @@ test('no journey ran while a feature ships a screen fails, and names the feature
     },
     async (root) => {
       const { sink, lines } = capture({});
-      expect(await main(root, '--all', sink)).toBe(1);
+      expect(await Run.main(root, '--all', sink)).toBe(1);
       expect(lines.join('\n')).toContain('features/billing');
     },
   );
@@ -170,7 +170,7 @@ test('--all rejects an uncovered web feature even when another journey exists', 
     },
     async (root) => {
       const { sink, lines } = capture({});
-      expect(await main(root, '--all', sink)).toBe(1);
+      expect(await Run.main(root, '--all', sink)).toBe(1);
       expect(lines.join('\n')).toContain('features/billing');
     },
   );
@@ -186,7 +186,7 @@ test('several web apps and no journeys.webApp fail before any server starts', as
     },
     async (root) => {
       const { sink, lines } = capture({});
-      expect(await main(root, '--all', sink)).toBe(1);
+      expect(await Run.main(root, '--all', sink)).toBe(1);
       expect(lines).toEqual([
         'Several apps under apps/ have a web entry: apps/admin, apps/web. Name the app that the web journeys drive in clutch.yaml with `journeys: { webApp: apps/<name> }`.',
       ]);
@@ -276,7 +276,7 @@ test('a passed core journey run that did not record each catalog outcome, signed
     const at = 'features/account/journeys/sign-in.journey.ts on Desktop';
     // The phone proves each outcome on its retry. The desktop never records signed-up first.
     expect(
-      unprovenCore(root, [signInJourney], () => [
+      CoreProof.unprovenCore(root, [signInJourney], () => [
         run('Phone', ['signed-up'], proven),
         run('Tablet', proven),
         run('Desktop', ['signed-in', 'signed-up', 'signed-out']),
@@ -286,14 +286,16 @@ test('a passed core journey run that did not record each catalog outcome, signed
       `${at}: the run passed, but recorded no \`session-kept\`, \`wrong-password-refused\`. Each catalog outcome must hold in the run. See docs/contributing/journeys/core.md.`,
     ]);
     expect(
-      unprovenCore(root, [signInJourney], () => [
+      CoreProof.unprovenCore(root, [signInJourney], () => [
         run('Phone', proven),
         run('Tablet', proven),
         run('Desktop', proven),
       ]),
     ).toEqual([]);
     // A device with no run proves nothing: the tablet and the desktop each fail twice.
-    expect(unprovenCore(root, [signInJourney], () => [run('Phone', proven)])).toHaveLength(4);
+    expect(
+      CoreProof.unprovenCore(root, [signInJourney], () => [run('Phone', proven)]),
+    ).toHaveLength(4);
   });
 });
 
@@ -309,7 +311,7 @@ test('each selected device needs a successful execution record', async () => {
             ]),
           );
     await inRepo(files, (root) => {
-      const result = collect(root, [signInJourney], path.join(root, 'runs'));
+      const result = Run.collect(root, [signInJourney], path.join(root, 'runs'));
       expect(
         result.failed.filter((message) => message.includes('no successful execution record')),
       ).toHaveLength(status === 'passed' ? 0 : 3);
@@ -327,7 +329,7 @@ test('one successful device cannot stand in for the other selected devices', asy
       }),
     },
     (root) => {
-      const result = collect(root, [signInJourney], path.join(root, 'runs'));
+      const result = Run.collect(root, [signInJourney], path.join(root, 'runs'));
       expect(result.failed).toHaveLength(2);
       expect(result.failed.join('\n')).toContain('Tablet');
       expect(result.failed.join('\n')).toContain('Desktop');

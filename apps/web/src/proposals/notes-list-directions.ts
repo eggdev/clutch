@@ -2,22 +2,17 @@
  * Directions A and B of the notes-list proposal, with C in notes-list-overview.ts.
  * Each differs in structure: where spaces live, and what the screen puts first.
  */
-import {
-  menuItem,
-  menuRadioGroup,
-  menuRadioItem,
-  menuSeparator,
-} from '@repo/design-system/ui/menu-nodes';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
 import { button } from '@repo/design-system/ui/web/button';
 import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
 import { emptyState } from '@repo/design-system/ui/web/empty-state';
 import { icon } from '@repo/design-system/ui/web/icon';
-import { item, itemList } from '@repo/design-system/ui/web/item';
+import * as Item from '@repo/design-system/ui/web/item';
 import { label as uiLabel } from '@repo/design-system/ui/web/label';
 import { screen as uiScreen } from '@repo/design-system/ui/web/screen';
 import { select } from '@repo/design-system/ui/web/select';
 import { separator } from '@repo/design-system/ui/web/separator';
-import { sidebarGroup, sidebarGroupLabel, sidebarItem } from '@repo/design-system/ui/web/sidebar';
+import * as WebSidebar from '@repo/design-system/ui/web/sidebar';
 import { textArea } from '@repo/design-system/ui/web/text-area';
 import { ChevronLeft, ChevronsUpDown, Hash, Plus } from 'lucide';
 
@@ -51,12 +46,12 @@ const others = spaces.filter((candidate) => !candidate.member);
 /** A: spaces are navigation, so they sit in a rail with the current one marked. */
 function rail(h: ProposalH, here: Space) {
   const group = (label: string, member: boolean) =>
-    sidebarGroup(h, { spaced: !member }).children(
-      sidebarGroupLabel(h).children(label),
+    WebSidebar.sidebarGroup(h, { spaced: !member }).children(
+      WebSidebar.sidebarGroupLabel(h).children(label),
       spaces
         .filter((candidate) => candidate.member === member)
         .map((candidate) =>
-          sidebarItem(h, {
+          WebSidebar.sidebarItem(h, {
             key: candidate.id,
             icon: Hash,
             label: candidate.name,
@@ -158,18 +153,20 @@ function spaceSwitcher(h: ProposalH, here: Space = current) {
       icon: ChevronsUpDown,
     }),
     nodes: [
-      menuRadioGroup(
+      MenuNodes.menuRadioGroup(
         { value: here.member ? here.id : '', onValueChange: () => press },
-        ...members.map((candidate) => menuRadioItem({ value: candidate.id }, candidate.name)),
+        ...members.map((candidate) =>
+          MenuNodes.menuRadioItem({ value: candidate.id }, candidate.name),
+        ),
       ),
-      menuSeparator(),
-      menuItem({ value: 'browse', onSelect: () => press }, 'Browse other spaces'),
-      menuItem({ value: 'new', onSelect: () => press }, 'Create space'),
+      MenuNodes.menuSeparator(),
+      MenuNodes.menuItem({ value: 'browse', onSelect: () => press }, 'Browse other spaces'),
+      MenuNodes.menuItem({ value: 'new', onSelect: () => press }, 'Create space'),
       // Leave comes last and set apart, for any space but General.
       ...(here.member && canLeave(here)
         ? [
-            menuSeparator<typeof press>(),
-            menuItem<typeof press>(
+            MenuNodes.menuSeparator<typeof press>(),
+            MenuNodes.menuItem<typeof press>(
               { value: 'leave', destructive: true, onSelect: () => press },
               `Leave ${here.name}`,
             ),
@@ -205,9 +202,9 @@ function browse(h: ProposalH, none: boolean) {
           onPress: press,
         }),
       })
-    : itemList(h, { className: '-mx-4' }).children(
+    : Item.itemList(h, { className: '-mx-4' }).children(
         others.map((candidate) =>
-          item(h, {
+          Item.item(h, {
             title: candidate.name,
             wrap: true,
             interactive: false,

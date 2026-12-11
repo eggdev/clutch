@@ -3,14 +3,14 @@ import { chmod, mkdtemp, readdir, readFile, realpath, rm, writeFile } from 'node
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { agentEnv, limits, readAgentOutput } from '@/bench/harness';
+import * as Harness from '@/bench/harness';
 import type { ClaudeSummary } from '@/bench/harness';
-import { renderResult } from '@/bench/report';
-import { runPair } from '@/bench/run';
+import * as Report from '@/bench/report';
+import * as Run from '@/bench/run';
 import type { Suite } from '@/bench/suite';
-import { gitOrThrow } from '@/git';
+import * as Git from '@/git';
 import { defined } from '@/testing/defined';
-import { gitRepo } from '@/testing/git-repo';
+import * as GitRepo from '@/testing/git-repo';
 
 /**
  * The tests that start the CLI and git in several processes. On a loaded 4-core
@@ -115,14 +115,14 @@ function benchmark(commit: string, configs = ['big', 'small']) {
 
 /** A repo with a factory tree and an issue, and a `demo` suite pinned to its first commit. */
 async function project(configs?: string[]) {
-  const repo = await gitRepo({
+  const repo = await GitRepo.gitRepo({
     'clutch.yaml': config,
     'factory/models.yaml': models,
     'factory/runners/box.yaml': runner,
     'factory/agents/implement/agent.md': agent,
     '.clutch/issues/CL-001.md': issue,
   });
-  const commit = await gitOrThrow(repo.root, 'rev-parse', 'HEAD');
+  const commit = await Git.gitOrThrow(repo.root, 'rev-parse', 'HEAD');
   await repo.write({ 'factory/benchmarks/demo/benchmark.md': benchmark(commit, configs) });
   return { repo, commit };
 }
@@ -159,12 +159,17 @@ test(
     const run = await clutch(repo.root, fake.dir, 'demo');
     expect(run.stderr).toBe('');
     expect(run.code).toBe(0);
-    const head = await gitOrThrow(repo.root, 'rev-parse', 'HEAD');
+    const head = await Git.gitOrThrow(repo.root, 'rev-parse', 'HEAD');
     const folder = path.join(repo.root, 'factory/benchmarks/demo/results');
     const [name] = await readdir(folder);
     expect(name).toMatch(new RegExp(`^\\d{4}-\\d{2}-\\d{2}-${head.slice(0, 7)}\\.json$`, 'u'));
     const result = JSON.parse(await readFile(path.join(folder, defined(name)), 'utf-8'));
-    expect(result).toMatchObject({ benchmark: 'demo', commit: head, agent: 'implement', limits });
+    expect(result).toMatchObject({
+      benchmark: 'demo',
+      commit: head,
+      agent: 'implement',
+      limits: Harness.limits,
+    });
     const pairs = result.runs.map(
       (pair: globalThis.Record<string, unknown>) =>
         `${pair['task']} ${pair['config']} ${pair['pass']} ${pair['exit']}`,
@@ -185,7 +190,7 @@ test(
     expect(calls).toHaveLength(4);
     for (const call of calls) {
       expect(call.args).toStartWith('--print --model ');
-      expect(call.args).toContain(`--max-turns ${limits.turns}`);
+      expect(call.args).toContain(`--max-turns ${Harness.limits.turns}`);
       expect(call.prompt).toStartWith('Do the work.');
       expect(call.prompt).toContain(`a scratch clone of commit ${commit}`);
       expect(call.prompt).toEndWith(issue.trim());
@@ -258,10 +263,10 @@ test(
   spawnBudget,
 );
 
-const saved = { ...limits };
+const saved = { ...Harness.limits };
 const savedPath = process.env['PATH'];
 afterEach(() => {
-  Object.assign(limits, saved);
+  Object.assign(Harness.limits, saved);
   process.env['PATH'] = savedPath;
 });
 
@@ -279,7 +284,7 @@ async function runOne(body: string, setup = ['touch .setup-ran'], pin?: string) 
     tasks: [{ name: 'alpha', commit, issue: '.clutch/issues/CL-001.md', check: 'true' }],
   };
   const log = path.join(repo.parent, 'run.log');
-  const result = await runPair(
+  const result = await Run.runPair(
     repo.root,
     suite,
     defined(suite.tasks[0]),
@@ -293,7 +298,7 @@ async function runOne(body: string, setup = ['touch .setup-ran'], pin?: string) 
 }
 
 test('a timeout stops the agent and each process it started, and removes the clone', async () => {
-  limits.minutes = 0.02;
+  Harness.limits.minutes = 0.02;
   const { result, calls } = await runOne('sleep 60 & echo $! > child.pid; wait');
   expect(result).toMatchObject({ exit: 'timeout', pass: true, lines: 1 });
   expect(await exists(defined(calls[0]).cwd)).toBe(false);
@@ -312,21 +317,27 @@ test('a failed agent, a failed setup and a failed clone are exits, and each remo
 });
 
 test('the summary line gives the exit and the turns', () => {
-  expect(readAgentOutput(0, false, `log\n${summary}\n`)).toEqual({ exit: 'done', turns: 4 });
+  expect(Harness.readAgentOutput(0, false, `log\n${summary}\n`)).toEqual({
+    exit: 'done',
+    turns: 4,
+  });
   const maxed = JSON.stringify({
     type: 'result',
     subtype: 'error_max_turns',
     is_error: true,
     num_turns: 80,
   } satisfies ClaudeSummary);
-  expect(readAgentOutput(1, false, maxed)).toEqual({ exit: 'turns', turns: 80 });
-  expect(readAgentOutput(0, true, '')).toEqual({ exit: 'timeout', turns: undefined });
-  expect(readAgentOutput(1, false, 'not json')).toEqual({ exit: 'error', turns: undefined });
+  expect(Harness.readAgentOutput(1, false, maxed)).toEqual({ exit: 'turns', turns: 80 });
+  expect(Harness.readAgentOutput(0, true, '')).toEqual({ exit: 'timeout', turns: undefined });
+  expect(Harness.readAgentOutput(1, false, 'not json')).toEqual({
+    exit: 'error',
+    turns: undefined,
+  });
 });
 
 test('an agent gets no API key and no setting of the session that starts it', () => {
   expect(
-    agentEnv({
+    Harness.agentEnv({
       PATH: '/bin',
       ANTHROPIC_API_KEY: 'k',
       ANTHROPIC_AUTH_TOKEN: 't',
@@ -341,12 +352,12 @@ test('an agent gets no API key and no setting of the session that starts it', ()
 
 test('the report shows each pair, then each config', () => {
   const run = { model: 'big', exit: 'done' as const, files: 1 };
-  const text = renderResult({
+  const text = Report.renderResult({
     benchmark: 'demo',
     date: '2026-11-05T00:00:00.000Z',
     commit: 'abc1234',
     agent: 'implement',
-    limits,
+    limits: Harness.limits,
     runs: [
       { ...run, task: 'alpha', config: 'big', pass: true, seconds: 75, lines: 12, turns: 9 },
       { ...run, task: 'beta', config: 'big', pass: false, seconds: 5, lines: 0 },

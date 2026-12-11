@@ -1,7 +1,4 @@
-import {
-  defaultImageGenerationPrompt,
-  defaultImageGenerationResolution,
-} from '@repo/design-system/ui/image-generation-options';
+import * as UiImageGenerationOptions from '@repo/design-system/ui/image-generation-options';
 import type { ImageGenerationOptions } from '@repo/design-system/ui/image-generation-options';
 import { Effect, Match, Schema, Stream } from 'effect';
 import { Subscription, UiSchema } from 'effect/ui';
@@ -54,8 +51,8 @@ const initialProgressFor = (stage: ImageGenerationStage, initialProgress: number
 };
 
 export const imageGenerationProps = (options: ImageGenerationOptions = {}): Props => ({
-  prompt: options.prompt ?? defaultImageGenerationPrompt,
-  resolution: options.resolution ?? defaultImageGenerationResolution,
+  prompt: options.prompt ?? UiImageGenerationOptions.defaultImageGenerationPrompt,
+  resolution: options.resolution ?? UiImageGenerationOptions.defaultImageGenerationResolution,
   initialStage: options.initialStage ?? 'shimmer',
   initialProgress: options.initialProgress ?? 45,
   autoAdvance: options.autoAdvance ?? false,

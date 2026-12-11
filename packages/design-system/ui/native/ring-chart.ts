@@ -1,14 +1,11 @@
 import { advancedPieCenter } from '@repo/design-system/ui/native/advanced-pie-center';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import {
-  specialtyTipView,
-  specialtyTouch,
-} from '@repo/design-system/ui/native/internal/specialty-tip';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import * as SpecialtyTip from '@repo/design-system/ui/native/internal/specialty-tip';
 import { chartsSpecialty } from '@repo/design-system/ui/native/styles/charts-specialty';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { RingChartOptions } from '@repo/design-system/ui/ring-chart-options';
 import { ringChartScene } from '@repo/design-system/ui/ring-chart-scene';
-import { stepIndex } from '@repo/design-system/ui/specialty-chart-shared';
+import * as SpecialtyChartShared from '@repo/design-system/ui/specialty-chart-shared';
 
 /** Public native adapter for the shared ring geometry: concentric progress rings that react to touch and screen-reader steps. */
 export function ringChart<M>(h: ThemedH<M>, props: RingChartOptions<M>) {
@@ -22,7 +19,7 @@ export function ringChart<M>(h: ThemedH<M>, props: RingChartOptions<M>) {
   const shapes = scene.rings.flatMap((ring) => {
     const active = hovered === ring.index;
     return [
-      chartPath
+      ChartSvg.chartPath
         .key(`track-${ring.label}`)
         .prop('d', ring.track)
         .prop('fill', ring.color)
@@ -30,7 +27,7 @@ export function ringChart<M>(h: ThemedH<M>, props: RingChartOptions<M>) {
       ...(ring.path === ''
         ? []
         : [
-            chartPath
+            ChartSvg.chartPath
               .key(`arc-${ring.label}`)
               .prop('d', active ? ring.grownPath : ring.path)
               .prop('fill', ring.color)
@@ -39,7 +36,7 @@ export function ringChart<M>(h: ThemedH<M>, props: RingChartOptions<M>) {
     ];
   });
   return h.view.style({ ...s.root.view, width: scene.width, height: scene.height }).children(
-    chartSurface
+    ChartSvg.chartSurface
       .style(s.fill.view)
       .prop('vbWidth', scene.width)
       .prop('vbHeight', scene.height)
@@ -52,7 +49,7 @@ export function ringChart<M>(h: ThemedH<M>, props: RingChartOptions<M>) {
         .style(s.center.view)
         .prop('pointerEvents', 'none')
         .children(advancedPieCenter(h, { ...props.center, innerRadius: scene.baseInnerRadius })),
-    specialtyTouch(h, {
+    SpecialtyTip.specialtyTouch(h, {
       label: scene.ariaLabel,
       value:
         hovered === null
@@ -64,7 +61,7 @@ export function ringChart<M>(h: ThemedH<M>, props: RingChartOptions<M>) {
       },
       onLeave: () => props.onHoverChange?.(null),
       onStep: (step) => {
-        const next = stepIndex(
+        const next = SpecialtyChartShared.stepIndex(
           hovered,
           step === 'decrement' ? 'ArrowLeft' : 'ArrowRight',
           scene.rings.length,
@@ -72,6 +69,6 @@ export function ringChart<M>(h: ThemedH<M>, props: RingChartOptions<M>) {
         return next === false ? undefined : props.onHoverChange?.(next);
       },
     }),
-    tip && specialtyTipView(h, tip, scene),
+    tip && SpecialtyTip.specialtyTipView(h, tip, scene),
   );
 }

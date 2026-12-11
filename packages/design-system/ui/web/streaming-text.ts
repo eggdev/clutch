@@ -1,24 +1,5 @@
 import type { StreamingTextOptions } from '@repo/design-system/ui/streaming-text-options';
-import {
-  DEFAULT_FOLLOW_UPS,
-  DEFAULT_SOURCES,
-  DEFAULT_TEXT,
-  initialTextModel,
-  nextWordCount,
-  plainText,
-  sourceLabel,
-  StreamingTextEvents,
-  StreamingTextMessage,
-  StreamingTextModel,
-  StreamingTextProps,
-  textDone,
-  textReduce,
-  textStatus,
-  textSubscriptions,
-  visibleWords,
-  wordsOf,
-  writeText,
-} from '@repo/design-system/ui/streaming-text-state';
+import * as StreamingTextState from '@repo/design-system/ui/streaming-text-state';
 import { streamingText as streamingTextStyles } from '@repo/design-system/ui/styles/streaming-text';
 import { button } from '@repo/design-system/ui/web/button';
 import { streamingMotion } from '@repo/design-system/ui/web/internal/streaming.stylex';
@@ -33,42 +14,51 @@ const prefersReducedMotion = () =>
 
 const Control = Html.component({
   name: 'StreamingText',
-  props: StreamingTextProps,
-  model: StreamingTextModel,
-  message: StreamingTextMessage,
-  events: StreamingTextEvents,
+  props: StreamingTextState.StreamingTextProps,
+  model: StreamingTextState.StreamingTextModel,
+  message: StreamingTextState.StreamingTextMessage,
+  events: StreamingTextState.StreamingTextEvents,
 }).make({
-  init: ($) => initialTextModel($.props),
+  init: ($) => StreamingTextState.initialTextModel($.props),
   update: {
     Ticked: ($, { from }) =>
       from === $.model.count
-        ? $.evolve({ count: nextWordCount($.model.count, wordsOf($.props).length) })
+        ? $.evolve({
+            count: StreamingTextState.nextWordCount(
+              $.model.count,
+              StreamingTextState.wordsOf($.props).length,
+            ),
+          })
         : $.model,
-    Replayed: ($) => $.evolve(textReduce($.model, $.props, 'Replayed')),
-    PauseToggled: ($) => $.evolve(textReduce($.model, $.props, 'PauseToggled')),
-    Stepped: ($) => $.evolve(textReduce($.model, $.props, 'Stepped')),
+    Replayed: ($) => $.evolve(StreamingTextState.textReduce($.model, $.props, 'Replayed')),
+    PauseToggled: ($) => $.evolve(StreamingTextState.textReduce($.model, $.props, 'PauseToggled')),
+    Stepped: ($) => $.evolve(StreamingTextState.textReduce($.model, $.props, 'Stepped')),
     SourcesToggled: ($) => $.evolve({ sourcesOpen: !$.model.sourcesOpen }),
-    FollowedUp: ($, { item }) => $.emit(StreamingTextEvents.FollowUp({ item })),
+    FollowedUp: ($, { item }) => $.emit(StreamingTextState.StreamingTextEvents.FollowUp({ item })),
     CopyPressed: ($) =>
-      $.emit(StreamingTextEvents.Copied()).run(
-        writeText.make({ value: plainText(wordsOf($.props)), writeText: $.props.writeText }),
+      $.emit(StreamingTextState.StreamingTextEvents.Copied()).run(
+        StreamingTextState.writeText.make({
+          value: StreamingTextState.plainText(StreamingTextState.wordsOf($.props)),
+          writeText: $.props.writeText,
+        }),
       ),
     CopySucceeded: ($) => $.evolve({ copied: true, generation: $.model.generation + 1 }),
     CopyFailed: ($) => $.model,
     CopyReset: ($, { generation }) =>
       generation === $.model.generation ? $.evolve({ copied: false }) : $.model,
   },
-  subscriptions: ({ model, props }) => textSubscriptions(model, props),
+  subscriptions: ({ model, props }) => StreamingTextState.textSubscriptions(model, props),
   view: (h, model) => {
     const { reducedMotion, citeAfterWord, sources, followUps } = h.props;
-    const words = wordsOf(h.props);
-    const shown = visibleWords(model, h.props);
-    const done = textDone(model, h.props);
+    const words = StreamingTextState.wordsOf(h.props);
+    const shown = StreamingTextState.visibleWords(model, h.props);
+    const done = StreamingTextState.textDone(model, h.props);
     const reveal = !reducedMotion && streamingMotion.reveal;
-    const control = (label: string, onPress: typeof StreamingTextMessage.Type) =>
+    const control = (label: string, onPress: typeof StreamingTextState.StreamingTextMessage.Type) =>
       button(h, { label, variant: 'ghost', size: 'sm', onPress });
-    const chips = (items: View.Children<typeof StreamingTextMessage.Type, never>) =>
-      h.div.class(stylex.props(streamingTextStyles.chips).className).children(items);
+    const chips = (
+      items: View.Children<typeof StreamingTextState.StreamingTextMessage.Type, never>,
+    ) => h.div.class(stylex.props(streamingTextStyles.chips).className).children(items);
     return h.div
       .attr('role', 'group')
       .attr('aria-label', 'Streaming answer')
@@ -80,14 +70,19 @@ const Control = Html.component({
             h.span
               .attr('role', 'status')
               .class(stylex.props(streamingTextStyles.status).className)
-              .children(textStatus(model, h.props)),
+              .children(StreamingTextState.textStatus(model, h.props)),
             h.div
               .class(stylex.props(streamingTextStyles.controls).className)
               .children(
-                !reducedMotion && control('Replay', StreamingTextMessage.Replayed()),
                 !reducedMotion &&
-                  control(model.paused ? 'Resume' : 'Pause', StreamingTextMessage.PauseToggled()),
-                !reducedMotion && control('Step', StreamingTextMessage.Stepped()),
+                  control('Replay', StreamingTextState.StreamingTextMessage.Replayed()),
+                !reducedMotion &&
+                  control(
+                    model.paused ? 'Resume' : 'Pause',
+                    StreamingTextState.StreamingTextMessage.PauseToggled(),
+                  ),
+                !reducedMotion &&
+                  control('Step', StreamingTextState.StreamingTextMessage.Stepped()),
               ),
           ),
         h.p
@@ -130,11 +125,14 @@ const Control = Html.component({
           h.div
             .class(stylex.props(streamingTextStyles.actions).className)
             .children(
-              control(model.copied ? 'Copied' : 'Copy', StreamingTextMessage.CopyPressed()),
-              control('Regenerate', StreamingTextMessage.Replayed()),
               control(
-                sourceLabel(h.props.totalSources),
-                StreamingTextMessage.SourcesToggled(),
+                model.copied ? 'Copied' : 'Copy',
+                StreamingTextState.StreamingTextMessage.CopyPressed(),
+              ),
+              control('Regenerate', StreamingTextState.StreamingTextMessage.Replayed()),
+              control(
+                StreamingTextState.sourceLabel(h.props.totalSources),
+                StreamingTextState.StreamingTextMessage.SourcesToggled(),
               ).attr('aria-expanded', model.sourcesOpen ? 'true' : 'false'),
             ),
         done &&
@@ -173,7 +171,9 @@ const Control = Html.component({
                 .children('Follow-ups'),
               chips(
                 followUps.map((item) =>
-                  control(item, StreamingTextMessage.FollowedUp({ item })).key(item),
+                  control(item, StreamingTextState.StreamingTextMessage.FollowedUp({ item })).key(
+                    item,
+                  ),
                 ),
               ),
             ),
@@ -185,10 +185,10 @@ export const streamingText = <M>(h: Html.H<M>, options: StreamingTextOptions<M> 
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
-      text: options.text ?? DEFAULT_TEXT,
-      sources: options.sources ?? DEFAULT_SOURCES,
+      text: options.text ?? StreamingTextState.DEFAULT_TEXT,
+      sources: options.sources ?? StreamingTextState.DEFAULT_SOURCES,
       totalSources: options.totalSources ?? options.sources?.length ?? 10,
-      followUps: options.followUps ?? DEFAULT_FOLLOW_UPS,
+      followUps: options.followUps ?? StreamingTextState.DEFAULT_FOLLOW_UPS,
       citeAfterWord: options.citeAfterWord ?? 19,
       wordMs: options.wordMs ?? 80,
       holdMs: options.holdMs ?? 3400,

@@ -1,10 +1,5 @@
-import { withAlpha } from '@repo/design-system/ui/block-colors';
-import {
-  KANBAN_COLUMNS,
-  KANBAN_LABEL_TONES,
-  KANBAN_PEOPLE,
-  KANBAN_TONE_COLORS,
-} from '@repo/design-system/ui/block-kanban-board-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockKanbanBoardData from '@repo/design-system/ui/block-kanban-board-data';
 import type { KanbanCard, KanbanPerson } from '@repo/design-system/ui/block-kanban-board-data';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { icon } from '@repo/design-system/ui/web/icon';
@@ -17,13 +12,13 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
   stylex.props(...styles).className;
 
 function kanbanInitials<M>(h: Html.H<M>, person: KanbanPerson) {
-  const toneColor = KANBAN_TONE_COLORS[person.tone];
+  const toneColor = BlockKanbanBoardData.KANBAN_TONE_COLORS[person.tone];
   return h.span
     .attr('title', person.name)
     .class(css(web.initialsBadge))
     .style({
       borderColor: toneColor,
-      backgroundColor: withAlpha(toneColor, 0.18),
+      backgroundColor: BlockColors.withAlpha(toneColor, 0.18),
     })
     .children(person.initials);
 }
@@ -64,10 +59,12 @@ export function kanbanModeSwitch<M>(
 }
 
 export function kanbanCardView<M>(h: Html.H<M>, card: KanbanCard, onOpen: (id: string) => M) {
-  const tone = KANBAN_LABEL_TONES[card.label] ?? 'blue';
-  const dotColor = KANBAN_TONE_COLORS[tone];
-  const owner = KANBAN_PEOPLE[card.owner] ?? KANBAN_PEOPLE['iv'];
-  const colTitle = KANBAN_COLUMNS.find((c) => c.id === card.status)?.title ?? card.status;
+  const tone = BlockKanbanBoardData.KANBAN_LABEL_TONES[card.label] ?? 'blue';
+  const dotColor = BlockKanbanBoardData.KANBAN_TONE_COLORS[tone];
+  const owner =
+    BlockKanbanBoardData.KANBAN_PEOPLE[card.owner] ?? BlockKanbanBoardData.KANBAN_PEOPLE['iv'];
+  const colTitle =
+    BlockKanbanBoardData.KANBAN_COLUMNS.find((c) => c.id === card.status)?.title ?? card.status;
   return h.button
     .attr('type', 'button')
     .class(css(web.cardButton))
@@ -104,8 +101,9 @@ export function kanbanCardView<M>(h: Html.H<M>, card: KanbanCard, onOpen: (id: s
 }
 
 export function kanbanDialogContent<M>(h: Html.H<M>, card: KanbanCard) {
-  const colTitle = KANBAN_COLUMNS.find((c) => c.id === card.status)?.title ?? card.status;
-  const owner = KANBAN_PEOPLE[card.owner];
+  const colTitle =
+    BlockKanbanBoardData.KANBAN_COLUMNS.find((c) => c.id === card.status)?.title ?? card.status;
+  const owner = BlockKanbanBoardData.KANBAN_PEOPLE[card.owner];
   const fields: ReadonlyArray<readonly [string, string]> = [
     ['Reference', card.id],
     ['Column', colTitle],

@@ -1,20 +1,17 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  checksGallerySpec,
-  checksGalleryState,
-  demoCheckboxes,
-  demoGroups,
-  demoSwitches,
-} from '@repo/application/ui/gallery-checks';
-import { checkbox } from '@repo/design-system/ui/native/checkbox';
+import * as GalleryChecks from '@repo/application/ui/gallery-checks';
+import * as NativeCheckbox from '@repo/design-system/ui/native/checkbox';
 import { checkboxGroup } from '@repo/design-system/ui/native/checkbox-group';
 import { checks } from '@repo/design-system/ui/native/styles/checkbox';
 import { switchControl } from '@repo/design-system/ui/native/switch';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const Demo = Native.component({ ...checksGallerySpec, reads: nativeThemeReads }).make({
-  ...checksGalleryState,
+const Demo = Native.component({
+  ...GalleryChecks.checksGallerySpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...GalleryChecks.checksGalleryState,
   view: (h, model) => {
     const styles = checks(h.reads.theme);
     const wrapper = h.view.style({
@@ -22,12 +19,16 @@ const Demo = Native.component({ ...checksGallerySpec, reads: nativeThemeReads })
       ...(h.props.scene === 'checkbox-group' && styles.groupsDemo.view),
     });
     if (h.props.scene === 'checkbox') {
-      return wrapper.children(demoCheckboxes(model).map((row) => checkbox(h, row)));
+      return wrapper.children(
+        GalleryChecks.demoCheckboxes(model).map((row) => NativeCheckbox.checkbox(h, row)),
+      );
     }
     if (h.props.scene === 'switch') {
-      return wrapper.children(demoSwitches(model).map((row) => switchControl(h, row)));
+      return wrapper.children(
+        GalleryChecks.demoSwitches(model).map((row) => switchControl(h, row)),
+      );
     }
-    const groups = demoGroups(model, {
+    const groups = GalleryChecks.demoGroups(model, {
       email: h.text.children(h.view.style(styles.dot.view), '  Email'),
       emailDescription: h.text.children(
         'Sent ',

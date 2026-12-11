@@ -1,12 +1,4 @@
-import {
-  DAY_END,
-  DAY_START,
-  NOW_DAY,
-  PEOPLE,
-  STOP,
-  WEEKDAY_NAMES,
-  dayLabel,
-} from '@repo/design-system/ui/block-smart-scheduler-data';
+import * as BlockSmartSchedulerData from '@repo/design-system/ui/block-smart-scheduler-data';
 import type { Guest, Parsed } from '@repo/design-system/ui/block-smart-scheduler-data';
 
 function parseDuration(text: string): number {
@@ -27,10 +19,10 @@ function addGuestWord(guests: Guest[], word: string): boolean {
   if (word === ',' || lower === 'and') {
     return true;
   }
-  if (STOP.has(lower) || /^\d/u.test(word)) {
+  if (BlockSmartSchedulerData.STOP.has(lower) || /^\d/u.test(word)) {
     return false;
   }
-  const known = Object.values(PEOPLE).find(
+  const known = Object.values(BlockSmartSchedulerData.PEOPLE).find(
     (p) => p.first.toLowerCase() === lower && p.id !== 'ines',
   );
   if (known !== undefined) {
@@ -61,7 +53,7 @@ function addGuestWord(guests: Guest[], word: string): boolean {
 }
 
 function parseGuests(raw: string): ReadonlyArray<Guest> {
-  const { ines, noor } = PEOPLE;
+  const { ines, noor } = BlockSmartSchedulerData.PEOPLE;
   const guests: Guest[] = ines
     ? [{ id: ines.id, name: 'You', initials: ines.initials, color: ines.color, linked: true }]
     : [];
@@ -90,17 +82,17 @@ function parseDays(text: string): {
   readonly days: ReadonlyArray<number>;
   readonly rangeLabel: string;
 } {
-  const named = WEEKDAY_NAMES.findIndex((n) => text.includes(n));
+  const named = BlockSmartSchedulerData.WEEKDAY_NAMES.findIndex((n) => text.includes(n));
   if (/\btoday\b/u.test(text)) {
-    return { days: [NOW_DAY], rangeLabel: 'Today' };
+    return { days: [BlockSmartSchedulerData.NOW_DAY], rangeLabel: 'Today' };
   }
   if (/\btomorrow\b/u.test(text)) {
-    return { days: [NOW_DAY + 1], rangeLabel: 'Tomorrow' };
+    return { days: [BlockSmartSchedulerData.NOW_DAY + 1], rangeLabel: 'Tomorrow' };
   }
   if (named !== -1) {
     const isNext = /next\s+(mon|tues|wednes|thurs|fri)day/u.test(text);
-    const day = isNext || named < NOW_DAY ? named + 7 : named;
-    return { days: [day], rangeLabel: dayLabel(day) };
+    const day = isNext || named < BlockSmartSchedulerData.NOW_DAY ? named + 7 : named;
+    return { days: [day], rangeLabel: BlockSmartSchedulerData.dayLabel(day) };
   }
   if (/\bthis week\b/u.test(text)) {
     return { days: [2, 3, 4], rangeLabel: 'This week' };
@@ -110,15 +102,35 @@ function parseDays(text: string): {
 
 function parseWindow(text: string) {
   if (/morning/u.test(text)) {
-    return { from: DAY_START, to: 12 * 60, windowLabel: 'Mornings', noun: 'morning' };
+    return {
+      from: BlockSmartSchedulerData.DAY_START,
+      to: 12 * 60,
+      windowLabel: 'Mornings',
+      noun: 'morning',
+    };
   }
   if (/afternoon/u.test(text)) {
-    return { from: 12 * 60, to: DAY_END, windowLabel: 'Afternoons', noun: 'afternoon' };
+    return {
+      from: 12 * 60,
+      to: BlockSmartSchedulerData.DAY_END,
+      windowLabel: 'Afternoons',
+      noun: 'afternoon',
+    };
   }
   if (/evening/u.test(text)) {
-    return { from: 16 * 60, to: DAY_END, windowLabel: 'Evenings', noun: 'evening' };
+    return {
+      from: 16 * 60,
+      to: BlockSmartSchedulerData.DAY_END,
+      windowLabel: 'Evenings',
+      noun: 'evening',
+    };
   }
-  return { from: DAY_START, to: DAY_END, windowLabel: 'Any time of day', noun: 'day' };
+  return {
+    from: BlockSmartSchedulerData.DAY_START,
+    to: BlockSmartSchedulerData.DAY_END,
+    windowLabel: 'Any time of day',
+    noun: 'day',
+  };
 }
 
 export function parseSentence(raw: string): Parsed {

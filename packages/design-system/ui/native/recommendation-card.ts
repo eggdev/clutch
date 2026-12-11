@@ -1,23 +1,17 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import { recommendationCard as recommendationCardStyles } from '@repo/design-system/ui/native/styles/recommendation-card';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import {
-  defaultRecommendationOptions,
-  defaultRecommendationQuestion,
-} from '@repo/design-system/ui/recommendation-card-options';
+import * as UiRecommendationCardOptions from '@repo/design-system/ui/recommendation-card-options';
 import type { RecommendationCardOptions } from '@repo/design-system/ui/recommendation-card-options';
-import {
-  RecommendationMessage,
-  recommendationCardSpec,
-  recommendationCardState,
-  signalText,
-  signalTone,
-} from '@repo/design-system/ui/recommendation-card-state';
+import * as RecommendationCardState from '@repo/design-system/ui/recommendation-card-state';
 
-const Control = Native.component({ ...recommendationCardSpec, reads: nativeThemeReads }).make({
-  ...recommendationCardState,
+const Control = Native.component({
+  ...RecommendationCardState.recommendationCardSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...RecommendationCardState.recommendationCardState,
   view: (h, model) => {
     const { question, options, className } = h.props;
     const { selected, open, accepted, dismissed } = model;
@@ -38,13 +32,14 @@ const Control = Native.component({ ...recommendationCardSpec, reads: nativeTheme
         .style(s.meter.view)
         .children(
           [0, 1, 2].map((bar) =>
-            h.view
-              .key(String(bar))
-              .style({ ...s.bar.view, ...(bar < signal && tones[signalTone(signal)]) }),
+            h.view.key(String(bar)).style({
+              ...s.bar.view,
+              ...(bar < signal && tones[RecommendationCardState.signalTone(signal)]),
+            }),
           ),
         );
     const action = (
-      message: typeof RecommendationMessage.Type,
+      message: typeof RecommendationCardState.RecommendationMessage.Type,
       label: string,
       view: object,
       text: object,
@@ -79,14 +74,19 @@ const Control = Native.component({ ...recommendationCardSpec, reads: nativeTheme
             .children(
               h.text.style(s.drawerTitle.text).children('Other options'),
               others.map(({ option, index }) =>
-                Pressable(h, { onPress: RecommendationMessage.Picked({ index }) })
+                Pressable(h, {
+                  onPress: RecommendationCardState.RecommendationMessage.Picked({ index }),
+                })
                   .key(option.key)
                   .prop('accessible', true)
                   .prop('accessibilityRole', 'button')
                   .prop('accessibilityLabel', `${option.short}, ${option.label}`)
                   .style(s.alt.view)
                   .children(
-                    meter(option.signal, signalText(option.signal, option.label)),
+                    meter(
+                      option.signal,
+                      RecommendationCardState.signalText(option.signal, option.label),
+                    ),
                     h.text.style(s.altShort.text).children(option.short),
                     h.text.style(s.altLabel.text).children(option.label),
                   ),
@@ -98,26 +98,29 @@ const Control = Native.component({ ...recommendationCardSpec, reads: nativeTheme
             h.view
               .style(s.status.view)
               .children(
-                meter(active.signal, signalText(active.signal, active.label)),
+                meter(
+                  active.signal,
+                  RecommendationCardState.signalText(active.signal, active.label),
+                ),
                 h.text.style(s.statusText.text).children(active.label),
               ),
             h.view
               .style(s.actions.view)
               .children(
                 action(
-                  RecommendationMessage.Toggled(),
+                  RecommendationCardState.RecommendationMessage.Toggled(),
                   'Alternatives',
                   open ? s.actionOpen.view : {},
                   {},
                 ),
                 action(
-                  RecommendationMessage.Dismissed({ index: selected }),
+                  RecommendationCardState.RecommendationMessage.Dismissed({ index: selected }),
                   dismissed ? 'Dismissed' : 'Dismiss',
                   {},
                   dismissed ? s.dismissed.text : {},
                 ),
                 action(
-                  RecommendationMessage.Accepted({ index: selected }),
+                  RecommendationCardState.RecommendationMessage.Accepted({ index: selected }),
                   accepted ? 'Accepted' : active.cta,
                   accepted ? s.done.view : s.primary.view,
                   accepted ? s.done.text : s.primary.text,
@@ -134,11 +137,11 @@ const Control = Native.component({ ...recommendationCardSpec, reads: nativeTheme
  * "Dismiss" turns the suggestion down.
  */
 export function recommendationCard<M>(h: ThemedH<M>, options: RecommendationCardOptions<M> = {}) {
-  const list = options.options ?? defaultRecommendationOptions;
+  const list = options.options ?? UiRecommendationCardOptions.defaultRecommendationOptions;
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
-      question: options.question ?? defaultRecommendationQuestion,
+      question: options.question ?? UiRecommendationCardOptions.defaultRecommendationQuestion,
       options: list,
       ...(options.className === undefined ? {} : { className: options.className }),
     },

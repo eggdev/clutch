@@ -1,16 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { inRepo } from '@tools/testing/in-repo';
-import {
-  builtFiles,
-  buildVersion,
-  pageFor,
-  precacheList,
-  serviceWorkerSource,
-  syncChunks,
-  syncChunksMarker,
-  withSyncChunks,
-} from '@tools/web/service-worker';
+import * as ServiceWorker from '@tools/web/service-worker';
 import type { Manifest } from '@tools/web/service-worker';
 
 const manifest: Manifest = {
@@ -28,7 +19,7 @@ const manifest: Manifest = {
 };
 
 /** A built page that loads the entry chunk. */
-const page = `<script>${syncChunksMarker}</script><script type="module" src="/assets/entry-a.js" async=""></script>`;
+const page = `<script>${ServiceWorker.syncChunksMarker}</script><script type="module" src="/assets/entry-a.js" async=""></script>`;
 
 /** The cache name that a generated worker uses. */
 const cacheNameOf = (source: string) => /const cacheName = '([^']+)'/u.exec(source)?.[1];
@@ -42,54 +33,63 @@ test('the built files are each file to serve, without build data and the worker 
       '.vite/manifest.json': '{}',
       'sw.js': '',
     },
-    (dist) => builtFiles(dist).toSorted(),
+    (dist) => ServiceWorker.builtFiles(dist).toSorted(),
   );
   expect(files).toEqual(['assets/entry-a.js', 'index.html', 'notes.html']);
 });
 
 test('the precache list holds each page and file of the build once, and `/` for the home page', () => {
-  expect(precacheList(['index.html', 'notes.html', 'assets/entry-a.js'])).toEqual([
+  expect(ServiceWorker.precacheList(['index.html', 'notes.html', 'assets/entry-a.js'])).toEqual([
     '/',
     '/assets/entry-a.js',
     '/index.html',
     '/notes.html',
   ]);
-  expect(precacheList(['assets/entry-a.js'])).toEqual(['/assets/entry-a.js']);
+  expect(ServiceWorker.precacheList(['assets/entry-a.js'])).toEqual(['/assets/entry-a.js']);
 });
 
 test('the sync chunks are the transport and its imports, without first-screen chunks', () => {
-  expect(syncChunks(manifest, page)).toEqual(['/assets/effect-f.js', '/assets/transport-e.js']);
+  expect(ServiceWorker.syncChunks(manifest, page)).toEqual([
+    '/assets/effect-f.js',
+    '/assets/transport-e.js',
+  ]);
 });
 
 test('a new build gets a new cache name, and the worker caches the list it was given', () => {
-  const one = serviceWorkerSource(['/', '/assets/a.js'], 'one');
-  const two = serviceWorkerSource(['/', '/assets/b.js'], 'two');
+  const one = ServiceWorker.serviceWorkerSource(['/', '/assets/a.js'], 'one');
+  const two = ServiceWorker.serviceWorkerSource(['/', '/assets/b.js'], 'two');
   expect(cacheNameOf(one)).not.toBe(cacheNameOf(two));
   expect(one).toContain('const urls = ["/","/assets/a.js"]');
 });
 
 test('a navigation gets the page of its path, or the home page', () => {
   const urls = ['/', '/index.html', '/notes.html', '/team/index.html'];
-  expect(serviceWorkerSource(urls, 'version')).toContain('pageFor(urls, url.pathname)');
+  expect(ServiceWorker.serviceWorkerSource(urls, 'version')).toContain(
+    'pageFor(urls, url.pathname)',
+  );
   expect(
-    ['/', '/notes', '/notes/', '/team', '/missing'].map((path) => pageFor(urls, path)),
+    ['/', '/notes', '/notes/', '/team', '/missing'].map((path) =>
+      ServiceWorker.pageFor(urls, path),
+    ),
   ).toEqual(['/index.html', '/notes.html', '/notes.html', '/team/index.html', '/index.html']);
 });
 
 test('the build writes the sync chunks into the boot script, and needs the marker', () => {
-  const html = `<script>${syncChunksMarker}</script>`;
-  expect(withSyncChunks(html, ['/assets/transport-e.js'])).toBe(
+  const html = `<script>${ServiceWorker.syncChunksMarker}</script>`;
+  expect(ServiceWorker.withSyncChunks(html, ['/assets/transport-e.js'])).toBe(
     '<script>const syncChunks = ["/assets/transport-e.js"];</script>',
   );
-  expect(() => withSyncChunks('<script></script>', [])).toThrow('Restore it from the template');
+  expect(() => ServiceWorker.withSyncChunks('<script></script>', [])).toThrow(
+    'Restore it from the template',
+  );
 });
 
 const version = (html: string) =>
-  inRepo({ 'index.html': html }, (root) => buildVersion(root, ['index.html']));
+  inRepo({ 'index.html': html }, (root) => ServiceWorker.buildVersion(root, ['index.html']));
 
 test('HTML contents change the worker even when the asset URLs do not change', async () => {
   expect(await version('first')).not.toBe(await version('second'));
-  const worker = serviceWorkerSource(['/index.html'], 'new');
+  const worker = ServiceWorker.serviceWorkerSource(['/index.html'], 'new');
   expect(worker).not.toContain('skipWaiting');
   expect(worker).not.toContain('clients.claim');
   expect(worker).toContain('caches.open(cacheName).then((cache) => cache.match(key))');

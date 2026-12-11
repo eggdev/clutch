@@ -1,14 +1,5 @@
 import type { IxWizardStepsOptions } from '@repo/design-system/ui/ix-wizard-steps-options';
-import {
-  clampIxWizardIndex,
-  currentIxWizardIndex,
-  furthestIxWizardIndex,
-  ixWizardStepsEvents,
-  ixWizardStepsMessage,
-  ixWizardStepsSpec,
-  nextIxWizardKeyTarget,
-  stepIxWizardTransition,
-} from '@repo/design-system/ui/ix-wizard-steps-state';
+import * as IxWizardStepsState from '@repo/design-system/ui/ix-wizard-steps-state';
 import { ixWizardSteps as ixWizardStepsStyles } from '@repo/design-system/ui/styles/ix-wizard-steps';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixNavStepsWeb } from '@repo/design-system/ui/web/internal/ix-nav-steps.stylex';
@@ -50,10 +41,16 @@ const wizardFocus = Mount.make(
     }).pipe(Effect.scoped),
 );
 
-const IxWizardStepsView = Html.component(ixWizardStepsSpec).make({
+const IxWizardStepsView = Html.component(IxWizardStepsState.ixWizardStepsSpec).make({
   init: ($) => {
-    const internal = clampIxWizardIndex($.props.defaultIndex ?? 0, $.props.steps.length);
-    const current = clampIxWizardIndex($.props.index ?? internal, $.props.steps.length);
+    const internal = IxWizardStepsState.clampIxWizardIndex(
+      $.props.defaultIndex ?? 0,
+      $.props.steps.length,
+    );
+    const current = IxWizardStepsState.clampIxWizardIndex(
+      $.props.index ?? internal,
+      $.props.steps.length,
+    );
     return {
       internal,
       furthest: current,
@@ -63,7 +60,7 @@ const IxWizardStepsView = Html.component(ixWizardStepsSpec).make({
   },
   update: {
     Went: ($, { target, intent }) => {
-      const transition = stepIxWizardTransition($.props, $.model, target);
+      const transition = IxWizardStepsState.stepIxWizardTransition($.props, $.model, target);
       if (transition === undefined) {
         return $.model;
       }
@@ -73,18 +70,18 @@ const IxWizardStepsView = Html.component(ixWizardStepsSpec).make({
         focusSeq: (n) => n + 1,
         focusIntent: intent,
       }).emit(
-        ixWizardStepsEvents.ChangedIndex({
+        IxWizardStepsState.ixWizardStepsEvents.ChangedIndex({
           index: transition.next,
           direction: transition.direction,
         }),
       );
     },
     PressedKey: ($, { key }) => {
-      const target = nextIxWizardKeyTarget($.props, $.model, key);
+      const target = IxWizardStepsState.nextIxWizardKeyTarget($.props, $.model, key);
       if (target === undefined) {
         return $.model;
       }
-      const transition = stepIxWizardTransition($.props, $.model, target);
+      const transition = IxWizardStepsState.stepIxWizardTransition($.props, $.model, target);
       if (transition === undefined) {
         return $.model;
       }
@@ -94,18 +91,18 @@ const IxWizardStepsView = Html.component(ixWizardStepsSpec).make({
         focusSeq: (n) => n + 1,
         focusIntent: 'list' as const,
       }).emit(
-        ixWizardStepsEvents.ChangedIndex({
+        IxWizardStepsState.ixWizardStepsEvents.ChangedIndex({
           index: transition.next,
           direction: transition.direction,
         }),
       );
     },
     PressedNext: ($) => {
-      const current = currentIxWizardIndex($.props, $.model);
+      const current = IxWizardStepsState.currentIxWizardIndex($.props, $.model);
       if (current >= $.props.steps.length - 1) {
-        return $.emit(ixWizardStepsEvents.Completed());
+        return $.emit(IxWizardStepsState.ixWizardStepsEvents.Completed());
       }
-      const transition = stepIxWizardTransition($.props, $.model, current + 1);
+      const transition = IxWizardStepsState.stepIxWizardTransition($.props, $.model, current + 1);
       if (transition === undefined) {
         return $.model;
       }
@@ -115,7 +112,7 @@ const IxWizardStepsView = Html.component(ixWizardStepsSpec).make({
         focusSeq: (n) => n + 1,
         focusIntent: 'panel' as const,
       }).emit(
-        ixWizardStepsEvents.ChangedIndex({
+        IxWizardStepsState.ixWizardStepsEvents.ChangedIndex({
           index: transition.next,
           direction: transition.direction,
         }),
@@ -123,9 +120,9 @@ const IxWizardStepsView = Html.component(ixWizardStepsSpec).make({
     },
   },
   parts: (p, model) => {
-    const index = currentIxWizardIndex(p.props, model);
+    const index = IxWizardStepsState.currentIxWizardIndex(p.props, model);
     const total = p.props.steps.length;
-    const furthest = furthestIxWizardIndex(p.props, model);
+    const furthest = IxWizardStepsState.furthestIxWizardIndex(p.props, model);
     return {
       index,
       total,
@@ -139,21 +136,28 @@ const IxWizardStepsView = Html.component(ixWizardStepsSpec).make({
       tileButton: p.part('button', (button, i: number) =>
         button
           .on('click', () =>
-            i === index ? undefined : ixWizardStepsMessage.Went({ target: i, intent: 'list' }),
+            i === index
+              ? undefined
+              : IxWizardStepsState.ixWizardStepsMessage.Went({ target: i, intent: 'list' }),
           )
           .on(
             'keydown',
             (event) =>
               handledKeys.has(event.key)
-                ? ixWizardStepsMessage.PressedKey({ key: event.key })
+                ? IxWizardStepsState.ixWizardStepsMessage.PressedKey({ key: event.key })
                 : undefined,
             { preventDefault: true },
           ),
       ),
       back: p.part('button', (button) =>
-        button.on('click', ixWizardStepsMessage.Went({ target: index - 1, intent: 'panel' })),
+        button.on(
+          'click',
+          IxWizardStepsState.ixWizardStepsMessage.Went({ target: index - 1, intent: 'panel' }),
+        ),
       ),
-      advance: p.part('button', (button) => button.on('click', ixWizardStepsMessage.PressedNext())),
+      advance: p.part('button', (button) =>
+        button.on('click', IxWizardStepsState.ixWizardStepsMessage.PressedNext()),
+      ),
     };
   },
 });

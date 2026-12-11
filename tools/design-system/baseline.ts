@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { baselineFile, baselineText } from '@tools/lint/component-policy.mjs';
+import * as ComponentPolicyMjs from '@tools/lint/component-policy.mjs';
 
 /**
  * The design baseline: the old findings of the design lint and of
@@ -31,7 +31,7 @@ const designPlugins = new Set(['repo-components', 'repo-classes', 'repo-ui']);
 
 /** The committed baseline, or none. */
 export function readBaseline(root: string): Counts {
-  const file = path.join(root, baselineFile);
+  const file = path.join(root, ComponentPolicyMjs.baselineFile);
   if (!existsSync(file)) {
     return {};
   }
@@ -73,8 +73,8 @@ export function writeBaseline(root: string, counts: Counts) {
       ]),
   );
   writeFileSync(
-    path.join(root, baselineFile),
-    formatJson(baselineFile, {
+    path.join(root, ComponentPolicyMjs.baselineFile),
+    formatJson(ComponentPolicyMjs.baselineFile, {
       schemaVersion: 1,
       about:
         'Old design findings by file, rule and text. `bun tools/check-design-system.ts` lowers each count; it never raises one. See docs/contributing/setup/checks.md#design-baseline.',
@@ -207,7 +207,9 @@ export function lintFindings(root: string, files: ReadonlyArray<string>): Locate
     found.push({
       file,
       rule: `${match[1]}/${match[2]}`,
-      text: baselineText(bytes.subarray(span.offset, span.offset + span.length).toString()),
+      text: ComponentPolicyMjs.baselineText(
+        bytes.subarray(span.offset, span.offset + span.length).toString(),
+      ),
       line: span.line,
       problem: item.message,
       fix: '',

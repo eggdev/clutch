@@ -1,10 +1,10 @@
 import { behaviorOf } from '@repo/design-system/ui/web/internal/navigation-behavior';
 import { installDismiss } from '@repo/design-system/ui/web/internal/navigation-dismiss';
 import { installKeys } from '@repo/design-system/ui/web/internal/navigation-keys';
-import { navigationMessage } from '@repo/design-system/ui/web/internal/navigation-menu-model';
+import * as NavigationMenuModel from '@repo/design-system/ui/web/internal/navigation-menu-model';
 import type { NavigationMessage } from '@repo/design-system/ui/web/internal/navigation-menu-model';
 import { installPointer } from '@repo/design-system/ui/web/internal/navigation-pointer';
-import { ROOT_CONTENT_DISMISS } from '@repo/design-system/ui/web/internal/navigation-scope';
+import * as NavigationScope from '@repo/design-system/ui/web/internal/navigation-scope';
 import type { NavScope, RootArgs } from '@repo/design-system/ui/web/internal/navigation-scope';
 import { Schema } from 'effect';
 
@@ -60,7 +60,7 @@ export const navigationRoot = behaviorOf<NavigationMessage>()(
             openDelayed = false;
           }
         }
-        send(navigationMessage.SetValue({ value: next }));
+        send(NavigationMenuModel.navigationMessage.SetValue({ value: next }));
       },
       send,
       waiter,
@@ -78,7 +78,10 @@ export const navigationRoot = behaviorOf<NavigationMessage>()(
       restores: new Map(),
       dismissEvent: (target) =>
         target.dispatchEvent(
-          new CustomEvent(ROOT_CONTENT_DISMISS, { bubbles: true, cancelable: true }),
+          new CustomEvent(NavigationScope.ROOT_CONTENT_DISMISS, {
+            bubbles: true,
+            cancelable: true,
+          }),
         ),
     };
     installPointer(scope);
@@ -93,7 +96,7 @@ export const navigationRoot = behaviorOf<NavigationMessage>()(
         value = nextValue;
         // A controlled value that moved: the state follows it.
         if (next.controlled) {
-          send(navigationMessage.Synced({ value: nextValue }));
+          send(NavigationMenuModel.navigationMessage.Synced({ value: nextValue }));
         }
       }
     };

@@ -1,4 +1,4 @@
-import { tokenize } from '@repo/design-system/ui/agent-kit';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
 import type { Tone } from '@repo/design-system/ui/agent-kit';
 import type { IconOptions } from '@repo/design-system/ui/options';
 import { Match } from 'effect';
@@ -68,7 +68,7 @@ export const WORKERS: ReadonlyArray<WorkerDef> = [
 
 const SUMMARY =
   'The winter flu clinic is ready to open on Saturday 5 December. Vaccine stock is short by 400 doses, now on order for Northgate and The Quay. Twenty sessions with 640 slots are open, with two nurses on each. 1,840 invitations are queued for Monday morning, and every front desk has a one-page briefing in Shared files.';
-export const SUMMARY_WORDS = tokenize(SUMMARY);
+export const SUMMARY_WORDS = AgentKit.tokenize(SUMMARY);
 
 export const PLAN_BEATS = 4;
 export const WORDS_PER_BEAT = 4;

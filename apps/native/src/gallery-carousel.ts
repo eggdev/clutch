@@ -1,8 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
 import { button } from '@repo/design-system/ui/native/button';
-import { card, cardContent } from '@repo/design-system/ui/native/card';
+import * as NativeCard from '@repo/design-system/ui/native/card';
 import { carousel } from '@repo/design-system/ui/native/carousel';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -16,8 +16,8 @@ const frame = { width: '100%', maxWidth: 320, alignSelf: 'center' } as const;
 
 const slideCard = <M>(h: ThemedH<M>, text: string, content: object) =>
   h.view.style({ padding: 4 }).children(
-    card(h).children(
-      cardContent(h)
+    NativeCard.card(h).children(
+      NativeCard.cardContent(h)
         .style({ ...content, alignItems: 'center', justifyContent: 'center', padding: 24 })
         .children(
           h.text
@@ -29,7 +29,7 @@ const slideCard = <M>(h: ThemedH<M>, text: string, content: object) =>
 
 const Demo = Native.component({
   name: 'CarouselGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ current: Schema.Number }),
   message: Message,
 }).make({

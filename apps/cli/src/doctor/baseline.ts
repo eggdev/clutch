@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import type { Detection } from '@/doctor/detect';
-import { backwardMoves, refuseBackward } from '@/doctor/one-way';
+import * as OneWay from '@/doctor/one-way';
 
 export const baselineFile = '.clutch/doctor-baseline.json';
 
@@ -41,8 +41,8 @@ export function nextBaseline(
       next[id] = old[id];
     }
   }
-  refuseBackward(
-    backwardMoves(old, next, (before, after) => {
+  OneWay.refuseBackward(
+    OneWay.backwardMoves(old, next, (before, after) => {
       const from = rank[before];
       const to = rank[after];
       return from !== undefined && to !== undefined && from > to;

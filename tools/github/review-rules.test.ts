@@ -2,19 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import {
-  applies,
-  formProblems,
-  parseDiff,
-  parsePage,
-  parseTrigger,
-  reviewPage,
-  selectRules,
-} from '@tools/github/review-rules';
+import * as ReviewRules from '@tools/github/review-rules';
 
 const root = path.resolve(import.meta.dir, '../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf-8');
-const realPage = read(reviewPage);
+const realPage = read(ReviewRules.reviewPage);
 
 const diffOf = (changes: { file: string; lines?: string[]; deleted?: boolean }[]) =>
   changes
@@ -31,16 +23,16 @@ const diffOf = (changes: { file: string; lines?: string[]; deleted?: boolean }[]
     .join('\n');
 
 const namesFor = (diff: string) => {
-  const parsed = parseDiff(diff);
-  return parsePage(realPage)
-    .rules.filter((rule) => applies(rule.trigger, parsed, read))
+  const parsed = ReviewRules.parseDiff(diff);
+  return ReviewRules.parsePage(realPage)
+    .rules.filter((rule) => ReviewRules.applies(rule.trigger, parsed, read))
     .map((rule) => rule.name);
 };
 
 describe('the real review page', () => {
   test('gives each rule a readable Trigger: line and a Because: line', () => {
-    expect(parsePage(realPage).rules.length).toBeGreaterThanOrEqual(14);
-    expect(formProblems(realPage)).toEqual([]);
+    expect(ReviewRules.parsePage(realPage).rules.length).toBeGreaterThanOrEqual(14);
+    expect(ReviewRules.formProblems(realPage)).toEqual([]);
   });
 
   test('fails the form when one rule loses its Trigger: or Because: line', () => {
@@ -48,10 +40,10 @@ describe('the real review page', () => {
     const noBecause = realPage.replace(/^ {2}Because: \[test the workflow\].*$/mu, '');
     expect(noTrigger).not.toBe(realPage);
     expect(noBecause).not.toBe(realPage);
-    expect(formProblems(noTrigger)).toEqual([
+    expect(ReviewRules.formProblems(noTrigger)).toEqual([
       'A changed native fingerprint with no native change has no Trigger: line',
     ]);
-    expect(formProblems(noBecause)).toEqual(['An untyped fake has no Because: line']);
+    expect(ReviewRules.formProblems(noBecause)).toEqual(['An untyped fake has no Because: line']);
   });
 
   test('fails the form for a section with no rule item and for prose after the rules', () => {
@@ -59,9 +51,9 @@ describe('the real review page', () => {
       '## Add or remove a rule',
       '## Speed\n\nFlag a slow loop.\n\n$&',
     );
-    expect(formProblems(noItem)).toEqual(['Speed has no rule item']);
+    expect(ReviewRules.formProblems(noItem)).toEqual(['Speed has no rule item']);
     const after = realPage.replace('## Tests', 'Flag a new sleep in a test.\n\n$&');
-    expect(formProblems(after)).toEqual([
+    expect(ReviewRules.formProblems(after)).toEqual([
       'prose after the rules is dropped: Principles that no check holds: Flag a new sleep in a test.',
     ]);
   });
@@ -85,7 +77,11 @@ describe('the real review page', () => {
   });
 
   test('prints the finding levels and the matched rules for the reviewer', () => {
-    const out = selectRules(realPage, parseDiff(diffOf([{ file: 'docs/a.md' }])), read);
+    const out = ReviewRules.selectRules(
+      realPage,
+      ReviewRules.parseDiff(diffOf([{ file: 'docs/a.md' }])),
+      read,
+    );
     expect(out).toContain('## Finding levels');
     expect(out).toContain('## Owner findings');
     expect(out).toContain('- **A weaker check**');
@@ -96,19 +92,19 @@ describe('the real review page', () => {
 
 describe('parseTrigger', () => {
   test('reads each group form', () => {
-    expect(parseTrigger('each pull request. Any file.')).toEqual({ kind: 'always' });
-    expect(parseTrigger('files `a/**`, `*.md`; lines `foo`. A note.')).toEqual({
+    expect(ReviewRules.parseTrigger('each pull request. Any file.')).toEqual({ kind: 'always' });
+    expect(ReviewRules.parseTrigger('files `a/**`, `*.md`; lines `foo`. A note.')).toEqual({
       kind: 'groups',
       groups: [
         { kind: 'files', globs: ['a/**', '*.md'] },
         { kind: 'lines', lines: ['foo'] },
       ],
     });
-    expect(parseTrigger('files except `**/*.md` with lines `a.b`.')).toEqual({
+    expect(ReviewRules.parseTrigger('files except `**/*.md` with lines `a.b`.')).toEqual({
       kind: 'groups',
       groups: [{ kind: 'except', globs: ['**/*.md'], lines: ['a.b'] }],
     });
-    expect(parseTrigger('files listed in `x.json`.')).toEqual({
+    expect(ReviewRules.parseTrigger('files listed in `x.json`.')).toEqual({
       kind: 'groups',
       groups: [{ kind: 'listed', file: 'x.json' }],
     });
@@ -117,15 +113,15 @@ describe('parseTrigger', () => {
   test('marks a trigger it cannot read, which then applies always', () => {
     const texts = ['some paths', 'files a/**.', 'files `a`; lines.', 'lines `a` with lines `b`.'];
     for (const text of texts) {
-      const trigger = parseTrigger(text);
+      const trigger = ReviewRules.parseTrigger(text);
       expect(trigger).toEqual({ kind: 'unreadable' });
-      expect(applies(trigger, { files: [], lines: [] }, read)).toBe(true);
+      expect(ReviewRules.applies(trigger, { files: [], lines: [] }, read)).toBe(true);
     }
   });
 });
 
 describe('applies', () => {
-  const diff = parseDiff(
+  const diff = ReviewRules.parseDiff(
     diffOf([
       { file: 'docs/a.md', lines: ['+add a timeout'] },
       { file: 'src/b.ts', lines: ['-const x = 1'] },
@@ -134,18 +130,38 @@ describe('applies', () => {
 
   test('matches files, files except, lines in matching files, and an unreadable list', () => {
     expect(diff.files).toEqual(['docs/a.md', 'src/b.ts']);
-    expect(applies(parseTrigger('files `src/**`.'), diff, read)).toBe(true);
-    expect(applies(parseTrigger('files `apps/**`.'), diff, read)).toBe(false);
-    expect(applies(parseTrigger('files except `**/*.md`, `src/**`.'), diff, read)).toBe(false);
-    expect(applies(parseTrigger('files except `**/*.md` with lines `TIMEOUT`.'), diff, read)).toBe(
+    expect(ReviewRules.applies(ReviewRules.parseTrigger('files `src/**`.'), diff, read)).toBe(true);
+    expect(ReviewRules.applies(ReviewRules.parseTrigger('files `apps/**`.'), diff, read)).toBe(
       false,
     );
-    expect(applies(parseTrigger('files `**/*.md` with lines `TIMEOUT`.'), diff, read)).toBe(true);
-    expect(applies(parseTrigger('files listed in `no-such.json`.'), diff, read)).toBe(true);
+    expect(
+      ReviewRules.applies(
+        ReviewRules.parseTrigger('files except `**/*.md`, `src/**`.'),
+        diff,
+        read,
+      ),
+    ).toBe(false);
+    expect(
+      ReviewRules.applies(
+        ReviewRules.parseTrigger('files except `**/*.md` with lines `TIMEOUT`.'),
+        diff,
+        read,
+      ),
+    ).toBe(false);
+    expect(
+      ReviewRules.applies(
+        ReviewRules.parseTrigger('files `**/*.md` with lines `TIMEOUT`.'),
+        diff,
+        read,
+      ),
+    ).toBe(true);
+    expect(
+      ReviewRules.applies(ReviewRules.parseTrigger('files listed in `no-such.json`.'), diff, read),
+    ).toBe(true);
   });
 
   test('takes the old path of a renamed file', () => {
-    const renamed = parseDiff('diff --git a/x.test.ts b/y.ts\nrename from x.test.ts\n');
+    const renamed = ReviewRules.parseDiff('diff --git a/x.test.ts b/y.ts\nrename from x.test.ts\n');
     expect(renamed.files.toSorted()).toEqual(['x.test.ts', 'y.ts']);
   });
 });

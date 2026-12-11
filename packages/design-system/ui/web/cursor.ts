@@ -1,15 +1,5 @@
 import type { CursorOptions, CursorVariant } from '@repo/design-system/ui/cursor-options';
-import {
-  CURSOR_DEFAULT_DELAY,
-  CURSOR_DEFAULT_SPEED,
-  CursorMessage,
-  CursorModel,
-  CursorProps,
-  cursorSubscriptions,
-  displayedCursorText,
-  initialCursorModel,
-  showCursorCard,
-} from '@repo/design-system/ui/cursor-state';
+import * as CursorState from '@repo/design-system/ui/cursor-state';
 import { cursor as cursorStyles } from '@repo/design-system/ui/styles/cursor';
 import { cursorWeb } from '@repo/design-system/ui/web/internal/cursor.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -31,11 +21,11 @@ function caretStyle(variant: CursorVariant) {
 
 const Control = Html.component({
   name: 'Cursor',
-  props: CursorProps,
-  model: CursorModel,
-  message: CursorMessage,
+  props: CursorState.CursorProps,
+  model: CursorState.CursorModel,
+  message: CursorState.CursorMessage,
 }).make({
-  init: ($) => initialCursorModel($.props),
+  init: ($) => CursorState.initialCursorModel($.props),
   update: {
     Started: ($, { cycle }) =>
       cycle === $.model.cycle ? $.evolve({ phase: 'typing', count: 0 }) : $.model,
@@ -60,12 +50,12 @@ const Control = Html.component({
   subscriptions: ({
     model,
     props,
-  }): ReadonlyArray<Subscription.Subscription<typeof CursorMessage.Type>> =>
-    cursorSubscriptions(model, props),
+  }): ReadonlyArray<Subscription.Subscription<typeof CursorState.CursorMessage.Type>> =>
+    CursorState.cursorSubscriptions(model, props),
   view: (h, model) => {
     const { label, color, variant, reducedMotion, className } = h.props;
-    const text = displayedCursorText(model, h.props);
-    const showCard = showCursorCard(model, h.props);
+    const text = CursorState.displayedCursorText(model, h.props);
+    const showCard = CursorState.showCursorCard(model, h.props);
     const colorStyle = color === undefined ? undefined : { backgroundColor: color };
     return h.div
       .class(stylex.props(cursorStyles.root, cursorWeb.inline).className, className)
@@ -114,8 +104,8 @@ export const cursor = <M>(h: Html.H<M>, options: CursorOptions) =>
     props: {
       text: options.text,
       variant: options.variant ?? 'default',
-      speed: options.speed ?? CURSOR_DEFAULT_SPEED,
-      delay: options.delay ?? CURSOR_DEFAULT_DELAY,
+      speed: options.speed ?? CursorState.CURSOR_DEFAULT_SPEED,
+      delay: options.delay ?? CursorState.CURSOR_DEFAULT_DELAY,
       loop: options.loop ?? false,
       reducedMotion: options.reducedMotion ?? prefersReducedMotion(),
       ...(options.label === undefined ? {} : { label: options.label }),

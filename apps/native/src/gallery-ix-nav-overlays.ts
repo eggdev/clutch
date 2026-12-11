@@ -7,7 +7,7 @@ import { ixCommandPalette } from '@repo/design-system/ui/native/ix-command-palet
 import { ixContextMenu } from '@repo/design-system/ui/native/ix-context-menu';
 import { ixTabs } from '@repo/design-system/ui/native/ix-tabs';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -60,7 +60,7 @@ const ContextMenuMessage = UiSchema.TaggedEnum({
 
 const ContextMenuDemo = Native.component({
   name: 'NativeIxContextMenuGalleryDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ last: Schema.String, shared: Schema.Number }),
   message: ContextMenuMessage,
 }).make({
@@ -129,7 +129,7 @@ const PaletteMessage = UiSchema.TaggedEnum({
 
 const CommandPaletteDemo = Native.component({
   name: 'NativeIxCommandPaletteGalleryDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ open: Schema.Boolean, last: Schema.String }),
   message: PaletteMessage,
 }).make({
@@ -174,7 +174,7 @@ const TabsMessage = UiSchema.TaggedEnum({
 
 const TabsDemo = Native.component({
   name: 'NativeIxTabsGalleryDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ value: Schema.String }),
   message: TabsMessage,
 }).make({

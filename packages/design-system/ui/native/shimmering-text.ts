@@ -1,14 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
 import { textEffects } from '@repo/design-system/ui/native/styles/text-effects';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import {
-  SHIMMER_PAUSE,
-  SHIMMER_RISE,
-  SHIMMER_STAGGER,
-  shimmerCycle,
-  shimmerIntensity,
-} from '@repo/design-system/ui/shimmering-text-options';
+import * as UiShimmeringTextOptions from '@repo/design-system/ui/shimmering-text-options';
 import type { ShimmeringTextOptions } from '@repo/design-system/ui/shimmering-text-options';
 import { Effect, Schema, Stream } from 'effect';
 import { Subscription, UiSchema } from 'effect/ui';
@@ -23,7 +17,12 @@ const cycleSteps = (props: {
   readonly pause: number;
 }) =>
   Math.ceil(
-    shimmerCycle([...props.text].length, props.stagger, props.rise, props.pause) / props.stagger,
+    UiShimmeringTextOptions.shimmerCycle(
+      [...props.text].length,
+      props.stagger,
+      props.rise,
+      props.pause,
+    ) / props.stagger,
   );
 
 /** How bright the letter at `index` is at `phase`, 0 at the base color and 1 at the peak. */
@@ -40,7 +39,7 @@ const Control = Native.component({
   }),
   model: Schema.Struct({ phase: Schema.Number }),
   message: Message,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ phase: 0 }),
   update: {
@@ -66,7 +65,9 @@ const Control = Native.component({
       h.props.className === undefined ? root : root.prop('className', h.props.className)
     ).children(
       [...text].map((letter, index) => {
-        const intensity = reducedMotion ? 0 : shimmerIntensity(index, model.phase, stagger, rise);
+        const intensity = reducedMotion
+          ? 0
+          : UiShimmeringTextOptions.shimmerIntensity(index, model.phase, stagger, rise);
         return h.view
           .key(`${index}`)
           .prop('accessibilityElementsHidden', true)
@@ -93,9 +94,9 @@ export const shimmeringText = <M>(h: ThemedH<M>, options: ShimmeringTextOptions)
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
       text: options.text,
-      stagger: options.stagger ?? SHIMMER_STAGGER,
-      rise: options.rise ?? SHIMMER_RISE,
-      pause: options.pause ?? SHIMMER_PAUSE,
+      stagger: options.stagger ?? UiShimmeringTextOptions.SHIMMER_STAGGER,
+      rise: options.rise ?? UiShimmeringTextOptions.SHIMMER_RISE,
+      pause: options.pause ?? UiShimmeringTextOptions.SHIMMER_PAUSE,
       reducedMotion: options.reducedMotion ?? h.reads.theme.reducedMotion ?? false,
       ...(options.className === undefined ? {} : { className: options.className }),
     },

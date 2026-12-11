@@ -1,4 +1,4 @@
-import { otpMessage } from '@repo/design-system/ui/input-otp-state';
+import * as InputOtpState from '@repo/design-system/ui/input-otp-state';
 
 /*
  * The password-manager badge of a one-time code field, as the `input-otp`
@@ -33,7 +33,7 @@ function availableSpace(container: HTMLElement): number {
   return container.ownerDocument.documentElement.clientWidth - containerRight;
 }
 
-type Message = typeof otpMessage.Type;
+type Message = typeof InputOtpState.otpMessage.Type;
 
 /**
  * Starts tracking for `input`. `enabled` says whether the field makes room for a badge
@@ -59,7 +59,7 @@ export function trackBadge(
     const next = hasSpace();
     if (next !== space) {
       space = next;
-      offer(otpMessage.BadgeSpace({ space: next }));
+      offer(InputOtpState.otpMessage.BadgeSpace({ space: next }));
     }
   };
   const look = () => {
@@ -78,7 +78,7 @@ export function trackBadge(
     }
     found = true;
     space = hasSpace();
-    offer(otpMessage.BadgeFound({ space }));
+    offer(InputOtpState.otpMessage.BadgeFound({ space }));
   };
   const watcher = new MutationObserver(look);
   const onFocus = () => {

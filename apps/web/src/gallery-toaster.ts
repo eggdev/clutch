@@ -1,5 +1,5 @@
-import { simulatedUpload, toastToneCopy } from '@repo/application/ui/gallery-toast-tones';
-import { dismissToast, toast } from '@repo/design-system/ui/toast-store';
+import * as GalleryToastTones from '@repo/application/ui/gallery-toast-tones';
+import * as ToastStore from '@repo/design-system/ui/toast-store';
 import { button } from '@repo/design-system/ui/web/button';
 import { toaster } from '@repo/design-system/ui/web/toaster';
 import type { ToasterHost, ToasterParts } from '@repo/design-system/ui/web/toaster';
@@ -45,25 +45,25 @@ const LONG = 30_000;
 /** Each button raises one toast, as the original demo does. */
 const raiseByKind: globalThis.Record<Kind, () => unknown> = {
   show: () =>
-    toast({
+    ToastStore.toast({
       title: 'Scheduled: Catch up',
       description: 'Friday, February 10, 2023 at 5:57 PM',
     }),
   destructive: () =>
-    toast({
+    ToastStore.toast({
       variant: 'destructive',
       title: 'Uh oh! Something went wrong.',
       description: 'There was a problem with your request.',
     }),
   action: () =>
-    toast({
+    ToastStore.toast({
       title: 'Undo available',
       description: 'Your changes were saved.',
       action: { altText: 'Undo the change', label: 'Undo' },
     }),
-  title: () => toast({ title: 'Title only' }),
+  title: () => ToastStore.toast({ title: 'Title only' }),
   rich: () =>
-    toast<ToasterHost, ToasterParts>({
+    ToastStore.toast<ToasterHost, ToasterParts>({
       title: (h) =>
         h.span
           .class(stylex.props(styles.inline).className)
@@ -78,7 +78,7 @@ const raiseByKind: globalThis.Record<Kind, () => unknown> = {
           ),
     }),
   view: () =>
-    toast<ToasterHost, ToasterParts>({
+    ToastStore.toast<ToasterHost, ToasterParts>({
       title: 'File shared',
       description: 'Anyone with the link can view it.',
       action: (_h, t) =>
@@ -90,21 +90,21 @@ const raiseByKind: globalThis.Record<Kind, () => unknown> = {
           .children('Open'),
     }),
   background: () =>
-    toast({
+    ToastStore.toast({
       title: 'Background toast',
       description: 'Announced politely.',
       type: 'background',
       duration: LONG,
     }),
-  success: () => toast.success(toastToneCopy.saved),
-  error: () => toast.error(toastToneCopy.failed),
+  success: () => ToastStore.toast.success(GalleryToastTones.toastToneCopy.saved),
+  error: () => ToastStore.toast.error(GalleryToastTones.toastToneCopy.failed),
   promise: () =>
-    toast.promise(simulatedUpload(), {
-      loading: toastToneCopy.uploading,
-      success: toastToneCopy.uploaded,
-      error: toastToneCopy.refused,
+    ToastStore.toast.promise(GalleryToastTones.simulatedUpload(), {
+      loading: GalleryToastTones.toastToneCopy.uploading,
+      success: GalleryToastTones.toastToneCopy.uploaded,
+      error: GalleryToastTones.toastToneCopy.refused,
     }),
-  dismiss: () => dismissToast(),
+  dismiss: () => ToastStore.dismissToast(),
 };
 
 const raise = (kind: Kind) => raiseByKind[kind]();

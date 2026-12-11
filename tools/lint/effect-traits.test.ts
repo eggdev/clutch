@@ -1,9 +1,10 @@
 import { expect, test } from 'bun:test';
 
-import { lint } from '@tools/testing/lint-imports';
+import * as LintImports from '@tools/testing/lint-imports';
 
 const file = 'apps/web/src/example.ts';
-const check = (source: string, target = file) => lint({ [target]: source }, ['repo-effect']);
+const check = (source: string, target = file) =>
+  LintImports.lint({ [target]: source }, ['repo-effect']);
 
 test('no-switch rejects switch statements in product code', async () => {
   expect(

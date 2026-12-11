@@ -1,5 +1,5 @@
 import { SqliteClient } from '@effect/sql-sqlite-bun';
-import { DatabaseFromSqlite } from '@repo/sync/runtime/database.server';
+import * as RuntimeDatabase from '@repo/sync/runtime/database.server';
 import { migrateSync } from '@repo/sync/runtime/migrate.server';
 import { WakeSqlite } from '@repo/sync/runtime/wake.server';
 import { Database } from '@repo/sync/service/database';
@@ -16,7 +16,7 @@ type Migration = (db: SqlDatabase) => Effect.Effect<unknown, unknown>;
  */
 export function DatabaseTest(...migrations: ReadonlyArray<Migration>) {
   const client = SqliteClient.layer({ filename: ':memory:' });
-  const db = DatabaseFromSqlite.pipe(Layer.provideMerge(client));
+  const db = RuntimeDatabase.DatabaseFromSqlite.pipe(Layer.provideMerge(client));
   const migrated = Layer.effectDiscard(
     Effect.gen(function* () {
       const database = yield* Database;

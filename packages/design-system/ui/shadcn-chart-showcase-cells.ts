@@ -1,4 +1,4 @@
-import { chartColors } from '@repo/design-system/ui/chart-chrome-options';
+import * as ChartChromeOptions from '@repo/design-system/ui/chart-chrome-options';
 import type {
   MiniAxis,
   MiniChartSpec,
@@ -11,7 +11,7 @@ import type {
   ShowcaseChart,
 } from '@repo/design-system/ui/shadcn-chart-showcase-options';
 
-const [primary, secondary, tertiary, quaternary] = chartColors;
+const [primary, secondary, tertiary, quaternary] = ChartChromeOptions.chartColors;
 const months = [
   ['Jan', 186, 80],
   ['Feb', 305, 200],

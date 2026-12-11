@@ -1,5 +1,5 @@
 import type { AdvancedBarMessage } from '@repo/design-system/ui/advanced-bar-options';
-import { advancedBarOpacity } from '@repo/design-system/ui/advanced-bar-scene';
+import * as UiAdvancedBarScene from '@repo/design-system/ui/advanced-bar-scene';
 import type { AdvancedBarScene } from '@repo/design-system/ui/advanced-bar-scene';
 import { barMotion } from '@repo/design-system/ui/web/internal/advanced-bar-chart.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -113,7 +113,7 @@ export function barsLayer(
       }),
     ),
     ...scene.bars.map((bar) => {
-      const opacity = advancedBarOpacity(
+      const opacity = UiAdvancedBarScene.advancedBarOpacity(
         bar.seriesIndex,
         bar.categoryIndex,
         hovered,

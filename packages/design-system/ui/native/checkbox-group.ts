@@ -1,5 +1,5 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { checkboxContent, checkboxSelection } from '@repo/design-system/ui/checkbox-group';
+import * as CheckboxGroup from '@repo/design-system/ui/checkbox-group';
 import type { CheckboxGroupOptions } from '@repo/design-system/ui/choice-options';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { groupCaption } from '@repo/design-system/ui/native/internal/group-caption';
@@ -20,10 +20,10 @@ export function checkboxGroup<M, R = never>(h: ThemedH<M>, options: CheckboxGrou
       options.options.map((option, i) => {
         const checked = options.value.includes(option.value);
         const disabled = option.disabled === true;
-        const description = checkboxContent(option.description);
+        const description = CheckboxGroup.checkboxContent(option.description);
         return Pressable(h, {
           props: { disabled },
-          onPress: () => checkboxSelection(options, option),
+          onPress: () => CheckboxGroup.checkboxSelection(options, option),
         })
           .key(option.value)
           .prop('accessible', true)
@@ -53,7 +53,7 @@ export function checkboxGroup<M, R = never>(h: ThemedH<M>, options: CheckboxGrou
             h.view.style(styles.copy.view).children(
               h.text
                 .style({ ...styles.label.text, ...(disabled && styles.disabled.text) })
-                .children(checkboxContent(option.label)),
+                .children(CheckboxGroup.checkboxContent(option.label)),
               Boolean(description.length) &&
                 h.text
                   .style({

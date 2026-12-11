@@ -1,34 +1,30 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { GithubStarsOptions } from '@repo/design-system/ui/github-stars-options';
-import {
-  deriveGithubStars,
-  githubMarkIcon,
-  githubStarsEvents,
-  githubStarsInit,
-  githubStarsMessage,
-  githubStarsSpec,
-  starIcon,
-  toggleGithubStars,
-} from '@repo/design-system/ui/github-stars-state';
+import * as GithubStarsState from '@repo/design-system/ui/github-stars-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { githubStars as githubStarsStyles } from '@repo/design-system/ui/native/styles/micro-craft';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const GithubStarsControl = Native.component(githubStarsSpec).make({
-  init: ($) => githubStarsInit($.props),
+const GithubStarsControl = Native.component(GithubStarsState.githubStarsSpec).make({
+  init: ($) => GithubStarsState.githubStarsInit($.props),
   update: {
     Pressed: ($) => {
-      const next = toggleGithubStars($.model);
-      return $.evolve(next).emit(githubStarsEvents.Toggled({ starred: next.starred }));
+      const next = GithubStarsState.toggleGithubStars($.model);
+      return $.evolve(next).emit(
+        GithubStarsState.githubStarsEvents.Toggled({ starred: next.starred }),
+      );
     },
   },
   parts: (p, model) => ({
-    ...deriveGithubStars(p.props, model),
+    ...GithubStarsState.deriveGithubStars(p.props, model),
     button: p.part('view', (view) =>
       Pressable(
         { view },
-        { onPress: githubStarsMessage.Pressed(), props: { pressedStyle: { opacity: 0.92 } } },
+        {
+          onPress: GithubStarsState.githubStarsMessage.Pressed(),
+          props: { pressedStyle: { opacity: 0.92 } },
+        },
       ),
     ),
   }),
@@ -60,10 +56,10 @@ export function githubStars<M>(h: ThemedH<M>, options: GithubStarsOptions<M>) {
           .prop('accessibilityState', { selected: parts.starred })
           .style({ ...styles.button.view, ...(parts.starred && styles.buttonStarred.view) })
           .children(
-            icon(h, { icon: githubMarkIcon, size: 16, color: theme.fg }),
+            icon(h, { icon: GithubStarsState.githubMarkIcon, size: 16, color: theme.fg }),
             h.text.style(styles.label.text).children(parts.visibleLabel),
             icon(h, {
-              icon: starIcon(parts.starred),
+              icon: GithubStarsState.starIcon(parts.starred),
               size: 16,
               color: parts.starred ? theme.ratingStar : theme.fgMuted,
             }),

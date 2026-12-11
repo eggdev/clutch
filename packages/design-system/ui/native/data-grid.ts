@@ -1,38 +1,30 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { DataGridOptions } from '@repo/design-system/ui/data-grid-options';
-import {
-  dataGridAriaSort,
-  dataGridEmit,
-  dataGridMessage,
-  dataGridPage,
-  dataGridProps,
-  dataGridSortIcon,
-  dataGridSpec,
-  dataGridState,
-  dataGridText,
-  dataGridWindow,
-} from '@repo/design-system/ui/data-grid-state';
+import * as DataGridState from '@repo/design-system/ui/data-grid-state';
 import { fillLabel } from '@repo/design-system/ui/labels';
 import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
-import { dataError } from '@repo/design-system/ui/native/internal/data-state';
+import * as DataState from '@repo/design-system/ui/native/internal/data-state';
 import { select } from '@repo/design-system/ui/native/select';
 import { dataGrid as dataGridStyles } from '@repo/design-system/ui/native/styles/data-grid';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { ChevronLeft, ChevronRight } from 'lucide';
 
 /** A column without a width takes this much, and more when the grid is wider. */
 const flexibleWidth = 160;
 
-const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).make({
-  ...dataGridState,
+const Control = Native.component({
+  ...DataGridState.dataGridSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...DataGridState.dataGridState,
   view: (h, model) => {
     const { columns, pageSizes, label, labels, status } = h.props;
     const format = { locale: h.props.locale, currency: h.props.currency };
     const { theme } = h.reads;
     const s = dataGridStyles(theme);
-    const { visible, pages, page, range } = dataGridPage(h.props, model);
+    const { visible, pages, page, range } = DataGridState.dataGridPage(h.props, model);
     const id = h.id('data-grid');
     const width = columns.reduce((sum, c) => sum + (c.width > 0 ? c.width : flexibleWidth), 0);
     const cellSize = (c: (typeof columns)[number]) =>
@@ -45,7 +37,9 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
       current: boolean,
       icon?: typeof ChevronLeft,
     ) =>
-      Pressable(h, { onPress: disabled ? undefined : dataGridMessage.WentTo({ page: target }) })
+      Pressable(h, {
+        onPress: disabled ? undefined : DataGridState.dataGridMessage.WentTo({ page: target }),
+      })
         .key(key)
         .prop('accessible', true)
         .prop('accessibilityRole', 'button')
@@ -68,10 +62,10 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
 
     if (status === 'error') {
       return h.view.style(s.root.view).children(
-        dataError(h, {
+        DataState.dataError(h, {
           message: h.props.errorMessage === '' ? labels.error : h.props.errorMessage,
           retryLabel: labels.retry,
-          onRetry: h.props.canRetry ? dataGridMessage.Retried() : undefined,
+          onRetry: h.props.canRetry ? DataGridState.dataGridMessage.Retried() : undefined,
         }),
       );
     }
@@ -91,13 +85,15 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
               .children(
                 ...columns.map((c) => {
                   const active = model.sortColumn === c.id;
-                  const direction = dataGridAriaSort(c.id, model);
+                  const direction = DataGridState.dataGridAriaSort(c.id, model);
                   return h.view
                     .key(c.id)
                     .style({ ...s.head.view, ...cellSize(c) })
                     .children(
                       c.sortable
-                        ? Pressable(h, { onPress: dataGridMessage.Sorted({ column: c.id }) })
+                        ? Pressable(h, {
+                            onPress: DataGridState.dataGridMessage.Sorted({ column: c.id }),
+                          })
                             .prop('accessible', true)
                             .prop('accessibilityRole', 'button')
                             .prop('accessibilityLabel', c.label)
@@ -113,7 +109,7 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
                                 })
                                 .children(c.label),
                               uiIcon(h, {
-                                icon: dataGridSortIcon[direction],
+                                icon: DataGridState.dataGridSortIcon[direction],
                                 size: 13,
                                 color: theme.fgMuted,
                               }),
@@ -184,7 +180,9 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
                                     .style({ ...s.root.text, color: theme.fgMuted })
                                     .children(String(row[c.secondary] ?? '')),
                               )
-                          : h.text.style(s.root.text).children(dataGridText(c, value, format)),
+                          : h.text
+                              .style(s.root.text)
+                              .children(DataGridState.dataGridText(c, value, format)),
                       );
                   }),
                 ),
@@ -201,7 +199,7 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
                 .style(s.pager.view)
                 .children(
                   pageButton('prev', labels.previousPage, page - 1, page === 0, false, ChevronLeft),
-                  ...dataGridWindow(page, pages).map((p) =>
+                  ...DataGridState.dataGridWindow(page, pages).map((p) =>
                     pageButton(
                       `page-${p}`,
                       fillLabel(labels.goToPage, { page: p + 1 }),
@@ -229,7 +227,8 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
             select(h, {
               key: `${id}-size`,
               value: String(model.size),
-              onValueChange: (value) => dataGridMessage.ResizedPage({ size: Number(value) }),
+              onValueChange: (value) =>
+                DataGridState.dataGridMessage.ResizedPage({ size: Number(value) }),
               items: pageSizes.map((n) => ({ value: String(n), label: String(n) })),
               view: (p) => [
                 p.trigger({ size: 'sm', attrs: { 'aria-label': labels.rowsPerPage } }, p.value()),
@@ -250,7 +249,7 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
 export function dataGrid<M>(h: ThemedH<M>, options: DataGridOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: dataGridProps(options),
-    onEmit: dataGridEmit(options),
+    props: DataGridState.dataGridProps(options),
+    onEmit: DataGridState.dataGridEmit(options),
   });
 }

@@ -1,15 +1,11 @@
 import { button } from '@repo/design-system/ui/styles/button';
 import { textField } from '@repo/design-system/ui/styles/text-field';
-import {
-  alertDialog,
-  alertDialogFooter,
-  alertDialogHeader,
-} from '@repo/design-system/ui/web/alert-dialog';
+import * as AlertDialog from '@repo/design-system/ui/web/alert-dialog';
 import { button as uiButton } from '@repo/design-system/ui/web/button';
-import { dialog, dialogFooter, dialogHeader } from '@repo/design-system/ui/web/dialog';
+import * as WebDialog from '@repo/design-system/ui/web/dialog';
 import { input } from '@repo/design-system/ui/web/input';
 import { label as uiLabel } from '@repo/design-system/ui/web/label';
-import { sheet, sheetFooter, sheetHeader } from '@repo/design-system/ui/web/sheet';
+import * as WebSheet from '@repo/design-system/ui/web/sheet';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -58,7 +54,7 @@ export function galleryOverlays<M>(h: Html.H<M>) {
     dialog: () =>
       h.div.class(stylex.props(view.row).className).children(
         DialogStates(h, { key: 'dialog-states' }),
-        dialog(h, {
+        WebDialog.dialog(h, {
           key: 'profile',
           view: (d) =>
             h.div.class(stylex.props(view.flow).className).children(
@@ -67,7 +63,7 @@ export function galleryOverlays<M>(h: Html.H<M>) {
                 .content()
                 ?.style({ maxWidth: '425px' })
                 .children(
-                  dialogHeader(h).children(
+                  WebDialog.dialogHeader(h).children(
                     d.title().children('Edit profile'),
                     d.description().children(description),
                   ),
@@ -89,7 +85,7 @@ export function galleryOverlays<M>(h: Html.H<M>) {
                       ),
                     ),
                   ),
-                  dialogFooter(h).children(
+                  WebDialog.dialogFooter(h).children(
                     d.close().class(outline).children('Cancel'),
                     uiButton(h, { label: 'Save changes' }).attr('type', 'submit'),
                   ),
@@ -99,7 +95,7 @@ export function galleryOverlays<M>(h: Html.H<M>) {
       ),
     'alert-dialog': () =>
       h.div.class(stylex.props(view.row).className).children(
-        alertDialog(h, {
+        AlertDialog.alertDialog(h, {
           key: 'discard',
           view: (d) =>
             h.div
@@ -109,11 +105,11 @@ export function galleryOverlays<M>(h: Html.H<M>) {
                 d
                   .content()
                   ?.children(
-                    alertDialogHeader(h).children(
+                    AlertDialog.alertDialogHeader(h).children(
                       d.title().children('Are you absolutely sure?'),
                       d.description().children(discard),
                     ),
-                    alertDialogFooter(h).children(
+                    AlertDialog.alertDialogFooter(h).children(
                       d.cancel().children('Cancel'),
                       d.action().children('Continue'),
                     ),
@@ -124,7 +120,7 @@ export function galleryOverlays<M>(h: Html.H<M>) {
     sheet: () =>
       h.div.class(stylex.props(view.row).className).children(
         (['top', 'right', 'bottom', 'left'] as const).map((side) =>
-          sheet(h, {
+          WebSheet.sheet(h, {
             key: side,
             view: (d) =>
               h.div
@@ -134,18 +130,20 @@ export function galleryOverlays<M>(h: Html.H<M>) {
                   d
                     .content({ side })
                     ?.children(
-                      sheetHeader(h).children(
+                      WebSheet.sheetHeader(h).children(
                         d.title().children('Edit profile'),
                         d.description().children(description),
                       ),
                       h.div.class(stylex.props(view.body).className).children('Sheet body'),
-                      sheetFooter(h).children(d.close().class(primary).children('Save changes')),
+                      WebSheet.sheetFooter(h).children(
+                        d.close().class(primary).children('Save changes'),
+                      ),
                     ),
                 ),
           }),
         ),
         h.div.class(stylex.props(view.pane).className).children(
-          sheet(h, {
+          WebSheet.sheet(h, {
             key: 'pane',
             container: 'parent',
             dismissible: false,
@@ -157,11 +155,13 @@ export function galleryOverlays<M>(h: Html.H<M>) {
                   d
                     .content({ side: 'right', size: 'sm' })
                     ?.children(
-                      sheetHeader(h).children(
+                      WebSheet.sheetHeader(h).children(
                         d.title().children('Filters'),
                         d.description().children('Only this pane dims; the page stays usable.'),
                       ),
-                      sheetFooter(h).children(d.close().class(primary).children('Apply filters')),
+                      WebSheet.sheetFooter(h).children(
+                        d.close().class(primary).children('Apply filters'),
+                      ),
                     ),
                 ),
           }),

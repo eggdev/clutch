@@ -1,8 +1,4 @@
-import {
-  HELP_ARTICLES,
-  HELP_TOPICS,
-  searchArticles,
-} from '@repo/design-system/ui/block-help-center-data';
+import * as BlockHelpCenterData from '@repo/design-system/ui/block-help-center-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -60,13 +56,16 @@ const state = {
     Cleared: ($) => $.evolve({ query: '', pick: -1, focusSeq: $.model.focusSeq + 1 }),
     Tried: ($, { text }) => $.evolve({ query: text, pick: -1, focusSeq: $.model.focusSeq + 1 }),
     Picked: ($, { delta }) => {
-      const hits = searchArticles(HELP_ARTICLES, $.model.query).length;
+      const hits = BlockHelpCenterData.searchArticles(
+        BlockHelpCenterData.HELP_ARTICLES,
+        $.model.query,
+      ).length;
       return hits === 0
         ? $.model
         : $.evolve({ pick: Math.min(hits - 1, Math.max(0, $.model.pick + delta)) });
     },
     OpenedArticle: ($, { id }) => {
-      const article = HELP_ARTICLES.find((a) => a.id === id);
+      const article = BlockHelpCenterData.HELP_ARTICLES.find((a) => a.id === id);
       if (article === undefined) {
         return $.model;
       }
@@ -104,13 +103,16 @@ const blockHelpCenterStateRaw = {
   update: ($: Update, message: typeof Message.Type) => state.update($, message),
 };
 
-const countIn = (id: string) => HELP_ARTICLES.filter((a) => a.topic === id).length;
+const countIn = (id: string) =>
+  BlockHelpCenterData.HELP_ARTICLES.filter((a) => a.topic === id).length;
 
 export function blockHelpCenterView(model: BlockHelpCenterModel) {
   const searching = model.query.trim() !== '';
-  const hits = searching ? searchArticles(HELP_ARTICLES, model.query) : [];
-  const topic = HELP_TOPICS.find((t) => t.id === model.topic);
-  const article = HELP_ARTICLES.find((a) => a.id === model.article);
+  const hits = searching
+    ? BlockHelpCenterData.searchArticles(BlockHelpCenterData.HELP_ARTICLES, model.query)
+    : [];
+  const topic = BlockHelpCenterData.HELP_TOPICS.find((t) => t.id === model.topic);
+  const article = BlockHelpCenterData.HELP_ARTICLES.find((a) => a.id === model.article);
 
   return { searching, hits, topic, article, countIn };
 }

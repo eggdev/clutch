@@ -4,18 +4,17 @@ import type {
   IxTooltipGroupOptions,
   IxTooltipOptions,
 } from '@repo/design-system/ui/ix-tooltip-group-options';
-import {
-  ixTooltipGroupMessage,
-  ixTooltipGroupSpec,
-  ixTooltipGroupState,
-} from '@repo/design-system/ui/ix-tooltip-group-state';
+import * as IxTooltipGroupState from '@repo/design-system/ui/ix-tooltip-group-state';
 import { ixTooltipGroup as ixTooltipGroupStyles } from '@repo/design-system/ui/native/styles/ix-tooltip-group';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
-const GroupControl = Native.component({ ...ixTooltipGroupSpec, reads: nativeThemeReads }).make({
-  ...ixTooltipGroupState,
+const GroupControl = Native.component({
+  ...IxTooltipGroupState.ixTooltipGroupSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...IxTooltipGroupState.ixTooltipGroupState,
   parts: (p, model) => ({
     activeId: model.activeId,
     warm: model.warm,
@@ -23,7 +22,11 @@ const GroupControl = Native.component({ ...ixTooltipGroupSpec, reads: nativeThem
       if (disabled) {
         return view;
       }
-      const openMessage = ixTooltipGroupMessage.OpenRequested({ id, immediate: true, order });
+      const openMessage = IxTooltipGroupState.ixTooltipGroupMessage.OpenRequested({
+        id,
+        immediate: true,
+        order,
+      });
       return Pressable({ view }, { onPress: openMessage, onLongPress: openMessage })
         .prop('accessible', true)
         .prop('accessibilityRole', 'button');
@@ -31,11 +34,19 @@ const GroupControl = Native.component({ ...ixTooltipGroupSpec, reads: nativeThem
     backdrop: p.part('view', (view, id: string) =>
       Pressable(
         { view },
-        { onPress: ixTooltipGroupMessage.CloseRequested({ id, immediate: true }) },
+        {
+          onPress: IxTooltipGroupState.ixTooltipGroupMessage.CloseRequested({
+            id,
+            immediate: true,
+          }),
+        },
       ).prop('accessible', false),
     ),
     portal: p.part((builder, id: string) =>
-      builder.on('requestClose', ixTooltipGroupMessage.CloseRequested({ id, immediate: true })),
+      builder.on(
+        'requestClose',
+        IxTooltipGroupState.ixTooltipGroupMessage.CloseRequested({ id, immediate: true }),
+      ),
     ),
   }),
 });

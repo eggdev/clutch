@@ -1,4 +1,4 @@
-import { fill } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type {
   PivotDimension,
   PivotMeasure,
@@ -218,10 +218,10 @@ export function buildPivotCsv(
   const header = [
     rowHeadingText,
     ...activeLeaves.flatMap((c) => values.map((m) => `${c.join(' ')} ${cube.labelOf(m)}`.trim())),
-    ...values.map((m) => fill(words.totalOf, { measure: cube.labelOf(m) })),
+    ...values.map((m) => BlockAnalytics.fill(words.totalOf, { measure: cube.labelOf(m) })),
   ];
   const lines = flattenAllRows(rowTree).map((n) => [
-    n.leaf ? n.label : fill(words.subtotal, { name: n.label }),
+    n.leaf ? n.label : BlockAnalytics.fill(words.subtotal, { name: n.label }),
     ...activeLeaves.flatMap((c) => values.map((m) => String(cell(m, n.path, c)))),
     ...values.map((m) => String(cell(m, n.path, []))),
   ]);

@@ -2,18 +2,9 @@ import type {
   FilterTableOptions,
   FilterTableTone,
 } from '@repo/design-system/ui/filter-table-options';
-import {
-  filterTableBindings,
-  filterTableChips,
-  FilterTableMessage,
-  filterTableSpec,
-  filterTableState,
-  filterTableStatusOf,
-  filterTableVisibleRows,
-  filterTableEmptyText,
-} from '@repo/design-system/ui/filter-table-state';
+import * as FilterTableState from '@repo/design-system/ui/filter-table-state';
 import { filterTable as filterTableStyles } from '@repo/design-system/ui/styles/filter-table';
-import { dataError } from '@repo/design-system/ui/web/internal/data-state';
+import * as DataState from '@repo/design-system/ui/web/internal/data-state';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import { searchInput } from '@repo/design-system/ui/web/search-input';
 import { skeleton } from '@repo/design-system/ui/web/skeleton';
@@ -36,11 +27,11 @@ const pillStyle: globalThis.Record<FilterTableTone, typeof filterTableStyles.pil
   warning: filterTableStyles.pillWarning,
 };
 
-const Control = Html.component(filterTableSpec).make({
-  ...filterTableState,
+const Control = Html.component(FilterTableState.filterTableSpec).make({
+  ...FilterTableState.filterTableState,
   view: (h, model) => {
     const { label, columns, labels, className, status } = h.props;
-    const visible = filterTableVisibleRows(h.props, model);
+    const visible = FilterTableState.filterTableVisibleRows(h.props, model);
     const cell = (grow: number, primary: boolean) =>
       h.span
         .attr('role', 'cell')
@@ -48,10 +39,10 @@ const Control = Html.component(filterTableSpec).make({
         .style({ flexGrow: String(grow) });
     if (status === 'error') {
       return h.div.class(cls(filterTableStyles.root), className).children(
-        dataError(h, {
+        DataState.dataError(h, {
           message: h.props.errorMessage === '' ? labels.error : h.props.errorMessage,
           retryLabel: labels.retry,
-          onRetry: h.props.canRetry ? FilterTableMessage.Retried() : undefined,
+          onRetry: h.props.canRetry ? FilterTableState.FilterTableMessage.Retried() : undefined,
         }),
       );
     }
@@ -62,20 +53,20 @@ const Control = Html.component(filterTableSpec).make({
         searchInput(h, {
           value: model.query,
           attrs: { 'aria-label': labels.search, placeholder: labels.searchPlaceholder },
-          onInput: (value) => FilterTableMessage.Searched({ query: value }),
-          onClear: () => FilterTableMessage.Searched({ query: '' }),
+          onInput: (value) => FilterTableState.FilterTableMessage.Searched({ query: value }),
+          onClear: () => FilterTableState.FilterTableMessage.Searched({ query: '' }),
         }),
         h.div
           .attrs({ role: 'group', 'aria-label': labels.filterBy })
           .class(cls(filterTableStyles.chips))
           .children(
-            filterTableChips(h.props).map((chip) => {
+            FilterTableState.filterTableChips(h.props).map((chip) => {
               const active = model.filter === chip.key;
               return h.button
                 .key(chip.key)
                 .attrs({ type: 'button', 'aria-pressed': active ? 'true' : 'false' })
                 .class(cls(filterTableStyles.chip, active && filterTableStyles.active))
-                .on('click', FilterTableMessage.ChoseFilter({ key: chip.key }))
+                .on('click', FilterTableState.FilterTableMessage.ChoseFilter({ key: chip.key }))
                 .children(
                   chip.tone !== undefined &&
                     h.span
@@ -134,7 +125,7 @@ const Control = Html.component(filterTableSpec).make({
                       ),
                   )
                 : visible.map((row) => {
-                    const rowStatus = filterTableStatusOf(h.props, row.status);
+                    const rowStatus = FilterTableState.filterTableStatusOf(h.props, row.status);
                     return h.div
                       .key(row.id)
                       .attr('role', 'row')
@@ -160,7 +151,7 @@ const Control = Html.component(filterTableSpec).make({
             visible.length === 0 &&
             h.div
               .class(cls(filterTableStyles.empty))
-              .children(filterTableEmptyText(h.props, labels, query)),
+              .children(FilterTableState.filterTableEmptyText(h.props, labels, query)),
         ),
     );
   },
@@ -172,5 +163,5 @@ const Control = Html.component(filterTableSpec).make({
  * filter and the search.
  */
 export function filterTable<M>(h: Html.H<M>, options: FilterTableOptions<M>) {
-  return Control(h, filterTableBindings(options));
+  return Control(h, FilterTableState.filterTableBindings(options));
 }

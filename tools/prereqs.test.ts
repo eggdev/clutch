@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { prereqs, render } from '@tools/prereqs';
+import * as Prereqs from '@tools/prereqs';
 import type { Probe } from '@tools/prereqs';
 
 /** A machine whose commands answer by their first two words. A missing word is a missing program. */
@@ -45,9 +45,9 @@ async function home(hosts: { gatewayUrl: string }[]) {
 test('a ready machine reports each version and blocks nothing', async () => {
   const dir = await home([{ gatewayUrl: 'https://pool.test' }]);
   try {
-    const found = await prereqs(machine(everything), () => Promise.resolve(true), dir);
+    const found = await Prereqs.prereqs(machine(everything), () => Promise.resolve(true), dir);
     expect(found.every((item) => item.ok)).toBe(true);
-    const screen = render(found);
+    const screen = Prereqs.render(found);
     expect(screen).toContain('Docker       29.2.1, daemon up');
     expect(screen).toContain('Claude CLI   2.1.0, logged in');
     expect(screen).toContain('Device pool  1 of 1 reachable');
@@ -62,7 +62,7 @@ test('each missing tool says what it blocks, and nothing it reads is printed', a
   const dir = await home([{ gatewayUrl: 'https://secret-pool.test' }]);
   try {
     const { 'act --version': _act, ...noAct } = everything;
-    const found = await prereqs(
+    const found = await Prereqs.prereqs(
       machine({
         ...noAct,
         'docker info': { code: 1, out: '' },
@@ -73,7 +73,7 @@ test('each missing tool says what it blocks, and nothing it reads is printed', a
       () => Promise.resolve(false),
       dir,
     );
-    const screen = render(found);
+    const screen = Prereqs.render(found);
     expect(screen).toContain('missing  Docker       29.2.1, daemon down. Blocks local CI');
     expect(screen).toContain('missing  act          not installed. Blocks running a CI workflow');
     expect(screen).toContain('missing  Claude CLI   2.1.0, not logged in. Blocks agent review');
@@ -89,7 +89,7 @@ test('each missing tool says what it blocks, and nothing it reads is printed', a
 });
 
 test('a machine without T3 Code names no device pool', async () => {
-  const found = await prereqs(machine(everything), () => Promise.resolve(true), tmpdir());
+  const found = await Prereqs.prereqs(machine(everything), () => Promise.resolve(true), tmpdir());
   expect(found.find((item) => item.name === 'Device pool')).toMatchObject({
     ok: false,
     detail: 'none in T3 Code',

@@ -1,18 +1,10 @@
 import { advancedPieCenter } from '@repo/design-system/ui/native/advanced-pie-center';
 import { button } from '@repo/design-system/ui/native/button';
-import {
-  chartPath,
-  chartSurface,
-  chartText,
-} from '@repo/design-system/ui/native/internal/chart-svg';
-import {
-  specialtyHintView,
-  specialtyTipView,
-  specialtyTouch,
-} from '@repo/design-system/ui/native/internal/specialty-tip';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import * as SpecialtyTip from '@repo/design-system/ui/native/internal/specialty-tip';
 import { chartsSpecialty } from '@repo/design-system/ui/native/styles/charts-specialty';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { stepIndex } from '@repo/design-system/ui/specialty-chart-shared';
+import * as SpecialtyChartShared from '@repo/design-system/ui/specialty-chart-shared';
 import type { SunburstChartOptions } from '@repo/design-system/ui/sunburst-chart-options';
 import { sunburstScene } from '@repo/design-system/ui/sunburst-chart-scene';
 
@@ -37,14 +29,14 @@ export function sunburstChart<M>(h: ThemedH<M>, props: SunburstChartOptions<M>) 
   const shapes = scene.arcs.flatMap((arc) => {
     const active = hovered === arc.index;
     return [
-      chartPath
+      ChartSvg.chartPath
         .key(`arc-${arc.id}`)
         .prop('d', active ? arc.grownPath : arc.path)
         .prop('fill', arc.color)
         .prop('opacity', hovered === null || active ? 1 : 0.55),
       ...(scene.showLabels && arc.label.show
         ? [
-            chartText(
+            ChartSvg.chartText(
               arc.label.x,
               arc.label.y,
               arc.name,
@@ -59,7 +51,7 @@ export function sunburstChart<M>(h: ThemedH<M>, props: SunburstChartOptions<M>) 
     ];
   });
   const plot = h.view.style({ ...s.root.view, width: scene.width, height: scene.height }).children(
-    chartSurface
+    ChartSvg.chartSurface
       .style(s.fill.view)
       .prop('vbWidth', scene.width)
       .prop('vbHeight', scene.height)
@@ -78,7 +70,7 @@ export function sunburstChart<M>(h: ThemedH<M>, props: SunburstChartOptions<M>) 
           strong: center.strong,
         }),
       ),
-    specialtyTouch(h, {
+    SpecialtyTip.specialtyTouch(h, {
       label: scene.ariaLabel,
       value: hovered === null ? scene.hint(null) : (scene.arcs[hovered]?.summary ?? ''),
       onPoint: (x, y) => {
@@ -97,7 +89,7 @@ export function sunburstChart<M>(h: ThemedH<M>, props: SunburstChartOptions<M>) 
       },
       onLeave: () => props.onHoverChange?.(null),
       onStep: (step) => {
-        const next = stepIndex(
+        const next = SpecialtyChartShared.stepIndex(
           hovered,
           step === 'decrement' ? 'ArrowLeft' : 'ArrowRight',
           scene.arcs.length,
@@ -106,7 +98,7 @@ export function sunburstChart<M>(h: ThemedH<M>, props: SunburstChartOptions<M>) 
       },
       onActivate: () => (hovered === null ? undefined : open(hovered)),
     }),
-    tip && specialtyTipView(h, tip, scene),
+    tip && SpecialtyTip.specialtyTipView(h, tip, scene),
   );
   return h.view.style({ alignSelf: 'flex-start' }).children(
     scene.showBreadcrumb &&
@@ -128,6 +120,6 @@ export function sunburstChart<M>(h: ThemedH<M>, props: SunburstChartOptions<M>) 
           ]),
         ),
     plot,
-    scene.showHint && specialtyHintView(h, scene.hint(hovered)),
+    scene.showHint && SpecialtyTip.specialtyHintView(h, scene.hint(hovered)),
   );
 }

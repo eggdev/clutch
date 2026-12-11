@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import type { RunnersConfig } from '@/runners';
-import { createRunnerPool } from '@/runners';
+import * as Runners from '@/runners';
 
 const t = (s: string) => `2026-12-11T00:${s}Z`;
 const cLab = ['self-hosted', 'linux', 'ARM64', 'clutch-ci'];
@@ -46,7 +46,7 @@ test('shared pool caps slots across repos, prioritizes push over PR, passes JIT 
   let time = 1_000_000;
   let etagHits = 0;
 
-  const pool = createRunnerPool({
+  const pool = Runners.createRunnerPool({
     now: () => time,
     hostname: () => 'spark',
     mkdir: () => Promise.resolve(),

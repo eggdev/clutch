@@ -1,17 +1,5 @@
-import {
-  blockStatusProps,
-  count,
-  fill,
-  percent,
-  statusProps,
-  withLabels,
-} from '@repo/design-system/ui/block-analytics';
-import {
-  STEPS,
-  clamp,
-  hexShapes,
-  rankedBy,
-} from '@repo/design-system/ui/block-choropleth-explorer-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockChoroplethExplorerData from '@repo/design-system/ui/block-choropleth-explorer-data';
 import { choroplethExplorerLabels } from '@repo/design-system/ui/block-choropleth-explorer-options';
 import type { BlockChoroplethExplorerOptions } from '@repo/design-system/ui/block-choropleth-explorer-options';
 import { Schema } from 'effect';
@@ -66,7 +54,7 @@ export const blockChoroplethExplorerSpec = {
       }),
     ),
     defaultMetric: Schema.String,
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: Schema.Struct({
     metric: Schema.String,
@@ -87,7 +75,9 @@ const metricIn = (props: Props, id: string) =>
   props.metrics.find((m) => m.id === id) ?? props.metrics[0] ?? EMPTY_METRIC;
 /** Region indexes from the highest value of the metric to the lowest. */
 const rankedIn = (props: Props, id: string) =>
-  rankedBy(props.regions.map((r) => r.values[metricIn(props, id).id] ?? 0));
+  BlockChoroplethExplorerData.rankedBy(
+    props.regions.map((r) => r.values[metricIn(props, id).id] ?? 0),
+  );
 
 type Update = Component.Update<
   typeof blockChoroplethExplorerSpec.model.Type,
@@ -148,7 +138,7 @@ export const blockChoroplethExplorerState = {
           next = order.length - 1;
         }
         return $.evolve({
-          active: order[clamp(next, 0, order.length - 1)] ?? 0,
+          active: order[BlockChoroplethExplorerData.clamp(next, 0, order.length - 1)] ?? 0,
           hovered: -1,
         });
       },
@@ -164,7 +154,7 @@ export const blockChoroplethExplorerProps = <M>(
   regions: options.regions,
   metrics: options.metrics,
   defaultMetric: options.defaultMetric ?? options.metrics[0]?.id ?? '',
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -177,10 +167,10 @@ export const blockChoroplethExplorerEmit = <M>(options: BlockChoroplethExplorerO
 export type BlockChoroplethExplorerModel = typeof blockChoroplethExplorerSpec.model.Type;
 
 export function blockChoroplethExplorerView(props: Props, model: BlockChoroplethExplorerModel) {
-  const labels = withLabels(choroplethExplorerLabels, props.labels);
-  const int = count(props.locale);
-  const dec = count(props.locale, 1);
-  const pct = percent(props.locale, 1);
+  const labels = BlockAnalytics.withLabels(choroplethExplorerLabels, props.labels);
+  const int = BlockAnalytics.count(props.locale);
+  const dec = BlockAnalytics.count(props.locale, 1);
+  const pct = BlockAnalytics.percent(props.locale, 1);
   const metric = metricIn(props, model.metric);
   /** A value of a metric in its own words: `1,926`, `8.1%`, `4.1 days`. */
   const formatOf = (m: Metric) => (n: number) => {
@@ -190,7 +180,7 @@ export function blockChoroplethExplorerView(props: Props, model: BlockChoropleth
     if (m.kind === 'percent') {
       return pct(n);
     }
-    return m.unit === undefined ? dec(n) : fill(m.unit, { n: dec(n) });
+    return m.unit === undefined ? dec(n) : BlockAnalytics.fill(m.unit, { n: dec(n) });
   };
   const format = formatOf(metric);
   const pick = (r: { readonly values: Readonly<globalThis.Record<string, number>> }) =>
@@ -200,7 +190,11 @@ export function blockChoroplethExplorerView(props: Props, model: BlockChoropleth
   const lo = Math.min(...values);
   const hi = Math.max(...values);
   const stepOf = (v: number) =>
-    clamp(Math.floor(((v - lo) / (hi - lo || 1)) * STEPS), 0, STEPS - 1);
+    BlockChoroplethExplorerData.clamp(
+      Math.floor(((v - lo) / (hi - lo || 1)) * BlockChoroplethExplorerData.STEPS),
+      0,
+      BlockChoroplethExplorerData.STEPS - 1,
+    );
   const order = rankedIn(props, metric.id);
   const highest = regions[order[0] ?? 0];
   const lowest = regions[order.at(-1) ?? 0];
@@ -216,7 +210,7 @@ export function blockChoroplethExplorerView(props: Props, model: BlockChoropleth
     (selected !== null && i !== model.selected);
   const rankOf = (i: number) => order.indexOf(i) + 1;
   const ranked = (i: number) =>
-    fill(labels.ranked, {
+    BlockAnalytics.fill(labels.ranked, {
       rank: String(rankOf(i)),
       count: String(regions.length),
       metric: metric.label.toLowerCase(),
@@ -235,24 +229,24 @@ export function blockChoroplethExplorerView(props: Props, model: BlockChoropleth
     lead:
       highest === undefined || lowest === undefined
         ? ''
-        : fill(labels.highestLowest, { highest: highest.name, lowest: lowest.name }),
+        : BlockAnalytics.fill(labels.highestLowest, { highest: highest.name, lowest: lowest.name }),
     selected,
     focus,
     dimmed,
     rankOf,
     ranked,
     opened: (r: Props['regions'][number], i: number) =>
-      fill(labels.opened, {
+      BlockAnalytics.fill(labels.opened, {
         name: r.name,
         value: format(pick(r)),
         rank: String(rankOf(i)),
         count: String(regions.length),
         metric: metric.label.toLowerCase(),
       }),
-    shapes: hexShapes(regions),
+    shapes: BlockChoroplethExplorerData.hexShapes(regions),
     metricOptions: props.metrics.map((m) => ({ value: m.id, label: m.label })),
     stepLabel: (from: number, to: number, n: number) =>
-      fill(n === 1 ? labels.stepOne : labels.step, {
+      BlockAnalytics.fill(n === 1 ? labels.stepOne : labels.step, {
         from: format(from),
         to: format(to),
         count: String(n),

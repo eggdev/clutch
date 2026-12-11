@@ -1,4 +1,4 @@
-import { nativeTokens } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 
 /**
  * The data colors of the blocks, as a map onto the roles of theme.css: a
@@ -40,7 +40,7 @@ export const hueSlot: Readonly<globalThis.Record<Hue, DataSlot>> = {
   green: 9,
 };
 
-const palette = nativeTokens.dark;
+const palette = NativeTokens.nativeTokens.dark;
 
 /** A slot at its fill strength, for a mark, and its ink strength, for a line, an icon or text on its tint. */
 export const dataColors = (slot: DataSlot) => ({

@@ -2,16 +2,16 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { journeysPresent } from '@repo/journeys/types/catalog';
-import { codeownersText, currentOwners, oneWayDoorGlobs, ownerPatterns } from '@tools/codeowners';
+import * as Catalog from '@repo/journeys/types/catalog';
+import * as Codeowners from '@tools/codeowners';
 import { inRepo } from '@tools/testing/in-repo';
 
 test('a risk glob becomes CODEOWNERS patterns', () => {
-  expect(ownerPatterns('tools/lint/**')).toEqual(['/tools/lint/']);
-  expect(ownerPatterns('tools/check-*.ts')).toEqual(['/tools/check-*.ts']);
-  expect(ownerPatterns('**/AGENTS.md')).toEqual(['**/AGENTS.md']);
-  expect(ownerPatterns('**/auth/**')).toEqual(['**/auth/']);
-  expect(ownerPatterns('{apps,packages}/**/migrations/**')).toEqual([
+  expect(Codeowners.ownerPatterns('tools/lint/**')).toEqual(['/tools/lint/']);
+  expect(Codeowners.ownerPatterns('tools/check-*.ts')).toEqual(['/tools/check-*.ts']);
+  expect(Codeowners.ownerPatterns('**/AGENTS.md')).toEqual(['**/AGENTS.md']);
+  expect(Codeowners.ownerPatterns('**/auth/**')).toEqual(['**/auth/']);
+  expect(Codeowners.ownerPatterns('{apps,packages}/**/migrations/**')).toEqual([
     '/apps/**/migrations/',
     '/packages/**/migrations/',
   ]);
@@ -35,7 +35,7 @@ test('the one-way-door tier holds its guardrail list and its paths, and no lines
         '    paths: [apps/**]',
       ].join('\n'),
     },
-    (root) => Promise.resolve(oneWayDoorGlobs(root)),
+    (root) => Promise.resolve(Codeowners.oneWayDoorGlobs(root)),
   );
   expect(globs).toEqual(['nx.json', 'AGENTS.md']);
 });
@@ -48,14 +48,17 @@ test('an except on a one-way-door rule fails, because CODEOWNERS cannot express 
         '.clutch/risk.yaml':
           'rules:\n  - tier: one-way-door\n    paths: [a/**]\n    except: [a/b]\n',
       },
-      (root) => Promise.resolve().then(() => oneWayDoorGlobs(root)),
+      (root) => Promise.resolve().then(() => Codeowners.oneWayDoorGlobs(root)),
     ),
   ).rejects.toThrow('CODEOWNERS cannot express');
 });
 
 test('the file keeps its owners and lists each pattern once', () => {
-  const text = codeownersText(['nx.json', 'nx.json', 'tools/lint/**'], ['@a', '@org/team']);
-  expect(currentOwners(text)).toEqual(['@a', '@org/team']);
+  const text = Codeowners.codeownersText(
+    ['nx.json', 'nx.json', 'tools/lint/**'],
+    ['@a', '@org/team'],
+  );
+  expect(Codeowners.currentOwners(text)).toEqual(['@a', '@org/team']);
   expect(text.split('\n').filter((line) => line && !line.startsWith('#'))).toEqual([
     '/nx.json @a @org/team',
     '/tools/lint/ @a @org/team',
@@ -68,7 +71,7 @@ test('journeysPresent gives the names of the shared fixture', async () => {
   ) as { files: Record<string, string>; expected: string[] };
   const names = await inRepo(fixture.files, (root) =>
     [
-      ...journeysPresent(
+      ...Catalog.journeysPresent(
         [...new Bun.Glob('features/*/journeys/*').scanSync(root)].map((journeyFile) => ({
           file: journeyFile,
           source: readFileSync(path.join(root, journeyFile), 'utf-8'),

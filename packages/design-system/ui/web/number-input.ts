@@ -1,5 +1,5 @@
 import type { NumberInputOptions } from '@repo/design-system/ui/field-options';
-import { numberActions } from '@repo/design-system/ui/specialty-input';
+import * as SpecialtyInput from '@repo/design-system/ui/specialty-input';
 import { specialty } from '@repo/design-system/ui/styles/specialty-input';
 import { icon } from '@repo/design-system/ui/web/icon';
 import * as stylex from '@stylexjs/stylex';
@@ -48,7 +48,7 @@ function roller<M>(h: Html.H<M>, value: number) {
     );
 }
 export function numberInput<M>(h: Html.H<M>, options: NumberInputOptions<M> = {}) {
-  const a = numberActions(options);
+  const a = SpecialtyInput.numberActions(options);
   const step = (decrease: boolean) => {
     const side = decrease ? specialty.minus : specialty.plus;
     const label = decrease

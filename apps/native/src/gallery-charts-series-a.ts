@@ -1,26 +1,10 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  areaValueLabelsData,
-  brushDemoData,
-  brushInitialRange,
-  dataChangeButtons,
-  dataChangeDatasets,
-  lineBackdropDatasets,
-  lineBackgroundData,
-  lineBandDatasets,
-  lineBollingerDatasets,
-  lineDashTailData,
-  overlayPalette,
-} from '@repo/design-system/ui/advanced-line-overlay-demos';
+import * as AdvancedLineOverlayDemos from '@repo/design-system/ui/advanced-line-overlay-demos';
 import type { DataChangeKey } from '@repo/design-system/ui/advanced-line-overlay-demos';
-import {
-  advancedLineOverlayBrush,
-  advancedLineOverlayChart,
-  advancedLineOverlayLoading,
-} from '@repo/design-system/ui/native/advanced-line-overlay';
+import * as AdvancedLineOverlay from '@repo/design-system/ui/native/advanced-line-overlay';
 import { button } from '@repo/design-system/ui/native/button';
 import { advancedLineOverlay } from '@repo/design-system/ui/native/styles/advanced-line-overlay';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -33,7 +17,7 @@ const initialKey: DataChangeKey = 'base';
 
 const DataChangeDemo = Native.component({
   name: 'GalleryDataChangeOverlay',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   props: Schema.Struct({
     kind: Schema.Literals(['area', 'line']),
     title: Schema.String,
@@ -48,7 +32,7 @@ const DataChangeDemo = Native.component({
     const s = advancedLineOverlay(h.reads.theme);
     return h.view.style(s.stack.view).children(
       h.view.style(s.toolbar.view).children(
-        dataChangeButtons.map(([id, label]) =>
+        AdvancedLineOverlayDemos.dataChangeButtons.map(([id, label]) =>
           button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'secondary',
@@ -57,14 +41,14 @@ const DataChangeDemo = Native.component({
           }).key(id),
         ),
       ),
-      advancedLineOverlayChart(h, {
+      AdvancedLineOverlay.advancedLineOverlayChart(h, {
         kind: h.props.kind,
         title: h.props.title,
-        data: dataChangeDatasets[model.key],
+        data: AdvancedLineOverlayDemos.dataChangeDatasets[model.key],
         series: [
           {
             key: 'value',
-            color: overlayPalette.primary,
+            color: AdvancedLineOverlayDemos.overlayPalette.primary,
             ...(h.props.dashFromIndex === undefined
               ? {}
               : { dashFromIndex: h.props.dashFromIndex }),
@@ -79,28 +63,33 @@ const CycleMessage = UiSchema.TaggedEnum({ Next: {} });
 
 const BackdropDemo = Native.component({
   name: 'GalleryLineBackdropDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ dataset: Schema.Number }),
   message: CycleMessage,
 }).make({
   init: () => ({ dataset: 0 }),
   update: {
-    Next: ($) => $.evolve({ dataset: ($.model.dataset + 1) % lineBackdropDatasets.length }),
+    Next: ($) =>
+      $.evolve({
+        dataset: ($.model.dataset + 1) % AdvancedLineOverlayDemos.lineBackdropDatasets.length,
+      }),
   },
   view: (h, model) => {
     const s = advancedLineOverlay(h.reads.theme);
-    const data = lineBackdropDatasets[model.dataset] ?? lineBackdropDatasets[0];
+    const data =
+      AdvancedLineOverlayDemos.lineBackdropDatasets[model.dataset] ??
+      AdvancedLineOverlayDemos.lineBackdropDatasets[0];
     return h.view.style(s.stack.view).children(
-      advancedLineOverlayChart(h, {
+      AdvancedLineOverlay.advancedLineOverlayChart(h, {
         kind: 'line',
         title: 'Line chart with radial backdrop above',
         data,
-        series: [{ key: 'value', color: overlayPalette.primary }],
+        series: [{ key: 'value', color: AdvancedLineOverlayDemos.overlayPalette.primary }],
         backdrop: {
           dataKey: 'value',
           side: 'above',
           style: 'radial',
-          color: overlayPalette.primary,
+          color: AdvancedLineOverlayDemos.overlayPalette.primary,
           opacity: 0.32,
         },
       }),
@@ -112,16 +101,16 @@ const BackdropDemo = Native.component({
           onPress: CycleMessage.Next(),
         }),
       ),
-      advancedLineOverlayChart(h, {
+      AdvancedLineOverlay.advancedLineOverlayChart(h, {
         kind: 'line',
         title: 'Line chart with tinted backdrop below',
         data,
-        series: [{ key: 'value', color: overlayPalette.primary }],
+        series: [{ key: 'value', color: AdvancedLineOverlayDemos.overlayPalette.primary }],
         backdrop: {
           dataKey: 'value',
           side: 'below',
           style: 'tint',
-          color: overlayPalette.secondary,
+          color: AdvancedLineOverlayDemos.overlayPalette.secondary,
           opacity: 0.25,
         },
       }),
@@ -131,25 +120,32 @@ const BackdropDemo = Native.component({
 
 const BandDemo = Native.component({
   name: 'GalleryLineBandDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ dataset: Schema.Number }),
   message: CycleMessage,
 }).make({
   init: () => ({ dataset: 0 }),
-  update: { Next: ($) => $.evolve({ dataset: ($.model.dataset + 1) % lineBandDatasets.length }) },
+  update: {
+    Next: ($) =>
+      $.evolve({
+        dataset: ($.model.dataset + 1) % AdvancedLineOverlayDemos.lineBandDatasets.length,
+      }),
+  },
   view: (h, model) => {
     const s = advancedLineOverlay(h.reads.theme);
     return h.view.style(s.stack.view).children(
-      advancedLineOverlayChart(h, {
+      AdvancedLineOverlay.advancedLineOverlayChart(h, {
         kind: 'line',
         title: 'Line chart with confidence band',
-        data: lineBandDatasets[model.dataset] ?? lineBandDatasets[0],
-        series: [{ key: 'value', color: overlayPalette.primary }],
+        data:
+          AdvancedLineOverlayDemos.lineBandDatasets[model.dataset] ??
+          AdvancedLineOverlayDemos.lineBandDatasets[0],
+        series: [{ key: 'value', color: AdvancedLineOverlayDemos.overlayPalette.primary }],
         band: {
           upperKey: 'upper',
           lowerKey: 'lower',
           label: 'Range',
-          color: overlayPalette.primary,
+          color: AdvancedLineOverlayDemos.overlayPalette.primary,
           fillType: 'gradient',
           fillOpacity: 0.3,
           fadeEdges: 'right',
@@ -170,30 +166,40 @@ const BandDemo = Native.component({
 
 const BollingerDemo = Native.component({
   name: 'GalleryLineBollingerDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ dataset: Schema.Number }),
   message: CycleMessage,
 }).make({
   init: () => ({ dataset: 0 }),
   update: {
-    Next: ($) => $.evolve({ dataset: ($.model.dataset + 1) % lineBollingerDatasets.length }),
+    Next: ($) =>
+      $.evolve({
+        dataset: ($.model.dataset + 1) % AdvancedLineOverlayDemos.lineBollingerDatasets.length,
+      }),
   },
   view: (h, model) => {
     const s = advancedLineOverlay(h.reads.theme);
     return h.view.style(s.stack.view).children(
-      advancedLineOverlayChart(h, {
+      AdvancedLineOverlay.advancedLineOverlayChart(h, {
         kind: 'line',
         title: 'Price with Bollinger bands',
-        data: lineBollingerDatasets[model.dataset] ?? lineBollingerDatasets[0],
+        data:
+          AdvancedLineOverlayDemos.lineBollingerDatasets[model.dataset] ??
+          AdvancedLineOverlayDemos.lineBollingerDatasets[0],
         series: [
-          { key: 'priceSma', label: 'SMA', color: overlayPalette.secondary, strokeWidth: 1.5 },
-          { key: 'price', label: 'Price', color: overlayPalette.primary },
+          {
+            key: 'priceSma',
+            label: 'SMA',
+            color: AdvancedLineOverlayDemos.overlayPalette.secondary,
+            strokeWidth: 1.5,
+          },
+          { key: 'price', label: 'Price', color: AdvancedLineOverlayDemos.overlayPalette.primary },
         ],
         band: {
           upperKey: 'priceUpper',
           lowerKey: 'priceLower',
           label: 'Bollinger',
-          color: overlayPalette.primary,
+          color: AdvancedLineOverlayDemos.overlayPalette.primary,
           fillOpacity: 0.18,
         },
       }),
@@ -219,12 +225,12 @@ export function galleryChartsSeriesA<M>(h: ThemedH<M>) {
       }),
     'charts-area-loading': () =>
       h.view.style(s.stack.view).children(
-        advancedLineOverlayLoading(h, {
+        AdvancedLineOverlay.advancedLineOverlayLoading(h, {
           key: 'charts-area-loading-pulse',
           loadingStyle: 'pulse',
           label: 'Loading',
         }),
-        advancedLineOverlayLoading(h, {
+        AdvancedLineOverlay.advancedLineOverlayLoading(h, {
           key: 'charts-area-loading-sweep',
           loadingStyle: 'sweep',
           label: 'Fetching',
@@ -232,31 +238,35 @@ export function galleryChartsSeriesA<M>(h: ThemedH<M>) {
       ),
     'charts-area-value-labels': () =>
       h.view.style(s.stack.view).children(
-        advancedLineOverlayChart(h, {
+        AdvancedLineOverlay.advancedLineOverlayChart(h, {
           kind: 'area',
           title: 'Visitors and signups with value labels',
           aspectRatio: '3 / 1',
-          data: areaValueLabelsData,
+          data: AdvancedLineOverlayDemos.areaValueLabelsData,
           series: [
-            { key: 'visitors', color: overlayPalette.primary, showValue: true },
+            {
+              key: 'visitors',
+              color: AdvancedLineOverlayDemos.overlayPalette.primary,
+              showValue: true,
+            },
             {
               key: 'signups',
-              color: overlayPalette.secondary,
+              color: AdvancedLineOverlayDemos.overlayPalette.secondary,
               showValue: true,
               valueLabelMaxCount: 4,
             },
           ],
         }),
-        advancedLineOverlayChart(h, {
+        AdvancedLineOverlay.advancedLineOverlayChart(h, {
           kind: 'area',
           title: 'Visitors with faded compact value labels',
           aspectRatio: '3 / 1',
           showYAxis: false,
-          data: areaValueLabelsData,
+          data: AdvancedLineOverlayDemos.areaValueLabelsData,
           series: [
             {
               key: 'visitors',
-              color: overlayPalette.primary,
+              color: AdvancedLineOverlayDemos.overlayPalette.primary,
               fadeEdges: true,
               showValue: true,
               fadeValueLabels: true,
@@ -268,14 +278,14 @@ export function galleryChartsSeriesA<M>(h: ThemedH<M>) {
       ),
     'charts-brush': () =>
       h.view.style(s.stack.view).children(
-        advancedLineOverlayBrush(h, {
+        AdvancedLineOverlay.advancedLineOverlayBrush(h, {
           title: 'Brushed time series',
-          data: brushDemoData,
-          series: [{ key: 'value', color: overlayPalette.primary }],
-          initialStart: brushInitialRange.startIndex,
-          initialEnd: brushInitialRange.endIndex,
+          data: AdvancedLineOverlayDemos.brushDemoData,
+          series: [{ key: 'value', color: AdvancedLineOverlayDemos.overlayPalette.primary }],
+          initialStart: AdvancedLineOverlayDemos.brushInitialRange.startIndex,
+          initialEnd: AdvancedLineOverlayDemos.brushInitialRange.endIndex,
         }),
-        advancedLineOverlayChart(h, {
+        AdvancedLineOverlay.advancedLineOverlayChart(h, {
           kind: 'area',
           title: 'Diagonal pattern brush strip',
           aspectRatio: '5 / 1',
@@ -283,13 +293,13 @@ export function galleryChartsSeriesA<M>(h: ThemedH<M>) {
           showXAxis: false,
           showYAxis: false,
           interactive: false,
-          data: brushDemoData,
-          series: [{ key: 'value', color: overlayPalette.primary }],
+          data: AdvancedLineOverlayDemos.brushDemoData,
+          series: [{ key: 'value', color: AdvancedLineOverlayDemos.overlayPalette.primary }],
           brush: {
-            startIndex: brushInitialRange.startIndex,
-            endIndex: brushInitialRange.endIndex,
+            startIndex: AdvancedLineOverlayDemos.brushInitialRange.startIndex,
+            endIndex: AdvancedLineOverlayDemos.brushInitialRange.endIndex,
             pattern: 'diagonal',
-            color: overlayPalette.primary,
+            color: AdvancedLineOverlayDemos.overlayPalette.primary,
             opacity: 0.35,
           },
         }),
@@ -297,24 +307,24 @@ export function galleryChartsSeriesA<M>(h: ThemedH<M>) {
     'charts-line-backdrop': () => BackdropDemo(h, { key: 'charts-line-backdrop' }),
     'charts-line-background': () =>
       h.view.style(s.stack.view).children(
-        advancedLineOverlayChart(h, {
+        AdvancedLineOverlay.advancedLineOverlayChart(h, {
           kind: 'line',
           title: 'Revenue with grid background',
           aspectRatio: '3 / 1',
           showGrid: false,
           showYAxis: false,
-          data: lineBackgroundData,
-          series: [{ key: 'revenue', color: overlayPalette.primary }],
+          data: AdvancedLineOverlayDemos.lineBackgroundData,
+          series: [{ key: 'revenue', color: AdvancedLineOverlayDemos.overlayPalette.primary }],
           background: { pattern: 'grid', fadeVertical: true, opacity: 0.5, scale: 1 },
         }),
-        advancedLineOverlayChart(h, {
+        AdvancedLineOverlay.advancedLineOverlayChart(h, {
           kind: 'line',
           title: 'Revenue with dotted background',
           aspectRatio: '3 / 1',
           showGrid: false,
           showYAxis: false,
-          data: lineBackgroundData,
-          series: [{ key: 'revenue', color: overlayPalette.secondary }],
+          data: AdvancedLineOverlayDemos.lineBackgroundData,
+          series: [{ key: 'revenue', color: AdvancedLineOverlayDemos.overlayPalette.secondary }],
           background: { pattern: 'dots', fadeVertical: false, opacity: 0.8, scale: 1.5 },
         }),
       ),
@@ -327,29 +337,42 @@ export function galleryChartsSeriesA<M>(h: ThemedH<M>) {
       }),
     'charts-line-dash-tail': () =>
       h.view.style(s.stack.view).children(
-        advancedLineOverlayChart(h, {
+        AdvancedLineOverlay.advancedLineOverlayChart(h, {
           kind: 'line',
           title: 'Revenue and cost with dashed tails',
           aspectRatio: '3 / 1',
-          data: lineDashTailData,
+          data: AdvancedLineOverlayDemos.lineDashTailData,
           series: [
-            { key: 'revenue', color: overlayPalette.primary, dashFromIndex: 18 },
+            {
+              key: 'revenue',
+              color: AdvancedLineOverlayDemos.overlayPalette.primary,
+              dashFromIndex: 18,
+            },
             {
               key: 'cost',
-              color: overlayPalette.secondary,
+              color: AdvancedLineOverlayDemos.overlayPalette.secondary,
               dashFromIndex: 14,
               dashArray: [2, 6],
-              strokeGradient: [overlayPalette.secondary, overlayPalette.tertiary],
+              strokeGradient: [
+                AdvancedLineOverlayDemos.overlayPalette.secondary,
+                AdvancedLineOverlayDemos.overlayPalette.tertiary,
+              ],
             },
           ],
         }),
-        advancedLineOverlayChart(h, {
+        AdvancedLineOverlay.advancedLineOverlayChart(h, {
           kind: 'area',
           title: 'Revenue area with dashed tail',
           aspectRatio: '3 / 1',
           showYAxis: false,
-          data: lineDashTailData,
-          series: [{ key: 'revenue', color: overlayPalette.primary, dashFromIndex: 16 }],
+          data: AdvancedLineOverlayDemos.lineDashTailData,
+          series: [
+            {
+              key: 'revenue',
+              color: AdvancedLineOverlayDemos.overlayPalette.primary,
+              dashFromIndex: 16,
+            },
+          ],
         }),
       ),
     'charts-line-data-change': () =>

@@ -1,10 +1,6 @@
-import { advancedBarOpacity } from '@repo/design-system/ui/advanced-bar-scene';
+import * as UiAdvancedBarScene from '@repo/design-system/ui/advanced-bar-scene';
 import type { AdvancedBarScene } from '@repo/design-system/ui/advanced-bar-scene';
-import {
-  chartDefs,
-  chartGradient,
-  chartPath,
-} from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 type Theme = ThemedH<never>['reads']['theme'];
@@ -20,7 +16,7 @@ export function gridAndAnnotations(scene: AdvancedBarScene, t: Theme) {
   const defs = scene.trendLines
     .filter((tl) => tl.gradientEnd !== null)
     .map((tl) =>
-      chartGradient(`bar-${tl.key}`, true, [
+      ChartSvg.chartGradient(`bar-${tl.key}`, true, [
         [0, tl.color, 1],
         [1, tl.gradientEnd ?? tl.color, 1],
       ]),
@@ -37,10 +33,10 @@ export function gridAndAnnotations(scene: AdvancedBarScene, t: Theme) {
     : '';
   const gridD = [hLines, vLines].filter(Boolean).join(' ');
   return [
-    ...(defs.length > 0 ? [chartDefs.children(...defs)] : []),
+    ...(defs.length > 0 ? [ChartSvg.chartDefs.children(...defs)] : []),
     ...(gridD
       ? [
-          chartPath
+          ChartSvg.chartPath
             .key('grid')
             .prop('d', gridD)
             .prop('fill', 'none')
@@ -50,14 +46,14 @@ export function gridAndAnnotations(scene: AdvancedBarScene, t: Theme) {
         ]
       : []),
     ...scene.weekends.map((wk) =>
-      chartPath
+      ChartSvg.chartPath
         .key(wk.key)
         .prop('d', rectPath(wk.x, wk.y, wk.width, wk.height))
         .prop('fill', t.line)
         .prop('fillOpacity', scene.weekendStyle === 'stripes' ? 0.28 : 0.35),
     ),
     ...scene.referenceAreas.map((area) =>
-      chartPath
+      ChartSvg.chartPath
         .key(area.key)
         .prop('d', rectPath(area.x, area.y, area.width, area.height))
         .prop('fill', area.color)
@@ -67,7 +63,7 @@ export function gridAndAnnotations(scene: AdvancedBarScene, t: Theme) {
         .prop('strokeDasharray', [3, 3]),
     ),
     ...scene.trendLines.map((tl) =>
-      chartPath
+      ChartSvg.chartPath
         .key(tl.key)
         .prop('d', `M${tl.x1},${tl.y1} L${tl.x2},${tl.y2}`)
         .prop('fill', 'none')
@@ -76,7 +72,7 @@ export function gridAndAnnotations(scene: AdvancedBarScene, t: Theme) {
         .prop('strokeDasharray', [5, 4]),
     ),
     ...scene.deadlines.map((dl) =>
-      chartPath
+      ChartSvg.chartPath
         .key(dl.key)
         .prop('d', `M${dl.x1},${dl.y1} L${dl.x2},${dl.y2}`)
         .prop('fill', 'none')
@@ -95,7 +91,7 @@ export function barsShapes(
 ) {
   if (scene.status === 'loading') {
     return scene.skeletonBars.map((sk) =>
-      chartPath
+      ChartSvg.chartPath
         .key(sk.key)
         .prop('d', rectPath(sk.x, sk.y, sk.width, sk.height))
         .prop('fill', scene.loadingFill)
@@ -105,7 +101,7 @@ export function barsShapes(
   const grads = scene.series
     .filter((s) => s.gradientStops.length > 0)
     .map((s) =>
-      chartGradient(
+      ChartSvg.chartGradient(
         `bar-series-${s.key}`,
         false,
         s.gradientStops.map((stop) => [1 - stop.offset, stop.color, 1] as const),
@@ -113,7 +109,7 @@ export function barsShapes(
     );
   const pulseGrad = scene.pulseBar
     ? [
-        chartGradient('bar-pulse', false, [
+        ChartSvg.chartGradient('bar-pulse', false, [
           [0, '#ffffff', 0],
           [0.5, '#ffffff', scene.pulsePaused ? 0.25 : 0.7],
           [1, '#ffffff', 0],
@@ -123,10 +119,10 @@ export function barsShapes(
   const allDefs = [...grads, ...pulseGrad];
   const tracksD = scene.squareTracks.map((sq) => rectPath(sq.x, sq.y, sq.size, sq.size)).join(' ');
   return [
-    ...(allDefs.length > 0 ? [chartDefs.children(...allDefs)] : []),
+    ...(allDefs.length > 0 ? [ChartSvg.chartDefs.children(...allDefs)] : []),
     ...(tracksD
       ? [
-          chartPath
+          ChartSvg.chartPath
             .key('sq-tracks')
             .prop('d', tracksD)
             .prop('fill', t.line)
@@ -134,7 +130,7 @@ export function barsShapes(
         ]
       : []),
     ...scene.bars.flatMap((bar) => {
-      const opacity = advancedBarOpacity(
+      const opacity = UiAdvancedBarScene.advancedBarOpacity(
         bar.seriesIndex,
         bar.categoryIndex,
         hovered,
@@ -147,13 +143,19 @@ export function barsShapes(
       if (bar.squareCells) {
         const d = bar.squareCells.map((c) => rectPath(c.x, c.y, c.size, c.size)).join(' ');
         return d
-          ? [chartPath.key(bar.key).prop('d', d).prop('fill', barFill).prop('fillOpacity', opacity)]
+          ? [
+              ChartSvg.chartPath
+                .key(bar.key)
+                .prop('d', d)
+                .prop('fill', barFill)
+                .prop('fillOpacity', opacity),
+            ]
           : [];
       }
       return [
         ...(bar.depth && scene.depthShadow > 0
           ? [
-              chartPath
+              ChartSvg.chartPath
                 .key(`${bar.key}-sh`)
                 .prop('d', bar.depth.shadowPath)
                 .prop('fill', '#000000')
@@ -162,26 +164,26 @@ export function barsShapes(
           : []),
         ...(bar.depth
           ? [
-              chartPath
+              ChartSvg.chartPath
                 .key(`${bar.key}-side`)
                 .prop('d', bar.depth.sidePath)
                 .prop('fill', bar.color)
                 .prop('fillOpacity', 0.62 * opacity),
-              chartPath
+              ChartSvg.chartPath
                 .key(`${bar.key}-lid`)
                 .prop('d', bar.depth.lidPath)
                 .prop('fill', bar.color)
                 .prop('fillOpacity', 0.82 * opacity),
             ]
           : []),
-        chartPath
+        ChartSvg.chartPath
           .key(bar.key)
           .prop('d', rectPath(bar.x, bar.y, bar.width, bar.height))
           .prop('fill', barFill)
           .prop('fillOpacity', opacity),
         ...(bar.depth
           ? [
-              chartPath
+              ChartSvg.chartPath
                 .key(`${bar.key}-glass`)
                 .prop(
                   'd',
@@ -195,7 +197,7 @@ export function barsShapes(
     }),
     ...(scene.pulseBar
       ? [
-          chartPath
+          ChartSvg.chartPath
             .key('pulse')
             .prop(
               'd',

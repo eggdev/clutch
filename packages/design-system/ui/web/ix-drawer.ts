@@ -1,14 +1,5 @@
 import type { IxDrawerOptions } from '@repo/design-system/ui/ix-drawer-options';
-import {
-  clampIxDrawerDrag,
-  ixDrawerDefaults,
-  ixDrawerEvent,
-  ixDrawerMessage,
-  ixDrawerScrimOpacity,
-  ixDrawerSpec,
-  shouldDismissIxDrawerDrag,
-  shouldDismissIxDrawerReason,
-} from '@repo/design-system/ui/ix-drawer-state';
+import * as IxDrawerState from '@repo/design-system/ui/ix-drawer-state';
 import { ixDrawer as ixDrawerStyles } from '@repo/design-system/ui/styles/ix-drawer';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixOverlaysWeb } from '@repo/design-system/ui/web/internal/ix-overlays.stylex';
@@ -19,25 +10,30 @@ import { Html } from 'effect/ui/html';
 import { Dialog as KitDialog } from 'effect/ui/kit';
 import { X } from 'lucide';
 
-const Control = Html.component(ixDrawerSpec).make({
+const Control = Html.component(IxDrawerState.ixDrawerSpec).make({
   init: () => ({ dragOffset: 0, dragging: false }),
   update: {
     Shown: ($) => $.model,
     DismissRequested: ($, { reason }) =>
-      shouldDismissIxDrawerReason(reason, $.props.dismissOnScrimClick)
+      IxDrawerState.shouldDismissIxDrawerReason(reason, $.props.dismissOnScrimClick)
         ? $.evolve({ dragOffset: 0, dragging: false }).emit(
-            ixDrawerEvent.OpenChanged({ open: false }),
+            IxDrawerState.ixDrawerEvent.OpenChanged({ open: false }),
           )
         : $.model,
     DragMove: ($, { delta }) =>
       $.evolve({
-        dragOffset: clampIxDrawerDrag($.props.side, delta),
+        dragOffset: IxDrawerState.clampIxDrawerDrag($.props.side, delta),
         dragging: true,
       }),
     DragEnd: ($, { delta, velocity }) => {
-      const dismiss = shouldDismissIxDrawerDrag($.props.side, delta, velocity, $.props.width);
+      const dismiss = IxDrawerState.shouldDismissIxDrawerDrag(
+        $.props.side,
+        delta,
+        velocity,
+        $.props.width,
+      );
       const next = $.evolve({ dragOffset: 0, dragging: false });
-      return dismiss ? next.emit(ixDrawerEvent.OpenChanged({ open: false })) : next;
+      return dismiss ? next.emit(IxDrawerState.ixDrawerEvent.OpenChanged({ open: false })) : next;
     },
     DragCancel: ($) => $.evolve({ dragOffset: 0, dragging: false }),
   },
@@ -51,7 +47,7 @@ const Control = Html.component(ixDrawerSpec).make({
       },
       onEmit: {
         RequestedOpen: constUndefined,
-        RequestedClose: ({ reason }) => ixDrawerMessage.DismissRequested({ reason }),
+        RequestedClose: ({ reason }) => IxDrawerState.ixDrawerMessage.DismissRequested({ reason }),
         Settled: constUndefined,
       },
       parts: (kit) => ({ kit, dragOffset: model.dragOffset, dragging: model.dragging }),
@@ -62,7 +58,7 @@ export function ixDrawer<M, R = never>(
   h: Html.H<M>,
   options: IxDrawerOptions<M, View.Content<M, R>>,
 ): View.Content<M, R> {
-  const defaults = ixDrawerDefaults(options);
+  const defaults = IxDrawerState.ixDrawerDefaults(options);
   const hintId = h.id('ix-drawer-hint', options.key ?? '');
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
@@ -85,7 +81,7 @@ export function ixDrawer<M, R = never>(
         defaults.container === 'viewport'
           ? ixOverlaysWeb.fixedViewport
           : ixOverlaysWeb.parentViewport;
-      const opacity = ixDrawerScrimOpacity(dragOffset, defaults.width);
+      const opacity = IxDrawerState.ixDrawerScrimOpacity(dragOffset, defaults.width);
       const popup = kit
         .popup(
           h.div.class(

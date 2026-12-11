@@ -3,17 +3,17 @@ import path from 'node:path';
 
 import { Effect } from 'effect';
 
-import { loadWorkflowByName } from '@/workflow/discover';
-import { runWorkflow } from '@/workflow/runner';
+import * as Discover from '@/workflow/discover';
+import * as Runner from '@/workflow/runner';
 
 const factory = path.resolve(import.meta.dir, '../../../../factory');
 const pass = () => Effect.succeed({ outcome: 'pass' as const });
 
 for (const execution of ['parallel', 'sequential'] as const) {
   test(`plan executes the prototype gate before finalizing in ${execution} mode`, async () => {
-    const definition = await loadWorkflowByName(factory, 'plan');
+    const definition = await Discover.loadWorkflowByName(factory, 'plan');
     const result = await Effect.runPromise(
-      runWorkflow({
+      Runner.runWorkflow({
         definition,
         execution,
         root: factory,
@@ -30,9 +30,9 @@ for (const execution of ['parallel', 'sequential'] as const) {
 }
 
 test('implement runs all stages in order and uses the committed deliver skill', async () => {
-  const definition = await loadWorkflowByName(factory, 'implement');
+  const definition = await Discover.loadWorkflowByName(factory, 'implement');
   const result = await Effect.runPromise(
-    runWorkflow({
+    Runner.runWorkflow({
       definition,
       root: factory,
       handlers: { general: pass, simplify: pass, 'prep-for-prod': pass },
@@ -48,7 +48,7 @@ test('implement runs all stages in order and uses the committed deliver skill', 
 });
 
 test('review binds rework to implementation and requires all three gates', async () => {
-  const definition = await loadWorkflowByName(factory, 'review');
+  const definition = await Discover.loadWorkflowByName(factory, 'review');
   expect(definition.onFailAgent).toBe('implement');
   expect(
     definition.steps.map(({ id, required, dependsOn }) => ({ id, required, dependsOn })),

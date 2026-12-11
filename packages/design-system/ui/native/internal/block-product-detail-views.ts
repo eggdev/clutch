@@ -1,40 +1,25 @@
 import { Pressable } from '@effect/ui-native/kit';
-import {
-  DETAIL_ACCORDION_ITEMS,
-  DETAIL_FINISHES,
-  DETAIL_RATING,
-  DETAIL_REVIEWS,
-  DETAIL_REVIEW_TOTAL,
-  DETAIL_SIZES,
-  STOOL_VIEWS,
-  detailFinishOf,
-  detailPlural,
-  detailSizeOf,
-  detailUsd0,
-} from '@repo/design-system/ui/block-product-detail-data';
-import { BlockProductDetailMessage as Message } from '@repo/design-system/ui/block-product-detail-state';
+import * as BlockProductDetailData from '@repo/design-system/ui/block-product-detail-data';
+import * as BlockProductDetailState from '@repo/design-system/ui/block-product-detail-state';
 import type { BlockProductDetailModel } from '@repo/design-system/ui/block-product-detail-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 import { accordion } from '@repo/design-system/ui/native/accordion';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import {
-  starsNative,
-  stoolArtNative,
-} from '@repo/design-system/ui/native/internal/block-product-detail-art';
+import * as BlockProductDetailArt from '@repo/design-system/ui/native/internal/block-product-detail-art';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleCheck, RefreshCw, Truck } from 'lucide';
 
-export type DetailMessage = typeof Message.Type;
+export type DetailMessage = typeof BlockProductDetailState.BlockProductDetailMessage.Type;
 
 export function nativeGallery(
   h: ThemedH<DetailMessage>,
   theme: NativePalette,
   model: BlockProductDetailModel,
 ) {
-  const sp = nativeMetrics.spacing;
-  const finish = detailFinishOf(model.finish);
+  const sp = NativeTokens.nativeMetrics.spacing;
+  const finish = BlockProductDetailData.detailFinishOf(model.finish);
 
   return h.view.style({ flexDirection: 'column', gap: sp * 3 }).children(
     h.view
@@ -48,13 +33,13 @@ export function nativeGallery(
         alignItems: 'center',
       })
       .children(
-        stoolArtNative(h, { view: model.slide, tone: finish.css }),
+        BlockProductDetailArt.stoolArtNative(h, { view: model.slide, tone: finish.css }),
         h.view
           .style({
             position: 'absolute',
             right: sp * 3,
             bottom: sp * 3,
-            borderRadius: nativeMetrics.radiusPill,
+            borderRadius: NativeTokens.nativeMetrics.radiusPill,
             backgroundColor: theme.surface,
             paddingHorizontal: sp * 2,
             paddingVertical: 2,
@@ -62,19 +47,21 @@ export function nativeGallery(
           .children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textCaption,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.textCaption,
                 fontWeight: '500',
                 fontVariant: ['tabular-nums'],
                 color: theme.fg,
               })
-              .children(`${model.slide + 1} of ${STOOL_VIEWS.length}`),
+              .children(`${model.slide + 1} of ${BlockProductDetailData.STOOL_VIEWS.length}`),
           ),
       ),
     h.view.style({ flexDirection: 'row', gap: sp * 2 }).children(
-      STOOL_VIEWS.map((label, index) => {
+      BlockProductDetailData.STOOL_VIEWS.map((label, index) => {
         const current = index === model.slide;
-        return Pressable(h, { onPress: Message.MovedTo({ index }) })
+        return Pressable(h, {
+          onPress: BlockProductDetailState.BlockProductDetailMessage.MovedTo({ index }),
+        })
           .key(`thumb-${index}`)
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
@@ -90,7 +77,14 @@ export function nativeGallery(
             alignItems: 'center',
             opacity: current ? 1 : 0.75,
           })
-          .children(stoolArtNative(h, { view: index, tone: finish.css, width: 64, height: 80 }));
+          .children(
+            BlockProductDetailArt.stoolArtNative(h, {
+              view: index,
+              tone: finish.css,
+              width: 64,
+              height: 80,
+            }),
+          );
       }),
     ),
   );
@@ -101,15 +95,15 @@ export function nativePickers(
   theme: NativePalette,
   model: BlockProductDetailModel,
 ) {
-  const sp = nativeMetrics.spacing;
-  const finish = detailFinishOf(model.finish);
-  const size = detailSizeOf(model.size);
+  const sp = NativeTokens.nativeMetrics.spacing;
+  const finish = BlockProductDetailData.detailFinishOf(model.finish);
+  const size = BlockProductDetailData.detailSizeOf(model.size);
 
   const finishPicker = h.view.style({ flexDirection: 'column', gap: sp * 2 }).children(
     h.text
       .style({
-        fontFamily: nativeMetrics.fontFamily,
-        fontSize: nativeMetrics.textLabel,
+        fontFamily: NativeTokens.nativeMetrics.fontFamily,
+        fontSize: NativeTokens.nativeMetrics.textLabel,
         fontWeight: '500',
         color: theme.fg,
       })
@@ -119,9 +113,13 @@ export function nativePickers(
       .prop('accessibilityLabel', 'Finish')
       .style({ flexDirection: 'row', gap: sp * 3 })
       .children(
-        DETAIL_FINISHES.map((f) => {
+        BlockProductDetailData.DETAIL_FINISHES.map((f) => {
           const on = model.finish === f.id;
-          return Pressable(h, { onPress: Message.PickedFinish({ finish: f.id }) })
+          return Pressable(h, {
+            onPress: BlockProductDetailState.BlockProductDetailMessage.PickedFinish({
+              finish: f.id,
+            }),
+          })
             .key(f.id)
             .prop('accessible', true)
             .prop('accessibilityRole', 'radio')
@@ -129,7 +127,7 @@ export function nativePickers(
             .prop('accessibilityState', { checked: on })
             .style({
               padding: 2,
-              borderRadius: nativeMetrics.radiusPill,
+              borderRadius: NativeTokens.nativeMetrics.radiusPill,
               borderWidth: on ? 2 : 1,
               borderStyle: 'solid',
               borderColor: on ? theme.fg : theme.line,
@@ -138,7 +136,7 @@ export function nativePickers(
               h.view.style({
                 width: sp * 7,
                 height: sp * 7,
-                borderRadius: nativeMetrics.radiusPill,
+                borderRadius: NativeTokens.nativeMetrics.radiusPill,
                 backgroundColor: nativeColor(f.css),
               }),
             );
@@ -149,8 +147,8 @@ export function nativePickers(
   const sizePicker = h.view.style({ flexDirection: 'column', gap: sp * 2 }).children(
     h.text
       .style({
-        fontFamily: nativeMetrics.fontFamily,
-        fontSize: nativeMetrics.textLabel,
+        fontFamily: NativeTokens.nativeMetrics.fontFamily,
+        fontSize: NativeTokens.nativeMetrics.textLabel,
         fontWeight: '500',
         color: theme.fg,
       })
@@ -160,13 +158,18 @@ export function nativePickers(
       .prop('accessibilityLabel', 'Size')
       .style({ flexDirection: 'row', gap: sp * 3 })
       .children(
-        DETAIL_SIZES.map((s) => {
+        BlockProductDetailData.DETAIL_SIZES.map((s) => {
           const on = model.size === s.id;
-          return Pressable(h, { onPress: Message.PickedSize({ size: s.id }) })
+          return Pressable(h, {
+            onPress: BlockProductDetailState.BlockProductDetailMessage.PickedSize({ size: s.id }),
+          })
             .key(s.id)
             .prop('accessible', true)
             .prop('accessibilityRole', 'radio')
-            .prop('accessibilityLabel', `${s.name}, ${s.span}, ${detailUsd0(s.price)}`)
+            .prop(
+              'accessibilityLabel',
+              `${s.name}, ${s.span}, ${BlockProductDetailData.detailUsd0(s.price)}`,
+            )
             .prop('accessibilityState', { checked: on })
             .style({
               flex: 1,
@@ -181,20 +184,20 @@ export function nativePickers(
             .children(
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textLabel,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.textLabel,
                   fontWeight: '500',
                   color: theme.fg,
                 })
                 .children(s.name),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textCaption,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.textCaption,
                   fontVariant: ['tabular-nums'],
                   color: theme.fgMuted,
                 })
-                .children(detailUsd0(s.price)),
+                .children(BlockProductDetailData.detailUsd0(s.price)),
             );
         }),
       ),
@@ -204,7 +207,7 @@ export function nativePickers(
 }
 
 export function nativePromisesAndReviews<M>(h: ThemedH<M>, theme: NativePalette) {
-  const sp = nativeMetrics.spacing;
+  const sp = NativeTokens.nativeMetrics.spacing;
   const promises = [
     { icon: Truck, strong: 'Free delivery', rest: 'Arrives Nov 16 to 18' },
     { icon: RefreshCw, strong: '30 day returns', rest: 'We collect it for free' },
@@ -230,16 +233,16 @@ export function nativePromisesAndReviews<M>(h: ThemedH<M>, theme: NativePalette)
             icon(h, { icon: p.icon, size: 16, color: theme.fgMuted }),
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textLabel,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.textLabel,
                 fontWeight: '500',
                 color: theme.fg,
               })
               .children(p.strong),
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textLabel,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.textLabel,
                 color: theme.fgMuted,
               })
               .children(p.rest),
@@ -247,28 +250,31 @@ export function nativePromisesAndReviews<M>(h: ThemedH<M>, theme: NativePalette)
       ),
     );
 
-  const maxCount = DETAIL_REVIEWS[0]?.count ?? 1;
+  const maxCount = BlockProductDetailData.DETAIL_REVIEWS[0]?.count ?? 1;
   const reviewsEl = h.view.style({ flexDirection: 'column', gap: sp * 4 }).children(
     h.view.style({ flexDirection: 'column', gap: sp }).children(
       h.text
         .style({
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: 32,
           fontWeight: '600',
           color: theme.fg,
         })
-        .children(String(DETAIL_RATING)),
-      starsNative(h, { key: 'product-detail-summary-stars', value: DETAIL_RATING }),
+        .children(String(BlockProductDetailData.DETAIL_RATING)),
+      BlockProductDetailArt.starsNative(h, {
+        key: 'product-detail-summary-stars',
+        value: BlockProductDetailData.DETAIL_RATING,
+      }),
       h.text
         .style({
-          fontFamily: nativeMetrics.fontFamily,
-          fontSize: nativeMetrics.textCaption,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
+          fontSize: NativeTokens.nativeMetrics.textCaption,
           color: theme.fgMuted,
         })
-        .children(`${DETAIL_REVIEW_TOTAL} reviews`),
+        .children(`${BlockProductDetailData.DETAIL_REVIEW_TOTAL} reviews`),
     ),
     h.view.style({ flexDirection: 'column', gap: sp }).children(
-      DETAIL_REVIEWS.map((r) =>
+      BlockProductDetailData.DETAIL_REVIEWS.map((r) =>
         h.view
           .key(`stars-${r.stars}`)
           .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 })
@@ -276,24 +282,24 @@ export function nativePromisesAndReviews<M>(h: ThemedH<M>, theme: NativePalette)
             h.text
               .style({
                 width: 48,
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textCaption,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.textCaption,
                 color: theme.fgMuted,
               })
-              .children(detailPlural(r.stars, 'star')),
+              .children(BlockProductDetailData.detailPlural(r.stars, 'star')),
             h.view
               .style({
                 flex: 1,
                 height: sp * 2,
                 overflow: 'hidden',
-                borderRadius: nativeMetrics.radiusPill,
+                borderRadius: NativeTokens.nativeMetrics.radiusPill,
                 backgroundColor: theme.line,
               })
               .children(
                 h.view.style({
                   width: `${Math.round((r.count / maxCount) * 100)}%`,
                   height: sp * 2,
-                  borderRadius: nativeMetrics.radiusPill,
+                  borderRadius: NativeTokens.nativeMetrics.radiusPill,
                   backgroundColor: nativeColor(r.color),
                 }),
               ),
@@ -301,8 +307,8 @@ export function nativePromisesAndReviews<M>(h: ThemedH<M>, theme: NativePalette)
               .style({
                 width: 32,
                 textAlign: 'right',
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textCaption,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.textCaption,
                 fontVariant: ['tabular-nums'],
                 color: theme.fg,
               })
@@ -319,7 +325,7 @@ export function nativePromisesAndReviews<M>(h: ThemedH<M>, theme: NativePalette)
     defaultValue: 'care',
     view: (a) =>
       a.root().children(
-        DETAIL_ACCORDION_ITEMS.map((d) =>
+        BlockProductDetailData.DETAIL_ACCORDION_ITEMS.map((d) =>
           a.item({
             value: d.value,
             view: (i) =>
@@ -328,8 +334,8 @@ export function nativePromisesAndReviews<M>(h: ThemedH<M>, theme: NativePalette)
                 i.content().children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
-                      fontSize: nativeMetrics.textLabel,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                      fontSize: NativeTokens.nativeMetrics.textLabel,
                       color: theme.fgMuted,
                     })
                     .children(d.body),

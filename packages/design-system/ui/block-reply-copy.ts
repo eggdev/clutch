@@ -1,4 +1,4 @@
-import { ClipboardWriter, DeviceClipboard } from '@repo/design-system/ui/copy-state';
+import * as CopyState from '@repo/design-system/ui/copy-state';
 import { Effect, Schema } from 'effect';
 import { Command } from 'effect/ui';
 
@@ -16,11 +16,11 @@ export const makeReplyCopy = <M>(name: string, done: (id: string) => M) =>
       args: {
         id: Schema.String,
         value: Schema.String,
-        writeText: Schema.optional(ClipboardWriter),
+        writeText: Schema.optional(CopyState.ClipboardWriter),
       },
     },
     ({ id, value, writeText }) =>
-      DeviceClipboard.pipe(
+      CopyState.DeviceClipboard.pipe(
         Effect.flatMap((platform) => Effect.tryPromise(() => (writeText ?? platform)(value))),
         Effect.match({ onFailure: () => done(''), onSuccess: () => done(id) }),
       ),

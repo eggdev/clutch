@@ -4,14 +4,10 @@ import type {
   OnboardingProgressStyle,
   OnboardingStepperStep,
 } from '@repo/design-system/ui/ix-onboarding-options';
-import { resolveOnboardingLabelMode } from '@repo/design-system/ui/ix-onboarding-options';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import {
-  nativeText,
-  renderOnboardingCaption,
-  renderOnboardingLabels,
-} from '@repo/design-system/ui/native/internal/onboarding-labels';
+import * as IxOnboardingOptions from '@repo/design-system/ui/ix-onboarding-options';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import * as OnboardingLabels from '@repo/design-system/ui/native/internal/onboarding-labels';
 import { onboardingMarkers } from '@repo/design-system/ui/native/styles/onboarding-markers.stylex';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Match } from 'effect';
@@ -62,13 +58,17 @@ export function renderOnboardingMarkers<M>(
     return null;
   }
   const t = h.reads.theme;
-  const n = nativeMetrics;
+  const n = NativeTokens.nativeMetrics;
   const styles = onboardingMarkers(t);
   const index = Math.max(0, Math.min(steps.length - 1, state.index));
-  const mode = resolveOnboardingLabelMode(options.style, options.labelMode ?? 'current');
+  const mode = IxOnboardingOptions.resolveOnboardingLabelMode(
+    options.style,
+    options.labelMode ?? 'current',
+  );
   const text = (value: string, style: globalThis.Record<string, unknown> = {}) =>
-    nativeText(h, value, style);
-  const labels = (vertical = false) => renderOnboardingLabels(h, { steps, index, mode, vertical });
+    OnboardingLabels.nativeText(h, value, style);
+  const labels = (vertical = false) =>
+    OnboardingLabels.renderOnboardingLabels(h, { steps, index, mode, vertical });
   const stepPress = (i: number, child: MarkerView<M>) => {
     if (!handlers.decorate && !handlers.onSelect) {
       return child;
@@ -222,19 +222,19 @@ export function renderOnboardingMarkers<M>(
     Match.when('circle', () => {
       const circumference = 2 * Math.PI * 23;
       const dash = circumference * (1 - (index + 1) / steps.length);
-      const svg = chartSurface
+      const svg = ChartSvg.chartSurface
         .style({ width: 56, height: 56 })
         .prop('vbWidth', 56)
         .prop('vbHeight', 56)
         .prop('bbWidth', 56)
         .prop('bbHeight', 56)
         .children(
-          chartPath
+          ChartSvg.chartPath
             .prop('d', `M 28 5 A 23 23 0 1 1 27.99 5`)
             .prop('fill', 'none')
             .prop('stroke', t.line)
             .prop('strokeWidth', 5),
-          chartPath
+          ChartSvg.chartPath
             .prop('d', `M 28 5 A 23 23 0 1 1 27.99 5`)
             .prop('fill', 'none')
             .prop('stroke', t.accent)
@@ -341,19 +341,19 @@ export function renderOnboardingMarkers<M>(
       const d = linePath(pts);
       const progressD = linePath(pts.slice(0, index + 1));
       return h.view.style({ height: 80, position: 'relative' }).children(
-        chartSurface
+        ChartSvg.chartSurface
           .style({ position: 'absolute', inset: 0, width: '100%', height: '100%' })
           .prop('vbWidth', 100)
           .prop('vbHeight', 80)
           .prop('bbWidth', '100%')
           .prop('bbHeight', '100%')
           .children(
-            chartPath
+            ChartSvg.chartPath
               .prop('d', d)
               .prop('fill', 'none')
               .prop('stroke', t.line)
               .prop('strokeWidth', 2),
-            chartPath
+            ChartSvg.chartPath
               .prop('d', progressD)
               .prop('fill', 'none')
               .prop('stroke', t.accent)
@@ -380,7 +380,11 @@ export function renderOnboardingMarkers<M>(
     .prop('accessibilityLabel', options.progressLabel ?? `Step ${index + 1} of ${steps.length}`)
     .prop('accessibilityValue', { min: 1, max: steps.length, now: index + 1 })
     .children(
-      renderOnboardingCaption(h, options.caption, `Step ${index + 1} of ${steps.length}`),
+      OnboardingLabels.renderOnboardingCaption(
+        h,
+        options.caption,
+        `Step ${index + 1} of ${steps.length}`,
+      ),
       shape,
       !(options.style === 'circle' || options.style === 'vertical') && labels(),
     );

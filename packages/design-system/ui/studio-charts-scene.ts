@@ -1,18 +1,4 @@
-import {
-  clamp,
-  dayLabel,
-  DonutEvents,
-  formatMoneyShort,
-  MemberEvents,
-  niceMax,
-  noise,
-  paletteColor,
-  PaymentsEvents,
-  percentChange,
-  r1,
-  smooth,
-  sum,
-} from '@repo/design-system/ui/studio-charts-options';
+import * as StudioChartsOptions from '@repo/design-system/ui/studio-charts-options';
 import type {
   DonutRange,
   PaymentRange,
@@ -23,8 +9,8 @@ import type {
 } from '@repo/design-system/ui/studio-charts-options';
 
 function roundedRect(x: number, y: number, w: number, h: number, radius: number): string {
-  const r = r1(Math.min(radius, w / 2, h / 2));
-  return `M${r1(x + r)} ${r1(y)}H${r1(x + w - r)}A${r} ${r} 0 0 1 ${r1(x + w)} ${r1(y + r)}V${r1(y + h - r)}A${r} ${r} 0 0 1 ${r1(x + w - r)} ${r1(y + h)}H${r1(x + r)}A${r} ${r} 0 0 1 ${r1(x)} ${r1(y + h - r)}V${r1(y + r)}A${r} ${r} 0 0 1 ${r1(x + r)} ${r1(y)}Z`;
+  const r = StudioChartsOptions.r1(Math.min(radius, w / 2, h / 2));
+  return `M${StudioChartsOptions.r1(x + r)} ${StudioChartsOptions.r1(y)}H${StudioChartsOptions.r1(x + w - r)}A${r} ${r} 0 0 1 ${StudioChartsOptions.r1(x + w)} ${StudioChartsOptions.r1(y + r)}V${StudioChartsOptions.r1(y + h - r)}A${r} ${r} 0 0 1 ${StudioChartsOptions.r1(x + w - r)} ${StudioChartsOptions.r1(y + h)}H${StudioChartsOptions.r1(x + r)}A${r} ${r} 0 0 1 ${StudioChartsOptions.r1(x)} ${StudioChartsOptions.r1(y + h - r)}V${StudioChartsOptions.r1(y + r)}A${r} ${r} 0 0 1 ${StudioChartsOptions.r1(x + r)} ${StudioChartsOptions.r1(y)}Z`;
 }
 
 // Member chart: new members per day as a dot-matrix area
@@ -49,7 +35,11 @@ const TIERS = [
 export function memberIndexAt(count: number, x: number): number {
   return count < 2
     ? 0
-    : clamp(Math.round((x / memberInner.innerWidth) * (count - 1)), 0, count - 1);
+    : StudioChartsOptions.clamp(
+        Math.round((x / memberInner.innerWidth) * (count - 1)),
+        0,
+        count - 1,
+      );
 }
 
 export function memberScene(input: {
@@ -60,32 +50,35 @@ export function memberScene(input: {
 }) {
   const { innerWidth: width, innerHeight: height } = memberInner;
   const series = input.daily.slice(-input.days);
-  const total = sum(series);
-  const change = percentChange(total, sum(input.daily.slice(-input.days * 2, -input.days)));
+  const total = StudioChartsOptions.sum(series);
+  const change = StudioChartsOptions.percentChange(
+    total,
+    StudioChartsOptions.sum(input.daily.slice(-input.days * 2, -input.days)),
+  );
   const count = series.length;
   const max = Math.max(1, ...series);
   const top = max / 0.84;
   const yOf = (value: number) => height * (1 - Math.max(0, value) / top);
   const xOf = (i: number) => (count < 2 ? width / 2 : (width * i) / (count - 1));
-  const label = (i: number) => dayLabel(input.endDate, count - 1 - i);
+  const label = (i: number) => StudioChartsOptions.dayLabel(input.endDate, count - 1 - i);
   const pitch = 3;
   const dots = [{ opacity: 1, d: '' }, ...TIERS.map((tier) => ({ opacity: tier[2], d: '' }))];
   for (let c = 0; c < Math.floor(width / pitch); c++) {
     const x = c * pitch + 1;
-    const y = yOf(smooth(series, x / Math.max(1, width - 1)));
+    const y = yOf(StudioChartsOptions.smooth(series, x / Math.max(1, width - 1)));
     const depth = height - y - 3;
     if (depth < 1) {
       continue;
     }
     const top0 = dots[0];
     if (top0) {
-      top0.d += `M${x} ${r1(y)}V${r1(y + 2)}`;
+      top0.d += `M${x} ${StudioChartsOptions.r1(y)}V${StudioChartsOptions.r1(y + 2)}`;
     }
     for (const [tier, [from, to]] of TIERS.entries()) {
       const [y0, y1] = [y + 3 + from * depth, y + 3 + to * depth];
       const target = dots[tier + 1];
       if (target && y1 - y0 >= 1) {
-        target.d += `M${x} ${r1(y0)}V${r1(y1)}`;
+        target.d += `M${x} ${StudioChartsOptions.r1(y0)}V${StudioChartsOptions.r1(y1)}`;
       }
     }
   }
@@ -143,8 +136,8 @@ export function paymentsScene(input: {
 }) {
   const { innerWidth: width, innerHeight: height } = paymentsInner;
   const { branches } = input.range;
-  const totals = branches.map((branch) => sum(branch.amounts));
-  const top = niceMax(Math.max(1, ...totals) * 1.25);
+  const totals = branches.map((branch) => StudioChartsOptions.sum(branch.amounts));
+  const top = StudioChartsOptions.niceMax(Math.max(1, ...totals) * 1.25);
   const slot = width / Math.max(1, branches.length);
   const barWidth = Math.min(44, slot * 0.5);
   const lit = input.litMethod >= 0 || input.litBranch >= 0;
@@ -160,7 +153,7 @@ export function paymentsScene(input: {
         y: base - h + (m === 0 ? 0 : 2),
         w: barWidth,
         h: Math.max(0, h - (m === 0 ? 0 : 2)),
-        color: input.methods[m]?.color ?? paletteColor(m),
+        color: input.methods[m]?.color ?? StudioChartsOptions.paletteColor(m),
         amount,
         title: `${branch.label} · ${input.methods[m]?.label ?? ''}`,
         dim:
@@ -175,8 +168,8 @@ export function paymentsScene(input: {
       seg.fillD = seg.h < 1 ? '' : roundedRect(seg.x, seg.y, seg.w, seg.h, 4);
       for (let c = 0; c < cols && seg.h >= 2; c++) {
         const x = seg.x + 2 + c * 4;
-        const lift = noise(c + b * 31, m * 17) * 2;
-        seg.dotsD += `M${r1(x)} ${r1(seg.y + seg.h - 1)}V${r1(seg.y + 1 + lift)}`;
+        const lift = StudioChartsOptions.noise(c + b * 31, m * 17) * 2;
+        seg.dotsD += `M${StudioChartsOptions.r1(x)} ${StudioChartsOptions.r1(seg.y + seg.h - 1)}V${StudioChartsOptions.r1(seg.y + 1 + lift)}`;
       }
       return seg;
     });
@@ -185,10 +178,10 @@ export function paymentsScene(input: {
     ...PAYMENTS_VIEW,
     ...paymentsInner,
     max: top,
-    total: sum(totals),
+    total: StudioChartsOptions.sum(totals),
     ticks: [0, 1, 2, 3, 4].map((k) => ({
       y: (k * height) / 4,
-      label: formatMoneyShort(top * (1 - k / 4)),
+      label: StudioChartsOptions.formatMoneyShort(top * (1 - k / 4)),
     })),
     segments,
     branches: branches.map((branch) => branch.label),
@@ -208,7 +201,7 @@ export function segmentAt(scene: PaymentsScene, x: number, y: number) {
 const DONUT = { size: 100, outer: 42, inner: 28 } as const;
 export const DONUT_SIZE = DONUT.size;
 const point = (radius: number, angle: number) =>
-  `${r1(DONUT.size / 2 + radius * Math.sin(angle))} ${r1(DONUT.size / 2 - radius * Math.cos(angle))}`;
+  `${StudioChartsOptions.r1(DONUT.size / 2 + radius * Math.sin(angle))} ${StudioChartsOptions.r1(DONUT.size / 2 - radius * Math.cos(angle))}`;
 /** Arcs of at most half a turn, so the large-arc flag is never needed. */
 const halves = (from: number, to: number) =>
   to - from > Math.PI
@@ -220,7 +213,7 @@ export function sliceAt(fx: number, fy: number, values: ReadonlyArray<number>): 
   const dx = fx - 0.5;
   const dy = fy - 0.5;
   const radius = Math.hypot(dx, dy) * DONUT.size;
-  const total = sum(values);
+  const total = StudioChartsOptions.sum(values);
   if (radius < DONUT.inner - 3 || radius > DONUT.outer + 3 || total <= 0) {
     return -1;
   }
@@ -235,7 +228,7 @@ export function sliceAt(fx: number, fy: number, values: ReadonlyArray<number>): 
 
 export function donutScene(input: { readonly range: DonutRange; readonly lit: number }) {
   const values = input.range.items.map((item) => item.value);
-  const total = sum(values);
+  const total = StudioChartsOptions.sum(values);
   let from = 0;
   const slices = input.range.items.map((item, index) => {
     const span = total > 0 ? (item.value / total) * Math.PI * 2 : 0;
@@ -248,13 +241,14 @@ export function donutScene(input: { readonly range: DonutRange; readonly lit: nu
       const radius = DONUT.inner + 1.4 + k * 2.4;
       const d = halves(a0 + gap, a1 - gap)
         .map(
-          ([s, e]) => `M${point(radius, s)}A${r1(radius)} ${r1(radius)} 0 0 1 ${point(radius, e)}`,
+          ([s, e]) =>
+            `M${point(radius, s)}A${StudioChartsOptions.r1(radius)} ${StudioChartsOptions.r1(radius)} 0 0 1 ${point(radius, e)}`,
         )
         .join('');
       return {
         key: `${index}-${k}`,
         d,
-        opacity: (dim ? 0.3 : 1) * (isLit ? 1 : 0.6 + 0.4 * noise(index, k)),
+        opacity: (dim ? 0.3 : 1) * (isLit ? 1 : 0.6 + 0.4 * StudioChartsOptions.noise(index, k)),
       };
     });
     const sector = halves(a0, a1)
@@ -267,7 +261,7 @@ export function donutScene(input: { readonly range: DonutRange; readonly lit: nu
       index,
       label: item.label,
       value: item.value,
-      color: paletteColor(index),
+      color: StudioChartsOptions.paletteColor(index),
       rings: span > 0 ? rings : [],
       sector: span > 0 ? sector : '',
       lit: isLit,
@@ -303,7 +297,9 @@ export const memberState = {
     Picked: ($: MemberUpdate, m: Of<MemberMsg, 'Picked'>) =>
       m.days === $.model.days
         ? $.model
-        : $.evolve({ days: m.days, hover: -1 }).emit(MemberEvents.RangeChanged({ days: m.days })),
+        : $.evolve({ days: m.days, hover: -1 }).emit(
+            StudioChartsOptions.MemberEvents.RangeChanged({ days: m.days }),
+          ),
     Hovered: ($: MemberUpdate, m: Of<MemberMsg, 'Hovered'>) =>
       $.evolve({ hover: m.index >= 0 && m.index < memberCount($) ? m.index : -1 }),
     Stepped: ($: MemberUpdate, m: Of<MemberMsg, 'Stepped'>) => {
@@ -312,7 +308,7 @@ export const memberState = {
       if (from === -1) {
         from = m.delta > 0 ? -1 : last + 1;
       }
-      return $.evolve({ hover: clamp(from + m.delta, 0, last) });
+      return $.evolve({ hover: StudioChartsOptions.clamp(from + m.delta, 0, last) });
     },
     Resized: ($: MemberUpdate, m: Of<MemberMsg, 'Resized'>) =>
       $.evolve({ width: m.width, height: m.height }),
@@ -352,14 +348,17 @@ export const paymentsState = {
       m.range === $.model.range
         ? $.model
         : $.evolve({ range: m.range, hoverMethod: -1, hoverBranch: -1 }).emit(
-            PaymentsEvents.RangeChanged({ range: m.range }),
+            StudioChartsOptions.PaymentsEvents.RangeChanged({ range: m.range }),
           ),
     Hovered: ($: PaymentsUpdate, m: Of<PaymentsMsg, 'Hovered'>) =>
       $.evolve({ hoverMethod: m.method, hoverBranch: m.branch }),
     Pinned: ($: PaymentsUpdate, m: Of<PaymentsMsg, 'Pinned'>) => {
       const pins = paymentsPins($.model, m.method, m.branch);
       return $.evolve(pins).emit(
-        PaymentsEvents.SelectionChanged({ method: pins.pinMethod, branch: pins.pinBranch }),
+        StudioChartsOptions.PaymentsEvents.SelectionChanged({
+          method: pins.pinMethod,
+          branch: pins.pinBranch,
+        }),
       );
     },
     Resized: ($: PaymentsUpdate, m: Of<PaymentsMsg, 'Resized'>) =>
@@ -382,12 +381,14 @@ export const donutState = {
       m.range === $.model.range
         ? $.model
         : $.evolve({ range: m.range, hover: -1 }).emit(
-            DonutEvents.RangeChanged({ range: m.range }),
+            StudioChartsOptions.DonutEvents.RangeChanged({ range: m.range }),
           ),
     Hovered: ($: DonutUpdate, m: Of<DonutMsg, 'Hovered'>) => $.evolve({ hover: m.index }),
     Pinned: ($: DonutUpdate, m: Of<DonutMsg, 'Pinned'>) => {
       const pin = $.model.pin === m.index ? -1 : m.index;
-      return $.evolve({ pin }).emit(DonutEvents.SelectionChanged({ index: pin }));
+      return $.evolve({ pin }).emit(
+        StudioChartsOptions.DonutEvents.SelectionChanged({ index: pin }),
+      );
     },
     Resized: ($: DonutUpdate, m: Of<DonutMsg, 'Resized'>) =>
       $.evolve({ width: m.width, height: m.height }),

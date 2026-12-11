@@ -1,10 +1,10 @@
-import { COUPONS, usd } from '@repo/design-system/ui/block-checkout-live-data';
+import * as BlockCheckoutLiveData from '@repo/design-system/ui/block-checkout-live-data';
 import type {
   BlockCheckoutLiveModel,
   blockCheckoutLiveView,
 } from '@repo/design-system/ui/block-checkout-live-state';
-import { BlockCheckoutLiveMessage as Message } from '@repo/design-system/ui/block-checkout-live-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockCheckoutLiveState from '@repo/design-system/ui/block-checkout-live-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { input } from '@repo/design-system/ui/native/input';
@@ -16,10 +16,15 @@ import { CircleCheck, Plus } from 'lucide';
 
 type Order = ReturnType<typeof blockCheckoutLiveView>;
 
-function sumRow(h: ThemedH<typeof Message.Type>, label: string, value: string, success = false) {
+function sumRow(
+  h: ThemedH<typeof BlockCheckoutLiveState.BlockCheckoutLiveMessage.Type>,
+  label: string,
+  value: string,
+  success = false,
+) {
   const { theme } = h.reads;
   const textStyle = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 14,
     lineHeight: 20,
     color: theme.fg,
@@ -40,7 +45,7 @@ function sumRow(h: ThemedH<typeof Message.Type>, label: string, value: string, s
 }
 
 function summaryLinesFor(
-  h: ThemedH<typeof Message.Type>,
+  h: ThemedH<typeof BlockCheckoutLiveState.BlockCheckoutLiveMessage.Type>,
   model: BlockCheckoutLiveModel,
   order: Order,
 ) {
@@ -60,7 +65,7 @@ function summaryLinesFor(
         h.view.style({ flex: 1, minWidth: 0 }).children(
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 14,
               lineHeight: 20,
               fontWeight: '500',
@@ -69,7 +74,7 @@ function summaryLinesFor(
             .children(title),
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 12,
               lineHeight: 16,
               color: theme.fgMuted,
@@ -78,7 +83,7 @@ function summaryLinesFor(
         ),
         h.text
           .style({
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: 14,
             lineHeight: 20,
             fontWeight: '500',
@@ -91,14 +96,14 @@ function summaryLinesFor(
   const rows = [
     lineItem(
       `${order.plan.name} plan`,
-      `${model.seats} ${model.seats === 1 ? 'seat' : 'seats'} at ${usd(order.seatPrice)} for ${order.months} ${unit}`,
-      usd(order.planTotal),
+      `${model.seats} ${model.seats === 1 ? 'seat' : 'seats'} at ${BlockCheckoutLiveData.usd(order.seatPrice)} for ${order.months} ${unit}`,
+      BlockCheckoutLiveData.usd(order.planTotal),
     ),
     ...order.addons.map((a) =>
       lineItem(
         a.name,
-        `${usd(a.monthly).replace('.00', '')} a month for ${order.months} ${unit}`,
-        usd(a.total),
+        `${BlockCheckoutLiveData.usd(a.monthly).replace('.00', '')} a month for ${order.months} ${unit}`,
+        BlockCheckoutLiveData.usd(a.total),
       ),
     ),
   ];
@@ -106,7 +111,7 @@ function summaryLinesFor(
 }
 
 export function summaryCard(
-  h: ThemedH<typeof Message.Type>,
+  h: ThemedH<typeof BlockCheckoutLiveState.BlockCheckoutLiveMessage.Type>,
   model: BlockCheckoutLiveModel,
   order: Order,
 ) {
@@ -125,16 +130,18 @@ export function summaryCard(
         .children(
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 14,
               color: theme.successFg,
             })
-            .children(`${model.coupon} applied, ${(COUPONS[model.coupon] ?? 0) * 100}% off`),
+            .children(
+              `${model.coupon} applied, ${(BlockCheckoutLiveData.COUPONS[model.coupon] ?? 0) * 100}% off`,
+            ),
           button(h, {
             variant: 'ghost',
             size: 'sm',
             label: 'Remove',
-            onPress: Message.RemovedCoupon(),
+            onPress: BlockCheckoutLiveState.BlockCheckoutLiveMessage.RemovedCoupon(),
           }),
         );
     }
@@ -146,19 +153,21 @@ export function summaryCard(
               .prop('value', model.couponDraft)
               .prop('placeholder', 'Coupon code (try WELCOME10)')
               .prop('accessibilityLabel', 'Coupon code')
-              .on('input', ({ value }) => Message.EditedCoupon({ value })),
+              .on('input', ({ value }) =>
+                BlockCheckoutLiveState.BlockCheckoutLiveMessage.EditedCoupon({ value }),
+              ),
           ),
           button(h, {
             variant: 'secondary',
             size: 'sm',
             label: 'Apply',
-            onPress: Message.AppliedCoupon(),
+            onPress: BlockCheckoutLiveState.BlockCheckoutLiveMessage.AppliedCoupon(),
           }),
         ),
         model.couponError !== null &&
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 12,
               color: theme.errorFg,
             })
@@ -168,14 +177,14 @@ export function summaryCard(
     return button(h, {
       variant: 'ghost',
       label: 'Add a coupon',
-      onPress: Message.OpenedCoupon(),
+      onPress: BlockCheckoutLiveState.BlockCheckoutLiveMessage.OpenedCoupon(),
     }).children(icon(h, { icon: Plus, size: 14, color: theme.fg }));
   })();
 
   return h.view.style({ ...chrome.card.view, padding: 20, gap: 4 }).children(
     h.text
       .style({
-        fontFamily: nativeMetrics.fontFamily,
+        fontFamily: NativeTokens.nativeMetrics.fontFamily,
         fontSize: 16,
         fontWeight: '500',
         color: theme.fg,
@@ -188,9 +197,15 @@ export function summaryCard(
     h.view
       .style({ gap: 10, paddingVertical: 12 })
       .children(
-        sumRow(h, 'Subtotal', usd(order.subtotal)),
-        order.discount > 0 && sumRow(h, `Coupon ${model.coupon}`, `-${usd(order.discount)}`, true),
-        sumRow(h, 'Sales tax, 8%', usd(order.tax)),
+        sumRow(h, 'Subtotal', BlockCheckoutLiveData.usd(order.subtotal)),
+        order.discount > 0 &&
+          sumRow(
+            h,
+            `Coupon ${model.coupon}`,
+            `-${BlockCheckoutLiveData.usd(order.discount)}`,
+            true,
+          ),
+        sumRow(h, 'Sales tax, 8%', BlockCheckoutLiveData.usd(order.tax)),
       ),
     separator(h),
     h.view
@@ -203,7 +218,7 @@ export function summaryCard(
       .children(
         h.text
           .style({
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: 14,
             fontWeight: '500',
             color: theme.fg,
@@ -211,20 +226,22 @@ export function summaryCard(
           .children('Due today'),
         h.text
           .style({
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: 24,
             lineHeight: 32,
             fontWeight: '500',
             color: theme.fg,
             fontVariant: ['tabular-nums'],
           })
-          .children(rollingNumber(h, { key: 'order-total', text: usd(order.total) })),
+          .children(
+            rollingNumber(h, { key: 'order-total', text: BlockCheckoutLiveData.usd(order.total) }),
+          ),
       ),
   );
 }
 
 export function receiptView(
-  h: ThemedH<typeof Message.Type>,
+  h: ThemedH<typeof BlockCheckoutLiveState.BlockCheckoutLiveMessage.Type>,
   model: BlockCheckoutLiveModel,
   order: Order,
   method: string,
@@ -248,7 +265,7 @@ export function receiptView(
           .children(icon(h, { icon: CircleCheck, size: 24, color: theme.successFg })),
         h.text
           .style({
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: 18,
             fontWeight: '600',
             color: theme.fg,
@@ -256,7 +273,7 @@ export function receiptView(
           .children('Payment received'),
         h.text
           .style({
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: 14,
             color: theme.fgMuted,
           })
@@ -266,9 +283,10 @@ export function receiptView(
       h.view.children(summaryLinesFor(h, model, order)),
       separator(h),
       h.view.style({ gap: 8 }).children(
-        sumRow(h, 'Subtotal', usd(order.subtotal)),
-        order.discount > 0 && sumRow(h, `Coupon ${model.coupon}`, `-${usd(order.discount)}`),
-        sumRow(h, 'Sales tax, 8%', usd(order.tax)),
+        sumRow(h, 'Subtotal', BlockCheckoutLiveData.usd(order.subtotal)),
+        order.discount > 0 &&
+          sumRow(h, `Coupon ${model.coupon}`, `-${BlockCheckoutLiveData.usd(order.discount)}`),
+        sumRow(h, 'Sales tax, 8%', BlockCheckoutLiveData.usd(order.tax)),
         sumRow(h, 'Paid with', method),
         h.view
           .style({
@@ -280,7 +298,7 @@ export function receiptView(
           .children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 14,
                 fontWeight: '500',
                 color: theme.fg,
@@ -288,20 +306,25 @@ export function receiptView(
               .children('Total paid'),
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 24,
                 lineHeight: 32,
                 fontWeight: '500',
                 color: theme.fg,
                 fontVariant: ['tabular-nums'],
               })
-              .children(rollingNumber(h, { key: 'order-total', text: usd(order.total) })),
+              .children(
+                rollingNumber(h, {
+                  key: 'order-total',
+                  text: BlockCheckoutLiveData.usd(order.total),
+                }),
+              ),
           ),
       ),
       button(h, {
         variant: 'outline',
         label: 'Start a new order',
-        onPress: Message.Reset(),
+        onPress: BlockCheckoutLiveState.BlockCheckoutLiveMessage.Reset(),
       }),
     );
 }

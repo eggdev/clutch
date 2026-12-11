@@ -1,8 +1,4 @@
-import {
-  sampleInputMessage,
-  sampleInputSpec,
-  sampleInputState,
-} from '@repo/application/ui/gallery-specialty-inputs';
+import * as GallerySpecialtyInputs from '@repo/application/ui/gallery-specialty-inputs';
 import { numberInput } from '@repo/design-system/ui/web/number-input';
 import { passwordInput } from '@repo/design-system/ui/web/password-input';
 import { searchInput } from '@repo/design-system/ui/web/search-input';
@@ -19,10 +15,10 @@ const layout = stylex.create({
   summary: { color: 'var(--fg-muted)', fontSize: 14, lineHeight: '20px' },
 });
 const Sample = Html.component({
-  ...sampleInputSpec,
-  props: Schema.Struct({ kind: sampleInputSpec.props }),
+  ...GallerySpecialtyInputs.sampleInputSpec,
+  props: Schema.Struct({ kind: GallerySpecialtyInputs.sampleInputSpec.props }),
 }).make({
-  ...sampleInputState,
+  ...GallerySpecialtyInputs.sampleInputState,
   view: (h, model) => {
     const stack = (size: 'number' | 'normal' | 'tags') =>
       h.div.class(stylex.props(layout.stack, layout[size]).className);
@@ -34,7 +30,7 @@ const Sample = Html.component({
             value: model.quantity,
             min: 0,
             max: 10,
-            onChange: (value) => sampleInputMessage.NumberChanged({ value }),
+            onChange: (value) => GallerySpecialtyInputs.sampleInputMessage.NumberChanged({ value }),
             attrs: { 'aria-label': 'Quantity' },
           }),
           numberInput(h, {
@@ -59,8 +55,8 @@ const Sample = Html.component({
           searchInput(h, {
             value: model.query,
             attrs: { placeholder: 'Search residents', 'aria-label': 'Search residents' },
-            onInput: (value) => sampleInputMessage.Typed({ value }),
-            onClear: () => sampleInputMessage.Typed({ value: '' }),
+            onInput: (value) => GallerySpecialtyInputs.sampleInputMessage.Typed({ value }),
+            onClear: () => GallerySpecialtyInputs.sampleInputMessage.Typed({ value: '' }),
           }),
           searchInput(h, {
             attrs: {
@@ -75,7 +71,7 @@ const Sample = Html.component({
           tagInput(h, {
             key: 'tags',
             value: model.tags,
-            onChange: (tags) => sampleInputMessage.TagsChanged({ tags }),
+            onChange: (tags) => GallerySpecialtyInputs.sampleInputMessage.TagsChanged({ tags }),
             attrs: { 'aria-label': 'Tags' },
           }),
           summary.children(`Tags: ${model.tags.join(', ') || 'none'}`),
@@ -83,7 +79,8 @@ const Sample = Html.component({
             key: 'limited',
             value: model.limited,
             maxTags: 3,
-            onChange: (limited) => sampleInputMessage.LimitedChanged({ limited }),
+            onChange: (limited) =>
+              GallerySpecialtyInputs.sampleInputMessage.LimitedChanged({ limited }),
             placeholder: 'Up to three',
             attrs: { 'aria-label': 'Limited' },
           }),

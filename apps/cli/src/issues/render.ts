@@ -1,4 +1,4 @@
-import { phases, statuses } from '@/issues/parse';
+import * as Parse from '@/issues/parse';
 import type { Issue } from '@/issues/parse';
 
 export const trackerFile = '.clutch/TRACKER.md';
@@ -19,7 +19,7 @@ function cell(text: string) {
 /** The number of issues in each status, then the total. */
 function counts(list: Issue[]) {
   return [
-    ...statuses.map((status) => list.filter((issue) => issue.status === status).length),
+    ...Parse.statuses.map((status) => list.filter((issue) => issue.status === status).length),
     list.length,
   ];
 }
@@ -29,7 +29,7 @@ function counts(list: Issue[]) {
  * table per phase. It is not formatted. `clutch issues --write` runs oxfmt on it.
  */
 export function renderTracker(issues: Issue[]) {
-  const used = phases.filter((phase) => issues.some((issue) => issue.phase === phase));
+  const used = Parse.phases.filter((phase) => issues.some((issue) => issue.phase === phase));
   const sections = used.map((phase) => {
     const rows = issues
       .filter((issue) => issue.phase === phase)
@@ -44,7 +44,7 @@ export function renderTracker(issues: Issue[]) {
     return `## ${phase}\n\n${table(['ID', 'Title', 'Status', 'Depends on', 'PR', 'Owner'], rows)}`;
   });
   const summary = table(
-    ['Phase', ...statuses, 'Total'],
+    ['Phase', ...Parse.statuses, 'Total'],
     [
       ...used.map((phase) => [phase, ...counts(issues.filter((issue) => issue.phase === phase))]),
       ['All', ...counts(issues)],

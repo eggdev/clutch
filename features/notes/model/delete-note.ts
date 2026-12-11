@@ -1,5 +1,5 @@
-import { deleteNote } from '@repo/notes/contract/notes';
-import { ClientSync } from '@repo/sync/ui/client';
+import * as Notes from '@repo/notes/contract/notes';
+import * as Client from '@repo/sync/ui/client';
 import { Effect, Schema } from 'effect';
 import { Command } from 'effect/ui';
 
@@ -8,8 +8,8 @@ export class DeleteNote extends Command.Service<DeleteNote>()('notes/DeleteNote'
   mode: 'queue',
 }) {
   static readonly layer = this.toLayer(
-    ClientSync.pipe(
-      Effect.map((pool) => (input) => Effect.sync(() => pool.run(deleteNote, input))),
+    Client.ClientSync.pipe(
+      Effect.map((pool) => (input) => Effect.sync(() => pool.run(Notes.deleteNote, input))),
     ),
   );
 }

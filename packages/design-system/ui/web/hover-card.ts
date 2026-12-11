@@ -1,7 +1,7 @@
 import type { HoverCardOptions, HoverCardParts } from '@repo/design-system/ui/popover-options';
 import { hoverCard as styles } from '@repo/design-system/ui/styles/hover-card';
 import { HoverCardControl } from '@repo/design-system/ui/web/internal/hover-card-control';
-import { popperContent } from '@repo/design-system/ui/web/internal/popper';
+import * as Popper from '@repo/design-system/ui/web/internal/popper';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
@@ -34,7 +34,7 @@ export function hoverCard<M, R = never>(
             .focusOpen(kit.trigger({ element, delay, closeDelay }))
             .attr('data-state', kit.open ? 'open' : 'closed'),
         content: (contentOptions = {}) =>
-          popperContent(h, kit, {
+          Popper.popperContent(h, kit, {
             className: stylex.props(styles.popup).className,
             extra: contentOptions.className,
             width: contentOptions.width,

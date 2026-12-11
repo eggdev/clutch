@@ -1,10 +1,4 @@
-import {
-  CARD_ART,
-  LIMIT_PILL,
-  METER_FILL,
-  cardGradientCss,
-  usd0,
-} from '@repo/design-system/ui/block-billing-overview-data';
+import * as BlockBillingOverviewData from '@repo/design-system/ui/block-billing-overview-data';
 import type {
   Invoice,
   Meter,
@@ -15,7 +9,7 @@ import { blockBillingOverview as s } from '@repo/design-system/ui/styles/block-b
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { textField } from '@repo/design-system/ui/styles/text-field';
 import { icon } from '@repo/design-system/ui/web/icon';
-import { css } from '@repo/design-system/ui/web/internal/agent-kit';
+import * as AgentKit from '@repo/design-system/ui/web/internal/agent-kit';
 import { blockBillingOverviewWeb as web } from '@repo/design-system/ui/web/internal/block-billing-overview.stylex';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
@@ -25,7 +19,7 @@ import { CircleCheck, Download, TriangleAlert } from 'lucide';
 
 /** The class of a block button: the shared chrome plus the looks it takes. */
 export const button = (...looks: ReadonlyArray<stylex.StyleXStyles | false>) =>
-  css(
+  AgentKit.css(
     blockChrome.button,
     blockChromeWeb.buttonReset,
     blockChromeWeb.interactive,
@@ -50,25 +44,25 @@ export const cardArt = <M>(
   h.div
     .attr('role', 'img')
     .attr('aria-label', card.label)
-    .class(css(s.cardArt))
+    .class(AgentKit.css(s.cardArt))
     .style({
-      backgroundImage: cardGradientCss(),
-      color: CARD_ART.ink,
-      boxShadow: CARD_ART.shadow,
+      backgroundImage: BlockBillingOverviewData.cardGradientCss(),
+      color: BlockBillingOverviewData.CARD_ART.ink,
+      boxShadow: BlockBillingOverviewData.CARD_ART.shadow,
     })
     .children(
       h.div
-        .class(css(s.artTop))
+        .class(AgentKit.css(s.artTop))
         .children(
-          h.span.class(css(s.artBrand)).children('Fernhill billing'),
-          h.span.class(css(s.artNetwork)).children('Visa'),
+          h.span.class(AgentKit.css(s.artBrand)).children('Fernhill billing'),
+          h.span.class(AgentKit.css(s.artNetwork)).children('Visa'),
         ),
-      h.p.class(css(s.artNumber, web.tabular, web.widest)).children(`•••• ${card.last4}`),
+      h.p.class(AgentKit.css(s.artNumber, web.tabular, web.widest)).children(`•••• ${card.last4}`),
       h.div
-        .class(css(s.artBottom))
+        .class(AgentKit.css(s.artBottom))
         .children(
           h.span.children(card.holder),
-          h.span.class(css(web.tabular)).children(card.expiry),
+          h.span.class(AgentKit.css(web.tabular)).children(card.expiry),
         ),
     );
 
@@ -84,8 +78,8 @@ export const field = <M>(
     readonly extra?: Readonly<globalThis.Record<string, string>>;
   },
 ) =>
-  h.div.class(css(s.field)).children(
-    h.label.attr('for', o.id).class(css(s.fieldLabel)).children(o.label),
+  h.div.class(AgentKit.css(s.field)).children(
+    h.label.attr('for', o.id).class(AgentKit.css(s.fieldLabel)).children(o.label),
     h.input
       .class(stylex.props(textField.field, textField.sm, s.fieldInput).className ?? '')
       .attr('id', o.id)
@@ -109,16 +103,19 @@ export const meterRow = <M>(
 ) =>
   h.div
     .key(meter.id)
-    .class(css(l.meter))
+    .class(AgentKit.css(l.meter))
     .children(
       h.div
-        .class(css(l.meterTop))
+        .class(AgentKit.css(l.meterTop))
         .children(
-          h.span.attr('id', `billing-${meter.id}`).class(css(l.meterLabel)).children(meter.label),
           h.span
-            .class(css(l.meterFigures, web.tabular))
+            .attr('id', `billing-${meter.id}`)
+            .class(AgentKit.css(l.meterLabel))
+            .children(meter.label),
+          h.span
+            .class(AgentKit.css(l.meterFigures, web.tabular))
             .children(
-              h.span.class(css(l.meterUsed)).children(meter.usedText),
+              h.span.class(AgentKit.css(l.meterUsed)).children(meter.usedText),
               ` of ${meter.limitText}`,
             ),
         ),
@@ -128,39 +125,46 @@ export const meterRow = <M>(
         .attr('aria-valuemin', '0')
         .attr('aria-valuemax', '100')
         .attr('aria-valuenow', String(meter.pct))
-        .class(css(l.track))
+        .class(AgentKit.css(l.track))
         .children(
-          h.div
-            .class(css(l.fill, web.fill))
-            .style({ width: `${meter.pct}%`, backgroundColor: METER_FILL[meter.id] }),
+          h.div.class(AgentKit.css(l.fill, web.fill)).style({
+            width: `${meter.pct}%`,
+            backgroundColor: BlockBillingOverviewData.METER_FILL[meter.id],
+          }),
         ),
       meter.state === 'ok'
         ? ''
         : h.div
-            .class(css(l.limit))
-            .style({ backgroundColor: LIMIT_PILL.bg, color: LIMIT_PILL.ink })
+            .class(AgentKit.css(l.limit))
+            .style({
+              backgroundColor: BlockBillingOverviewData.LIMIT_PILL.bg,
+              color: BlockBillingOverviewData.LIMIT_PILL.ink,
+            })
             .children(icon(h, { icon: TriangleAlert, size: 12 }), LIMIT_TEXT[meter.state]),
     );
 
 /** One invoice: its date, the amount, a Paid mark and a download of the receipt as text. */
 export const invoiceRow = <M>(h: Html.H<M>, inv: Invoice) => {
-  const body = `Invoice ${inv.date}\n${inv.plan}\nAmount ${usd0(inv.amount)}\nStatus Paid\n`;
+  const body = `Invoice ${inv.date}\n${inv.plan}\nAmount ${BlockBillingOverviewData.usd0(inv.amount)}\nStatus Paid\n`;
   return h.li
     .key(inv.id)
-    .class(css(l.invoice))
+    .class(AgentKit.css(l.invoice))
     .children(
       h.div
-        .class(css(l.invoiceCopy))
+        .class(AgentKit.css(l.invoiceCopy))
         .children(
-          h.p.class(css(l.invoiceDate)).children(inv.date),
-          h.p.class(css(blockChromeWeb.srOnly)).children(inv.plan),
+          h.p.class(AgentKit.css(l.invoiceDate)).children(inv.date),
+          h.p.class(AgentKit.css(blockChromeWeb.srOnly)).children(inv.plan),
         ),
-      h.span
-        .class(css(l.invoiceAmount, web.tabular))
-        .children(rollingNumber(h, { key: `invoice-amount-${inv.id}`, text: usd0(inv.amount) })),
-      h.span.class(css(l.paid)).children(icon(h, { icon: CircleCheck, size: 14 }), 'Paid'),
+      h.span.class(AgentKit.css(l.invoiceAmount, web.tabular)).children(
+        rollingNumber(h, {
+          key: `invoice-amount-${inv.id}`,
+          text: BlockBillingOverviewData.usd0(inv.amount),
+        }),
+      ),
+      h.span.class(AgentKit.css(l.paid)).children(icon(h, { icon: CircleCheck, size: 14 }), 'Paid'),
       h.a
-        .class(css(l.download, web.link, web.linkHover))
+        .class(AgentKit.css(l.download, web.link, web.linkHover))
         .attr('href', `data:text/plain;charset=utf-8,${encodeURIComponent(body)}`)
         .attr('download', `invoice-${inv.id}.txt`)
         .attr('aria-label', `Download invoice for ${inv.date}`)

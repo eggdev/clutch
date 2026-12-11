@@ -3,7 +3,7 @@
 import { expect, test } from 'bun:test';
 
 import { chromium } from '@playwright/test';
-import { serviceWorkerSource } from '@tools/web/service-worker';
+import * as ServiceWorker from '@tools/web/service-worker';
 
 test('a waiting build preserves offline chunks in both old tabs until they close', async () => {
   let version = 1;
@@ -15,7 +15,10 @@ test('a waiting build preserves offline chunks in both old tabs until they close
       const headers = { 'Cache-Control': 'no-store' };
       if (path === '/sw.js') {
         return new Response(
-          serviceWorkerSource(['/', '/index.html', `/lazy-${version}.js`], String(version)),
+          ServiceWorker.serviceWorkerSource(
+            ['/', '/index.html', `/lazy-${version}.js`],
+            String(version),
+          ),
           { headers: { ...headers, 'Content-Type': 'text/javascript' } },
         );
       }

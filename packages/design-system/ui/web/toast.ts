@@ -6,19 +6,11 @@ import type {
   ToastProviderOptions,
   ToastViewportOptions,
 } from '@repo/design-system/ui/toast-options';
-import {
-  announcement,
-  nothing,
-  ToastMessage,
-  toastOpen,
-  toastProvider as toastProviderConfig,
-  toastSpec,
-  toastState,
-} from '@repo/design-system/ui/toast-state';
+import * as ToastState from '@repo/design-system/ui/toast-state';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { toastMarker, toastWeb } from '@repo/design-system/ui/web/internal/toast-motion.stylex';
 import { toastMount } from '@repo/design-system/ui/web/internal/toast-mount';
-import { toastViewportMount } from '@repo/design-system/ui/web/internal/toast-viewport-mount';
+import * as ToastViewportMount from '@repo/design-system/ui/web/internal/toast-viewport-mount';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -26,7 +18,7 @@ import { X } from 'lucide';
 
 /** Radix's `ToastProvider`: the options the viewport and the toasts share. */
 export function toastProvider(options: ToastProviderOptions = {}) {
-  return toastProviderConfig(options);
+  return ToastState.toastProvider(options);
 }
 
 type Div<M> = ReturnType<Html.H<M>['div']['attr']>;
@@ -49,7 +41,7 @@ export function toastViewport<M>(h: Html.H<M>, options: ToastViewportOptions<Con
   return h.div
     .attrs({ role: 'region', 'aria-label': label, tabindex: '-1' })
     .style({ pointerEvents: filled ? undefined : 'none' })
-    .onMount(toastViewportMount({ hotkey: hotkey.join('+') }))
+    .onMount(ToastViewportMount.toastViewportMount({ hotkey: hotkey.join('+') }))
     .children(
       filled && stop('head'),
       h.ol
@@ -61,31 +53,31 @@ export function toastViewport<M>(h: Html.H<M>, options: ToastViewportOptions<Con
     );
 }
 
-const Control = Html.component(toastSpec).make({
-  ...toastState,
+const Control = Html.component(ToastState.toastSpec).make({
+  ...ToastState.toastState,
   parts: (p, model) => ({
-    open: toastOpen(p.props, model),
+    open: ToastState.toastOpen(p.props, model),
     swipe: model.swipe,
     root: p.part('li', (b) =>
       b
         .attrs({
           tabindex: '0',
-          'data-state': toastOpen(p.props, model) ? 'open' : 'closed',
+          'data-state': ToastState.toastOpen(p.props, model) ? 'open' : 'closed',
           'data-swipe': model.swipe.phase === 'none' ? undefined : model.swipe.phase,
           'data-swipe-direction': p.props.swipeDirection,
           'data-radix-collection-item': '',
         })
         .onMount(
           toastMount({
-            open: toastOpen(p.props, model),
+            open: ToastState.toastOpen(p.props, model),
             swipeDirection: p.props.swipeDirection,
             swipeThreshold: p.props.swipeThreshold,
             label: p.props.label,
-            announce: announcement(p.props.type),
+            announce: ToastState.announcement(p.props.type),
           }),
         ),
     ),
-    closer: p.part('button', (b) => b.on('click', ToastMessage.Closed())),
+    closer: p.part('button', (b) => b.on('click', ToastState.ToastMessage.Closed())),
   }),
 });
 
@@ -141,7 +133,7 @@ export function toast<M>(
                   'data-radix-toast-announce-exclude': '',
                   'data-radix-toast-announce-alt': o.altText || undefined,
                 })
-                .on('click', () => nothing(o.onClick)),
+                .on('click', () => ToastState.nothing(o.onClick)),
             )
             .class(
               stylex.props(

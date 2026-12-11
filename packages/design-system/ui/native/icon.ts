@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
-import { iconMetrics, iconPath } from '@repo/design-system/ui/icon-path';
-import { svgPaints } from '@repo/design-system/ui/native/internal/svg-paint';
+import * as IconPath from '@repo/design-system/ui/icon-path';
+import * as SvgPaint from '@repo/design-system/ui/native/internal/svg-paint';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { IconOptions } from '@repo/design-system/ui/options';
 
@@ -11,11 +11,11 @@ const canvas = Native.defineView(() => new Native.ViewElement<never, never>('ico
 const vector = Native.defineView(() => new Native.Element<never, never>('iconPath'), {
   viewName: 'RNSVGPath',
   defaults: { strokeLinecap: 1, strokeLinejoin: 1, fill: null },
-  props: svgPaints,
+  props: SvgPaint.svgPaints,
 });
 
 export function icon<M>(h: ThemedH<M>, options: IconOptions) {
-  const { size, strokeWidth } = iconMetrics(options);
+  const { size, strokeWidth } = IconPath.iconMetrics(options);
   const color = options.color ?? h.reads.theme.fg;
   return canvas
     .style({ width: size, height: size })
@@ -29,7 +29,7 @@ export function icon<M>(h: ThemedH<M>, options: IconOptions) {
       options.icon.map((shape) => {
         const { fill } = shape[1];
         return vector
-          .prop('d', iconPath(shape))
+          .prop('d', IconPath.iconPath(shape))
           .prop('stroke', color)
           .prop('strokeWidth', strokeWidth)
           .prop('fill', fill === 'currentColor' ? color : (fill ?? 'none'));

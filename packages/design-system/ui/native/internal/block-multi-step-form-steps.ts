@@ -1,15 +1,8 @@
 import { Pressable } from '@effect/ui-native/kit';
-import {
-  FORM_DAYS,
-  FORM_KINDS,
-  FORM_PEOPLE,
-  FORM_ROOMS,
-  FORM_TIMES,
-  FORM_VISITS,
-} from '@repo/design-system/ui/block-multi-step-form-data';
-import { BlockMultiStepFormMessage as Message } from '@repo/design-system/ui/block-multi-step-form-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { checkbox } from '@repo/design-system/ui/native/checkbox';
+import * as BlockMultiStepFormData from '@repo/design-system/ui/block-multi-step-form-data';
+import * as BlockMultiStepFormState from '@repo/design-system/ui/block-multi-step-form-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import * as NativeCheckbox from '@repo/design-system/ui/native/checkbox';
 import { input } from '@repo/design-system/ui/native/input';
 import { numberInput } from '@repo/design-system/ui/native/number-input';
 import { radioGroup } from '@repo/design-system/ui/native/radio-group';
@@ -33,27 +26,27 @@ type FormStepModel = {
 };
 
 export function renderNativeFormStepBody(
-  h: ThemedH<typeof Message.Type>,
+  h: ThemedH<typeof BlockMultiStepFormState.BlockMultiStepFormMessage.Type>,
   model: FormStepModel,
   summaryRows: ReadonlyArray<readonly [string, string, number]>,
 ) {
   const { theme } = h.reads;
   const labelStyle = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 14,
     lineHeight: 20,
     fontWeight: '500' as const,
     color: theme.fg,
   };
   const bodyStyle = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 14,
     lineHeight: 20,
     color: theme.fg,
   };
   const mutedStyle = { ...bodyStyle, color: theme.fgMuted };
   const errorStyle = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 13,
     lineHeight: 18,
     color: '#ef4444',
@@ -69,11 +62,16 @@ export function renderNativeFormStepBody(
           key: `multi-step-form-${name}`,
           value: model[name],
           onValueChange: (value) =>
-            name === 'opens' ? Message.SetOpens({ value }) : Message.SetCloses({ value }),
-          items: FORM_TIMES,
+            name === 'opens'
+              ? BlockMultiStepFormState.BlockMultiStepFormMessage.SetOpens({ value })
+              : BlockMultiStepFormState.BlockMultiStepFormMessage.SetCloses({ value }),
+          items: BlockMultiStepFormData.FORM_TIMES,
           view: (s) => [
             s.trigger({ attrs: { 'aria-label': label } }, s.value()),
-            s.content({}, ...FORM_TIMES.map((t) => s.item({ value: t.value }))),
+            s.content(
+              {},
+              ...BlockMultiStepFormData.FORM_TIMES.map((t) => s.item({ value: t.value })),
+            ),
           ],
         }),
       );
@@ -83,7 +81,7 @@ export function renderNativeFormStepBody(
     label: string,
     value: number,
     range: { readonly min: number; readonly max: number },
-    set: (n: number) => typeof Message.Type,
+    set: (n: number) => typeof BlockMultiStepFormState.BlockMultiStepFormMessage.Type,
   ) =>
     h.view
       .key(`counter-${name}`)
@@ -115,7 +113,9 @@ export function renderNativeFormStepBody(
               .prop('placeholder', 'Harbour Street Physio')
               .style({ height: 42 })
               .value(model.name)
-              .on('input', ({ value }) => Message.Named({ value })),
+              .on('input', ({ value }) =>
+                BlockMultiStepFormState.BlockMultiStepFormMessage.Named({ value }),
+              ),
             model.nameError !== '' && h.text.style(errorStyle).children(model.nameError),
           ),
           h.view
@@ -126,11 +126,12 @@ export function renderNativeFormStepBody(
               radioGroup(h, {
                 key: 'multi-step-form-kind',
                 value: model.kind,
-                onValueChange: (value) => Message.PickedKind({ value }),
+                onValueChange: (value) =>
+                  BlockMultiStepFormState.BlockMultiStepFormMessage.PickedKind({ value }),
                 attrs: { 'aria-label': 'Kind of practice' },
                 view: (g) =>
                   g.root().children(
-                    FORM_KINDS.map((k) =>
+                    BlockMultiStepFormData.FORM_KINDS.map((k) =>
                       h.view
                         .key(k.value)
                         .style({
@@ -158,7 +159,7 @@ export function renderNativeFormStepBody(
             .children(
               h.text.style(labelStyle).children('Open on'),
               h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
-                FORM_DAYS.map((day) => {
+                BlockMultiStepFormData.FORM_DAYS.map((day) => {
                   const on = model.days.includes(day);
                   return h.view
                     .key(day)
@@ -170,11 +171,15 @@ export function renderNativeFormStepBody(
                       paddingVertical: 6,
                     })
                     .children(
-                      checkbox(h, {
+                      NativeCheckbox.checkbox(h, {
                         key: `multi-step-form-day-${day}`,
                         checked: on,
                         label: day,
-                        onCheckedChange: (next) => Message.ToggledDay({ day, on: next }),
+                        onCheckedChange: (next) =>
+                          BlockMultiStepFormState.BlockMultiStepFormMessage.ToggledDay({
+                            day,
+                            on: next,
+                          }),
                       }),
                     );
                 }),
@@ -196,11 +201,19 @@ export function renderNativeFormStepBody(
         .key('fields-team')
         .style({ gap: 16 })
         .children(
-          counter('rooms', 'Treatment rooms', model.rooms, FORM_ROOMS, (value) =>
-            Message.SetRooms({ value }),
+          counter(
+            'rooms',
+            'Treatment rooms',
+            model.rooms,
+            BlockMultiStepFormData.FORM_ROOMS,
+            (value) => BlockMultiStepFormState.BlockMultiStepFormMessage.SetRooms({ value }),
           ),
-          counter('people', 'Practitioners', model.people, FORM_PEOPLE, (value) =>
-            Message.SetPeople({ value }),
+          counter(
+            'people',
+            'Practitioners',
+            model.people,
+            BlockMultiStepFormData.FORM_PEOPLE,
+            (value) => BlockMultiStepFormState.BlockMultiStepFormMessage.SetPeople({ value }),
           ),
           h.view
             .key('visit')
@@ -210,11 +223,15 @@ export function renderNativeFormStepBody(
               select(h, {
                 key: 'multi-step-form-visit',
                 value: model.visit,
-                onValueChange: (value) => Message.SetVisit({ value }),
-                items: FORM_VISITS,
+                onValueChange: (value) =>
+                  BlockMultiStepFormState.BlockMultiStepFormMessage.SetVisit({ value }),
+                items: BlockMultiStepFormData.FORM_VISITS,
                 view: (s) => [
                   s.trigger({ attrs: { 'aria-label': 'Usual visit length' } }, s.value()),
-                  s.content({}, ...FORM_VISITS.map((v) => s.item({ value: v.value }))),
+                  s.content(
+                    {},
+                    ...BlockMultiStepFormData.FORM_VISITS.map((v) => s.item({ value: v.value })),
+                  ),
                 ],
               }),
             ),
@@ -244,7 +261,9 @@ export function renderNativeFormStepBody(
                 h.text.style({ ...mutedStyle, width: 105 }).children(term),
                 h.text.style({ ...bodyStyle, flex: 1 }).children(value),
                 Pressable(h, {
-                  onPress: Message.ChangedIndex({ index: step }),
+                  onPress: BlockMultiStepFormState.BlockMultiStepFormMessage.ChangedIndex({
+                    index: step,
+                  }),
                   props: { pressedStyle: { opacity: 0.7 } },
                 })
                   .prop('accessible', true)

@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import type { Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { verificationFile } from '@tools/journeys/journeys';
+import * as Journeys from '@tools/journeys/journeys';
 
 export const root = path.resolve(import.meta.dir, '../../..');
 
@@ -33,7 +33,7 @@ export async function workspace(): Promise<Tree> {
     'package.json',
     JSON.stringify({ ...manifest, workspaces: ['apps/*', 'features/*', 'packages/*'] }, null, 2),
   );
-  tree.write(verificationFile, JSON.stringify({ name: 'acme', flows: {} }));
+  tree.write(Journeys.verificationFile, JSON.stringify({ name: 'acme', flows: {} }));
   for (const name of ['effect', '@effect/ui-native', 'vitest', 'flow-remove-types', 'sucrase']) {
     tree.write(`node_modules/${name}/package.json`, JSON.stringify({ version: '1.0.0' }));
   }

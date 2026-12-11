@@ -1,36 +1,19 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  formatPrompt,
-  hasPromptContent,
-  registerAiAgentEnhancer,
-} from '@repo/design-system/ui/ai-agent-input-helpers';
+import * as AiAgentInputHelpers from '@repo/design-system/ui/ai-agent-input-helpers';
 import type { AiAgentInputOptions } from '@repo/design-system/ui/ai-agent-input-options';
-import {
-  defaultAiAgentModels,
-  defaultAiAgentPlaceholder,
-  defaultAiAgentSkills,
-} from '@repo/design-system/ui/ai-agent-input-options';
+import * as UiAiAgentInputOptions from '@repo/design-system/ui/ai-agent-input-options';
 import type { AiAgentInputModel } from '@repo/design-system/ui/ai-agent-input-state';
-import {
-  AiAgentInputMessage,
-  aiAgentInputSpec,
-  aiAgentInputState,
-} from '@repo/design-system/ui/ai-agent-input-state';
+import * as AiAgentInputState from '@repo/design-system/ui/ai-agent-input-state';
 import { icon } from '@repo/design-system/ui/native/icon';
-import {
-  renderNativeAttachmentChips,
-  renderNativePlusMenu,
-  renderNativeSkillPills,
-  renderNativeSlashMenu,
-} from '@repo/design-system/ui/native/internal/ai-agent-input-menus';
+import * as AiAgentInputMenus from '@repo/design-system/ui/native/internal/ai-agent-input-menus';
 import { aiAgentInput as styles } from '@repo/design-system/ui/native/styles/ai-agent-input';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowUp, Loader2, Plus } from 'lucide';
 
 const renderNativeActionPill = (
-  h: ThemedH<typeof AiAgentInputMessage.Type>,
+  h: ThemedH<typeof AiAgentInputState.AiAgentInputMessage.Type>,
   s: ReturnType<typeof styles>,
   model: AiAgentInputModel,
   hasContent: boolean,
@@ -45,7 +28,7 @@ const renderNativeActionPill = (
         .style(s.iconBtn.view)
         .children(icon(h, { icon: Loader2, size: 14, strokeWidth: 2, color: theme.fgMuted })),
       Pressable(h, {
-        onPress: AiAgentInputMessage.StopPressed(),
+        onPress: AiAgentInputState.AiAgentInputMessage.StopPressed(),
         props: { pressedStyle: { backgroundColor: theme.hover } },
       })
         .key('stop')
@@ -62,7 +45,9 @@ const renderNativeActionPill = (
   const enhanced = model.phase === 'enhanced';
   const label = enhanced ? 'Revert' : 'Enhance Prompt';
   return Pressable(h, {
-    onPress: enhanced ? AiAgentInputMessage.RevertPressed() : AiAgentInputMessage.EnhancePressed(),
+    onPress: enhanced
+      ? AiAgentInputState.AiAgentInputMessage.RevertPressed()
+      : AiAgentInputState.AiAgentInputMessage.EnhancePressed(),
     props: { pressedStyle: { backgroundColor: theme.hover } },
   })
     .key('pill')
@@ -73,17 +58,20 @@ const renderNativeActionPill = (
     .children(h.text.style(s.pill.text).children(label));
 };
 
-const Control = Native.component({ ...aiAgentInputSpec, reads: nativeThemeReads }).make({
-  ...aiAgentInputState,
-  init: ($) => aiAgentInputState.init($.props),
+const Control = Native.component({
+  ...AiAgentInputState.aiAgentInputSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...AiAgentInputState.aiAgentInputState,
+  init: ($) => AiAgentInputState.aiAgentInputState.init($.props),
   view: (h, model) => {
     const { theme } = h.reads;
     const s = styles(theme);
     const { placeholder, models, skills, className } = h.props;
     const enhancing = model.phase === 'enhancing';
-    const hasContent = hasPromptContent(model);
+    const hasContent = AiAgentInputHelpers.hasPromptContent(model);
     const sendActive = hasContent && !enhancing;
-    const previewPrompt = formatPrompt(model.value, model.skills, skills);
+    const previewPrompt = AiAgentInputHelpers.formatPrompt(model.value, model.skills, skills);
 
     const editor = enhancing
       ? h.text
@@ -100,13 +88,13 @@ const Control = Native.component({ ...aiAgentInputSpec, reads: nativeThemeReads 
           .prop('multiline', true)
           .style({ ...s.field.view, ...s.field.text })
           .on('input', ({ value }: { readonly value: string }) =>
-            AiAgentInputMessage.Edited({ value }),
+            AiAgentInputState.AiAgentInputMessage.Edited({ value }),
           );
 
     const rightControls = h.view.style(s.right.view).children(
       renderNativeActionPill(h, s, model, hasContent),
       Pressable(h, {
-        onPress: AiAgentInputMessage.Submitted(),
+        onPress: AiAgentInputState.AiAgentInputMessage.Submitted(),
         props: { disabled: !sendActive, pressedStyle: { opacity: 0.85 } },
       })
         .key('send')
@@ -146,7 +134,7 @@ const Control = Native.component({ ...aiAgentInputSpec, reads: nativeThemeReads 
                 ),
               model.notice === 'failed' &&
                 Pressable(h, {
-                  onPress: AiAgentInputMessage.EnhancePressed(),
+                  onPress: AiAgentInputState.AiAgentInputMessage.EnhancePressed(),
                   props: { pressedStyle: { backgroundColor: theme.hover } },
                 })
                   .prop('accessible', true)
@@ -162,15 +150,15 @@ const Control = Native.component({ ...aiAgentInputSpec, reads: nativeThemeReads 
         .key('frame')
         .style({ ...s.frame.view, ...(enhancing && s.frameEnhancing.view) })
         .children(
-          renderNativeAttachmentChips(h, s, model.attachments),
-          renderNativeSkillPills(h, s, model.skills, skills),
+          AiAgentInputMenus.renderNativeAttachmentChips(h, s, model.attachments),
+          AiAgentInputMenus.renderNativeSkillPills(h, s, model.skills, skills),
           h.view
             .style(s.editorWrap.view)
-            .children(editor, renderNativeSlashMenu(h, s, model, skills)),
+            .children(editor, AiAgentInputMenus.renderNativeSlashMenu(h, s, model, skills)),
           h.view.style(s.row.view).children(
             h.view.style(s.plusWrap.view).children(
               Pressable(h, {
-                onPress: AiAgentInputMessage.MenuToggled(),
+                onPress: AiAgentInputState.AiAgentInputMessage.MenuToggled(),
                 props: { pressedStyle: { backgroundColor: theme.hover } },
               })
                 .prop('accessible', true)
@@ -183,7 +171,7 @@ const Control = Native.component({ ...aiAgentInputSpec, reads: nativeThemeReads 
             rightControls,
           ),
         ),
-      renderNativePlusMenu(h, s, model, models, skills),
+      AiAgentInputMenus.renderNativePlusMenu(h, s, model, models, skills),
       notice,
     );
   },
@@ -196,14 +184,14 @@ const Control = Native.component({ ...aiAgentInputSpec, reads: nativeThemeReads 
  */
 export function aiAgentInput<M>(h: ThemedH<M>, options: AiAgentInputOptions<M> = {}) {
   const instance = options.key ?? 'ai-agent-input';
-  const models = options.models ?? defaultAiAgentModels;
-  const skills = options.skills ?? defaultAiAgentSkills;
-  registerAiAgentEnhancer(instance, options.onEnhance);
+  const models = options.models ?? UiAiAgentInputOptions.defaultAiAgentModels;
+  const skills = options.skills ?? UiAiAgentInputOptions.defaultAiAgentSkills;
+  AiAgentInputHelpers.registerAiAgentEnhancer(instance, options.onEnhance);
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
       instance,
-      placeholder: options.placeholder ?? defaultAiAgentPlaceholder,
+      placeholder: options.placeholder ?? UiAiAgentInputOptions.defaultAiAgentPlaceholder,
       models,
       skills,
       defaultModel: options.defaultModel ?? models[0]?.id ?? 'claude-opus-4.8',

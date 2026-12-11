@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { gooeyDropdown } from '@repo/design-system/ui/native/gooey-dropdown';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { wheelPicker } from '@repo/design-system/ui/native/wheel-picker';
 import { numberOptions } from '@repo/design-system/ui/wheel-picker-options';
 import { Effect, Layer, Predicate, Schema } from 'effect';
@@ -17,7 +17,7 @@ type Route = 'advanced-model-selector' | 'gooey-dropdown' | 'wheel-picker';
 const rootOf = (name: string, inner: (h: never) => unknown) => {
   const Inner = Native.component({
     name: `NativeAdvancedPickersInner_${name}`,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
     model: Schema.Null,
     message: Schema.Never,
   }).make({
@@ -32,7 +32,7 @@ const rootOf = (name: string, inner: (h: never) => unknown) => {
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
   });
 };
 
@@ -41,7 +41,7 @@ const route = (name: Route) => rootOf(name, (h) => galleryAdvancedPickers(h as n
 const Reported = () => {
   const Inner = Native.component({
     name: 'NativeAdvancedPickersReportedInner',
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
     model: Schema.Struct({ pass: Schema.String, time: Schema.String }),
     message: UiSchema.TaggedEnum({
       Pass: { value: Schema.String },
@@ -85,7 +85,7 @@ const Reported = () => {
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
   });
 };
 

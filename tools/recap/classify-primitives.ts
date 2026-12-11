@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 
-import { readRegistry, registryFile } from '@tools/lint/import-policy.mjs';
+import * as ImportPolicyMjs from '@tools/lint/import-policy.mjs';
 
 /**
  * Maps each changed path to the primitive in the registry whose `code` root is
@@ -42,9 +42,9 @@ function ownerOf(file: string, primitives: Primitive[]): Primitive | null {
 
 /** Reads the registry under `root` and maps each path to the primitive that owns it. */
 export function classify(root: string, paths: string[]): Classification {
-  const registry: Registry | null = readRegistry(root);
+  const registry: Registry | null = ImportPolicyMjs.readRegistry(root);
   if (!registry) {
-    throw new Error(`${registryFile} is missing. Restore it from Clutch.`);
+    throw new Error(`${ImportPolicyMjs.registryFile} is missing. Restore it from Clutch.`);
   }
   const primitives = registry.primitives ?? [];
   const touched = new Map<string, Touched>();

@@ -1,14 +1,14 @@
-import { advancedSeriesMargin } from '@repo/design-system/ui/advanced-cartesian/scene';
+import * as Scene from '@repo/design-system/ui/advanced-cartesian/scene';
 import type {
   AdvancedSeriesHover,
   AdvancedSeriesScene,
 } from '@repo/design-system/ui/advanced-cartesian/scene';
-import { AdvancedSeriesMessage } from '@repo/design-system/ui/advanced-series-state';
+import * as AdvancedSeriesState from '@repo/design-system/ui/advanced-series-state';
 import { seriesMotion } from '@repo/design-system/ui/web/internal/advanced-series.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
-type H = Html.H<typeof AdvancedSeriesMessage.Type>;
+type H = Html.H<typeof AdvancedSeriesState.AdvancedSeriesMessage.Type>;
 type Series = AdvancedSeriesScene['series'][number];
 
 /** The reveal clip reaches 24px past the plot, so round line caps at the edges stay whole. */
@@ -190,8 +190,8 @@ export function seriesPlot(
       ),
       h.g
         .class(stylex.props(seriesMotion.hit).className)
-        .attr('transform', `translate(${advancedSeriesMargin},${advancedSeriesMargin})`)
-        .on('pointerleave', AdvancedSeriesMessage.Hovered({ index: -1 }))
+        .attr('transform', `translate(${Scene.advancedSeriesMargin},${Scene.advancedSeriesMargin})`)
+        .on('pointerleave', AdvancedSeriesState.AdvancedSeriesMessage.Hovered({ index: -1 }))
         .children(
           grid(h, scene, id),
           h.g
@@ -212,8 +212,14 @@ export function seriesPlot(
                 fill: 'transparent',
                 'data-row': String(column.index),
               })
-              .on('pointerenter', AdvancedSeriesMessage.Hovered({ index: column.index }))
-              .on('pointerdown', AdvancedSeriesMessage.Hovered({ index: column.index })),
+              .on(
+                'pointerenter',
+                AdvancedSeriesState.AdvancedSeriesMessage.Hovered({ index: column.index }),
+              )
+              .on(
+                'pointerdown',
+                AdvancedSeriesState.AdvancedSeriesMessage.Hovered({ index: column.index }),
+              ),
           ),
         ),
     );

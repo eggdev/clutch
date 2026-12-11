@@ -4,24 +4,20 @@ import type {
   ContextCardsOptions,
 } from '@repo/design-system/ui/context-cards-options';
 import type { BadgeTone } from '@repo/design-system/ui/context-cards-state';
-import {
-  charsLabel,
-  contextCardsProps,
-  contextCardsSpec,
-  contextCardsState,
-  contextCardsView,
-  sourceLabel,
-} from '@repo/design-system/ui/context-cards-state';
+import * as ContextCardsState from '@repo/design-system/ui/context-cards-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { contextCards as contextCardsStyles } from '@repo/design-system/ui/native/styles/context-cards';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowUpRight, TextAlignStart } from 'lucide';
 
-const Control = Native.component({ ...contextCardsSpec, reads: nativeThemeReads }).make({
-  ...contextCardsState,
+const Control = Native.component({
+  ...ContextCardsState.contextCardsSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...ContextCardsState.contextCardsState,
   view: (h, model) => {
-    const view = contextCardsView(model, h.props);
+    const view = ContextCardsState.contextCardsView(model, h.props);
     const s = contextCardsStyles(h.reads.theme);
     const badgeTone: globalThis.Record<BadgeTone, object> = {
       error: s.badgeError.view,
@@ -62,7 +58,7 @@ const Control = Native.component({ ...contextCardsSpec, reads: nativeThemeReads 
             h.view.style(s.chipRow.view).children(
               h.view
                 .prop('accessible', true)
-                .prop('accessibilityLabel', sourceLabel(chunk))
+                .prop('accessibilityLabel', ContextCardsState.sourceLabel(chunk))
                 .style({
                   ...s.chip.view,
                   ...(view.chipsShown ? s.chipVisible.view : s.chipHidden.view),
@@ -90,7 +86,7 @@ const Control = Native.component({ ...contextCardsSpec, reads: nativeThemeReads 
 export function contextCards<M>(h: ThemedH<M>, options: ContextCardsOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: contextCardsProps(options),
+    props: ContextCardsState.contextCardsProps(options),
   });
 }
 
@@ -107,7 +103,8 @@ export function contextCard<M>(h: ThemedH<M>, options: ContextCardOptions) {
         h.view
           .style(s.titleGroup.view)
           .children(h.text.style(s.title.text).prop('numberOfLines', 1).children(title)),
-        chars !== undefined && h.text.style(s.chars.text).children(charsLabel(chars)),
+        chars !== undefined &&
+          h.text.style(s.chars.text).children(ContextCardsState.charsLabel(chars)),
       ),
     !(body === undefined || body === '') && h.text.style(s.body.text).children(body),
     source !== undefined &&

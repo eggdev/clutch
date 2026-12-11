@@ -1,14 +1,4 @@
-import {
-  ENVS,
-  ENV_NAME_RE,
-  EnvVariable,
-  INITIAL_ENV_VARS,
-  envAgo,
-  envFingerprintAll,
-  envFirstValue,
-  envSetIn,
-  parseEnv,
-} from '@repo/design-system/ui/block-env-variables-data';
+import * as BlockEnvVariablesData from '@repo/design-system/ui/block-env-variables-data';
 import { Effect, Schema } from 'effect';
 import { Command, Component, UiSchema } from 'effect/ui';
 
@@ -69,7 +59,7 @@ const ReadEnvFile = Command.make(
 );
 
 export const BlockEnvVariablesModel = Schema.Struct({
-  vars: Schema.Array(EnvVariable),
+  vars: Schema.Array(BlockEnvVariablesData.EnvVariable),
   prints: Schema.Record(Schema.String, Schema.String),
   tab: Schema.String,
   query: Schema.String,
@@ -103,8 +93,8 @@ const definition = Component.define(blockEnvVariablesSpec);
 
 const state = {
   init: definition.init(() => ({
-    vars: INITIAL_ENV_VARS,
-    prints: envFingerprintAll(INITIAL_ENV_VARS, {}),
+    vars: BlockEnvVariablesData.INITIAL_ENV_VARS,
+    prints: BlockEnvVariablesData.envFingerprintAll(BlockEnvVariablesData.INITIAL_ENV_VARS, {}),
     tab: 'variables',
     query: '',
     revealed: [],
@@ -138,14 +128,14 @@ const state = {
           return v;
         }
         const values = on
-          ? { ...v.values, [env]: envFirstValue(v) }
+          ? { ...v.values, [env]: BlockEnvVariablesData.envFirstValue(v) }
           : Object.fromEntries(Object.entries(v.values).filter(([k]) => k !== env));
-        return { ...v, values, updated: envAgo({}) };
+        return { ...v, values, updated: BlockEnvVariablesData.envAgo({}) };
       });
       return $.evolve({
         vars,
-        prints: envFingerprintAll(vars, $.model.prints),
-        notice: `${key} ${on ? 'is now set in' : 'was removed from'} ${ENVS.find((e) => e.id === env)?.label ?? env}.`,
+        prints: BlockEnvVariablesData.envFingerprintAll(vars, $.model.prints),
+        notice: `${key} ${on ? 'is now set in' : 'was removed from'} ${BlockEnvVariablesData.ENVS.find((e) => e.id === env)?.label ?? env}.`,
       });
     },
     OpenedEdit: ($, { key }) => $.evolve({ editing: key, editValue: '' }),
@@ -161,14 +151,16 @@ const state = {
         x.key === key
           ? {
               ...x,
-              values: Object.fromEntries(envSetIn(x).map((e) => [e, $.model.editValue])),
-              updated: envAgo({}),
+              values: Object.fromEntries(
+                BlockEnvVariablesData.envSetIn(x).map((e) => [e, $.model.editValue]),
+              ),
+              updated: BlockEnvVariablesData.envAgo({}),
             }
           : x,
       );
       return $.evolve({
         vars,
-        prints: envFingerprintAll(vars, $.model.prints),
+        prints: BlockEnvVariablesData.envFingerprintAll(vars, $.model.prints),
         editing: '',
         editValue: '',
         notice: `${key} saved in every environment it is set in.`,
@@ -199,7 +191,7 @@ const state = {
       }),
     SubmittedAdd: ($) => {
       const key = $.model.addKey.trim();
-      if (!ENV_NAME_RE.test(key)) {
+      if (!BlockEnvVariablesData.ENV_NAME_RE.test(key)) {
         return $.evolve({
           addError: 'Use capitals, digits and underscores, such as CLINIC_TIMEZONE.',
         });
@@ -210,17 +202,17 @@ const state = {
       if ($.model.addEnvs.length === 0) {
         return $.evolve({ addError: 'Pick at least one environment.' });
       }
-      const variable: EnvVariable = {
+      const variable: BlockEnvVariablesData.EnvVariable = {
         key,
         sensitive: $.model.addSensitive,
         owner: 'Priya Natarajan',
-        updated: envAgo({}),
+        updated: BlockEnvVariablesData.envAgo({}),
         values: Object.fromEntries($.model.addEnvs.map((e) => [e, $.model.addValue])),
       };
       const vars = [...$.model.vars, variable];
       return $.evolve({
         vars,
-        prints: envFingerprintAll(vars, $.model.prints),
+        prints: BlockEnvVariablesData.envFingerprintAll(vars, $.model.prints),
         adding: false,
         addKey: '',
         addValue: '',
@@ -245,7 +237,9 @@ const state = {
     FileFailed: ($, { name }) => $.evolve({ importNote: `Could not read ${name}.` }),
     Imported: ($) => {
       const env = $.model.importEnv;
-      const entries = parseEnv($.model.importText).filter((e) => e.problem === null);
+      const entries = BlockEnvVariablesData.parseEnv($.model.importText).filter(
+        (e) => e.problem === null,
+      );
       if (entries.length === 0) {
         return $.model;
       }
@@ -258,21 +252,21 @@ const state = {
             key: e.key,
             sensitive: false,
             owner: 'Priya Natarajan',
-            updated: envAgo({}),
+            updated: BlockEnvVariablesData.envAgo({}),
             values: { [env]: e.value },
           });
         } else {
           vars[at] = {
             ...existing,
             values: { ...existing.values, [env]: e.value },
-            updated: envAgo({}),
+            updated: BlockEnvVariablesData.envAgo({}),
           };
         }
       }
-      const label = ENVS.find((x) => x.id === env)?.label ?? env;
+      const label = BlockEnvVariablesData.ENVS.find((x) => x.id === env)?.label ?? env;
       return $.evolve({
         vars,
-        prints: envFingerprintAll(vars, $.model.prints),
+        prints: BlockEnvVariablesData.envFingerprintAll(vars, $.model.prints),
         importing: false,
         importText: '',
         importNote: '',
@@ -296,9 +290,9 @@ const blockEnvVariablesStateRaw = {
 export const blockEnvVariablesView = (model: BlockEnvVariablesModel) => {
   const q = model.query.trim().toLowerCase();
   const shown = model.vars.filter((v) => q === '' || v.key.toLowerCase().includes(q));
-  const parsed = parseEnv(model.importText);
+  const parsed = BlockEnvVariablesData.parseEnv(model.importText);
   const ready = parsed.filter((e) => e.problem === null);
-  const envLabel = ENVS.find((e) => e.id === model.importEnv)?.label ?? '';
+  const envLabel = BlockEnvVariablesData.ENVS.find((e) => e.id === model.importEnv)?.label ?? '';
   return { shown, parsed, ready, envLabel };
 };
 

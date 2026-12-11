@@ -1,11 +1,11 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { EXTRACT_INVOICE_ROWS } from '@repo/design-system/ui/block-document-extract-data';
-import { BlockDocumentExtractMessage as Message } from '@repo/design-system/ui/block-document-extract-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockDocumentExtractData from '@repo/design-system/ui/block-document-extract-data';
+import * as BlockDocumentExtractState from '@repo/design-system/ui/block-document-extract-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 export function renderNativeInvoicePage(
-  h: ThemedH<typeof Message.Type>,
+  h: ThemedH<typeof BlockDocumentExtractState.BlockDocumentExtractMessage.Type>,
   has: (key: string) => boolean,
   active: string,
   zoom: number,
@@ -14,7 +14,7 @@ export function renderNativeInvoicePage(
   const scale = zoom / 169;
   const base = Math.round(12 * scale);
   const textStyle = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: base,
     lineHeight: Math.round(base * 1.5),
     color: theme.fg,
@@ -23,7 +23,9 @@ export function renderNativeInvoicePage(
 
   const src = (key: string, label: string) =>
     Pressable(h, {
-      onPress: has(key) ? Message.Pointed({ key }) : undefined,
+      onPress: has(key)
+        ? BlockDocumentExtractState.BlockDocumentExtractMessage.Pointed({ key })
+        : undefined,
       props: { disabled: !has(key), pressedStyle: { opacity: 0.7 } },
     })
       .key(`src-${key}`)
@@ -106,7 +108,7 @@ export function renderNativeInvoicePage(
           gap: 6,
         })
         .children(
-          ...EXTRACT_INVOICE_ROWS.map(([id, item, qty, , amount]) =>
+          ...BlockDocumentExtractData.EXTRACT_INVOICE_ROWS.map(([id, item, qty, , amount]) =>
             h.view
               .key(`row-${id}`)
               .style({

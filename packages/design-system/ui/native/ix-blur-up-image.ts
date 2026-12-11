@@ -1,19 +1,13 @@
 import { Image } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxBlurUpImageOptions } from '@repo/design-system/ui/ix-blur-up-image-options';
-import {
-  blurUpAspectRatio,
-  blurUpRadiusVariant,
-  ixBlurUpImageEvents,
-  ixBlurUpImageMessage,
-  ixBlurUpImageSpec,
-} from '@repo/design-system/ui/ix-blur-up-image-state';
+import * as IxBlurUpImageState from '@repo/design-system/ui/ix-blur-up-image-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { ixBlurUpImage as ixBlurUpImageStyles } from '@repo/design-system/ui/native/styles/ix-blur-up-image';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ImageOff } from 'lucide';
 
-const IxBlurUpImageControl = Native.component(ixBlurUpImageSpec).make({
+const IxBlurUpImageControl = Native.component(IxBlurUpImageState.ixBlurUpImageSpec).make({
   init: ({ props }) => ({
     status: props.src === '' ? ('loading' as const) : ('loading' as const),
     instant: false,
@@ -25,10 +19,10 @@ const IxBlurUpImageControl = Native.component(ixBlurUpImageSpec).make({
       }
       const next = $.evolve({ status, instant });
       if (status === 'ready') {
-        return next.emit(ixBlurUpImageEvents.Ready());
+        return next.emit(IxBlurUpImageState.ixBlurUpImageEvents.Ready());
       }
       if (status === 'error') {
-        return next.emit(ixBlurUpImageEvents.Failed());
+        return next.emit(IxBlurUpImageState.ixBlurUpImageEvents.Failed());
       }
       return next;
     },
@@ -38,8 +32,14 @@ const IxBlurUpImageControl = Native.component(ixBlurUpImageSpec).make({
     instant: model.instant,
     image: p.part((image) =>
       image
-        .on('load', ixBlurUpImageMessage.Settled({ status: 'ready', instant: false }))
-        .on('error', ixBlurUpImageMessage.Settled({ status: 'error', instant: false })),
+        .on(
+          'load',
+          IxBlurUpImageState.ixBlurUpImageMessage.Settled({ status: 'ready', instant: false }),
+        )
+        .on(
+          'error',
+          IxBlurUpImageState.ixBlurUpImageMessage.Settled({ status: 'error', instant: false }),
+        ),
     ),
   }),
 });
@@ -62,8 +62,8 @@ export function ixBlurUpImage<M>(h: ThemedH<M>, options: IxBlurUpImageOptions<M>
     className,
   } = options;
   const styles = ixBlurUpImageStyles(h.reads.theme);
-  const radiusStyle = styles[blurUpRadiusVariant(radius)].view;
-  const aspectRatio = blurUpAspectRatio(width, height);
+  const radiusStyle = styles[IxBlurUpImageState.blurUpRadiusVariant(radius)].view;
+  const aspectRatio = IxBlurUpImageState.blurUpAspectRatio(width, height);
 
   return IxBlurUpImageControl(h, {
     ...(options.key === undefined ? {} : { key: options.key }),

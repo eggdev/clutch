@@ -1,4 +1,4 @@
-import { TICK_AT, barShares } from '@repo/design-system/ui/block-budget-variance-state';
+import * as BlockBudgetVarianceState from '@repo/design-system/ui/block-budget-variance-state';
 import type { FigureText, Figures } from '@repo/design-system/ui/block-budget-variance-state';
 import type { DataSlot } from '@repo/design-system/ui/block-colors';
 import { dataFill } from '@repo/design-system/ui/native/styles/block-analytics';
@@ -19,7 +19,7 @@ export const bar = <M>(
 ) => {
   const s = blockBudgetVariance(h.reads.theme);
   const fills = dataFill(h.reads.theme);
-  const { fill, over } = barShares(o.figures);
+  const { fill, over } = BlockBudgetVarianceState.barShares(o.figures);
   const fillStyle = { thick: s.fillThick, thin: s.fillThin, total: s.fillTotal }[o.size];
   const overStyle = { thick: s.overThick, thin: s.overThin, total: s.overTotal }[o.size];
   return h.view
@@ -35,10 +35,10 @@ export const bar = <M>(
       h.view.key('over').style({
         ...overStyle.view,
         ...s.overFill.view,
-        left: `${TICK_AT}%`,
+        left: `${BlockBudgetVarianceState.TICK_AT}%`,
         width: `${over}%`,
       }),
-      h.view.key('tick').style({ ...s.tick.view, left: `${TICK_AT}%` }),
+      h.view.key('tick').style({ ...s.tick.view, left: `${BlockBudgetVarianceState.TICK_AT}%` }),
     );
 };
 

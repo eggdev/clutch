@@ -1,45 +1,36 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  MCP_BUDGET,
-  MCP_TONE_HEX,
-  fmtMcpInt,
-  mcpUsedTokens,
-} from '@repo/design-system/ui/block-mcp-servers-data';
+import * as BlockMcpServersData from '@repo/design-system/ui/block-mcp-servers-data';
 import type { BlockMcpServersOptions } from '@repo/design-system/ui/block-mcp-servers-options';
-import {
-  BlockMcpServersMessage as Message,
-  blockMcpServersSpec,
-  blockMcpServersState,
-} from '@repo/design-system/ui/block-mcp-servers-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockMcpServersState from '@repo/design-system/ui/block-mcp-servers-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import {
-  renderNativeMcpAddForm,
-  renderNativeMcpServerRow,
-} from '@repo/design-system/ui/native/internal/block-mcp-servers-parts';
+import * as BlockMcpServersParts from '@repo/design-system/ui/native/internal/block-mcp-servers-parts';
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Plus } from 'lucide';
 
-const Control = Native.component({ ...blockMcpServersSpec, reads: nativeThemeReads }).make({
-  ...blockMcpServersState,
-  view: (h: ThemedH<typeof Message.Type>, model) => {
+const Control = Native.component({
+  ...BlockMcpServersState.blockMcpServersSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockMcpServersState.blockMcpServersState,
+  view: (h: ThemedH<typeof BlockMcpServersState.BlockMcpServersMessage.Type>, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const { servers } = model;
-    const total = mcpUsedTokens(servers);
-    const left = MCP_BUDGET - total;
+    const total = BlockMcpServersData.mcpUsedTokens(servers);
+    const left = BlockMcpServersData.MCP_BUDGET - total;
     const toolsOn = servers
       .filter((s) => s.status === 'connected')
       .reduce((n, s) => n + s.tools.filter((t) => t.on).length, 0);
     const busy = servers.some((s) => s.status === 'connecting');
 
     const mutedText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 14,
       lineHeight: 20,
       color: theme.fgMuted,
@@ -61,7 +52,9 @@ const Control = Native.component({ ...blockMcpServersSpec, reads: nativeThemeRea
                 h.text.style(chrome.subtitle.text).children('What the front desk agent can reach'),
               ),
             Pressable(h, {
-              onPress: model.adding ? Message.AddClose() : Message.AddOpen(),
+              onPress: model.adding
+                ? BlockMcpServersState.BlockMcpServersMessage.AddClose()
+                : BlockMcpServersState.BlockMcpServersMessage.AddOpen(),
               props: { pressedStyle: { opacity: 0.8 } },
             })
               .key('add')
@@ -88,21 +81,24 @@ const Control = Native.component({ ...blockMcpServersSpec, reads: nativeThemeRea
               flexWrap: 'wrap',
             })
             .children(
-              h.text
-                .style(mutedText)
-                .children(
-                  h.text
-                    .style({ ...mutedText, color: theme.fg, fontWeight: '600' })
-                    .children(rollingNumber(h, { key: 'tools-on', text: String(toolsOn) })),
-                  ` ${toolsOn === 1 ? 'tool' : 'tools'} in use, `,
-                  h.text
-                    .style({ ...mutedText, color: theme.fg, fontWeight: '600' })
-                    .children(rollingNumber(h, { key: 'tokens-used', text: fmtMcpInt(total) })),
-                  ' tokens of context',
+              h.text.style(mutedText).children(
+                h.text
+                  .style({ ...mutedText, color: theme.fg, fontWeight: '600' })
+                  .children(rollingNumber(h, { key: 'tools-on', text: String(toolsOn) })),
+                ` ${toolsOn === 1 ? 'tool' : 'tools'} in use, `,
+                h.text.style({ ...mutedText, color: theme.fg, fontWeight: '600' }).children(
+                  rollingNumber(h, {
+                    key: 'tokens-used',
+                    text: BlockMcpServersData.fmtMcpInt(total),
+                  }),
                 ),
+                ' tokens of context',
+              ),
               h.text
                 .style({ ...mutedText, fontSize: 13, fontVariant: ['tabular-nums'] })
-                .children(`${fmtMcpInt(left)} left of ${fmtMcpInt(MCP_BUDGET)}`),
+                .children(
+                  `${BlockMcpServersData.fmtMcpInt(left)} left of ${BlockMcpServersData.fmtMcpInt(BlockMcpServersData.MCP_BUDGET)}`,
+                ),
             ),
           h.view
             .style({
@@ -126,17 +122,20 @@ const Control = Native.component({ ...blockMcpServersSpec, reads: nativeThemeRea
                     flexGrow: t,
                     height: '100%',
                     borderRadius: 2,
-                    backgroundColor: nativeColor(MCP_TONE_HEX[s.tone]),
+                    backgroundColor: nativeColor(BlockMcpServersData.MCP_TONE_HEX[s.tone]),
                     opacity: 0.8,
                   }),
                 ),
             ),
-          model.adding && renderNativeMcpAddForm(h, model.draft, model.draftHost),
+          model.adding &&
+            BlockMcpServersParts.renderNativeMcpAddForm(h, model.draft, model.draftHost),
         ),
       h.view
         .style({ paddingHorizontal: 20, paddingTop: 6, paddingBottom: 10 })
         .children(
-          servers.map((s) => renderNativeMcpServerRow(h, s, model.open.includes(s.id), left)),
+          servers.map((s) =>
+            BlockMcpServersParts.renderNativeMcpServerRow(h, s, model.open.includes(s.id), left),
+          ),
         ),
     );
   },

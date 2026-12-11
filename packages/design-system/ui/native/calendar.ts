@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import type { CalendarOptions } from '@repo/design-system/ui/calendar-options';
-import { calendarSpec, calendarState } from '@repo/design-system/ui/calendar-state';
+import * as CalendarState from '@repo/design-system/ui/calendar-state';
 import type {
   NativeCalendarChild,
   NativeCalendarComponents,
@@ -9,7 +9,7 @@ import type {
 import type { CalendarNativeParts } from '@repo/design-system/ui/native/internal/calendar-render';
 import { renderNativeCalendar } from '@repo/design-system/ui/native/internal/calendar-render';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 
 // shadcn's Calendar on native: the same selection, matchers, captions, week
@@ -21,11 +21,14 @@ const nativePartsSchema = Schema.declare(
 );
 
 const Control = Native.component({
-  ...calendarSpec,
-  props: Schema.Struct({ settings: calendarSpec.props.fields.settings, parts: nativePartsSchema }),
-  reads: nativeThemeReads,
+  ...CalendarState.calendarSpec,
+  props: Schema.Struct({
+    settings: CalendarState.calendarSpec.props.fields.settings,
+    parts: nativePartsSchema,
+  }),
+  reads: Theme.nativeThemeReads,
 }).make({
-  ...calendarState,
+  ...CalendarState.calendarState,
   view: (h, model) => renderNativeCalendar(h, h.props.settings, h.props.parts, model),
 });
 

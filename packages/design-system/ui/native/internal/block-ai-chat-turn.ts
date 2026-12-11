@@ -1,26 +1,20 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { LEAD, arrived, replyAt, unitsOf } from '@repo/design-system/ui/block-ai-chat-data';
+import * as BlockAiChatData from '@repo/design-system/ui/block-ai-chat-data';
 import type { Turn } from '@repo/design-system/ui/block-ai-chat-data';
-import { ChatMessage as Message } from '@repo/design-system/ui/block-ai-chat-state';
+import * as BlockAiChatState from '@repo/design-system/ui/block-ai-chat-state';
 import type { ChatModel } from '@repo/design-system/ui/block-ai-chat-state';
-import { plainText } from '@repo/design-system/ui/block-reply-data';
+import * as BlockReplyData from '@repo/design-system/ui/block-reply-data';
 import { icon } from '@repo/design-system/ui/native/icon';
-import { textButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import * as AgentKit from '@repo/design-system/ui/native/internal/agent-kit';
 import { renderBlocks } from '@repo/design-system/ui/native/internal/block-reply-blocks';
-import {
-  assistantDisc,
-  copyAction,
-  iconAction,
-  sourceStrip,
-  thought,
-} from '@repo/design-system/ui/native/internal/block-reply-parts';
+import * as BlockReplyParts from '@repo/design-system/ui/native/internal/block-reply-parts';
 import { blockAiChat } from '@repo/design-system/ui/native/styles/block-ai-chat';
 import { blockReply } from '@repo/design-system/ui/native/styles/block-reply';
 import { textarea } from '@repo/design-system/ui/native/textarea';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Pencil, RotateCw, Sparkles, ThumbsDown, ThumbsUp } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockAiChatState.ChatMessage.Type>;
 
 /** The editor that replaces a question while it is being edited. */
 const editor = (h: H, text: string) => {
@@ -34,17 +28,21 @@ const editor = (h: H, text: string) => {
         .prop('accessibilityLabel', 'Edit your message')
         .prop('autoFocus', true)
         .value(text)
-        .on('input', ({ value }: { readonly value: string }) => Message.EditTyped({ value })),
-      h.view.style(s.editButtons.view).children(
-        textButton(h, { label: 'Cancel', variant: 'ghost', onPress: Message.EditCancelled() }).key(
-          'cancel',
+        .on('input', ({ value }: { readonly value: string }) =>
+          BlockAiChatState.ChatMessage.EditTyped({ value }),
         ),
-        textButton(h, {
+      h.view.style(s.editButtons.view).children(
+        AgentKit.textButton(h, {
+          label: 'Cancel',
+          variant: 'ghost',
+          onPress: BlockAiChatState.ChatMessage.EditCancelled(),
+        }).key('cancel'),
+        AgentKit.textButton(h, {
           label: 'Send the edited message',
           text: 'Send',
           variant: 'primary',
           disabled: text.trim() === '',
-          onPress: Message.EditSent(),
+          onPress: BlockAiChatState.ChatMessage.EditSent(),
         }).key('send'),
       ),
     );
@@ -57,7 +55,7 @@ const question = (h: H, t: Turn, editing: { readonly text: string } | null, busy
   }
   return h.view.style(s.questionRow.view).children(
     Pressable(h, {
-      onPress: busy ? undefined : Message.EditStarted({ turn: t.id }),
+      onPress: busy ? undefined : BlockAiChatState.ChatMessage.EditStarted({ turn: t.id }),
       props: { disabled: busy, hitSlop: 8, pressedStyle: { opacity: 0.7 } },
     })
       .prop('accessible', true)
@@ -75,32 +73,35 @@ const actions = (h: H, model: ChatModel, t: Turn, busy: boolean) => {
   const r = blockReply(h.reads.theme);
   const copyId = `copy-${t.id}`;
   return h.view.style(r.actions.view).children(
-    copyAction(h, {
+    BlockReplyParts.copyAction(h, {
       key: copyId,
       label: 'Copy reply',
       copied: model.copied === copyId,
-      onPress: Message.Copy({ id: copyId, value: plainText(replyAt(t.reply).blocks) }),
+      onPress: BlockAiChatState.ChatMessage.Copy({
+        id: copyId,
+        value: BlockReplyData.plainText(BlockAiChatData.replyAt(t.reply).blocks),
+      }),
     }),
-    iconAction(h, {
+    BlockReplyParts.iconAction(h, {
       key: `retry-${t.id}`,
       label: 'Retry',
       icon: RotateCw,
-      onPress: Message.Retried({ turn: t.id }),
+      onPress: BlockAiChatState.ChatMessage.Retried({ turn: t.id }),
       disabled: busy,
     }),
-    iconAction(h, {
+    BlockReplyParts.iconAction(h, {
       key: `up-${t.id}`,
       label: 'Good reply',
       icon: ThumbsUp,
       pressed: t.rating === 'up',
-      onPress: Message.Rated({ turn: t.id, rating: 'up' }),
+      onPress: BlockAiChatState.ChatMessage.Rated({ turn: t.id, rating: 'up' }),
     }),
-    iconAction(h, {
+    BlockReplyParts.iconAction(h, {
       key: `down-${t.id}`,
       label: 'Poor reply',
       icon: ThumbsDown,
       pressed: t.rating === 'down',
-      onPress: Message.Rated({ turn: t.id, rating: 'down' }),
+      onPress: BlockAiChatState.ChatMessage.Rated({ turn: t.id, rating: 'down' }),
     }),
     t.stopped && h.text.style(r.stopped.text).children('Stopped'),
   );
@@ -110,11 +111,11 @@ const actions = (h: H, model: ChatModel, t: Turn, busy: boolean) => {
 export const turnView = (h: H, model: ChatModel, t: Turn, busy: boolean) => {
   const s = blockAiChat(h.reads.theme);
   const r = blockReply(h.reads.theme);
-  const reply = replyAt(t.reply);
+  const reply = BlockAiChatData.replyAt(t.reply);
   const live = model.live !== null && model.live.turn === t.id ? model.live : null;
-  const thinking = live !== null && live.tick <= LEAD;
-  const units = unitsOf(t.reply);
-  const count = arrived(live, t.shown, units);
+  const thinking = live !== null && live.tick <= BlockAiChatData.LEAD;
+  const units = BlockAiChatData.unitsOf(t.reply);
+  const count = BlockAiChatData.arrived(live, t.shown, units);
   const complete = live === null && (t.shown < 0 || t.shown >= units);
   const editing = model.editing !== null && model.editing.turn === t.id ? model.editing : null;
   const settled = complete || (live === null && t.stopped);
@@ -124,24 +125,24 @@ export const turnView = (h: H, model: ChatModel, t: Turn, busy: boolean) => {
     .children(
       question(h, t, editing, busy),
       h.view.style(s.reply.view).children(
-        assistantDisc(h, Sparkles),
+        BlockReplyParts.assistantDisc(h, Sparkles),
         h.view.style(s.replyBody.view).children(
-          thought(h, {
+          BlockReplyParts.thought(h, {
             key: `thought-${t.id}`,
             label: thinking ? 'Thinking' : `Thought for ${reply.seconds} s`,
             open: t.thought,
             pending: thinking,
-            onToggle: Message.ToggledThought({ turn: t.id }),
+            onToggle: BlockAiChatState.ChatMessage.ToggledThought({ turn: t.id }),
             text: reply.thought,
           }),
           !thinking &&
-            sourceStrip(h, {
+            BlockReplyParts.sourceStrip(h, {
               key: `sources-${t.id}`,
               label: reply.strip,
               sources: reply.sources,
               open: t.sources,
               lit: t.lit,
-              onToggle: Message.ToggledSources({ turn: t.id }),
+              onToggle: BlockAiChatState.ChatMessage.ToggledSources({ turn: t.id }),
             }),
           !thinking &&
             h.view.style(r.blocks.view).children(
@@ -150,8 +151,8 @@ export const turnView = (h: H, model: ChatModel, t: Turn, busy: boolean) => {
                 count,
                 caret: live !== null,
                 sources: reply.sources,
-                onCite: (n) => Message.Cited({ turn: t.id, n }),
-                onCopy: (id, value) => Message.Copy({ id, value }),
+                onCite: (n) => BlockAiChatState.ChatMessage.Cited({ turn: t.id, n }),
+                onCopy: (id, value) => BlockAiChatState.ChatMessage.Copy({ id, value }),
                 copied: model.copied,
               }),
             ),

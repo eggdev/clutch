@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { svgPaints } from '@repo/design-system/ui/native/internal/svg-paint';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import * as SvgPaint from '@repo/design-system/ui/native/internal/svg-paint';
 import { formatHex } from 'culori';
 
 export const chartSurface = Native.defineView(
@@ -12,7 +12,7 @@ export const chartSurface = Native.defineView(
 );
 export const chartPath = Native.defineView(() => new Native.Element<never, never>('chartPath'), {
   viewName: 'RNSVGPath',
-  props: svgPaints,
+  props: SvgPaint.svgPaints,
 });
 export const chartDefs = Native.defineView(
   () => new Native.ViewElement<never, never>('chartDefs'),
@@ -49,7 +49,7 @@ export function chartGradient(
 }
 const svgText = Native.defineView(() => new Native.ViewElement<never, never>('chartText'), {
   viewName: 'RNSVGText',
-  props: svgPaints,
+  props: SvgPaint.svgPaints,
 });
 const tspan = Native.defineView(() => new Native.Element<never, never>('chartSpan'), {
   viewName: 'RNSVGTSpan',
@@ -68,7 +68,7 @@ export function chartText(
     .prop('x', [x])
     .prop('y', [y])
     .prop('font', {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: size,
       fontWeight: weight,
       textAnchor: anchor,
@@ -88,7 +88,7 @@ const textPath = Native.defineView(() => new Native.ViewElement<never, never>('c
 export function chartArcText(pathName: string, text: string, color: string, size = 12) {
   return svgText
     .prop('font', {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: size,
       fontWeight: 'normal',
       textAnchor: 'start',

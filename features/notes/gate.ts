@@ -1,7 +1,7 @@
-import { generalSpaceId } from '@repo/access/contract/access';
+import * as Access from '@repo/access/contract/access';
 import { AppRoute } from '@repo/application/ui/routes';
-import { notesOf } from '@repo/notes/contract/notes';
-import { ClientSync, loadGroup } from '@repo/sync/ui/client';
+import * as Notes from '@repo/notes/contract/notes';
+import * as Client from '@repo/sync/ui/client';
 import { Effect, Schema } from 'effect';
 import { Command, Router } from 'effect/ui';
 
@@ -12,13 +12,13 @@ export class OpenNotes extends Command.Service<OpenNotes>()('notes/OpenNotes', {
 }) {
   static readonly layer = this.toLayer(
     Effect.gen(function* () {
-      const pool = yield* ClientSync;
+      const pool = yield* Client.ClientSync;
       const router = yield* Router.Router;
       return ({ spaceId }) =>
-        loadGroup(notesOf, spaceId).pipe(
-          Effect.provideService(ClientSync, pool),
+        Client.loadGroup(Notes.notesOf, spaceId).pipe(
+          Effect.provideService(Client.ClientSync, pool),
           Effect.andThen(() =>
-            router.push(AppRoute.Notes({ search: { space: spaceId || generalSpaceId } })),
+            router.push(AppRoute.Notes({ search: { space: spaceId || Access.generalSpaceId } })),
           ),
         );
     }),
@@ -27,4 +27,4 @@ export class OpenNotes extends Command.Service<OpenNotes>()('notes/OpenNotes', {
 
 /** The address of a space's notes, for a link that opens it. */
 export const notesHref = (spaceId: string) =>
-  AppRoute.Notes.href({ search: { space: spaceId || generalSpaceId } });
+  AppRoute.Notes.href({ search: { space: spaceId || Access.generalSpaceId } });

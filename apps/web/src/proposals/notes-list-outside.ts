@@ -2,7 +2,7 @@
  * The state of a space the member has not joined, in its own file because its
  * primary action is "Join space", and one file holds one view's primary action.
  */
-import { alert } from '@repo/design-system/ui/web/alert';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
 import { button } from '@repo/design-system/ui/web/button';
 
 import type { Content, ProposalH, Space } from '@/src/proposals/notes-list-parts';
@@ -21,7 +21,7 @@ export function notJoined(h: ProposalH, space: Space, titleAction?: Content) {
     size: 'sm',
     onPress: press,
   });
-  const note = alert(h, {
+  const note = WebAlert.alert(h, {
     size: 'sm',
     description: 'You are not in this space. Join it to see and add notes.',
   });

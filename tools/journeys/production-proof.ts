@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import type { JourneyData } from '@repo/journeys/types/steps';
-import { isCore } from '@tools/journeys/core-proof';
-import { fieldOf, headerOf } from '@tools/journeys/journeys';
+import * as CoreProof from '@tools/journeys/core-proof';
+import * as Journeys from '@tools/journeys/journeys';
 import type { Journey } from '@tools/journeys/journeys';
 
 /**
@@ -17,8 +17,8 @@ const guide = 'See docs/contributing/architecture/request-context.md#public-mode
 
 /** Whether the `Actor and platform:` field of a journey's header names a visitor. */
 function isVisitor(root: string, journey: Journey) {
-  const header = headerOf(readFileSync(path.join(root, journey.file), 'utf-8'));
-  return /^an? visitor\b/iu.test(fieldOf(header, 'Actor and platform') ?? '');
+  const header = Journeys.headerOf(readFileSync(path.join(root, journey.file), 'utf-8'));
+  return /^an? visitor\b/iu.test(Journeys.fieldOf(header, 'Actor and platform') ?? '');
 }
 
 /** A path of the deployment: it starts with one `/`, so the browser resolves it against the URL under proof. */
@@ -131,7 +131,7 @@ export async function productionJourneys(
   url: string,
 ): Promise<Journey[] | string> {
   if (env['APP_ACCESS'] !== 'public') {
-    const core = found.filter((journey) => isCore(root, journey));
+    const core = found.filter((journey) => CoreProof.isCore(root, journey));
     return core.length > 0
       ? core
       : 'No core journey exists, so production has no proof. Add a journey with a `Core:` line.';

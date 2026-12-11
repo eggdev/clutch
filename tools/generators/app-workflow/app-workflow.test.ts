@@ -3,17 +3,11 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { checkProofManifest } from '@tools/check-proofs';
+import * as CheckProofs from '@tools/check-proofs';
 import { checkStructure } from '@tools/check-structure';
-import { addAppWorkflow } from '@tools/generators/app-workflow/generator.ts';
-import { addPackage } from '@tools/generators/package/generator.ts';
-import {
-  inFolder,
-  lintFolder,
-  root,
-  typeErrorsOf,
-  workspace,
-} from '@tools/generators/testing/workspace.ts';
+import * as GeneratorTs from '@tools/generators/app-workflow/generator.ts';
+import * as PackageGeneratorTs from '@tools/generators/package/generator.ts';
+import * as WorkspaceTs from '@tools/generators/testing/workspace.ts';
 
 const miseDafny = [
   'mise',
@@ -57,10 +51,10 @@ afterEach(() => {
 
 describe('app-workflow generator', () => {
   test('scaffolds a compiling, lint-clean package workflow, Effect handlers and UI query', async () => {
-    const tree = await workspace();
-    addPackage(tree, { name: 'billing', sections: 'contract,runtime' });
+    const tree = await WorkspaceTs.workspace();
+    PackageGeneratorTs.addPackage(tree, { name: 'billing', sections: 'contract,runtime' });
 
-    const machinePath = addAppWorkflow(tree, { package: 'billing', name: 'approval' });
+    const machinePath = GeneratorTs.addAppWorkflow(tree, { package: 'billing', name: 'approval' });
     expect(machinePath).toBe('packages/billing/workflows/approval.machine.ts');
     expect(tree.exists('packages/billing/workflows/approval.server.ts')).toBe(true);
     expect(tree.exists('packages/billing/ui/approval-workflow.ts')).toBe(true);
@@ -78,17 +72,17 @@ describe('app-workflow generator', () => {
     expect(server).toContain('approvalWorkflowEffects');
 
     // Duplicate workflow name fails loudly.
-    expect(() => addAppWorkflow(tree, { package: 'billing', name: 'approval' })).toThrow(
-      'already exists',
-    );
+    expect(() =>
+      GeneratorTs.addAppWorkflow(tree, { package: 'billing', name: 'approval' }),
+    ).toThrow('already exists');
     // Missing package fails loudly.
-    expect(() => addAppWorkflow(tree, { package: 'missing', name: 'approval' })).toThrow(
-      'does not exist',
-    );
+    expect(() =>
+      GeneratorTs.addAppWorkflow(tree, { package: 'missing', name: 'approval' }),
+    ).toThrow('does not exist');
 
-    expect(await typeErrorsOf(tree, 'billing')).toEqual([]);
-    const check = await inFolder(tree, (folder) => ({
-      lint: lintFolder(folder),
+    expect(await WorkspaceTs.typeErrorsOf(tree, 'billing')).toEqual([]);
+    const check = await WorkspaceTs.inFolder(tree, (folder) => ({
+      lint: WorkspaceTs.lintFolder(folder),
       structure: checkStructure(folder),
     }));
     expect(check.lint).toEqual([]);
@@ -96,22 +90,22 @@ describe('app-workflow generator', () => {
   }, 30_000);
 
   test('works with an existing contract that has no workflows property yet', async () => {
-    const tree = await workspace();
-    addPackage(tree, { name: 'orders', sections: 'contract,runtime' });
+    const tree = await WorkspaceTs.workspace();
+    PackageGeneratorTs.addPackage(tree, { name: 'orders', sections: 'contract,runtime' });
     const contractFile = 'packages/orders/contract/orders.ts';
     const legacy = (tree.read(contractFile, 'utf-8') ?? '').replace('  workflows: [],\n', '');
     tree.write(contractFile, legacy);
 
-    addAppWorkflow(tree, { package: 'orders', name: 'fulfillment' });
+    GeneratorTs.addAppWorkflow(tree, { package: 'orders', name: 'fulfillment' });
     const updated = tree.read(contractFile, 'utf-8') ?? '';
     expect(updated).toContain('workflows: [fulfillmentWorkflow]');
-    expect(await typeErrorsOf(tree, 'orders')).toEqual([]);
+    expect(await WorkspaceTs.typeErrorsOf(tree, 'orders')).toEqual([]);
   }, 30_000);
 
   test('generated application workflow kernel generates and verifies cleanly with LemmaScript and Dafny', async () => {
-    const tree = await workspace();
-    addPackage(tree, { name: 'billing', sections: 'contract,runtime' });
-    const rel = addAppWorkflow(tree, { package: 'billing', name: 'approval' });
+    const tree = await WorkspaceTs.workspace();
+    PackageGeneratorTs.addPackage(tree, { name: 'billing', sections: 'contract,runtime' });
+    const rel = GeneratorTs.addAppWorkflow(tree, { package: 'billing', name: 'approval' });
     const source = tree.read(rel, 'utf-8') ?? '';
 
     const scratch = makeScratch();
@@ -128,7 +122,7 @@ describe('app-workflow generator', () => {
     writeFileSync(path.join(scratch, 'LemmaScript-files.txt'), `${rel}\n`);
     writeFileSync(machineFile, source);
 
-    const lscBin = path.join(root, 'node_modules/.bin/lsc');
+    const lscBin = path.join(WorkspaceTs.root, 'node_modules/.bin/lsc');
     const gen = Bun.spawnSync([...(dafnyPrefix ?? []), lscBin, 'gen', '--backend=dafny', rel], {
       cwd: scratch,
       stdout: 'pipe',
@@ -137,7 +131,7 @@ describe('app-workflow generator', () => {
     expect(gen.exitCode).toBe(0);
     expect(existsSync(machineFile.replace(/\.ts$/u, '.dfy'))).toBe(true);
     expect(existsSync(machineFile.replace(/\.ts$/u, '.dfy.gen'))).toBe(true);
-    expect(checkProofManifest(scratch)).toEqual([]);
+    expect(CheckProofs.checkProofManifest(scratch)).toEqual([]);
 
     if (!dafnyPrefix) {
       return;

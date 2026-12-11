@@ -1,7 +1,7 @@
 import path from 'node:path';
 
 import type { Agent } from '@/agent/prompt';
-import { gitOrThrow } from '@/git';
+import * as Git from '@/git';
 
 /**
  * The command for the agent's harness. The prompt goes on stdin, so a long
@@ -18,7 +18,7 @@ async function commandFor(agent: Agent, root: string): Promise<[string, ...strin
     return ['claude', '-p', '--model', agent.model, '--permission-mode', 'auto'];
   }
   if (agent.harness === 'codex') {
-    const common = path.resolve(root, await gitOrThrow(root, 'rev-parse', '--git-common-dir'));
+    const common = path.resolve(root, await Git.gitOrThrow(root, 'rev-parse', '--git-common-dir'));
     return [
       'codex',
       'exec',

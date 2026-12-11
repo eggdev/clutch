@@ -1,20 +1,18 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { MegaMenuOptions } from '@repo/design-system/ui/mega-menu-options';
-import {
-  megaMenuMessage,
-  megaMenuProps,
-  megaMenuSpec,
-  megaMenuState,
-} from '@repo/design-system/ui/mega-menu-state';
+import * as MegaMenuState from '@repo/design-system/ui/mega-menu-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { megaMenuSheet } from '@repo/design-system/ui/native/styles/mega-menu-sheet';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronDown } from 'lucide';
 
-const Control = Native.component({ ...megaMenuSpec, reads: nativeThemeReads }).make({
-  ...megaMenuState,
+const Control = Native.component({
+  ...MegaMenuState.megaMenuSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...MegaMenuState.megaMenuState,
   view: (h, model) => {
     const { theme } = h.reads;
     const styles = megaMenuSheet(theme);
@@ -22,7 +20,7 @@ const Control = Native.component({ ...megaMenuSpec, reads: nativeThemeReads }).m
     const trigger = (item: (typeof h.props.items)[number]) => {
       const active = item.id === model.active;
       return Pressable(h, {
-        onPress: megaMenuMessage.Toggle({ id: item.id }),
+        onPress: MegaMenuState.megaMenuMessage.Toggle({ id: item.id }),
         props: { pressedStyle: styles.trigger.pressed },
       })
         .key(item.id)
@@ -72,7 +70,7 @@ const Control = Native.component({ ...megaMenuSpec, reads: nativeThemeReads }).m
                       .children(column.title),
                     column.items.map((link) =>
                       Pressable(h, {
-                        onPress: megaMenuMessage.Close(),
+                        onPress: MegaMenuState.megaMenuMessage.Close(),
                         props: { pressedStyle: styles.link.pressed },
                       })
                         .key(link)
@@ -95,5 +93,8 @@ const Control = Native.component({ ...megaMenuSpec, reads: nativeThemeReads }).m
  */
 export function megaMenu<M>(h: ThemedH<M>, options: MegaMenuOptions) {
   const { key = 'mega-menu', items } = options;
-  return Control(h, { key, props: { ...megaMenuProps(items), label: options.label } });
+  return Control(h, {
+    key,
+    props: { ...MegaMenuState.megaMenuProps(items), label: options.label },
+  });
 }

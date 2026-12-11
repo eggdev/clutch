@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { formatFinding } from '@tools/findings';
+import * as Findings from '@tools/findings';
 import type { Finding } from '@tools/findings';
 import { parse } from 'yaml';
 
@@ -70,7 +70,7 @@ if (import.meta.main) {
         `Ticket ids check failed (${findings.length}).`,
         'Shipped code names no ticket. See docs/contributing/setup/checks.md.',
         '',
-        ...findings.map(formatFinding),
+        ...findings.map(Findings.formatFinding),
       ].join('\n'),
     );
     process.exitCode = 1;

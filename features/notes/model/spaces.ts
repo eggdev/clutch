@@ -1,8 +1,8 @@
-import { OpenNotes } from '@features/notes/gate';
-import { createSpace } from '@repo/access/contract/access';
+import * as Gate from '@features/notes/gate';
+import * as Access from '@repo/access/contract/access';
 import { SpaceIds } from '@repo/access/ui/space-ids';
 import type { Update } from '@repo/application/ui/update';
-import { ClientSync } from '@repo/sync/ui/client';
+import * as Client from '@repo/sync/ui/client';
 import { PendingTransaction } from '@repo/sync/ui/pending-transaction';
 import { Effect, Layer, Schema } from 'effect';
 import { Command, Component, UiSchema } from 'effect/ui';
@@ -22,11 +22,11 @@ export class CreateSpace extends Command.Service<CreateSpace>()('notes/CreateSpa
   mode: 'queue',
 }) {
   static readonly layer = this.toLayer(
-    ClientSync.pipe(
+    Client.ClientSync.pipe(
       Effect.map(
         (pool) => (input) =>
           Effect.sync(() =>
-            SpacesMessage.CompletedCreate({ transactionId: pool.run(createSpace, input) }),
+            SpacesMessage.CompletedCreate({ transactionId: pool.run(Access.createSpace, input) }),
           ),
       ),
     ),
@@ -58,7 +58,7 @@ export const spacesLogic = {
     ClickedOpen: (
       $: Update<typeof SpacesDef>,
       { spaceId }: typeof SpacesMessage.cases.ClickedOpen.Type,
-    ) => $.run(OpenNotes.make({ spaceId })),
+    ) => $.run(Gate.OpenNotes.make({ spaceId })),
     ClickedNewSpace: ($: Update<typeof SpacesDef>) => $.evolve({ naming: true }),
     UpdatedName: (
       $: Update<typeof SpacesDef>,
@@ -76,7 +76,7 @@ export const spacesLogic = {
   },
 };
 export const spacesLayers = Layer.mergeAll(
-  OpenNotes.layer,
+  Gate.OpenNotes.layer,
   CreateSpace.layer,
   SpaceIds.layer,
   PendingTransaction.layer,

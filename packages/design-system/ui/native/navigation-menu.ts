@@ -12,7 +12,7 @@ import type {
   NavigationMenuParts,
   NavigationMenuSubOptions,
 } from '@repo/design-system/ui/navigation-menu-options';
-import { navigationMenuProps } from '@repo/design-system/ui/navigation-menu-state';
+import * as NavigationMenuState from '@repo/design-system/ui/navigation-menu-state';
 import { constUndefined } from 'effect/Function';
 import { ChevronDown } from 'lucide';
 
@@ -45,7 +45,7 @@ function renderSub<M, R>(
   sub: NavigationMenuSubOptions<M, Box<M>, Content<M, R>>,
   root: Parts<M, R>,
 ) {
-  const props = navigationMenuProps(sub);
+  const props = NavigationMenuState.navigationMenuProps(sub);
   return NavigationControl(h, {
     key: sub.key,
     props,
@@ -100,7 +100,7 @@ export function navigationMenu<M, R = never>(
   };
   return NavigationControl(h, {
     key: options.key,
-    props: navigationMenuProps(options),
+    props: NavigationMenuState.navigationMenuProps(options),
     onEmit: {
       ValueChanged: ({ value }) => options.onValueChange?.(value),
       LinkPressed: ({ link }) => presses.get(link),

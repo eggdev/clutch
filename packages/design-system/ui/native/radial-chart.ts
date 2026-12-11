@@ -1,41 +1,22 @@
 import * as Native from '@effect/ui-native/Native';
 import type { RadialChartOptions } from '@repo/design-system/ui/chart-options';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import {
-  card,
-  cardContent,
-  cardDescription,
-  cardFooter,
-  cardHeader,
-  cardTitle,
-} from '@repo/design-system/ui/native/card';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import * as NativeCard from '@repo/design-system/ui/native/card';
 import { icon } from '@repo/design-system/ui/native/icon';
-import { chartSurface as surface } from '@repo/design-system/ui/native/internal/chart-svg';
-import {
-  chartTouchSurface,
-  locateChartTouch,
-} from '@repo/design-system/ui/native/internal/chart-touch';
-import {
-  radialShapes,
-  radialTooltipView,
-} from '@repo/design-system/ui/native/internal/radial-plot';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartTouch from '@repo/design-system/ui/native/internal/chart-touch';
+import * as RadialPlot from '@repo/design-system/ui/native/internal/radial-plot';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { radialBehavior, radialMessages, radialSpec } from '@repo/design-system/ui/radial-chart';
-import {
-  radialChartGeometry,
-  radialHover,
-  radialKeyStep,
-  radialSummary,
-  radialTooltip,
-} from '@repo/design-system/ui/radial-chart-geometry';
+import * as RadialChart from '@repo/design-system/ui/radial-chart';
+import * as UiRadialChartGeometry from '@repo/design-system/ui/radial-chart-geometry';
 import type { RadialChartGeometry } from '@repo/design-system/ui/radial-chart-geometry';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { TrendingUp } from 'lucide';
 
 const Message = UiSchema.TaggedEnum({
-  ...radialMessages,
+  ...RadialChart.radialMessages,
   Touched: { x: Schema.Number, y: Schema.Number },
   Located: { x: Schema.Number, y: Schema.Number },
 });
@@ -45,8 +26,8 @@ const frame = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as 
 
 function plot(h: ThemedH<typeof Message.Type>, scene: RadialChartGeometry, model: Inspect) {
   const t = h.reads.theme;
-  const tip = radialTooltip(scene, model.index);
-  const summary = radialSummary(scene);
+  const tip = UiRadialChartGeometry.radialTooltip(scene, model.index);
+  const summary = UiRadialChartGeometry.radialSummary(scene);
   const interactive = scene.variant.tooltip !== undefined;
   return h.view
     .style({
@@ -57,16 +38,16 @@ function plot(h: ThemedH<typeof Message.Type>, scene: RadialChartGeometry, model
       alignSelf: 'center',
     })
     .children(
-      surface
+      ChartSvg.chartSurface
         .style(frame)
         .prop('vbWidth', scene.width)
         .prop('vbHeight', scene.height)
         .prop('bbWidth', '100%')
         .prop('bbHeight', '100%')
-        .children(radialShapes(scene, t)),
+        .children(RadialPlot.radialShapes(scene, t)),
       interactive
         ? h.view
-            .ref(chartTouchSurface)
+            .ref(ChartTouch.chartTouchSurface)
             .style(frame)
             .prop('accessible', true)
             .prop('accessibilityRole', 'adjustable')
@@ -77,7 +58,7 @@ function plot(h: ThemedH<typeof Message.Type>, scene: RadialChartGeometry, model
             .prop('accessibilityActions', [{ name: 'increment' }, { name: 'decrement' }])
             .on('press', ({ x, y }) => Message.Touched({ x, y }))
             .on('accessibilityAction', ({ actionName }) => {
-              const step = radialKeyStep(
+              const step = UiRadialChartGeometry.radialKeyStep(
                 scene,
                 model.index,
                 actionName === 'decrement' ? 'ArrowLeft' : 'ArrowRight',
@@ -85,7 +66,7 @@ function plot(h: ThemedH<typeof Message.Type>, scene: RadialChartGeometry, model
               return step ? Message.Hover(step) : undefined;
             })
             .on('pointerMove', ({ offsetX, offsetY }) =>
-              Message.Hover(radialHover(scene, offsetX, offsetY)),
+              Message.Hover(UiRadialChartGeometry.radialHover(scene, offsetX, offsetY)),
             )
             .on('pointerLeave', Message.Hover({ index: -1, x: 0, y: 0 }))
         : h.view
@@ -93,35 +74,39 @@ function plot(h: ThemedH<typeof Message.Type>, scene: RadialChartGeometry, model
             .prop('accessible', true)
             .prop('accessibilityRole', 'image')
             .prop('accessibilityLabel', `${scene.title}. ${summary}`),
-      tip && radialTooltipView(h, scene, tip, model),
+      tip && RadialPlot.radialTooltipView(h, scene, tip, model),
     );
 }
 
-const text = { fontFamily: nativeMetrics.fontFamily, fontSize: 14 } as const;
-const Chart = Native.component({ ...radialSpec, message: Message, reads: nativeThemeReads }).make({
-  ...radialBehavior,
+const text = { fontFamily: NativeTokens.nativeMetrics.fontFamily, fontSize: 14 } as const;
+const Chart = Native.component({
+  ...RadialChart.radialSpec,
+  message: Message,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...RadialChart.radialBehavior,
   update: {
-    ...radialBehavior.update,
-    Touched: ($, { x, y }) => $.run(locateChartTouch.make({ x, y })),
+    ...RadialChart.radialBehavior.update,
+    Touched: ($, { x, y }) => $.run(ChartTouch.locateChartTouch.make({ x, y })),
     Located: ($, { x, y }) => {
-      const scene = radialChartGeometry($.props.name, $.props);
-      return $.evolve(radialHover(scene, x * scene.width, y * scene.height));
+      const scene = UiRadialChartGeometry.radialChartGeometry($.props.name, $.props);
+      return $.evolve(UiRadialChartGeometry.radialHover(scene, x * scene.width, y * scene.height));
     },
   },
   view: (h, model) => {
-    const scene = radialChartGeometry(h.props.name, h.props);
+    const scene = UiRadialChartGeometry.radialChartGeometry(h.props.name, h.props);
     const t = h.reads.theme;
-    return card(h).children(
-      cardHeader(h)
+    return NativeCard.card(h).children(
+      NativeCard.cardHeader(h)
         .style({ alignItems: 'center', paddingBottom: 0 })
         .children(
-          cardTitle(h).children(scene.title),
-          cardDescription(h).children('January - June 2024'),
+          NativeCard.cardTitle(h).children(scene.title),
+          NativeCard.cardDescription(h).children('January - June 2024'),
         ),
-      cardContent(h)
+      NativeCard.cardContent(h)
         .style({ paddingBottom: 0, ...(scene.variant.centered && { justifyContent: 'center' }) })
         .children(plot(h, scene, model)),
-      cardFooter(h)
+      NativeCard.cardFooter(h)
         .style({ flexDirection: 'column', alignItems: 'center', gap: 8 })
         .children(
           h.view

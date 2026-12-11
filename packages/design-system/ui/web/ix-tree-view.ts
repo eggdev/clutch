@@ -1,17 +1,5 @@
 import type { IxTreeNode, IxTreeViewOptions } from '@repo/design-system/ui/ix-tree-view-options';
-import {
-  currentIxTreeOpen,
-  currentIxTreeSelected,
-  flattenIxTree,
-  ixTreeEvents,
-  ixTreeHandledKeys,
-  ixTreeMessage,
-  ixTreeSpec,
-  ixTreeTypeahead,
-  resolveIxTreeKey,
-  toggleIxTreeExpanded,
-  visibleIxTreeFocusId,
-} from '@repo/design-system/ui/ix-tree-view-state';
+import * as IxTreeViewState from '@repo/design-system/ui/ix-tree-view-state';
 import { ixTreeView as ixTreeViewStyles } from '@repo/design-system/ui/styles/ix-tree-view';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixDataWeb } from '@repo/design-system/ui/web/internal/ix-data.stylex';
@@ -44,7 +32,7 @@ const focusTreeRow = Mount.make(
     }).pipe(Effect.scoped),
 );
 
-const IxTreeViewControl = Html.component(ixTreeSpec).make({
+const IxTreeViewControl = Html.component(IxTreeViewState.ixTreeSpec).make({
   init: ($) => ({
     internalOpen: $.props.defaultExpanded ? [...$.props.defaultExpanded] : [],
     internalSel: $.props.defaultSelected ?? null,
@@ -55,11 +43,11 @@ const IxTreeViewControl = Html.component(ixTreeSpec).make({
   update: {
     Focused: ($, { id }) => ($.model.focusId === id ? $.model : $.evolve({ focusId: id })),
     Clicked: ($, { id }) => {
-      const openList = currentIxTreeOpen($.props, $.model);
-      const rows = flattenIxTree($.props.nodes, new Set(openList));
+      const openList = IxTreeViewState.currentIxTreeOpen($.props, $.model);
+      const rows = IxTreeViewState.flattenIxTree($.props.nodes, new Set(openList));
       const at = rows.findIndex((row) => row.node.id === id);
       const row = rows[at];
-      const nextOpen = row?.branch ? toggleIxTreeExpanded(openList, id) : undefined;
+      const nextOpen = row?.branch ? IxTreeViewState.toggleIxTreeExpanded(openList, id) : undefined;
       let draft = $.evolve({
         ...($.props.selected === undefined ? { internalSel: id } : {}),
         focusId: id,
@@ -68,16 +56,16 @@ const IxTreeViewControl = Html.component(ixTreeSpec).make({
         ...(nextOpen !== undefined && $.props.expanded === undefined
           ? { internalOpen: nextOpen }
           : {}),
-      }).emit(ixTreeEvents.SelectedChanged({ selected: id }));
+      }).emit(IxTreeViewState.ixTreeEvents.SelectedChanged({ selected: id }));
       if (nextOpen !== undefined) {
-        draft = draft.emit(ixTreeEvents.ExpandedChanged({ expanded: nextOpen }));
+        draft = draft.emit(IxTreeViewState.ixTreeEvents.ExpandedChanged({ expanded: nextOpen }));
       }
       return draft;
     },
     Pressed: ($, { id, key }) => {
-      const openList = currentIxTreeOpen($.props, $.model);
-      const rows = flattenIxTree($.props.nodes, new Set(openList));
-      const action = resolveIxTreeKey(rows, id, key);
+      const openList = IxTreeViewState.currentIxTreeOpen($.props, $.model);
+      const rows = IxTreeViewState.flattenIxTree($.props.nodes, new Set(openList));
+      const action = IxTreeViewState.resolveIxTreeKey(rows, id, key);
       if (action === undefined) {
         return $.model;
       }
@@ -89,48 +77,50 @@ const IxTreeViewControl = Html.component(ixTreeSpec).make({
         });
       }
       if (action._tag === 'Toggle') {
-        const nextOpen = toggleIxTreeExpanded(openList, action.id);
+        const nextOpen = IxTreeViewState.toggleIxTreeExpanded(openList, action.id);
         const draft = $.props.expanded === undefined ? $.evolve({ internalOpen: nextOpen }) : $;
-        return draft.emit(ixTreeEvents.ExpandedChanged({ expanded: nextOpen }));
+        return draft.emit(IxTreeViewState.ixTreeEvents.ExpandedChanged({ expanded: nextOpen }));
       }
-      const nextOpen = action.toggle ? toggleIxTreeExpanded(openList, action.id) : undefined;
+      const nextOpen = action.toggle
+        ? IxTreeViewState.toggleIxTreeExpanded(openList, action.id)
+        : undefined;
       let draft = $.evolve({
         ...($.props.selected === undefined ? { internalSel: action.id } : {}),
         ...(nextOpen !== undefined && $.props.expanded === undefined
           ? { internalOpen: nextOpen }
           : {}),
-      }).emit(ixTreeEvents.SelectedChanged({ selected: action.id }));
+      }).emit(IxTreeViewState.ixTreeEvents.SelectedChanged({ selected: action.id }));
       if (nextOpen !== undefined) {
-        draft = draft.emit(ixTreeEvents.ExpandedChanged({ expanded: nextOpen }));
+        draft = draft.emit(IxTreeViewState.ixTreeEvents.ExpandedChanged({ expanded: nextOpen }));
       }
       return draft;
     },
   },
   parts: (p, model) => {
-    const openList = currentIxTreeOpen(p.props, model);
+    const openList = IxTreeViewState.currentIxTreeOpen(p.props, model);
     const openSet = new Set(openList);
-    const selectedId = currentIxTreeSelected(p.props, model);
-    const rows = flattenIxTree(p.props.nodes, openSet);
+    const selectedId = IxTreeViewState.currentIxTreeSelected(p.props, model);
+    const rows = IxTreeViewState.flattenIxTree(p.props.nodes, openSet);
     return {
       openSet,
       selectedId,
       rows,
-      visibleFocusId: visibleIxTreeFocusId(rows, model.focusId, selectedId),
+      visibleFocusId: IxTreeViewState.visibleIxTreeFocusId(rows, model.focusId, selectedId),
       hintId: p.id('hint'),
       tree: p.part('ul', (ul) =>
         ul.onMount(focusTreeRow({ seq: model.focusSeq, index: model.focusIndex })),
       ),
       item: p.part('div', (div, id: string, at: number) =>
         div
-          .on('focus', ixTreeMessage.Focused({ id }))
-          .on('click', ixTreeMessage.Clicked({ id }))
+          .on('focus', IxTreeViewState.ixTreeMessage.Focused({ id }))
+          .on('click', IxTreeViewState.ixTreeMessage.Clicked({ id }))
           .on(
             'keydown',
             ({ key, meta, ctrl }) =>
               at >= 0 &&
-              (ixTreeHandledKeys.has(key) ||
-                ixTreeTypeahead(rows, at, key, meta, ctrl) !== undefined)
-                ? ixTreeMessage.Pressed({ id, key })
+              (IxTreeViewState.ixTreeHandledKeys.has(key) ||
+                IxTreeViewState.ixTreeTypeahead(rows, at, key, meta, ctrl) !== undefined)
+                ? IxTreeViewState.ixTreeMessage.Pressed({ id, key })
                 : undefined,
             { preventDefault: true },
           ),

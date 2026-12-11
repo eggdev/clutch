@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { commentsOf, roleDocs, themeRoles } from '@tools/theme-roles';
+import * as ThemeRoles from '@tools/theme-roles';
 
 const theme = [
   '@theme inline {',
@@ -41,7 +41,7 @@ const declarations = [...theme.matchAll(/--([\w-]+):\s*([^;]+);/gu)]
   .map(([, name = '', raw = '']) => [name, raw.trim()] as const);
 
 test('themeRoles lists each role by namespace with its resolved value, and the deprecated variables', () => {
-  const roles = themeRoles(theme, declarations, {
+  const roles = ThemeRoles.themeRoles(theme, declarations, {
     palette: { bg: '#08090a' },
     metrics: { spacing: 4 },
   });
@@ -70,7 +70,7 @@ test('themeRoles lists each role by namespace with its resolved value, and the d
 });
 
 test('commentsOf gives each declaration the comment that heads its run, until a blank line', () => {
-  const docs = commentsOf(
+  const docs = ThemeRoles.commentsOf(
     [
       '  /* Group. */',
       '  /* One. Use: here. */',
@@ -98,7 +98,7 @@ test('every color and shadow role of theme.css names its job and when to use it'
     path.resolve(import.meta.dir, '../packages/design-system/ui/theme.css'),
     'utf-8',
   );
-  const missing = [...roleDocs(source)]
+  const missing = [...ThemeRoles.roleDocs(source)]
     .filter(([name, doc]) => /^(?:color|shadow)-/u.test(name) && !/\bUse:/u.test(doc))
     .map(([name]) => name);
   expect(missing).toEqual([]);

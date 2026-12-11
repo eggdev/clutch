@@ -4,10 +4,10 @@ import path from 'node:path';
 
 import type { ManifestChange } from '@repo/sync/contract/change-doors';
 import type { Manifest } from '@repo/sync/contract/manifest';
-import { checkContract, failureText, writeSnapshot } from '@tools/check-contract';
-import { snapshotProblems } from '@tools/contract-snapshot';
+import * as CheckContract from '@tools/check-contract';
+import * as ContractSnapshot from '@tools/contract-snapshot';
 import type { Snapshot } from '@tools/contract-snapshot';
-import { formatFinding } from '@tools/findings';
+import * as Findings from '@tools/findings';
 import type { Finding } from '@tools/findings';
 
 const root = path.resolve(import.meta.dir, '..');
@@ -38,7 +38,7 @@ const here = { engineRoot: root, baseCommit: null };
 /** The id of each finding. An id stays when the message is reworded, so each test pins it. */
 const ids = (findings: Finding[]) => findings.map((finding) => finding.id);
 /** The text that the check prints for each finding. */
-const text = (findings: Finding[]) => findings.map(formatFinding);
+const text = (findings: Finding[]) => findings.map(Findings.formatFinding);
 
 /** A test of the billing package that proves its claims. The check reads it and never runs it. */
 const proven = {
@@ -66,12 +66,12 @@ export const billingContract = defineContract('${contract}', {
 
 test('a repository with no contract engine has nothing to check', async () => {
   const folder = await repository({ 'packages/billing/contract/billing.ts': billing('billing') });
-  expect(await checkContract(folder)).toEqual([]);
+  expect(await CheckContract.checkContract(folder)).toEqual([]);
 });
 
 test('a repository with the engine and no contract yet passes without a snapshot', async () => {
   const folder = await repository({ 'packages/billing/models/invoice.ts': '' });
-  expect(await checkContract(folder, here)).toEqual([]);
+  expect(await CheckContract.checkContract(folder, here)).toEqual([]);
 });
 
 test('the snapshot is written from the contracts, and then the check passes', async () => {
@@ -79,16 +79,16 @@ test('the snapshot is written from the contracts, and then the check passes', as
     'packages/billing/contract/billing.ts': billing('billing'),
     ...proven,
   });
-  const missing = await checkContract(folder, here);
+  const missing = await CheckContract.checkContract(folder, here);
   expect(ids(missing)).toEqual(['check-contract/snapshot-missing']);
   expect(text(missing)).toEqual([
     'contract.json: is missing. Run `mise exec -- bun tools/check-contract.ts --write`, and commit it.',
   ]);
-  expect(await writeSnapshot(folder, false, here)).toEqual([]);
+  expect(await CheckContract.writeSnapshot(folder, false, here)).toEqual([]);
   const written = JSON.parse(await readFile(path.join(folder, 'contract.json'), 'utf-8'));
   expect(written.commands.map((entry: { name: string }) => entry.name)).toEqual(['billing/pay']);
   expect(written.breaks).toEqual([]);
-  expect(await checkContract(folder, here)).toEqual([]);
+  expect(await CheckContract.checkContract(folder, here)).toEqual([]);
 });
 
 /** A billing contract with one job and one route, whose job payload has the field `amount` of the kind given. */
@@ -118,7 +118,7 @@ test('a job and a route of a contract are written to the snapshot, and a changed
     'packages/billing/contract/billing.ts': withJob('integer'),
     ...proven,
   });
-  expect(await writeSnapshot(folder, false, here)).toEqual([]);
+  expect(await CheckContract.writeSnapshot(folder, false, here)).toEqual([]);
   const written = JSON.parse(await readFile(path.join(folder, 'contract.json'), 'utf-8'));
   expect(written.jobs).toEqual([
     {
@@ -130,14 +130,14 @@ test('a job and a route of a contract are written to the snapshot, and a changed
   expect(written.routes.map((entry: { name: string }) => entry.name)).toEqual([
     'billing/receive-payment',
   ]);
-  expect(await checkContract(folder, here)).toEqual([]);
+  expect(await CheckContract.checkContract(folder, here)).toEqual([]);
   // A module loads once per path, so the changed payload goes in a repository of its own.
   const changed = await repository({
     'packages/billing/contract/billing.ts': withJob('string'),
     ...proven,
     'contract.json': await readFile(path.join(folder, 'contract.json'), 'utf-8'),
   });
-  const stale = await checkContract(changed, here);
+  const stale = await CheckContract.checkContract(changed, here);
   expect(ids(stale)).toEqual(['check-contract/snapshot-stale']);
   expect(text(stale)).toEqual([
     'contract.json: does not match the contracts. Run `mise exec -- bun tools/check-contract.ts --write`, read the diff, and commit it.',
@@ -147,7 +147,7 @@ test('a job and a route of a contract are written to the snapshot, and a changed
 test('a package with a contract and no test that calls proveClaims fails, whatever other tests it has', async () => {
   const unproven = await repository({ 'packages/billing/contract/billing.ts': billing('billing') });
   // A claim with no proof does not stop the snapshot check.
-  const findings = await checkContract(unproven, here);
+  const findings = await CheckContract.checkContract(unproven, here);
   expect(ids(findings)).toEqual([
     'check-contract/claims-not-proven',
     'check-contract/snapshot-missing',
@@ -157,14 +157,16 @@ test('a package with a contract and no test that calls proveClaims fails, whatev
     'packages/billing/contract/billing.ts': billing('billing'),
     'packages/billing/runtime/pay.test.ts': "test('pays', () => {});\n",
   });
-  expect(ids(await checkContract(other, here))).toContain('check-contract/claims-not-proven');
+  expect(ids(await CheckContract.checkContract(other, here))).toContain(
+    'check-contract/claims-not-proven',
+  );
 });
 
 test('a contract folder of plain values declares nothing, so it needs no contract', async () => {
   const plain = await repository({
     'packages/billing/contract/limits.ts': 'export const limit = 5;\n',
   });
-  expect(await checkContract(plain, here)).toEqual([]);
+  expect(await CheckContract.checkContract(plain, here)).toEqual([]);
 });
 
 test('each declared part is in the one contract of its package', async () => {
@@ -180,8 +182,10 @@ export const refund = command('billing/refund', {
 });
 `;
   const none = await repository({ 'packages/billing/contract/refund.ts': loose });
-  expect(ids(await checkContract(none, here))).toEqual(['check-contract/part-without-contract']);
-  expect(text(await checkContract(none, here))).toEqual([
+  expect(ids(await CheckContract.checkContract(none, here))).toEqual([
+    'check-contract/part-without-contract',
+  ]);
+  expect(text(await CheckContract.checkContract(none, here))).toEqual([
     "packages/billing/contract/: declares the command `billing/refund` and exports no contract. Export `defineContract('billing', ...)` from `contract/billing.ts`, and add it to `commands`.",
   ]);
   const unlisted = await repository({
@@ -189,16 +193,20 @@ export const refund = command('billing/refund', {
     ...proven,
     'packages/billing/contract/refund.ts': loose,
   });
-  expect(ids(await checkContract(unlisted, here))).toEqual(['check-contract/part-not-in-contract']);
-  expect(text(await checkContract(unlisted, here))).toEqual([
+  expect(ids(await CheckContract.checkContract(unlisted, here))).toEqual([
+    'check-contract/part-not-in-contract',
+  ]);
+  expect(text(await CheckContract.checkContract(unlisted, here))).toEqual([
     'packages/billing/contract/: the command `billing/refund` is not in the contract. Add it to `commands`.',
   ]);
   const misnamed = await repository({
     'packages/billing/contract/billing.ts': billing('payments'),
     ...proven,
   });
-  expect(ids(await checkContract(misnamed, here))).toEqual(['check-contract/contract-misnamed']);
-  expect(text(await checkContract(misnamed, here))).toEqual([
+  expect(ids(await CheckContract.checkContract(misnamed, here))).toEqual([
+    'check-contract/contract-misnamed',
+  ]);
+  expect(text(await CheckContract.checkContract(misnamed, here))).toEqual([
     'packages/billing/contract/: the contract is named `payments`. Name it `billing`, after its package, so each command name starts with the package.',
   ]);
 });
@@ -212,7 +220,7 @@ test('a package with two contracts fails', async () => {
       'moreContract',
     ),
   });
-  const findings = await checkContract(twice, here);
+  const findings = await CheckContract.checkContract(twice, here);
   // The first contract found is the one of the package, so the command of the second is outside it.
   expect(ids(findings)).toEqual([
     'check-contract/two-contracts',
@@ -250,7 +258,7 @@ export const ledgerContract = defineContract('ledger', {
     'apps/api/src/packages.ts':
       "import { ledgerContract } from '../../../packages/ledger/contract/ledger';\nexport const packages = [{ contract: ledgerContract }];\n",
   });
-  const findings = await checkContract(folder, here);
+  const findings = await CheckContract.checkContract(folder, here);
   expect(ids(findings)).toEqual([
     'check-contract/contract-misnamed',
     'check-contract/contract-rejected',
@@ -275,8 +283,8 @@ test('an app that lists packages lists each contract', async () => {
     // A native app keeps its list in `lib/`.
     'apps/app/lib/packages.ts': 'export const packages = [];\n',
   });
-  await writeSnapshot(folder, false, here);
-  const findings = await checkContract(folder, here);
+  await CheckContract.writeSnapshot(folder, false, here);
+  const findings = await CheckContract.checkContract(folder, here);
   expect(ids(findings)).toEqual([
     'check-contract/app-list-missing-contract',
     'check-contract/app-list-missing-contract',
@@ -299,8 +307,8 @@ test('an app list with no `packages` fails, and a file that lists no package is 
     // The command list of a command-line app: it lists no package.
     'apps/cli/src/commands.ts': 'export const commands = [];\n',
   });
-  await writeSnapshot(folder, false, here);
-  const findings = await checkContract(folder, here);
+  await CheckContract.writeSnapshot(folder, false, here);
+  const findings = await CheckContract.checkContract(folder, here);
   expect(ids(findings)).toEqual(['check-contract/app-list-missing']);
   expect(text(findings)).toEqual([
     'apps/api/src/packages.ts: exports no `packages` list. Run `nx sync`, which writes it.',
@@ -344,24 +352,29 @@ const added: ManifestChange = {
 
 test('a snapshot that does not match the contracts fails', () => {
   const now = manifest('bbbb', ['notes/pin']);
-  const stale = snapshotProblems(now, snapshot(manifest('aaaa', []), null), null, []);
+  const stale = ContractSnapshot.snapshotProblems(
+    now,
+    snapshot(manifest('aaaa', []), null),
+    null,
+    [],
+  );
   expect(ids(stale)).toEqual(['check-contract/snapshot-stale']);
   expect(text(stale)).toEqual([
     'contract.json: does not match the contracts. Run `mise exec -- bun tools/check-contract.ts --write`, read the diff, and commit it.',
   ]);
-  expect(snapshotProblems(now, snapshot(now, null), null, [])).toEqual([]);
+  expect(ContractSnapshot.snapshotProblems(now, snapshot(now, null), null, [])).toEqual([]);
 });
 
 test('a two-way change from the base passes with no break named', () => {
   const base = manifest('aaaa', []);
   const now = manifest('bbbb', ['notes/pin']);
-  expect(snapshotProblems(now, snapshot(now, 'aaaa'), base, [added])).toEqual([]);
+  expect(ContractSnapshot.snapshotProblems(now, snapshot(now, 'aaaa'), base, [added])).toEqual([]);
 });
 
 test('a one-way change passes only when the snapshot names it', () => {
   const base = manifest('aaaa', ['notes/archive']);
   const now = manifest('bbbb', []);
-  const unnamed = snapshotProblems(now, snapshot(now, 'aaaa'), base, [removed]);
+  const unnamed = ContractSnapshot.snapshotProblems(now, snapshot(now, 'aaaa'), base, [removed]);
   // One finding holds each unnamed change, because one run of `--write` fixes them all.
   expect(ids(unnamed)).toEqual(['check-contract/one-way-change-not-named']);
   expect(text(unnamed).join('\n').split('\n')).toEqual([
@@ -370,8 +383,12 @@ test('a one-way change passes only when the snapshot names it', () => {
     '  Keep the old shape, or add the new one beside it. When the owner agreed to the break, run `mise exec -- bun tools/check-contract.ts --write --accept-breaks`.',
   ]);
   // The count is the number of lines, as it was when each line was a problem of its own.
-  expect(failureText(text(unnamed)).split('\n')[0]).toBe('Contract check failed (3).');
-  expect(snapshotProblems(now, snapshot(now, 'aaaa', [removed.id]), base, [removed])).toEqual([]);
+  expect(CheckContract.failureText(text(unnamed)).split('\n')[0]).toBe(
+    'Contract check failed (3).',
+  );
+  expect(
+    ContractSnapshot.snapshotProblems(now, snapshot(now, 'aaaa', [removed.id]), base, [removed]),
+  ).toEqual([]);
 });
 
 test('a break that the change from the base no longer makes fails, and so does another base', () => {
@@ -381,8 +398,8 @@ test('a break that the change from the base no longer makes fails, and so does a
     'contract.json: `since` and `breaks` do not describe the change from the base branch. Run `mise exec -- bun tools/check-contract.ts --write`.',
   ];
   for (const findings of [
-    snapshotProblems(now, snapshot(now, 'aaaa', [removed.id]), base, [added]),
-    snapshotProblems(now, snapshot(now, 'cccc'), base, [added]),
+    ContractSnapshot.snapshotProblems(now, snapshot(now, 'aaaa', [removed.id]), base, [added]),
+    ContractSnapshot.snapshotProblems(now, snapshot(now, 'cccc'), base, [added]),
   ]) {
     expect(ids(findings)).toEqual(['check-contract/breaks-stale']);
     expect(text(findings)).toEqual(stale);
@@ -391,9 +408,11 @@ test('a break that the change from the base no longer makes fails, and so does a
 
 test('a snapshot with the manifest of the base says nothing about breaks', () => {
   const same = manifest('aaaa', ['notes/pin']);
-  expect(snapshotProblems(same, snapshot(same, 'old', [removed.id]), same, [])).toEqual([]);
+  expect(
+    ContractSnapshot.snapshotProblems(same, snapshot(same, 'old', [removed.id]), same, []),
+  ).toEqual([]);
 });
 
 test('this repository passes its own contract check', async () => {
-  expect(await checkContract(root, { baseCommit: null })).toEqual([]);
+  expect(await CheckContract.checkContract(root, { baseCommit: null })).toEqual([]);
 });

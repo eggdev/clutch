@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { world } from '@tools/sprig/fake-world';
 import type { World } from '@tools/sprig/fake-world';
-import { tick } from '@tools/sprig/promote';
+import * as Promote from '@tools/sprig/promote';
 
 let open: World[] = [];
 afterEach(async () => {
@@ -33,14 +33,14 @@ test('a first red reruns the failed check once, and a green rerun promotes', asy
   const a = await w.land();
   w.post(a, 'journeys', 'success');
   w.red(a);
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.tests).toEqual([`${short(a)} validate`]);
   expect(w.lines).toEqual([`Rerunning validate at ${short(a)}: one red run can be a flake.`]);
   // The next tick, before the rerun posts, asks for nothing more.
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.tests).toHaveLength(1);
   w.post(a, 'validate', 'success');
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(a);
 });
 
@@ -48,9 +48,9 @@ test('a red rerun of the first change after verified reverts that landing', asyn
   const w = await started();
   const a = await w.land({ 'app.txt': 'one\nTWO\nthree\n' });
   w.red(a);
-  await tick(w.context);
+  await Promote.tick(w.context);
   w.red(a);
-  await tick(w.context);
+  await Promote.tick(w.context);
   const revert = w.main();
   expect(revert).not.toBe(a);
   expect(tipMessage(w)).toBe(
@@ -82,7 +82,7 @@ test('a red rerun of the first change after verified reverts that landing', asyn
   expect(issue).toContain('`app.txt`: medium (**)');
   // The revert answers the red, so its green check promotes it past the red.
   w.green(revert);
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(revert);
 });
 
@@ -93,23 +93,23 @@ test('a red rerun after several changes bisects, narrowing over the ticks, then 
   const c = await w.land();
   const d = await w.land();
   w.red(d);
-  await tick(w.context);
+  await Promote.tick(w.context);
   w.red(d);
-  await tick(w.context);
+  await Promote.tick(w.context);
   // Four candidates: the middle one is b.
   expect(w.tests.at(-1)).toBe(`${short(b)} validate`);
   expect(w.lines.at(-1)).toBe(
     `Bisect: testing validate at ${short(b)}, the middle of 4 candidates after ${short(w.verified())}.`,
   );
   // Nothing new: the bisect waits.
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.tests).toHaveLength(2);
   w.red(b);
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.lines).toContain(`Bisect: validate is red at ${short(b)}.`);
   expect(w.tests.at(-1)).toBe(`${short(a)} validate`);
   w.post(a, 'validate', 'success');
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.lines).toContain(`Bisect: validate is green at ${short(a)}.`);
   expect(tipMessage(w)).toStartWith(`Revert "Merge pull request #12 from eggdev/pr-12"`);
   expect(w.calls).toContain(
@@ -125,13 +125,13 @@ test('a revert that conflicts asks the owner once, and the promoter stops until 
   const a = await w.land({ 'app.txt': 'one\nA\nthree\n' });
   const b = await w.land({ 'app.txt': 'one\nB\nthree\n' });
   w.red(b);
-  await tick(w.context);
+  await Promote.tick(w.context);
   w.red(b);
-  await tick(w.context);
+  await Promote.tick(w.context);
   // Two candidates: a is tested.
   expect(w.tests.at(-1)).toBe(`${short(a)} validate`);
   w.red(a);
-  await tick(w.context);
+  await Promote.tick(w.context);
   const title = `Sprig stopped: main is red at ${short(b)}`;
   expect(w.asked).toEqual([title]);
   expect(w.lines.at(-1)).toBe(
@@ -139,14 +139,14 @@ test('a revert that conflicts asks the owner once, and the promoter stops until 
   );
   expect(w.main()).toBe(b);
   const before = w.lines.length;
-  await tick(w.context);
-  await tick(w.context);
+  await Promote.tick(w.context);
+  await Promote.tick(w.context);
   expect(w.lines).toHaveLength(before);
   expect(w.calls.filter((call) => call.startsWith('gh issue create'))).toHaveLength(0);
   // The owner fixes forward, and main turns green.
   const fix = await w.push('fix: app', { 'app.txt': 'one\ntwo\nthree\n' });
   w.green(fix);
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.lines).toContain(`main is green again at ${short(fix)}. Sprig resumes.`);
   expect(w.verified()).toBe(fix);
 });
@@ -155,9 +155,9 @@ test('a culprit that is itself a revert asks the owner', async () => {
   const w = await started();
   const a = await w.push('revert: feat: something', { 'app.txt': 'one\n' });
   w.red(a);
-  await tick(w.context);
+  await Promote.tick(w.context);
   w.red(a);
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.asked).toEqual([`Sprig stopped: main is red at ${short(a)}`]);
   expect(w.main()).toBe(a);
 });
@@ -166,9 +166,9 @@ test('main red for over 60 minutes asks the owner', async () => {
   const w = await started();
   const a = await w.land();
   w.red(a);
-  await tick(w.context);
+  await Promote.tick(w.context);
   await w.clock.sleep(61 * 60 * 1000);
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.asked).toEqual([`Sprig stopped: main is red at ${short(a)}`]);
   expect(w.lines.at(-1)).toContain('main has been red for over 60 minutes');
 });

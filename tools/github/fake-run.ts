@@ -1,7 +1,7 @@
 import type { Clock } from '@tools/github/github';
 import type { AfterMerge } from '@tools/github/merge';
 import type { Result, Run } from '@tools/github/stack';
-import { ownerLogin } from '@tools/github/status';
+import * as Status from '@tools/github/status';
 import type { Released } from '@tools/release/publish';
 
 /**
@@ -160,7 +160,7 @@ export const reviewsOf = (number: string, ...reviews: Reviewed[]): [string, Part
 
 /** The owner's login, from clutch.yaml or CODEOWNERS, so the tests follow the repository. */
 export async function repoOwner() {
-  const login = await ownerLogin();
+  const login = await Status.ownerLogin();
   if (!login) {
     throw new Error('This repository names no owner to test against.');
   }

@@ -1,57 +1,30 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { PieChartOptions } from '@repo/design-system/ui/chart-options';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import {
-  card,
-  cardContent,
-  cardDescription,
-  cardFooter,
-  cardHeader,
-  cardTitle,
-} from '@repo/design-system/ui/native/card';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import * as NativeCard from '@repo/design-system/ui/native/card';
 import { icon } from '@repo/design-system/ui/native/icon';
-import {
-  chartSurface as surface,
-  chartPath as path,
-  chartText as textAt,
-} from '@repo/design-system/ui/native/internal/chart-svg';
-import {
-  chartTouchSurface as touchSurface,
-  locateChartTouch as localPoint,
-} from '@repo/design-system/ui/native/internal/chart-touch';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartTouch from '@repo/design-system/ui/native/internal/chart-touch';
 import { optionSheet } from '@repo/design-system/ui/native/option-sheet';
 import { select } from '@repo/design-system/ui/native/styles/select';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import {
-  labelAnchor,
-  monthOption,
-  monthOptions,
-  pieBehavior,
-  pieDescription,
-  pieHit,
-  pieMessages,
-  pieNote,
-  pieScene,
-  pieSpec,
-  pieTooltip,
-  pieTrend,
-} from '@repo/design-system/ui/pie-chart';
+import * as PieChart from '@repo/design-system/ui/pie-chart';
 import type { PieScene } from '@repo/design-system/ui/pie-chart';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { ChevronDown, TrendingUp } from 'lucide';
 
 const Message = UiSchema.TaggedEnum({
-  ...pieMessages,
+  ...PieChart.pieMessages,
   Touched: { x: Schema.Number, y: Schema.Number },
   Located: { x: Schema.Number, y: Schema.Number },
 });
 
 function plot(h: ThemedH<typeof Message.Type>, scene: PieScene) {
   const t = h.reads.theme;
-  const tip = pieTooltip(scene);
+  const tip = PieChart.pieTooltip(scene);
   const { size, center } = scene;
   return h.view
     .style({
@@ -62,7 +35,7 @@ function plot(h: ThemedH<typeof Message.Type>, scene: PieScene) {
       aspectRatio: 1,
     })
     .children(
-      surface
+      ChartSvg.chartSurface
         .style({ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 })
         .prop('vbWidth', size)
         .prop('vbHeight', size)
@@ -70,7 +43,7 @@ function plot(h: ThemedH<typeof Message.Type>, scene: PieScene) {
         .prop('bbHeight', '100%')
         .children(
           scene.sectors.map((s) =>
-            path
+            ChartSvg.chartPath
               .key(s.series + s.name)
               .prop('d', s.d)
               .prop('fill', s.color),
@@ -78,7 +51,7 @@ function plot(h: ThemedH<typeof Message.Type>, scene: PieScene) {
           scene.sectors.map(
             (s) =>
               s.extra !== undefined &&
-              path.key(`outer${s.name}`).prop('d', s.extra).prop('fill', s.color),
+              ChartSvg.chartPath.key(`outer${s.name}`).prop('d', s.extra).prop('fill', s.color),
           ),
           scene.labelMode &&
             scene.labelsVisible &&
@@ -87,17 +60,17 @@ function plot(h: ThemedH<typeof Message.Type>, scene: PieScene) {
               const pos = inside ? s.anchor : s.tip;
               return [
                 scene.labelMode === 'line' &&
-                  path
+                  ChartSvg.chartPath
                     .key(`leader${s.name}`)
                     .prop('d', `M ${s.edge.x},${s.edge.y} L ${pos.x},${pos.y}`)
                     .prop('stroke', s.color)
                     .prop('strokeWidth', 1),
-                textAt(
+                ChartSvg.chartText(
                   pos.x,
                   pos.y + (inside ? 12 * 0.355 : 0),
                   inside ? s.name : String(s.value),
                   inside ? t.bg : t.fg,
-                  labelAnchor(inside, pos.x, center.x),
+                  PieChart.labelAnchor(inside, pos.x, center.x),
                   12,
                   'normal',
                   scene.labelMode === 'line' ? 'middle' : 'baseline',
@@ -105,7 +78,7 @@ function plot(h: ThemedH<typeof Message.Type>, scene: PieScene) {
               ];
             }),
           scene.centerValue !== undefined && [
-            textAt(
+            ChartSvg.chartText(
               center.x,
               center.y,
               scene.centerValue.toLocaleString('en-US'),
@@ -115,7 +88,7 @@ function plot(h: ThemedH<typeof Message.Type>, scene: PieScene) {
               'bold',
               'middle',
             ),
-            textAt(
+            ChartSvg.chartText(
               center.x,
               center.y + 24,
               'Visitors',
@@ -159,7 +132,7 @@ function plot(h: ThemedH<typeof Message.Type>, scene: PieScene) {
                     }),
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: 12,
                         lineHeight: 16,
                         color: t.fgMuted,
@@ -169,7 +142,7 @@ function plot(h: ThemedH<typeof Message.Type>, scene: PieScene) {
               ),
             )
         : h.view
-            .ref(touchSurface)
+            .ref(ChartTouch.chartTouchSurface)
             .style({ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 })
             .prop('accessible', true)
             .prop('accessibilityRole', 'adjustable')
@@ -191,7 +164,7 @@ function plot(h: ThemedH<typeof Message.Type>, scene: PieScene) {
               }),
             )
             .on('pointerMove', ({ offsetX, offsetY }) =>
-              Message.Focus({ index: pieHit(scene, offsetX, offsetY) }),
+              Message.Focus({ index: PieChart.pieHit(scene, offsetX, offsetY) }),
             )
             .on('pointerLeave', Message.Focus({ index: -1 })),
       tip &&
@@ -212,7 +185,7 @@ function plot(h: ThemedH<typeof Message.Type>, scene: PieScene) {
             tip.heading !== undefined &&
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 12,
                   fontWeight: '500',
                   color: t.fg,
@@ -227,12 +200,16 @@ function plot(h: ThemedH<typeof Message.Type>, scene: PieScene) {
                 backgroundColor: tip.color,
               }),
               h.text
-                .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color: t.fgMuted })
+                .style({
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: 12,
+                  color: t.fgMuted,
+                })
                 .children(tip.label),
               h.text
                 .style({
                   marginLeft: 6,
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 12,
                   fontWeight: '500',
                   color: t.fg,
@@ -243,26 +220,30 @@ function plot(h: ThemedH<typeof Message.Type>, scene: PieScene) {
     );
 }
 
-const Chart = Native.component({ ...pieSpec, message: Message, reads: nativeThemeReads }).make({
-  ...pieBehavior,
+const Chart = Native.component({
+  ...PieChart.pieSpec,
+  message: Message,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...PieChart.pieBehavior,
   update: {
-    ...pieBehavior.update,
-    Touched: ($, { x, y }) => $.run(localPoint.make({ x, y })),
+    ...PieChart.pieBehavior.update,
+    Touched: ($, { x, y }) => $.run(ChartTouch.locateChartTouch.make({ x, y })),
     Located: ($, { x, y }) => {
-      const scene = pieScene($.props.name, $.model);
-      return $.evolve({ hover: pieHit(scene, x * scene.size, y * scene.size) });
+      const scene = PieChart.pieScene($.props.name, $.model);
+      return $.evolve({ hover: PieChart.pieHit(scene, x * scene.size, y * scene.size) });
     },
   },
   view: (h, model) => {
-    const scene = pieScene(h.props.name, model);
+    const scene = PieChart.pieScene(h.props.name, model);
     const t = h.reads.theme;
-    const selectedMonth = monthOption(model.month);
-    const title = cardTitle(h).children(scene.title);
-    const description = cardDescription(h).children(pieDescription);
-    return card(h)
+    const selectedMonth = PieChart.monthOption(model.month);
+    const title = NativeCard.cardTitle(h).children(scene.title);
+    const description = NativeCard.cardDescription(h).children(PieChart.pieDescription);
+    return NativeCard.card(h)
       .style({ width: '100%' })
       .children(
-        cardHeader(h)
+        NativeCard.cardHeader(h)
           .style({
             paddingBottom: 0,
             ...(scene.interactive
@@ -303,43 +284,43 @@ const Chart = Native.component({ ...pieSpec, message: Message, reads: nativeThem
                     .style({
                       flex: 1,
                       color: t.fg,
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 12,
                     })
                     .children(selectedMonth.label),
                   icon(h, { icon: ChevronDown, size: 14 }),
                 ),
           ),
-        cardContent(h).style({ paddingBottom: 0 }).children(plot(h, scene)),
+        NativeCard.cardContent(h).style({ paddingBottom: 0 }).children(plot(h, scene)),
         scene.footer &&
-          cardFooter(h)
+          NativeCard.cardFooter(h)
             .style({ flexDirection: 'column', gap: 8 })
             .children(
               h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     color: t.fg,
                     fontSize: 14,
                     lineHeight: 14,
                     fontWeight: '500',
                   })
-                  .children(pieTrend),
+                  .children(PieChart.pieTrend),
                 scene.trendIcon && icon(h, { icon: TrendingUp, size: 16 }),
               ),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   color: t.fgMuted,
                   fontSize: 14,
                   lineHeight: 14,
                   textAlign: 'center',
                 })
-                .children(pieNote),
+                .children(PieChart.pieNote),
             ),
         model.open &&
           optionSheet(h, {
-            items: monthOptions.map((m) => ({ ...m, selected: m.value === model.month })),
+            items: PieChart.monthOptions.map((m) => ({ ...m, selected: m.value === model.month })),
             onSelect: (month) => Message.Select({ month }),
             onClose: Message.Open({ open: false }),
             role: 'button',

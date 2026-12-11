@@ -1,47 +1,29 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  ACTIONS,
-  CHART_BLUE,
-  KIND_TINT,
-  RANGE_OPTIONS,
-  WALLET_CHART,
-  iconFor,
-  signed,
-  usd,
-  walletChartGeometry,
-} from '@repo/design-system/ui/block-wallet-card-data';
+import * as BlockWalletCardData from '@repo/design-system/ui/block-wallet-card-data';
 import type { Activity } from '@repo/design-system/ui/block-wallet-card-data';
 import type { BlockWalletCardOptions } from '@repo/design-system/ui/block-wallet-card-options';
-import {
-  BlockWalletCardMessage as Message,
-  blockWalletCardSpec,
-  blockWalletCardState,
-  blockWalletCardView,
-} from '@repo/design-system/ui/block-wallet-card-state';
+import * as BlockWalletCardState from '@repo/design-system/ui/block-wallet-card-state';
 import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import {
-  chartDefs,
-  chartGradient,
-  chartPath,
-  chartSurface,
-  chartText,
-} from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import {
   blockWalletCard as blockWalletCardStyles,
   blockWalletCardNative,
 } from '@repo/design-system/ui/native/styles/block-wallet-card';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowUp, Bell, ChevronDown, Eye, EyeOff, Search, TrendingDown } from 'lucide';
 
-const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeReads }).make({
-  ...blockWalletCardState,
+const Control = Native.component({
+  ...BlockWalletCardState.blockWalletCardSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockWalletCardState.blockWalletCardState,
   view: (h, model) => {
     const { theme } = h.reads;
     const own = blockWalletCardStyles(theme);
@@ -53,9 +35,10 @@ const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeRea
       body: { ...own.body, view: { ...own.body.view, ...over.body.view } },
       formRow: { ...own.formRow, view: { ...own.formRow.view, ...over.formRow.view } },
     };
-    const { range, action, tooMuch, canConfirm, visible } = blockWalletCardView(model);
-    const chart = walletChartGeometry(model.range, model.balance);
-    const blue = nativeColor(CHART_BLUE);
+    const { range, action, tooMuch, canConfirm, visible } =
+      BlockWalletCardState.blockWalletCardView(model);
+    const chart = BlockWalletCardData.walletChartGeometry(model.range, model.balance);
+    const blue = nativeColor(BlockWalletCardData.CHART_BLUE);
 
     const chartView = h.view
       .prop('accessible', true)
@@ -63,33 +46,33 @@ const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeRea
       .prop('accessibilityLabel', chart.summary)
       .style(s.chartBox.view)
       .children(
-        chartSurface
-          .style({ width: '100%', height: WALLET_CHART.height })
-          .prop('vbWidth', WALLET_CHART.width)
-          .prop('vbHeight', WALLET_CHART.height)
-          .prop('bbWidth', WALLET_CHART.width)
-          .prop('bbHeight', WALLET_CHART.height)
+        ChartSvg.chartSurface
+          .style({ width: '100%', height: BlockWalletCardData.WALLET_CHART.height })
+          .prop('vbWidth', BlockWalletCardData.WALLET_CHART.width)
+          .prop('vbHeight', BlockWalletCardData.WALLET_CHART.height)
+          .prop('bbWidth', BlockWalletCardData.WALLET_CHART.width)
+          .prop('bbHeight', BlockWalletCardData.WALLET_CHART.height)
           .children(
-            chartDefs.children(
-              chartGradient('wallet-fill', false, [
+            ChartSvg.chartDefs.children(
+              ChartSvg.chartGradient('wallet-fill', false, [
                 [0, blue, 0.28],
                 [1, blue, 0.02],
               ]),
             ),
             ...chart.yTicks.map((tick, i) =>
-              chartPath
+              ChartSvg.chartPath
                 .key(`y-line-${i}`)
                 .prop(
                   'd',
-                  `M${WALLET_CHART.left},${tick.y}L${WALLET_CHART.width - WALLET_CHART.right},${tick.y}`,
+                  `M${BlockWalletCardData.WALLET_CHART.left},${tick.y}L${BlockWalletCardData.WALLET_CHART.width - BlockWalletCardData.WALLET_CHART.right},${tick.y}`,
                 )
                 .prop('fill', 'none')
                 .prop('stroke', theme.line)
                 .prop('strokeWidth', 1),
             ),
             ...chart.yTicks.map((tick, i) =>
-              chartText(
-                WALLET_CHART.left - 8,
+              ChartSvg.chartText(
+                BlockWalletCardData.WALLET_CHART.left - 8,
                 tick.y + 4,
                 tick.label,
                 theme.fgMuted,
@@ -97,16 +80,16 @@ const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeRea
                 11,
               ).key(`y-text-${i}`),
             ),
-            chartPath.prop('d', chart.areaPath).prop('fill', 'url(#wallet-fill)'),
-            chartPath
+            ChartSvg.chartPath.prop('d', chart.areaPath).prop('fill', 'url(#wallet-fill)'),
+            ChartSvg.chartPath
               .prop('d', chart.linePath)
               .prop('fill', 'none')
               .prop('stroke', blue)
               .prop('strokeWidth', 2),
             ...chart.xTicks.map((tick, i) =>
-              chartText(
+              ChartSvg.chartText(
                 tick.x,
-                WALLET_CHART.height - 6,
+                BlockWalletCardData.WALLET_CHART.height - 6,
                 tick.label,
                 theme.fgMuted,
                 tick.anchor,
@@ -117,20 +100,25 @@ const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeRea
       );
 
     const activityRow = (item: Activity) => {
-      const tint = KIND_TINT[item.kind];
+      const tint = BlockWalletCardData.KIND_TINT[item.kind];
       const positive = item.amount > 0;
       const iconBg = tint === null ? theme.press : nativeColor(tint.bg);
       const iconFg = tint === null ? theme.fg : nativeColor(tint.fg);
       return h.view
         .key(`activity-${item.id}`)
         .prop('accessible', true)
-        .prop('accessibilityLabel', `${item.name}, ${item.date}, ${signed(item.amount)}`)
+        .prop(
+          'accessibilityLabel',
+          `${item.name}, ${item.date}, ${BlockWalletCardData.signed(item.amount)}`,
+        )
         .style(s.activityRow.view)
         .children(
           h.view
             .prop('accessible', false)
             .style({ ...s.activityIcon.view, backgroundColor: iconBg })
-            .children(icon(h, { icon: iconFor(item.kind), size: 16, color: iconFg })),
+            .children(
+              icon(h, { icon: BlockWalletCardData.iconFor(item.kind), size: 16, color: iconFg }),
+            ),
           h.view
             .style(s.activityMeta.view)
             .children(
@@ -144,7 +132,10 @@ const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeRea
               fontVariant: ['tabular-nums'],
             })
             .children(
-              rollingNumber(h, { key: `activity-amount-${item.id}`, text: signed(item.amount) }),
+              rollingNumber(h, {
+                key: `activity-amount-${item.id}`,
+                text: BlockWalletCardData.signed(item.amount),
+              }),
             ),
         );
     };
@@ -181,11 +172,11 @@ const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeRea
               .prop('keyboardType', 'decimal-pad')
               .value(model.amount)
               .on('input', ({ value }: { readonly value: string }) =>
-                Message.EditedAmount({ value }),
+                BlockWalletCardState.BlockWalletCardMessage.EditedAmount({ value }),
               )
-              .on('submit', () => Message.Confirmed()),
+              .on('submit', () => BlockWalletCardState.BlockWalletCardMessage.Confirmed()),
             Pressable(h, {
-              onPress: Message.Cancelled(),
+              onPress: BlockWalletCardState.BlockWalletCardMessage.Cancelled(),
               props: { pressedStyle: { opacity: 0.7 } },
             })
               .prop('accessible', true)
@@ -203,7 +194,7 @@ const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeRea
               ),
             (canConfirm
               ? Pressable(h, {
-                  onPress: Message.Confirmed(),
+                  onPress: BlockWalletCardState.BlockWalletCardMessage.Confirmed(),
                   props: { pressedStyle: { opacity: 0.85 } },
                 })
               : h.view
@@ -267,7 +258,10 @@ const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeRea
                   .children(
                     model.hidden
                       ? '$•••••••'
-                      : rollingNumber(h, { key: 'wallet-balance', text: usd(model.balance) }),
+                      : rollingNumber(h, {
+                          key: 'wallet-balance',
+                          text: BlockWalletCardData.usd(model.balance),
+                        }),
                   ),
                 h.text.style(s.currency.text).children('USD'),
               ),
@@ -282,7 +276,7 @@ const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeRea
               ),
             ),
             Pressable(h, {
-              onPress: Message.ToggledHidden(),
+              onPress: BlockWalletCardState.BlockWalletCardMessage.ToggledHidden(),
               props: { hitSlop: 8, pressedStyle: { opacity: 0.7 } },
             })
               .prop('accessible', true)
@@ -296,18 +290,19 @@ const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeRea
             blockRangePicker(h, {
               key: 'wallet-card-range',
               label: 'Chart range',
-              options: RANGE_OPTIONS,
+              options: BlockWalletCardData.RANGE_OPTIONS,
               value: model.range,
-              onChange: (value) => Message.PickedRange({ range: value }),
+              onChange: (value) =>
+                BlockWalletCardState.BlockWalletCardMessage.PickedRange({ range: value }),
             }),
           ),
           h.text.style(s.chartCaption.text).children(`Harbour Street balance, ${range.last}`),
           chartView,
           h.view.style(s.actions.view).children(
-            ACTIONS.map((a) => {
+            BlockWalletCardData.ACTIONS.map((a) => {
               const open = model.action === a.id;
               return Pressable(h, {
-                onPress: Message.OpenedAction({ id: a.id }),
+                onPress: BlockWalletCardState.BlockWalletCardMessage.OpenedAction({ id: a.id }),
                 props: { pressedStyle: { opacity: 0.8 } },
               })
                 .key(a.id)
@@ -329,7 +324,7 @@ const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeRea
               .style(s.activityTitle.text)
               .children('Recent activity'),
             Pressable(h, {
-              onPress: Message.ToggledAll(),
+              onPress: BlockWalletCardState.BlockWalletCardMessage.ToggledAll(),
               props: { hitSlop: 8, pressedStyle: { opacity: 0.7 } },
             })
               .prop('accessible', true)

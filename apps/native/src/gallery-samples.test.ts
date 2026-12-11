@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -11,7 +11,7 @@ import { gallerySamples } from '@/src/gallery-samples';
 const Message = UiSchema.TaggedEnum({ Pressed: {}, Changed: { value: Schema.Boolean } });
 const Sample = Native.component({
   name: 'GalleryInteractionTest',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ pressed: Schema.Boolean }),
   message: Message,
 }).make({
@@ -37,7 +37,7 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Sample(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Sample(h, {}) }),
 });
 const byLabel = (name: string) =>
   Locator.make(name, (root) =>

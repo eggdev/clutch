@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { agentCommand, cliFailure, reviewPermanent, runAgent } from '@/review-agent';
+import * as ReviewAgent from '@/review-agent';
 
 /** The envelope that `claude -p --output-format json` prints when the prompt does not fit. */
 const tooLong = JSON.stringify({
@@ -14,19 +14,19 @@ const tooLong = JSON.stringify({
 });
 
 test('a CLI failure gets a fixed reason, and the log keeps the exit, the envelope and stderr', () => {
-  expect(cliFailure(1, tooLong, '')).toEqual({
+  expect(ReviewAgent.cliFailure(1, tooLong, '')).toEqual({
     reason: 'Agent review CLI failed: the prompt is too long for the model',
     detail: 'exit: 1\nresult: success: Prompt is too long\nstderr (last 2048 bytes):\n\n',
     permanent: true,
   });
-  expect(cliFailure(1, '', 'API Error: 429 rate_limit_error').permanent).toBe(false);
-  expect(cliFailure(1, '', 'Not logged in. Run claude login.').reason).toBe(
+  expect(ReviewAgent.cliFailure(1, '', 'API Error: 429 rate_limit_error').permanent).toBe(false);
+  expect(ReviewAgent.cliFailure(1, '', 'Not logged in. Run claude login.').reason).toBe(
     'Agent review CLI failed; check host login',
   );
-  expect(cliFailure(1, '', 'API Error: 429 rate_limit_error').reason).toBe(
+  expect(ReviewAgent.cliFailure(1, '', 'API Error: 429 rate_limit_error').reason).toBe(
     'Agent review CLI failed: the model is rate limited or overloaded',
   );
-  expect(cliFailure(3, 'partial output', 'segfault').reason).toBe(
+  expect(ReviewAgent.cliFailure(3, 'partial output', 'segfault').reason).toBe(
     'Agent review CLI failed with exit 3; read its log',
   );
   const weeklyLimit = JSON.stringify({
@@ -35,7 +35,7 @@ test('a CLI failure gets a fixed reason, and the log keeps the exit, the envelop
     is_error: true,
     result: "You've hit your weekly limit · resets Dec 14, 12pm (America/New_York)",
   });
-  expect(cliFailure(1, weeklyLimit, '')).toEqual({
+  expect(ReviewAgent.cliFailure(1, weeklyLimit, '')).toEqual({
     reason: 'Agent review CLI failed: the model hit a usage or weekly limit',
     detail:
       "exit: 1\nresult: error: You've hit your weekly limit · resets Dec 14, 12pm (America/New_York)\nstderr (last 2048 bytes):\n\n",
@@ -44,14 +44,14 @@ test('a CLI failure gets a fixed reason, and the log keeps the exit, the envelop
 });
 
 test('a reason never carries CLI output, and the log keeps only the end of stderr', () => {
-  const failure = cliFailure(2, '', `${'a'.repeat(5000)}secret-ish tail`);
+  const failure = ReviewAgent.cliFailure(2, '', `${'a'.repeat(5000)}secret-ish tail`);
   expect(failure.reason).not.toContain('secret-ish');
   expect(failure.detail).toContain('secret-ish tail');
   expect(failure.detail).not.toContain('a'.repeat(2049));
   // Output that is not an error envelope, such as a review, stays out of the log.
-  expect(cliFailure(1, '{"is_error":false,"result":"private review"}', '').detail).not.toContain(
-    'private review',
-  );
+  expect(
+    ReviewAgent.cliFailure(1, '{"is_error":false,"result":"private review"}', '').detail,
+  ).not.toContain('private review');
 });
 
 test('runAgent names a prompt that is too long and writes the detail to the log', async () => {
@@ -64,7 +64,7 @@ test('runAgent names a prompt that is too long and writes the detail to the log'
       `await Bun.stdin.text(); console.log(${JSON.stringify(tooLong)}); console.error('stderr line'); process.exit(1);`,
     );
     await expect(
-      runAgent({
+      ReviewAgent.runAgent({
         command: [process.execPath, script],
         cwd: dir,
         prompt: 'a diff too large to review',
@@ -73,7 +73,7 @@ test('runAgent names a prompt that is too long and writes the detail to the log'
         logFile,
       }),
     ).rejects.toThrow('the prompt is too long for the model');
-    const failure = await runAgent({
+    const failure = await ReviewAgent.runAgent({
       command: [process.execPath, script],
       cwd: dir,
       prompt: 'the same diff again',
@@ -82,7 +82,7 @@ test('runAgent names a prompt that is too long and writes the detail to the log'
       logFile,
     }).catch((error: unknown) => error);
     // The same diff fails the same way, so the service ends this head's review instead of retrying it.
-    expect(reviewPermanent(failure)).toBe(true);
+    expect(ReviewAgent.reviewPermanent(failure)).toBe(true);
     expect(await readFile(logFile, 'utf-8')).toBe(
       'Agent review CLI failed: the prompt is too long for the model\nexit: 1\nresult: success: Prompt is too long\nstderr (last 2048 bytes):\nstderr line\n\n',
     );
@@ -96,13 +96,13 @@ test('a bad review command is permanent, and a missing CLI or a login failure is
   try {
     const bad = (() => {
       try {
-        return agentCommand(['claude', '--dangerously-skip-permissions'], '{}');
+        return ReviewAgent.agentCommand(['claude', '--dangerously-skip-permissions'], '{}');
       } catch (error) {
         return error;
       }
     })();
-    expect(reviewPermanent(bad)).toBe(true);
-    const missing = await runAgent({
+    expect(ReviewAgent.reviewPermanent(bad)).toBe(true);
+    const missing = await ReviewAgent.runAgent({
       command: ['claude-review-cli-that-does-not-exist'],
       cwd: dir,
       prompt: '',
@@ -110,8 +110,8 @@ test('a bad review command is permanent, and a missing CLI or a login failure is
       minutes: 1,
       logFile: path.join(dir, 'review.log'),
     }).catch((error: unknown) => error);
-    expect(reviewPermanent(missing)).toBe(false);
-    expect(cliFailure(1, '', 'Not logged in. Run claude login.').permanent).toBe(false);
+    expect(ReviewAgent.reviewPermanent(missing)).toBe(false);
+    expect(ReviewAgent.cliFailure(1, '', 'Not logged in. Run claude login.').permanent).toBe(false);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

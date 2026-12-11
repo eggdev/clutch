@@ -1,4 +1,4 @@
-import { sha256HexSync } from '@repo/design-system/ui/block-domain-verify-data';
+import * as BlockDomainVerifyData from '@repo/design-system/ui/block-domain-verify-data';
 import { Schema } from 'effect';
 
 const ENV_SAMPLE_NOW = Date.UTC(2026, 10, 11, 14, 40, 0);
@@ -219,7 +219,7 @@ export const envFingerprintAll = (
     for (const e of ENVS) {
       const val = v.values[e.id];
       if (val !== undefined && next[val] === undefined) {
-        next[val] = sha256HexSync(val).slice(0, 6);
+        next[val] = BlockDomainVerifyData.sha256HexSync(val).slice(0, 6);
       }
     }
   }

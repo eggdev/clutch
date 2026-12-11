@@ -1,11 +1,11 @@
 import { badge as badgeStyles } from '@repo/design-system/ui/native/styles/badge';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { badgeParts } from '@repo/design-system/ui/options';
+import * as Options from '@repo/design-system/ui/options';
 import type { BadgeOptions } from '@repo/design-system/ui/options';
 
 export function badge<M>(h: ThemedH<M>, options: BadgeOptions = {}) {
   const styles = badgeStyles(h.reads.theme);
-  const { size, variant } = badgeParts(options);
+  const { size, variant } = Options.badgeParts(options);
   const label = h.text
     .style({ ...styles.base.text, ...styles[size].text, ...styles[variant].text })
     .forward((inner) =>

@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 
-import { lint } from '@tools/testing/lint-imports';
+import * as LintImports from '@tools/testing/lint-imports';
 
 const plugins = ['eslint', 'repo-effect'];
 
 test('a screen that loads its data in an effect fails twice: the effect and the request', async () => {
   expect(
-    await lint(
+    await LintImports.lint(
       {
         'features/notes/screens/notes-screen.tsx': [
           "import { useEffect, useState } from 'react';",
@@ -27,7 +27,7 @@ test('a screen that loads its data in an effect fails twice: the effect and the 
 
 test('application views use Effect UI and cannot import React hooks', async () => {
   expect(
-    await lint(
+    await LintImports.lint(
       {
         'features/notes/web/note-row.ts':
           "import { useState } from 'react'; export const x = useState;",
@@ -43,7 +43,7 @@ test('application views use Effect UI and cannot import React hooks', async () =
 
 test('client code never uses the network or device storage, and the sync engine may', async () => {
   expect(
-    await lint(
+    await LintImports.lint(
       {
         'apps/web/src/save.ts': "window.localStorage.setItem('draft', '1');",
         'features/notes/gate.ts': "export const socket = new WebSocket('wss://x');",
@@ -61,7 +61,7 @@ test('client code never uses the network or device storage, and the sync engine 
     'packages/notes/ui/use-notes.ts eslint/no-restricted-properties',
   ]);
   expect(
-    await lint(
+    await LintImports.lint(
       {
         'packages/sync/runtime/local-database.ts': 'export const db = indexedDB;',
         'packages/sync/ui/online.ts': "export const ping = () => fetch('/health');",
@@ -75,7 +75,7 @@ test('client code never uses the network or device storage, and the sync engine 
 
 test('client services and portable contracts can use Effect and schemas', async () => {
   expect(
-    await lint(
+    await LintImports.lint(
       {
         'features/notes/web/note-row.ts':
           "import { Component } from 'effect/ui'; export const x = Component;",
@@ -90,7 +90,7 @@ test('client services and portable contracts can use Effect and schemas', async 
 
 test('only an edge runs an Effect, and server code fails with tagged errors', async () => {
   expect(
-    await lint(
+    await LintImports.lint(
       {
         'packages/notes/service/notes.ts': [
           "import { Effect } from 'effect';",
@@ -116,7 +116,7 @@ test('only an edge runs an Effect, and server code fails with tagged errors', as
     'packages/notes/service/notes.ts repo-effect/tagged-errors',
   ]);
   expect(
-    await lint(
+    await LintImports.lint(
       {
         'packages/sync/runtime/transport.ts':
           "import { Effect } from 'effect'; export const go = () => Effect.runFork(Effect.void);",
@@ -137,7 +137,7 @@ test('only package testing adapters are additional execution edges and productio
   const run =
     "import { Effect } from 'effect'; export const save = () => Effect.runPromise(Effect.void);";
   expect(
-    await lint(
+    await LintImports.lint(
       {
         'packages/sync/testing/saved-pool.ts': run,
       },
@@ -145,7 +145,7 @@ test('only package testing adapters are additional execution edges and productio
     ),
   ).toEqual([]);
   expect(
-    await lint(
+    await LintImports.lint(
       {
         'packages/notes/ui/testing/helper.ts': run,
         'features/notes/web/testing/helper.ts': run,

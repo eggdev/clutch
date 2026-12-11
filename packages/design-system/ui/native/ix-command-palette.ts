@@ -1,25 +1,22 @@
 import { Modal, Pressable, SafeArea } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxCommandPaletteOptions } from '@repo/design-system/ui/ix-command-palette-options';
-import {
-  ixCommandPaletteMessage,
-  ixCommandPaletteSpec,
-  ixCommandPaletteState,
-  rankCommandItems,
-  resolveActiveCommandId,
-} from '@repo/design-system/ui/ix-command-palette-state';
+import * as IxCommandPaletteState from '@repo/design-system/ui/ix-command-palette-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { ixCommandPalette as ixCommandPaletteStyles } from '@repo/design-system/ui/native/styles/ix-command-palette';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { constUndefined } from 'effect/Function';
 import { Search } from 'lucide';
 
-const Control = Native.component({ ...ixCommandPaletteSpec, reads: nativeThemeReads }).make({
-  ...ixCommandPaletteState,
+const Control = Native.component({
+  ...IxCommandPaletteState.ixCommandPaletteSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...IxCommandPaletteState.ixCommandPaletteState,
   parts: (p, model) => {
-    const results = rankCommandItems(p.props.items, model.query);
-    const activeId = resolveActiveCommandId(results, model.pinnedId);
+    const results = IxCommandPaletteState.rankCommandItems(p.props.items, model.query);
+    const activeId = IxCommandPaletteState.resolveActiveCommandId(results, model.pinnedId);
     return {
       open: p.props.open,
       query: model.query,
@@ -27,21 +24,28 @@ const Control = Native.component({ ...ixCommandPaletteSpec, reads: nativeThemeRe
       activeId,
       input: p.part('input', (input) =>
         input
-          .on('input', ({ value }) => ixCommandPaletteMessage.QueryChanged({ value }))
-          .on('submit', ixCommandPaletteMessage.ConfirmActive()),
+          .on('input', ({ value }) =>
+            IxCommandPaletteState.ixCommandPaletteMessage.QueryChanged({ value }),
+          )
+          .on('submit', IxCommandPaletteState.ixCommandPaletteMessage.ConfirmActive()),
       ),
       option: p.part('view', (view, id: string) =>
-        Pressable({ view }, { onPress: ixCommandPaletteMessage.Selected({ id }) })
+        Pressable(
+          { view },
+          { onPress: IxCommandPaletteState.ixCommandPaletteMessage.Selected({ id }) },
+        )
           .prop('accessible', true)
           .prop('accessibilityRole', 'menuitem'),
       ),
       backdrop: p.part('view', (view) =>
-        Pressable({ view }, { onPress: ixCommandPaletteMessage.Dismissed() }).prop(
-          'accessible',
-          false,
-        ),
+        Pressable(
+          { view },
+          { onPress: IxCommandPaletteState.ixCommandPaletteMessage.Dismissed() },
+        ).prop('accessible', false),
       ),
-      portal: p.part((builder) => builder.on('requestClose', ixCommandPaletteMessage.Dismissed())),
+      portal: p.part((builder) =>
+        builder.on('requestClose', IxCommandPaletteState.ixCommandPaletteMessage.Dismissed()),
+      ),
     };
   },
 });

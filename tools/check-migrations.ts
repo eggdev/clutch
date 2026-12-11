@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { findBase } from '@tools/check-base';
-import { starterAt } from '@tools/kickoff-strip';
+import * as CheckBase from '@tools/check-base';
+import * as KickoffStrip from '@tools/kickoff-strip';
 
 /**
  * A migration that reached `main` never changes. Migration `.sql` files live
@@ -89,8 +89,12 @@ export function checkMigrations(root: string, base: string | null, starter = fal
 
 if (import.meta.main) {
   const root = process.cwd();
-  const base = findBase(root, process.env['CHECK_BASE']);
-  const errors = checkMigrations(root, base, base !== null && (await starterAt(root, base)));
+  const base = CheckBase.findBase(root, process.env['CHECK_BASE']);
+  const errors = checkMigrations(
+    root,
+    base,
+    base !== null && (await KickoffStrip.starterAt(root, base)),
+  );
   if (errors.length > 0) {
     console.error(
       [

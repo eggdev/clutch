@@ -3,7 +3,7 @@ import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { isAncestor, writeTestRequest } from '@/requests';
+import * as Requests from '@/requests';
 
 const git = async (...args: string[]) => {
   const run = Bun.spawn(['git', ...args], { stdout: 'pipe', stderr: 'pipe' });
@@ -16,17 +16,21 @@ test('a test request needs a repository, a full commit id and plain job names', 
   const dir = await mkdtemp(path.join(os.tmpdir(), 'local-ci-request-'));
   const sha = 'ab'.repeat(20);
   try {
-    expect(await writeTestRequest(dir, 'eggdev/clutch', sha.toUpperCase(), ['validate'])).toBe(sha);
+    expect(
+      await Requests.writeTestRequest(dir, 'eggdev/clutch', sha.toUpperCase(), ['validate']),
+    ).toBe(sha);
     const [name = ''] = await readdir(path.join(dir, 'test'));
     expect(name.startsWith('.')).toBe(false);
     expect(await readFile(path.join(dir, 'test', name), 'utf-8')).toBe(
       `eggdev/clutch ${sha} validate`,
     );
-    await expect(writeTestRequest(dir, 'eggdev/clutch', 'abc123', [])).rejects.toThrow(
+    await expect(Requests.writeTestRequest(dir, 'eggdev/clutch', 'abc123', [])).rejects.toThrow(
       'not a full commit id',
     );
-    await expect(writeTestRequest(dir, 'clutch', sha, [])).rejects.toThrow('<owner>/<repo>');
-    await expect(writeTestRequest(dir, 'eggdev/clutch', sha, ['a b'])).rejects.toThrow(
+    await expect(Requests.writeTestRequest(dir, 'clutch', sha, [])).rejects.toThrow(
+      '<owner>/<repo>',
+    );
+    await expect(Requests.writeTestRequest(dir, 'eggdev/clutch', sha, ['a b'])).rejects.toThrow(
       'not a job name',
     );
     expect(await readdir(path.join(dir, 'test'))).toHaveLength(1);
@@ -63,11 +67,11 @@ test('only a commit in the default branch history is an ancestor of it', async (
     await commit('second');
     const second = await git('-C', origin, 'rev-parse', 'HEAD');
     await git('clone', '--mirror', '--quiet', origin, mirror);
-    expect(await isAncestor('eggdev/clutch', first, 'trunk', mirror)).toBe(true);
-    expect(await isAncestor('eggdev/clutch', second, 'trunk', mirror)).toBe(true);
-    expect(await isAncestor('eggdev/clutch', side, 'trunk', mirror)).toBe(false);
-    expect(await isAncestor('eggdev/clutch', 'f'.repeat(40), 'trunk', mirror)).toBe(false);
-    expect(await isAncestor('eggdev/clutch', first, 'missing', mirror)).toBe(false);
+    expect(await Requests.isAncestor('eggdev/clutch', first, 'trunk', mirror)).toBe(true);
+    expect(await Requests.isAncestor('eggdev/clutch', second, 'trunk', mirror)).toBe(true);
+    expect(await Requests.isAncestor('eggdev/clutch', side, 'trunk', mirror)).toBe(false);
+    expect(await Requests.isAncestor('eggdev/clutch', 'f'.repeat(40), 'trunk', mirror)).toBe(false);
+    expect(await Requests.isAncestor('eggdev/clutch', first, 'missing', mirror)).toBe(false);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

@@ -1,9 +1,9 @@
-import { COUPONS, usd } from '@repo/design-system/ui/block-checkout-live-data';
+import * as BlockCheckoutLiveData from '@repo/design-system/ui/block-checkout-live-data';
 import type {
   BlockCheckoutLiveModel,
   blockCheckoutLiveView,
 } from '@repo/design-system/ui/block-checkout-live-state';
-import { BlockCheckoutLiveMessage as Message } from '@repo/design-system/ui/block-checkout-live-state';
+import * as BlockCheckoutLiveState from '@repo/design-system/ui/block-checkout-live-state';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { input } from '@repo/design-system/ui/web/input';
@@ -19,7 +19,12 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 
 type Order = ReturnType<typeof blockCheckoutLiveView>;
 
-function sumRow(h: Html.H<typeof Message.Type>, label: string, value: string, success = false) {
+function sumRow(
+  h: Html.H<typeof BlockCheckoutLiveState.BlockCheckoutLiveMessage.Type>,
+  label: string,
+  value: string,
+  success = false,
+) {
   return h.div
     .key(label)
     .class(css(web.sumRow))
@@ -31,7 +36,12 @@ function sumRow(h: Html.H<typeof Message.Type>, label: string, value: string, su
     );
 }
 
-function lineItem(h: Html.H<typeof Message.Type>, title: string, detail: string, amount: string) {
+function lineItem(
+  h: Html.H<typeof BlockCheckoutLiveState.BlockCheckoutLiveMessage.Type>,
+  title: string,
+  detail: string,
+  amount: string,
+) {
   return h.div
     .key(title)
     .class(css(web.lineRow))
@@ -47,7 +57,7 @@ function lineItem(h: Html.H<typeof Message.Type>, title: string, detail: string,
 }
 
 function summaryLinesFor(
-  h: Html.H<typeof Message.Type>,
+  h: Html.H<typeof BlockCheckoutLiveState.BlockCheckoutLiveMessage.Type>,
   model: BlockCheckoutLiveModel,
   order: Order,
 ) {
@@ -56,15 +66,15 @@ function summaryLinesFor(
     lineItem(
       h,
       `${order.plan.name} plan`,
-      `${model.seats} ${model.seats === 1 ? 'seat' : 'seats'} at ${usd(order.seatPrice)} for ${order.months} ${unit}`,
-      usd(order.planTotal),
+      `${model.seats} ${model.seats === 1 ? 'seat' : 'seats'} at ${BlockCheckoutLiveData.usd(order.seatPrice)} for ${order.months} ${unit}`,
+      BlockCheckoutLiveData.usd(order.planTotal),
     ),
     ...order.addons.map((a) =>
       lineItem(
         h,
         a.name,
-        `${usd(a.monthly).replace('.00', '')} a month for ${order.months} ${unit}`,
-        usd(a.total),
+        `${BlockCheckoutLiveData.usd(a.monthly).replace('.00', '')} a month for ${order.months} ${unit}`,
+        BlockCheckoutLiveData.usd(a.total),
       ),
     ),
   ];
@@ -72,17 +82,19 @@ function summaryLinesFor(
 }
 
 export function summaryAside(
-  h: Html.H<typeof Message.Type>,
+  h: Html.H<typeof BlockCheckoutLiveState.BlockCheckoutLiveMessage.Type>,
   model: BlockCheckoutLiveModel,
   order: Order,
 ) {
   const couponBlock = (() => {
     if (model.coupon !== null) {
       return h.div.class(css(web.couponStatus)).children(
-        h.span.children(`${model.coupon} applied, ${(COUPONS[model.coupon] ?? 0) * 100}% off`),
+        h.span.children(
+          `${model.coupon} applied, ${(BlockCheckoutLiveData.COUPONS[model.coupon] ?? 0) * 100}% off`,
+        ),
         button(h, { variant: 'ghost', size: 'sm', className: css(web.couponRemove) })
           .attr('type', 'button')
-          .on('click', Message.RemovedCoupon())
+          .on('click', BlockCheckoutLiveState.BlockCheckoutLiveMessage.RemovedCoupon())
           .children('Remove'),
       );
     }
@@ -90,7 +102,9 @@ export function summaryAside(
       return h.form
         .attr('aria-label', 'Apply coupon')
         .class(css(web.couponForm))
-        .on('submit', Message.AppliedCoupon(), { preventDefault: true })
+        .on('submit', BlockCheckoutLiveState.BlockCheckoutLiveMessage.AppliedCoupon(), {
+          preventDefault: true,
+        })
         .children(
           h.div.class(css(web.couponFormRow)).children(
             input(h, { size: 'sm' })
@@ -99,7 +113,9 @@ export function summaryAside(
               .attr('placeholder', 'Coupon code (try WELCOME10)')
               .attr('autocomplete', 'off')
               .value(model.couponDraft)
-              .on('input', ({ value }) => Message.EditedCoupon({ value })),
+              .on('input', ({ value }) =>
+                BlockCheckoutLiveState.BlockCheckoutLiveMessage.EditedCoupon({ value }),
+              ),
             button(h, { variant: 'secondary', size: 'sm' })
               .attr('type', 'submit')
               .children('Apply'),
@@ -110,7 +126,7 @@ export function summaryAside(
     }
     return button(h, { variant: 'ghost', className: css(web.couponAddBtn) })
       .attr('type', 'button')
-      .on('click', Message.OpenedCoupon())
+      .on('click', BlockCheckoutLiveState.BlockCheckoutLiveMessage.OpenedCoupon())
       .children(icon(h, { icon: Plus, size: 14 }), 'Add a coupon');
   })();
 
@@ -125,10 +141,15 @@ export function summaryAside(
       h.div
         .class(css(web.sumList))
         .children(
-          sumRow(h, 'Subtotal', usd(order.subtotal)),
+          sumRow(h, 'Subtotal', BlockCheckoutLiveData.usd(order.subtotal)),
           order.discount > 0 &&
-            sumRow(h, `Coupon ${model.coupon}`, `-${usd(order.discount)}`, true),
-          sumRow(h, 'Sales tax, 8%', usd(order.tax)),
+            sumRow(
+              h,
+              `Coupon ${model.coupon}`,
+              `-${BlockCheckoutLiveData.usd(order.discount)}`,
+              true,
+            ),
+          sumRow(h, 'Sales tax, 8%', BlockCheckoutLiveData.usd(order.tax)),
         ),
       separator(h),
       h.div.class(css(web.totalRow)).children(
@@ -136,13 +157,15 @@ export function summaryAside(
         h.span
           .class(css(web.totalValue))
           .attr('aria-live', 'polite')
-          .children(rollingNumber(h, { key: 'order-total', text: usd(order.total) })),
+          .children(
+            rollingNumber(h, { key: 'order-total', text: BlockCheckoutLiveData.usd(order.total) }),
+          ),
       ),
     );
 }
 
 export function receiptCard(
-  h: Html.H<typeof Message.Type>,
+  h: Html.H<typeof BlockCheckoutLiveState.BlockCheckoutLiveMessage.Type>,
   model: BlockCheckoutLiveModel,
   order: Order,
   method: string,
@@ -164,25 +187,25 @@ export function receiptCard(
         separator(h),
         h.div.children(summaryLinesFor(h, model, order)),
         separator(h),
-        h.div
-          .class(css(web.sumListCompact))
-          .children(
-            sumRow(h, 'Subtotal', usd(order.subtotal)),
-            order.discount > 0 && sumRow(h, `Coupon ${model.coupon}`, `-${usd(order.discount)}`),
-            sumRow(h, 'Sales tax, 8%', usd(order.tax)),
-            sumRow(h, 'Paid with', method),
-            h.div
-              .class(css(web.totalRowCompact))
-              .children(
-                h.span.class(css(web.totalLabel)).children('Total paid'),
-                h.span
-                  .class(css(web.totalValue))
-                  .children(rollingNumber(h, { key: 'order-total', text: usd(order.total) })),
-              ),
+        h.div.class(css(web.sumListCompact)).children(
+          sumRow(h, 'Subtotal', BlockCheckoutLiveData.usd(order.subtotal)),
+          order.discount > 0 &&
+            sumRow(h, `Coupon ${model.coupon}`, `-${BlockCheckoutLiveData.usd(order.discount)}`),
+          sumRow(h, 'Sales tax, 8%', BlockCheckoutLiveData.usd(order.tax)),
+          sumRow(h, 'Paid with', method),
+          h.div.class(css(web.totalRowCompact)).children(
+            h.span.class(css(web.totalLabel)).children('Total paid'),
+            h.span.class(css(web.totalValue)).children(
+              rollingNumber(h, {
+                key: 'order-total',
+                text: BlockCheckoutLiveData.usd(order.total),
+              }),
+            ),
           ),
+        ),
         button(h, { variant: 'outline' })
           .attr('type', 'button')
-          .on('click', Message.Reset())
+          .on('click', BlockCheckoutLiveState.BlockCheckoutLiveMessage.Reset())
           .children('Start a new order'),
       ),
   );

@@ -1,4 +1,4 @@
-import { contextCard, contextCards } from '@repo/design-system/ui/native/context-cards';
+import * as ContextCards from '@repo/design-system/ui/native/context-cards';
 import { insightCards } from '@repo/design-system/ui/native/insight-cards';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -6,8 +6,8 @@ export function galleryContextInsight<M>(h: ThemedH<M>) {
   return {
     'context-cards': () =>
       h.view.style({ gap: 24 }).children(
-        contextCards(h, { key: 'chunks' }),
-        contextCard(h, {
+        ContextCards.contextCards(h, { key: 'chunks' }),
+        ContextCards.contextCard(h, {
           title: 'Pricing note',
           chars: 1250,
           source: { kind: 'PDF', name: 'Pricing Policy.pdf' },

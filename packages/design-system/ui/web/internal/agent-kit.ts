@@ -1,4 +1,4 @@
-import { toneColors, tileInk, tileRing } from '@repo/design-system/ui/agent-kit';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
 import type { App } from '@repo/design-system/ui/agent-kit';
 import { agentKit as styles } from '@repo/design-system/ui/styles/agent-kit';
 import { button } from '@repo/design-system/ui/styles/button';
@@ -86,10 +86,10 @@ export const appTile = <M>(h: Html.H<M>, app: App, px: 5 | 6 = 6, dim = false, r
     .attr('aria-hidden', 'true')
     .class(css(styles.tile, tile))
     .style({
-      backgroundColor: toneColors[app.tone].solid,
-      color: tileInk,
+      backgroundColor: AgentKit.toneColors[app.tone].solid,
+      color: AgentKit.tileInk,
       // A ringed tile draws a 2px card-colored rim inside its box, as the source's ring-2 over ring-inset does.
-      boxShadow: ring ? 'inset 0 0 0 2px var(--surface)' : `inset 0 0 0 1px ${tileRing}`,
+      boxShadow: ring ? 'inset 0 0 0 2px var(--surface)' : `inset 0 0 0 1px ${AgentKit.tileRing}`,
       ...(dim ? { opacity: '0.4' } : {}),
     })
     .children(icon(h, { icon: app.icon, size: Math.round(px * 4 * 0.58 * 10) / 10 }));

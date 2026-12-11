@@ -1,12 +1,12 @@
-import { migrateAccess } from '@repo/access/runtime/server.server';
-import { SyncGroupsFromAccess } from '@repo/access/service/access';
+import * as Server from '@repo/access/runtime/server.server';
+import * as Access from '@repo/access/service/access';
 import type { SqlDatabase } from '@repo/sync/service/database';
 import { DatabaseTest } from '@repo/sync/testing/database';
 import { Layer } from 'effect';
 
 /** The access tables, for the test database of a package that runs access checks. */
 export function accessTables(db: SqlDatabase) {
-  return migrateAccess(db);
+  return Server.migrateAccess(db);
 }
 
 /**
@@ -14,4 +14,4 @@ export function accessTables(db: SqlDatabase) {
  * access rule, over a fresh in-memory database with the access tables.
  */
 export const AccessTest = () =>
-  Layer.provideMerge(SyncGroupsFromAccess, DatabaseTest(migrateAccess));
+  Layer.provideMerge(Access.SyncGroupsFromAccess, DatabaseTest(Server.migrateAccess));

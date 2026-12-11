@@ -3,8 +3,8 @@ import { expect, test } from 'bun:test';
 import type { FingerprintTool } from '@tools/native/build';
 import type { BuildMachine, Runner } from '@tools/native/build-machine';
 import type { DeviceHost } from '@tools/native/device-host';
-import { nativePreflightCli, runNativePreflight } from '@tools/native/preflight';
-import { checkBuildHost, parseDfAvailableGb } from '@tools/native/preflight-checks';
+import * as Preflight from '@tools/native/preflight';
+import * as PreflightChecks from '@tools/native/preflight-checks';
 import { inRepo } from '@tools/testing/in-repo';
 
 const hashA = 'a'.repeat(40);
@@ -53,9 +53,9 @@ const fakeRunner = (stdout: string, code = 0, stderr = ''): Pick<Runner, 'captur
 });
 
 test('parseDfAvailableGb parses POSIX df -kP output cleanly', () => {
-  expect(parseDfAvailableGb(dfLine(15 * 1024 * 1024))).toBe(15);
-  expect(parseDfAvailableGb(dfLine(2.4 * 1024 * 1024))).toBe(2.4);
-  expect(parseDfAvailableGb('not valid')).toBeNull();
+  expect(PreflightChecks.parseDfAvailableGb(dfLine(15 * 1024 * 1024))).toBe(15);
+  expect(PreflightChecks.parseDfAvailableGb(dfLine(2.4 * 1024 * 1024))).toBe(2.4);
+  expect(PreflightChecks.parseDfAvailableGb('not valid')).toBeNull();
 });
 
 test('preflight passes when build host, disk space, fingerprint, metro and device host are healthy', async () => {
@@ -65,7 +65,7 @@ test('preflight passes when build host, disk space, fingerprint, metro and devic
       id: () => '/tmp/agent-device',
       device: () => ({ exitCode: 0, output: '{"data":{"devices":[{"model":"iPhone 17"}]}}' }),
     };
-    const result = await runNativePreflight({
+    const result = await Preflight.runNativePreflight({
       root,
       platform: 'ios',
       configuration: 'Debug',
@@ -98,7 +98,7 @@ test('preflight fails fast on low disk space, stale fingerprint, Metro conflict 
         output: 'client/daemon RPC protocol version mismatch',
       }),
     };
-    const result = await runNativePreflight({
+    const result = await Preflight.runNativePreflight({
       root,
       platform: 'ios',
       configuration: 'Release',
@@ -145,12 +145,16 @@ test('preflight supports EAS runner strategy and reports missing eas.json or exp
       device: () => ({ exitCode: 1, output: 'No active proxy device lease' }),
     };
     const lines: string[] = [];
-    const code = await nativePreflightCli(root, ['--platform', 'ios', '--device', '--json'], {
-      fingerprintTool: fakeFingerprint(hashA),
-      probeMetro: () => Promise.resolve(null),
-      host: () => expiredHost,
-      log: (line) => lines.push(line),
-    });
+    const code = await Preflight.nativePreflightCli(
+      root,
+      ['--platform', 'ios', '--device', '--json'],
+      {
+        fingerprintTool: fakeFingerprint(hashA),
+        probeMetro: () => Promise.resolve(null),
+        host: () => expiredHost,
+        log: (line) => lines.push(line),
+      },
+    );
     expect(code).toBe(1);
     const parsed = JSON.parse(lines[0] ?? '{}') as {
       ok: boolean;
@@ -165,7 +169,7 @@ test('preflight supports EAS runner strategy and reports missing eas.json or exp
 test('checkBuildHost blocks unsafe build_volume before running any ssh command', async () => {
   await inRepo(nativeRepo, async (root) => {
     const calls: ReadonlyArray<string>[] = [];
-    const checks = await checkBuildHost(
+    const checks = await PreflightChecks.checkBuildHost(
       root,
       `${root}/apps/native`,
       {
@@ -225,7 +229,7 @@ test('preflight respects factory.root and fails loudly on missing, ambiguous, or
   await inRepo(customRootRepo, async (root) => {
     // Ambiguous when multiple runners exist without --runner.
     await expect(
-      runNativePreflight({
+      Preflight.runNativePreflight({
         root,
         machine,
         runner: fakeRunner(dfLine(25 * 1024 * 1024)),
@@ -236,7 +240,7 @@ test('preflight respects factory.root and fails loudly on missing, ambiguous, or
 
     // Missing named runner fails loudly.
     await expect(
-      runNativePreflight({
+      Preflight.runNativePreflight({
         root,
         runnerName: 'missing',
         machine,
@@ -248,7 +252,7 @@ test('preflight respects factory.root and fails loudly on missing, ambiguous, or
 
     // Invalid native_build.strategy fails loudly.
     await expect(
-      runNativePreflight({
+      Preflight.runNativePreflight({
         root,
         runnerName: 'beta',
         machine,
@@ -259,7 +263,7 @@ test('preflight respects factory.root and fails loudly on missing, ambiguous, or
     ).rejects.toThrow('invalid native_build.strategy');
 
     // Shared build host takes Math.max(native_build.min_free_gb=10, device_host.min_free_gb=18) = 18.
-    const lowForDevice = await runNativePreflight({
+    const lowForDevice = await Preflight.runNativePreflight({
       root,
       runnerName: 'alpha',
       machine,
@@ -302,7 +306,7 @@ test('local device_host checks local disk and local simulator readiness without 
         return Promise.resolve({ code: 0, stdout: 'ok', stderr: '' });
       },
     };
-    const result = await runNativePreflight({
+    const result = await Preflight.runNativePreflight({
       root,
       platform: 'ios',
       requireDevice: true,
@@ -327,7 +331,7 @@ test('corrupt native-fingerprint.json returns fail check and --json always print
       'apps/native/native-fingerprint.json': '{not valid json',
     },
     async (root) => {
-      const result = await runNativePreflight({
+      const result = await Preflight.runNativePreflight({
         root,
         machine,
         runner: fakeRunner(dfLine(25 * 1024 * 1024)),
@@ -344,7 +348,7 @@ test('corrupt native-fingerprint.json returns fail check and --json always print
         ['--unknown-flag', '--json'],
       ]) {
         const lines: string[] = [];
-        const code = await nativePreflightCli(root, badArgs, {
+        const code = await Preflight.nativePreflightCli(root, badArgs, {
           log: (line) => lines.push(line),
         });
         expect(code).toBe(1);

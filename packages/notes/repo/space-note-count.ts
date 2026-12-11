@@ -1,18 +1,18 @@
-import { spaceNoteCountRecord } from '@repo/notes/contract/notes';
+import * as Notes from '@repo/notes/contract/notes';
 import type { SpaceNoteCount } from '@repo/notes/contract/notes';
-import { SpaceNoteCountDbRow } from '@repo/notes/repo/schema';
+import * as RepoSchema from '@repo/notes/repo/schema';
 import type { SpaceNoteCountRow } from '@repo/notes/repo/schema';
-import { upsertChange } from '@repo/sync/contract/change';
+import * as Change from '@repo/sync/contract/change';
 import type { SqlDatabase } from '@repo/sync/service/database';
 import { storedRow } from '@repo/sync/service/stored-row';
 import { Effect, Schema } from 'effect';
 
-const decodeCountRows = Schema.decodeUnknownEffect(Schema.Array(SpaceNoteCountDbRow));
+const decodeCountRows = Schema.decodeUnknownEffect(Schema.Array(RepoSchema.SpaceNoteCountDbRow));
 const decodeTotalRows = Schema.decodeUnknownEffect(
   Schema.Array(Schema.Struct({ total: Schema.Number })),
 );
 
-function fromDbRow(row: SpaceNoteCountDbRow): SpaceNoteCountRow {
+function fromDbRow(row: RepoSchema.SpaceNoteCountDbRow): SpaceNoteCountRow {
   return {
     organizationId: row.organization_id,
     spaceId: row.space_id,
@@ -33,7 +33,7 @@ function toCountRecord(row: SpaceNoteCountRow): SpaceNoteCount {
 
 /** The change that tells each member of the space about its count. */
 export function toCountChange(row: SpaceNoteCountRow) {
-  return upsertChange(spaceNoteCountRecord, toCountRecord(row), {
+  return Change.upsertChange(Notes.spaceNoteCountRecord, toCountRecord(row), {
     organizationId: row.organizationId,
   });
 }

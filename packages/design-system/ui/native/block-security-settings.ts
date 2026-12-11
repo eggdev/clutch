@@ -1,26 +1,18 @@
 import * as Native from '@effect/ui-native/Native';
 import type { BlockSecuritySettingsOptions } from '@repo/design-system/ui/block-security-settings-options';
-import {
-  BlockSecuritySettingsMessage as Message,
-  SECURITY_DEVICES,
-  blockSecuritySettingsSpec,
-  blockSecuritySettingsState,
-} from '@repo/design-system/ui/block-security-settings-state';
+import * as BlockSecuritySettingsState from '@repo/design-system/ui/block-security-settings-state';
 import type { SecurityDevice } from '@repo/design-system/ui/block-security-settings-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
-import {
-  renderNativePasswordForm,
-  renderNativeSecuritySetup,
-} from '@repo/design-system/ui/native/internal/block-security-settings-forms';
+import * as BlockSecuritySettingsForms from '@repo/design-system/ui/native/internal/block-security-settings-forms';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 import { Laptop, Lock, MapPin, ShieldCheck, Smartphone, Tablet, TriangleAlert } from 'lucide';
 
-const sp = nativeMetrics.spacing;
+const sp = NativeTokens.nativeMetrics.spacing;
 
 const deviceIcon = (d: SecurityDevice) => {
   if (d.kind === 'laptop') {
@@ -32,13 +24,18 @@ const deviceIcon = (d: SecurityDevice) => {
   return Tablet;
 };
 
-const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeThemeReads }).make({
-  ...blockSecuritySettingsState,
+const Control = Native.component({
+  ...BlockSecuritySettingsState.blockSecuritySettingsSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockSecuritySettingsState.blockSecuritySettingsState,
   view: (h, model) => {
     const t = h.reads.theme;
     const chrome = blockChrome(t);
     const present = new Set(model.devices.map((d) => d.id));
-    const others = SECURITY_DEVICES.filter((d) => d.flag !== 'this' && present.has(d.id));
+    const others = BlockSecuritySettingsState.SECURITY_DEVICES.filter(
+      (d) => d.flag !== 'this' && present.has(d.id),
+    );
 
     const pill = (label: string, kind: 'on' | 'warn', icon?: typeof TriangleAlert) =>
       h.view
@@ -46,7 +43,7 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
           flexDirection: 'row',
           alignItems: 'center',
           gap: sp,
-          borderRadius: nativeMetrics.radiusPill,
+          borderRadius: NativeTokens.nativeMetrics.radiusPill,
           paddingHorizontal: sp * 2,
           paddingVertical: 2,
           backgroundColor: kind === 'on' ? t.successTint : t.warningTint,
@@ -55,8 +52,8 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
           icon && uiIcon(h, { icon, size: 12, color: kind === 'on' ? t.successFg : t.warningFg }),
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
-              fontSize: nativeMetrics.textCaption,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
+              fontSize: NativeTokens.nativeMetrics.textCaption,
               fontWeight: '500',
               color: kind === 'on' ? t.successFg : t.warningFg,
             })
@@ -66,9 +63,15 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
     const row = (
       icon: typeof ShieldCheck,
       title: string,
-      badge: Exclude<View.Content<typeof Message.Type>, View.Text> | null,
+      badge: Exclude<
+        View.Content<typeof BlockSecuritySettingsState.BlockSecuritySettingsMessage.Type>,
+        View.Text
+      > | null,
       blurb: string,
-      action: Exclude<View.Content<typeof Message.Type>, View.Text>,
+      action: Exclude<
+        View.Content<typeof BlockSecuritySettingsState.BlockSecuritySettingsMessage.Type>,
+        View.Text
+      >,
     ) =>
       h.view
         .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 3.5, minHeight: sp * 16 })
@@ -88,7 +91,7 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
               .children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: sp * 3.5,
                     fontWeight: '500',
                     color: t.fg,
@@ -97,7 +100,11 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
                 badge,
               ),
             h.text
-              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: t.fgMuted })
+              .style({
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: sp * 3.5,
+                color: t.fgMuted,
+              })
               .children(blurb),
           ),
           action,
@@ -105,12 +112,22 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
 
     const twoFactorAction = () => {
       if (model.twoFactor) {
-        return button(h, { variant: 'outline', label: 'Turn off', onPress: Message.TurnedOff() });
+        return button(h, {
+          variant: 'outline',
+          label: 'Turn off',
+          onPress: BlockSecuritySettingsState.BlockSecuritySettingsMessage.TurnedOff(),
+        });
       }
       if (model.step > 0) {
-        return button(h, { label: 'Close setup', onPress: Message.ClosedSetup() });
+        return button(h, {
+          label: 'Close setup',
+          onPress: BlockSecuritySettingsState.BlockSecuritySettingsMessage.ClosedSetup(),
+        });
       }
-      return button(h, { label: 'Enable', onPress: Message.OpenedSetup() });
+      return button(h, {
+        label: 'Enable',
+        onPress: BlockSecuritySettingsState.BlockSecuritySettingsMessage.OpenedSetup(),
+      });
     };
 
     const deviceFlag = (d: SecurityDevice) => {
@@ -157,7 +174,7 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
               .children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: sp * 3.5,
                     fontWeight: '500',
                     color: t.fg,
@@ -175,8 +192,8 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
               .children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: nativeMetrics.textCaption,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                    fontSize: NativeTokens.nativeMetrics.textCaption,
                     color: t.fgMuted,
                   })
                   .children(d.app),
@@ -184,16 +201,16 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
                   uiIcon(h, { icon: MapPin, size: 12, color: t.fgMuted }),
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
-                      fontSize: nativeMetrics.textCaption,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                      fontSize: NativeTokens.nativeMetrics.textCaption,
                       color: t.fgMuted,
                     })
                     .children(d.place),
                 ),
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: nativeMetrics.textCaption,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                    fontSize: NativeTokens.nativeMetrics.textCaption,
                     color: t.fgMuted,
                   })
                   .children(d.seen),
@@ -204,7 +221,9 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
               variant: 'outline',
               size: 'sm',
               label: 'Revoke',
-              onPress: Message.Revoked({ id: d.id }),
+              onPress: BlockSecuritySettingsState.BlockSecuritySettingsMessage.Revoked({
+                id: d.id,
+              }),
             }).prop('accessibilityLabel', `Revoke ${d.name}`),
         );
 
@@ -225,7 +244,7 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
             : 'Ask for a code as well as your password when you sign in.',
           twoFactorAction(),
         ),
-        model.step > 0 && renderNativeSecuritySetup(h, model),
+        model.step > 0 && BlockSecuritySettingsForms.renderNativeSecuritySetup(h, model),
         row(
           Lock,
           'Password',
@@ -234,10 +253,10 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
           button(h, {
             variant: 'outline',
             label: model.passwordOpen ? 'Cancel' : 'Change',
-            onPress: Message.TogglePassword(),
+            onPress: BlockSecuritySettingsState.BlockSecuritySettingsMessage.TogglePassword(),
           }),
         ),
-        model.passwordOpen && renderNativePasswordForm(h, model),
+        model.passwordOpen && BlockSecuritySettingsForms.renderNativePasswordForm(h, model),
         h.view
           .style({
             marginTop: sp * 2,
@@ -250,7 +269,7 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
             h.view.style({ flex: 1, gap: 2 }).children(
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: sp * 3.5,
                   fontWeight: '600',
                   color: t.fg,
@@ -258,7 +277,7 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
                 .children('Signed-in devices'),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: sp * 3.5,
                   color: t.fgMuted,
                 })
@@ -268,10 +287,14 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
               variant: 'ghost',
               disabled: others.length === 0,
               label: 'Sign out all others',
-              onPress: Message.SignedOutOthers(),
+              onPress: BlockSecuritySettingsState.BlockSecuritySettingsMessage.SignedOutOthers(),
             }),
           ),
-        h.view.children(SECURITY_DEVICES.filter((d) => present.has(d.id)).map(deviceRow)),
+        h.view.children(
+          BlockSecuritySettingsState.SECURITY_DEVICES.filter((d) => present.has(d.id)).map(
+            deviceRow,
+          ),
+        ),
         h.view
           .prop('accessibilityLiveRegion', 'polite')
           .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 3 })
@@ -279,7 +302,7 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
             model.notice !== null &&
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: sp * 3.5,
                   color: t.fgMuted,
                 })
@@ -289,7 +312,7 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
                 variant: 'ghost',
                 size: 'sm',
                 label: 'Undo',
-                onPress: Message.Undone(),
+                onPress: BlockSecuritySettingsState.BlockSecuritySettingsMessage.Undone(),
               }),
           ),
       ),

@@ -1,6 +1,6 @@
 import type { Tree } from '@nx/devkit';
 import { names, readJson } from '@nx/devkit';
-import { isClientApp, isServerApp } from '@tools/apps';
+import * as Apps from '@tools/apps';
 import type { Manifest } from '@tools/apps';
 
 /**
@@ -18,10 +18,10 @@ const header =
 
 /** The side of an app, by the app rules of tools/apps.ts: a server app, a client app, or neither. */
 export function sideOf(manifest: Manifest): Side | null {
-  if (isServerApp(manifest)) {
+  if (Apps.isServerApp(manifest)) {
     return 'server';
   }
-  return isClientApp(manifest) ? 'client' : null;
+  return Apps.isClientApp(manifest) ? 'client' : null;
 }
 
 /** The text of the list file of one side, for the packages that name it, sorted by name. */

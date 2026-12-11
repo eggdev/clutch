@@ -1,8 +1,8 @@
-import { SignaturePadStrokesSchema } from '@repo/design-system/ui/ix-signature-pad-state';
+import * as IxSignaturePadState from '@repo/design-system/ui/ix-signature-pad-state';
 import { color, radius, space, text } from '@repo/design-system/ui/tokens.stylex';
 import { ixLikeBurst } from '@repo/design-system/ui/web/ix-like-burst';
 import { ixLoadingButton } from '@repo/design-system/ui/web/ix-loading-button';
-import { ixSignaturePad, ixSignaturePadPreview } from '@repo/design-system/ui/web/ix-signature-pad';
+import * as IxSignaturePad from '@repo/design-system/ui/web/ix-signature-pad';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -43,14 +43,14 @@ const layout = stylex.create({
 
 const SignatureDemoMessage = UiSchema.TaggedEnum({
   ValueChanged: { count: Schema.Number },
-  Saved: { strokes: SignaturePadStrokesSchema },
+  Saved: { strokes: IxSignaturePadState.SignaturePadStrokesSchema },
 });
 
 const SignaturePadDemo = Html.component({
   name: 'GalleryIxSignaturePadDemo',
   model: Schema.Struct({
     count: Schema.Number,
-    saved: SignaturePadStrokesSchema,
+    saved: IxSignaturePadState.SignaturePadStrokesSchema,
   }),
   message: SignatureDemoMessage,
 }).make({
@@ -61,7 +61,7 @@ const SignaturePadDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.padStack).className).children(
-      ixSignaturePad(h, {
+      IxSignaturePad.ixSignaturePad(h, {
         key: 'main',
         onValueChange: (value) => SignatureDemoMessage.ValueChanged({ count: value.length }),
         onSave: (strokes) => SignatureDemoMessage.Saved({ strokes }),
@@ -72,7 +72,7 @@ const SignaturePadDemo = Html.component({
         .children(
           model.saved.length === 0
             ? h.span.class(stylex.props(layout.note).className).children('No saved signature')
-            : ixSignaturePadPreview(h, { strokes: model.saved, height: 40 }),
+            : IxSignaturePad.ixSignaturePadPreview(h, { strokes: model.saved, height: 40 }),
         ),
     ),
 });

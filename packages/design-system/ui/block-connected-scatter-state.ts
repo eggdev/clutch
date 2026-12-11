@@ -1,16 +1,5 @@
-import {
-  blockStatusProps,
-  count,
-  fill,
-  statusProps,
-  withLabels,
-} from '@repo/design-system/ui/block-analytics';
-import {
-  along,
-  niceAxis,
-  scatterCost,
-  scatterInTarget,
-} from '@repo/design-system/ui/block-connected-scatter-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockConnectedScatterData from '@repo/design-system/ui/block-connected-scatter-data';
 import { connectedScatterLabels } from '@repo/design-system/ui/block-connected-scatter-options';
 import type { BlockConnectedScatterOptions } from '@repo/design-system/ui/block-connected-scatter-options';
 import { Effect, Schema } from 'effect';
@@ -71,7 +60,7 @@ export const blockConnectedScatterSpec = {
     target: Schema.Struct({ cost: Schema.Number, months: Schema.Number }),
     currency: Schema.String,
     defaultChannel: Schema.String,
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: BlockConnectedScatterModel,
   message: BlockConnectedScatterMessage,
@@ -148,7 +137,7 @@ export const blockConnectedScatterProps = <M>(options: BlockConnectedScatterOpti
   target: options.target,
   currency: options.currency,
   defaultChannel: options.defaultChannel ?? options.channels[0]?.id ?? '',
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -164,15 +153,15 @@ const monthOf = (iso: string) => {
 };
 
 export function blockConnectedScatterView(props: Props, model: BlockConnectedScatterModelType) {
-  const labels = withLabels(connectedScatterLabels, props.labels);
+  const labels = BlockAnalytics.withLabels(connectedScatterLabels, props.labels);
   const money = new Intl.NumberFormat(props.locale, {
     style: 'currency',
     currency: props.currency,
     maximumFractionDigits: 0,
   });
   const fmtMoney = (n: number) => money.format(Math.round(n));
-  const fmtInt = count(props.locale);
-  const fmtDec = count(props.locale, 1);
+  const fmtInt = BlockAnalytics.count(props.locale);
+  const fmtDec = BlockAnalytics.count(props.locale, 1);
   const monthFmt = new Intl.DateTimeFormat(props.locale, { month: 'short', year: 'numeric' });
   const periodLabel = (iso: string) => monthFmt.format(monthOf(iso));
   const channel = props.channels.find((c) => c.id === model.channel) ?? props.channels[0];
@@ -181,18 +170,27 @@ export function blockConnectedScatterView(props: Props, model: BlockConnectedSca
   const index = indexOf(props, model.index);
   const row = rows[index] ?? rows[0] ?? { period: '', spend: 0, won: 0, gross: 0, months: 0 };
   const all = props.channels.flatMap((c) => c.points);
-  const xAxis = niceAxis([...all.map(scatterCost), props.target.cost]);
-  const yAxis = niceAxis([...all.map((p) => p.months), props.target.months]);
-  const px = (cost: number) => along(xAxis, cost);
-  const py = (months: number) => 100 - along(yAxis, months);
-  const ok = scatterInTarget(row, props.target);
-  const points = rows.map((r) => ({ x: px(scatterCost(r)), y: py(r.months) }));
+  const xAxis = BlockConnectedScatterData.niceAxis([
+    ...all.map(BlockConnectedScatterData.scatterCost),
+    props.target.cost,
+  ]);
+  const yAxis = BlockConnectedScatterData.niceAxis([
+    ...all.map((p) => p.months),
+    props.target.months,
+  ]);
+  const px = (cost: number) => BlockConnectedScatterData.along(xAxis, cost);
+  const py = (months: number) => 100 - BlockConnectedScatterData.along(yAxis, months);
+  const ok = BlockConnectedScatterData.scatterInTarget(row, props.target);
+  const points = rows.map((r) => ({
+    x: px(BlockConnectedScatterData.scatterCost(r)),
+    y: py(r.months),
+  }));
   const monthLabel = periodLabel(row.period);
   const name = channel?.name ?? '';
-  const description = `${fill(labels.summary, {
+  const description = `${BlockAnalytics.fill(labels.summary, {
     period: monthLabel,
     channel: name,
-    cost: fmtMoney(scatterCost(row)),
+    cost: fmtMoney(BlockConnectedScatterData.scatterCost(row)),
     months: fmtDec(row.months),
     gross: fmtMoney(row.gross),
   })} ${ok ? labels.inTarget : labels.outOfTarget}.`;
@@ -208,14 +206,14 @@ export function blockConnectedScatterView(props: Props, model: BlockConnectedSca
     points,
     monthLabel,
     description,
-    chartLabel: `${fill(labels.chart, {
+    chartLabel: `${BlockAnalytics.fill(labels.chart, {
       cost: labels.cost,
       months: labels.months,
       channel: name,
       costLo: fmtMoney(xAxis.lo),
       monthsLo: fmtDec(yAxis.lo),
     })} ${description}`,
-    caption: fill(labels.caption, { channel: name }),
+    caption: BlockAnalytics.fill(labels.caption, { channel: name }),
     channelOptions: props.channels.map((c) => ({ value: c.id, label: c.label })),
     isEmpty: rows.length === 0,
     xAxis,
@@ -227,7 +225,8 @@ export function blockConnectedScatterView(props: Props, model: BlockConnectedSca
     fmtInt,
     fmtDec,
     periodLabel,
-    inTarget: (r: (typeof rows)[number]) => scatterInTarget(r, props.target),
+    inTarget: (r: (typeof rows)[number]) =>
+      BlockConnectedScatterData.scatterInTarget(r, props.target),
   };
 }
 

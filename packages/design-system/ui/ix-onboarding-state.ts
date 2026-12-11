@@ -1,4 +1,4 @@
-import { clampOnboardingIndex } from '@repo/design-system/ui/ix-onboarding-options';
+import * as IxOnboardingOptions from '@repo/design-system/ui/ix-onboarding-options';
 import type { OnboardingStepperOptions } from '@repo/design-system/ui/ix-onboarding-options';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
@@ -39,7 +39,7 @@ const OnboardingFlowModel = Schema.Struct({
 });
 
 const onboardingInitialState = (index: number, total: number) => {
-  const start = clampOnboardingIndex(index, total);
+  const start = IxOnboardingOptions.clampOnboardingIndex(index, total);
   return {
     index: start,
     furthest: start,
@@ -82,8 +82,8 @@ type Update = Component.Update<
  * while it exits, the way the step moved.
  */
 export function onboardingScene(p: Props, m: Model) {
-  const index = clampOnboardingIndex(p.index ?? m.index, p.total);
-  const shown = clampOnboardingIndex(m.shown, p.total);
+  const index = IxOnboardingOptions.clampOnboardingIndex(p.index ?? m.index, p.total);
+  const shown = IxOnboardingOptions.clampOnboardingIndex(m.shown, p.total);
   const present = shown === index;
   let { direction } = m;
   if (!present) {
@@ -142,7 +142,7 @@ export const onboardingBehavior = {
     if (msg._tag === 'Next') {
       target = scene.index + 1;
     }
-    const index = clampOnboardingIndex(target, p.total);
+    const index = IxOnboardingOptions.clampOnboardingIndex(target, p.total);
     if (index === scene.index) {
       return $.model;
     }

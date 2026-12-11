@@ -1,4 +1,4 @@
-import { CARDS, PROMOS, totals } from '@repo/design-system/ui/block-checkout-summary-data';
+import * as BlockCheckoutSummaryData from '@repo/design-system/ui/block-checkout-summary-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -42,18 +42,18 @@ const blockCheckoutSummaryStateRaw = {
       if (code === '') {
         return $.evolve({ error: 'Enter a promo code.' });
       }
-      if (PROMOS[code] === undefined) {
+      if (BlockCheckoutSummaryData.PROMOS[code] === undefined) {
         return $.evolve({ error: `${code} is not a valid code. Check it and try again.` });
       }
       return $.evolve({ applied: code, draft: '', error: null });
     },
     RemovedCode: ($) => $.evolve({ applied: null, error: null }),
     PickedCard: ($, { card }) => {
-      const picked = CARDS.find((c) => c.id === card);
+      const picked = BlockCheckoutSummaryData.CARDS.find((c) => c.id === card);
       return picked === undefined || picked.expired ? $.model : $.evolve({ card });
     },
     Paid: ($) => {
-      const picked = CARDS.find((c) => c.id === $.model.card);
+      const picked = BlockCheckoutSummaryData.CARDS.find((c) => c.id === $.model.card);
       return picked === undefined || picked.expired ? $.model : $.evolve({ paid: true });
     },
   }),
@@ -62,14 +62,15 @@ const blockCheckoutSummaryStateRaw = {
 export type BlockCheckoutSummaryModel = typeof blockCheckoutSummarySpec.model.Type;
 
 export function blockCheckoutSummaryView(model: BlockCheckoutSummaryModel) {
-  const amounts = totals(model.applied);
-  const card = CARDS.find((c) => c.id === model.card) ?? {
+  const amounts = BlockCheckoutSummaryData.totals(model.applied);
+  const card = BlockCheckoutSummaryData.CARDS.find((c) => c.id === model.card) ?? {
     id: 'visa-4242',
     name: 'Visa ending 4242',
     note: 'Expires 08/28',
     expired: false,
   };
-  const appliedPromo = model.applied === null ? undefined : PROMOS[model.applied];
+  const appliedPromo =
+    model.applied === null ? undefined : BlockCheckoutSummaryData.PROMOS[model.applied];
   return { amounts, card, appliedPromo };
 }
 

@@ -1,5 +1,5 @@
-import { findBase } from '@tools/check-base';
-import { changesetDir, packageName, parseChangeset } from '@tools/release/changeset';
+import * as CheckBase from '@tools/check-base';
+import * as Changeset from '@tools/release/changeset';
 
 /**
  * Each change carries a changeset that says its bump, and the next release
@@ -13,7 +13,8 @@ function git(root: string, ...args: string[]) {
   return run.exitCode === 0 ? run.stdout.toString().trim() : '';
 }
 
-const exempt = (file: string) => file.startsWith('.clutch/') || file.startsWith(`${changesetDir}/`);
+const exempt = (file: string) =>
+  file.startsWith('.clutch/') || file.startsWith(`${Changeset.changesetDir}/`);
 
 /** The subject of the commit that `bun run release` pushes, with its version. */
 const releaseSubject = /^chore\(release\): v(\d+\.\d+\.\d+)$/u;
@@ -39,7 +40,7 @@ function isReleaseCommit(root: string, commit: string, subject: string) {
 
 /** The files a release writes: the changelog, the root version and the consumed changesets. */
 function releaseOutput(status: string, file: string) {
-  if (file.startsWith(`${changesetDir}/`)) {
+  if (file.startsWith(`${Changeset.changesetDir}/`)) {
     return status === 'D';
   }
   return status === 'M' && (file === 'CHANGELOG.md' || file === 'package.json');
@@ -121,25 +122,25 @@ export async function checkChangeset(root: string, base: string | null): Promise
   if (!files.some((file) => !exempt(file)) || (await onlyReleases(root, base, untracked))) {
     return [];
   }
-  const name = await packageName(root);
+  const name = await Changeset.packageName(root);
   for (const file of files.filter(
-    (item) => item.startsWith(`${changesetDir}/`) && item.endsWith('.md'),
+    (item) => item.startsWith(`${Changeset.changesetDir}/`) && item.endsWith('.md'),
   )) {
     const text = await Bun.file(`${root}/${file}`)
       .text()
       .catch(() => '');
-    if (parseChangeset(file, text, name)) {
+    if (Changeset.parseChangeset(file, text, name)) {
       return [];
     }
   }
   return [
-    `This change has no changeset in ${changesetDir}/. Run mise exec -- bun run pr open, which writes one from the conventional PR title. Or add ${changesetDir}/<name>.md with the frontmatter "clutch": patch, minor or major, and a one-line summary.`,
+    `This change has no changeset in ${Changeset.changesetDir}/. Run mise exec -- bun run pr open, which writes one from the conventional PR title. Or add ${Changeset.changesetDir}/<name>.md with the frontmatter "clutch": patch, minor or major, and a one-line summary.`,
   ];
 }
 
 if (import.meta.main) {
   const root = process.cwd();
-  const problems = await checkChangeset(root, findBase(root, process.env['CHECK_BASE']));
+  const problems = await checkChangeset(root, CheckBase.findBase(root, process.env['CHECK_BASE']));
   if (problems.length > 0) {
     console.error(`Changeset check failed.\n${problems.join('\n')}`);
     process.exit(1);

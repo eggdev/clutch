@@ -1,39 +1,35 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { fill } from '@repo/design-system/ui/block-analytics';
-import { REPLAY_SPEEDS } from '@repo/design-system/ui/block-line-replay-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockLineReplayData from '@repo/design-system/ui/block-line-replay-data';
 import type { BlockLineReplayOptions } from '@repo/design-system/ui/block-line-replay-options';
-import {
-  BlockLineReplayMessage as Message,
-  blockLineReplaySpec,
-  blockLineReplayState,
-  blockLineReplayEmit,
-  blockLineReplayProps,
-  blockLineReplayView,
-} from '@repo/design-system/ui/block-line-replay-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockLineReplayState from '@repo/design-system/ui/block-line-replay-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { slider } from '@repo/design-system/ui/native/slider';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Pause, Play } from 'lucide';
 
 const circlePath = (cx: number, cy: number, r: number) =>
   `M ${cx - r},${cy} a ${r},${r} 0 1,0 ${2 * r},0 a ${r},${r} 0 1,0 ${-2 * r},0`;
 
-const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeReads }).make({
-  ...blockLineReplayState,
+const Control = Native.component({
+  ...BlockLineReplayState.blockLineReplaySpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockLineReplayState.blockLineReplayState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const blue = theme.data1Fill;
     const orange = theme.data6Fill;
     const p = h.props;
-    const v = blockLineReplayView(p, model);
+    const v = BlockLineReplayState.blockLineReplayView(p, model);
     const { labels: words, step, now, base, against, peak, peakVal, reached, current } = v;
     const { line, px, py, timeAt, int } = v;
     const area = step > 0 ? `${line} L ${px(step).toFixed(3)} 100 L 0 100 Z` : '';
@@ -42,7 +38,7 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
 
     const statCell = (
       label: string,
-      value: Native.NoTextInput<typeof Message.Type, never>,
+      value: Native.NoTextInput<typeof BlockLineReplayState.BlockLineReplayMessage.Type, never>,
       sub?: string,
     ) =>
       h.view
@@ -56,7 +52,7 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
         .children(
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 11,
               color: theme.fgMuted,
             })
@@ -66,7 +62,7 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
             sub !== undefined &&
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 11,
                   color: theme.fgMuted,
                 })
@@ -113,7 +109,7 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
           statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
-            retry: p.canRetry ? Message.Retried() : undefined,
+            retry: p.canRetry ? BlockLineReplayState.BlockLineReplayMessage.Retried() : undefined,
             empty: p.empty,
             isEmpty: v.isEmpty,
             labels: words,
@@ -139,34 +135,34 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
           statCell(
             words.peak,
             rollingNumber(h, { key: 'lr-peak', text: int(peakVal) }),
-            fill(words.peakAt, { time: timeAt(peak) }),
+            BlockAnalytics.fill(words.peakAt, { time: timeAt(peak) }),
           ),
         ),
       h.view.style({ padding: 16, gap: 12 }).children(
-        chartSurface
+        ChartSvg.chartSurface
           .style({ width: '100%', height: 180 })
           .prop('vbWidth', 100)
           .prop('vbHeight', 100)
           .prop('bbWidth', 320)
           .prop('bbHeight', 180)
           .children(
-            chartPath
+            ChartSvg.chartPath
               .prop('d', v.typicalPath)
               .prop('fill', 'none')
               .prop('stroke', theme.fgMuted)
               .prop('strokeWidth', 1.25),
             Boolean(area) &&
-              chartPath
+              ChartSvg.chartPath
                 .prop('d', area)
                 .prop('fill', blue)
                 .prop('fillOpacity', 0.14)
                 .prop('stroke', 'none'),
-            chartPath
+            ChartSvg.chartPath
               .prop('d', line)
               .prop('fill', 'none')
               .prop('stroke', blue)
               .prop('strokeWidth', 2),
-            chartPath
+            ChartSvg.chartPath
               .prop('d', `M ${x.toFixed(2)} 0 L ${x.toFixed(2)} 100`)
               .prop('fill', 'none')
               .prop('stroke', theme.fg)
@@ -174,13 +170,13 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
               .prop('strokeWidth', 0.8),
             ...p.moments.map((m, i) =>
               reached[i]
-                ? chartPath
+                ? ChartSvg.chartPath
                     .key(`dot-${i}`)
                     .prop('d', circlePath(px(m.at), py(p.today[m.at] ?? 0), 2.4))
                     .prop('fill', orange)
                 : null,
             ),
-            chartPath
+            ChartSvg.chartPath
               .prop('d', circlePath(x, y, 2.5))
               .prop('fill', theme.surface)
               .prop('stroke', blue)
@@ -204,7 +200,7 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
           ),
         h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 12 }).children(
           Pressable(h, {
-            onPress: Message.Toggled(),
+            onPress: BlockLineReplayState.BlockLineReplayMessage.Toggled(),
             props: { pressedStyle: { opacity: 0.85 } },
           })
             .key('play-toggle')
@@ -222,21 +218,25 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
               min: 0,
               max: v.last,
               step: 1,
-              onValueChange: (to) => Message.Seeked({ to: to[0] ?? 0 }),
-              attrs: { 'aria-label': fill(words.scrub, { time: timeAt(step) }) },
+              onValueChange: (to) =>
+                BlockLineReplayState.BlockLineReplayMessage.Seeked({ to: to[0] ?? 0 }),
+              attrs: { 'aria-label': BlockAnalytics.fill(words.scrub, { time: timeAt(step) }) },
             }),
           ),
           h.view.style(chrome.picker.view).children(
-            REPLAY_SPEEDS.map((opt) => {
+            BlockLineReplayData.REPLAY_SPEEDS.map((opt) => {
               const active = model.speed === opt.value;
               return Pressable(h, {
-                onPress: Message.Sped({ speed: opt.value }),
+                onPress: BlockLineReplayState.BlockLineReplayMessage.Sped({ speed: opt.value }),
                 props: { pressedStyle: { opacity: 0.8 } },
               })
                 .key(`speed-${opt.value}`)
                 .prop('accessible', true)
                 .prop('accessibilityRole', 'button')
-                .prop('accessibilityLabel', fill(words.speedOption, { speed: opt.label }))
+                .prop(
+                  'accessibilityLabel',
+                  BlockAnalytics.fill(words.speedOption, { speed: opt.label }),
+                )
                 .prop('accessibilityState', { selected: active })
                 .style({
                   ...chrome.pickerItem.view,
@@ -266,7 +266,7 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
           .children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 14,
                 fontWeight: '500',
                 color: theme.fg,
@@ -274,7 +274,7 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
               .children(words.moments),
             ...p.moments.map((m, i) =>
               Pressable(h, {
-                onPress: Message.Jumped({ index: i }),
+                onPress: BlockLineReplayState.BlockLineReplayMessage.Jumped({ index: i }),
                 props: { pressedStyle: { opacity: 0.75 } },
               })
                 .key(`moment-${i}`)
@@ -313,7 +313,7 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
                   h.view.style({ flex: 1, gap: 2 }).children(
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: 14,
                         fontWeight: reached[i] ? '500' : '400',
                         color: theme.fg,
@@ -322,7 +322,7 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
                     reached[i] &&
                       h.text
                         .style({
-                          fontFamily: nativeMetrics.fontFamily,
+                          fontFamily: NativeTokens.nativeMetrics.fontFamily,
                           fontSize: 12,
                           color: theme.fgMuted,
                         })
@@ -343,7 +343,7 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
 export function blockLineReplay<M>(h: ThemedH<M>, options: BlockLineReplayOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockLineReplayProps(options),
-    onEmit: blockLineReplayEmit(options),
+    props: BlockLineReplayState.blockLineReplayProps(options),
+    onEmit: BlockLineReplayState.blockLineReplayEmit(options),
   });
 }

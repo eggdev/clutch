@@ -1,4 +1,4 @@
-import { blockUnits, plainText } from '@repo/design-system/ui/block-reply-data';
+import * as BlockReplyData from '@repo/design-system/ui/block-reply-data';
 import type { Block } from '@repo/design-system/ui/block-reply-data';
 
 /**
@@ -22,7 +22,7 @@ export const answerUnits = (block: AnswerBlock): number => {
   if (block.kind === 'table') {
     return 1 + block.rows.length;
   }
-  return blockUnits(block);
+  return BlockReplyData.blockUnits(block);
 };
 
 export const totalAnswerUnits = (blocks: ReadonlyArray<AnswerBlock>): number =>
@@ -38,6 +38,6 @@ export const answerText = (blocks: ReadonlyArray<AnswerBlock>): string =>
       if (b.kind === 'table') {
         return [b.head.join(' | '), ...b.rows.map((r) => r.join(' | '))].join('\n');
       }
-      return plainText([b]);
+      return BlockReplyData.plainText([b]);
     })
     .join('\n\n');

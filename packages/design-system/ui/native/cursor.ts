@@ -1,18 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
 import type { CursorOptions, CursorVariant } from '@repo/design-system/ui/cursor-options';
-import {
-  CURSOR_DEFAULT_DELAY,
-  CURSOR_DEFAULT_SPEED,
-  CursorMessage,
-  CursorModel,
-  CursorProps,
-  cursorSubscriptions,
-  displayedCursorText,
-  initialCursorModel,
-  showCursorCard,
-} from '@repo/design-system/ui/cursor-state';
+import * as CursorState from '@repo/design-system/ui/cursor-state';
 import { cursor as cursorStyles } from '@repo/design-system/ui/native/styles/cursor';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 function caretStyle(s: ReturnType<typeof cursorStyles>, variant: CursorVariant) {
@@ -27,12 +17,12 @@ function caretStyle(s: ReturnType<typeof cursorStyles>, variant: CursorVariant) 
 
 const Control = Native.component({
   name: 'Cursor',
-  props: CursorProps,
-  model: CursorModel,
-  message: CursorMessage,
-  reads: nativeThemeReads,
+  props: CursorState.CursorProps,
+  model: CursorState.CursorModel,
+  message: CursorState.CursorMessage,
+  reads: Theme.nativeThemeReads,
 }).make({
-  init: ($) => initialCursorModel($.props),
+  init: ($) => CursorState.initialCursorModel($.props),
   update: {
     Started: ($, { cycle }) =>
       cycle === $.model.cycle ? $.evolve({ phase: 'typing', count: 0 }) : $.model,
@@ -54,12 +44,12 @@ const Control = Native.component({
           })
         : $.model,
   },
-  subscriptions: ({ model, props }) => [...cursorSubscriptions(model, props)],
+  subscriptions: ({ model, props }) => [...CursorState.cursorSubscriptions(model, props)],
   view: (h, model) => {
     const s = cursorStyles(h.reads.theme);
     const { label, color, variant } = h.props;
-    const text = displayedCursorText(model, h.props);
-    const showCard = showCursorCard(model, h.props);
+    const text = CursorState.displayedCursorText(model, h.props);
+    const showCard = CursorState.showCursorCard(model, h.props);
     const caretColor = color ?? h.reads.theme.accent;
     return h.view
       .prop('accessible', true)
@@ -100,8 +90,8 @@ export const cursor = <M>(h: ThemedH<M>, options: CursorOptions) =>
     props: {
       text: options.text,
       variant: options.variant ?? 'default',
-      speed: options.speed ?? CURSOR_DEFAULT_SPEED,
-      delay: options.delay ?? CURSOR_DEFAULT_DELAY,
+      speed: options.speed ?? CursorState.CURSOR_DEFAULT_SPEED,
+      delay: options.delay ?? CursorState.CURSOR_DEFAULT_DELAY,
       loop: options.loop ?? false,
       reducedMotion: options.reducedMotion ?? h.reads.theme.reducedMotion ?? false,
       ...(options.label === undefined ? {} : { label: options.label }),

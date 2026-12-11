@@ -1,10 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import {
-  accountHealthAccount,
-  accountHealthPeriods,
-  accountSignalsFor,
-} from '@repo/design-system/fixtures/account-health';
+import * as AccountHealth from '@repo/design-system/fixtures/account-health';
 import { blockAccountHealth } from '@repo/design-system/ui/web/block-account-health';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
@@ -127,11 +123,11 @@ const Localized = Html.component({
   update: {},
   view: (h) =>
     blockAccountHealth(h, {
-      ...accountHealthAccount,
+      ...AccountHealth.accountHealthAccount,
       locale: 'de-DE',
       scoreChange: -4,
-      signals: accountSignalsFor('30'),
-      periods: accountHealthPeriods,
+      signals: AccountHealth.accountSignalsFor('30'),
+      periods: AccountHealth.accountHealthPeriods,
       summary: 'Zusammenfassung',
       empty: { title: 'Noch keine Signale' },
       labels: { renews: 'Verlängert am {date}, noch {days} Tage', down: 'Runter' },

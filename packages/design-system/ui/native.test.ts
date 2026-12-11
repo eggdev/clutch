@@ -1,15 +1,15 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { nativeTokens } from '@repo/design-system/ui/native-tokens';
-import { alert } from '@repo/design-system/ui/native/alert';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import * as NativeAlert from '@repo/design-system/ui/native/alert';
 import { avatar as uiAvatar } from '@repo/design-system/ui/native/avatar';
 import { badge } from '@repo/design-system/ui/native/badge';
 import { button } from '@repo/design-system/ui/native/button';
-import { card } from '@repo/design-system/ui/native/card';
-import { checkbox } from '@repo/design-system/ui/native/checkbox';
-import { dialog } from '@repo/design-system/ui/native/dialog';
+import * as NativeCard from '@repo/design-system/ui/native/card';
+import * as NativeCheckbox from '@repo/design-system/ui/native/checkbox';
+import * as NativeDialog from '@repo/design-system/ui/native/dialog';
 import { heading } from '@repo/design-system/ui/native/heading';
-import { list, listHeader, listItem, listNote, listRow } from '@repo/design-system/ui/native/list';
+import * as NativeList from '@repo/design-system/ui/native/list';
 import { menu } from '@repo/design-system/ui/native/menu';
 import { notification } from '@repo/design-system/ui/native/notification';
 import { screen } from '@repo/design-system/ui/native/screen';
@@ -21,7 +21,7 @@ import { tabs } from '@repo/design-system/ui/native/tabs';
 import { text } from '@repo/design-system/ui/native/text';
 import { textArea } from '@repo/design-system/ui/native/text-area';
 import { textField } from '@repo/design-system/ui/native/text-field';
-import { header, NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -62,7 +62,7 @@ const Showcase = Native.component({
     confirmed: Schema.Boolean,
   }),
   message: Message,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({
     title: '',
@@ -92,11 +92,15 @@ const Showcase = Native.component({
   },
   view: (h, model) =>
     screen(h).children(
-      header(h).children(heading(h, 1).children('Design System')),
+      Theme.header(h).children(heading(h, 1).children('Design System')),
       heading(h, 2).children('Controls'),
-      card(h, { raised: true }).children(
+      NativeCard.card(h, { raised: true }).children(
         badge(h, { label: 'Core', tone: 'accent' }),
-        alert(h, { title: 'Token check', description: 'Semantic tokens only', tone: 'danger' }),
+        NativeAlert.alert(h, {
+          title: 'Token check',
+          description: 'Semantic tokens only',
+          tone: 'danger',
+        }),
         spinner(h, { label: 'Syncing' }),
         textField(h, {
           label: 'Title',
@@ -108,7 +112,7 @@ const Showcase = Native.component({
           value: model.body,
           onUpdate: (value) => Message.SetBody({ value }),
         }),
-        checkbox(h, {
+        NativeCheckbox.checkbox(h, {
           label: 'Accept terms',
           checked: model.agreed,
           onToggle: (checked) => Message.ToggleAgreed({ checked }),
@@ -161,7 +165,7 @@ const Showcase = Native.component({
           variant: 'primary',
           onPress: Message.SetDialogOpen({ open: true }),
         }),
-        dialog(h, {
+        NativeDialog.dialog(h, {
           open: model.dialogOpen,
           title: 'Confirm action',
           description: 'Proceed with update',
@@ -171,10 +175,16 @@ const Showcase = Native.component({
           content: text(h).children('Dialog body'),
         }),
       ),
-      listHeader(h).children(text(h).children(model.confirmed ? 'Confirmed' : 'Pending')),
-      listNote(h).children(`Agreed:${String(model.agreed)} Alerts:${String(model.alerts)}`),
-      list(h).children(listItem(h).children(text(h).children(`Priority:${model.priority ?? ''}`))),
-      listRow(h, { first: true, last: true }).children(text(h).children('Row')),
+      NativeList.listHeader(h).children(
+        text(h).children(model.confirmed ? 'Confirmed' : 'Pending'),
+      ),
+      NativeList.listNote(h).children(
+        `Agreed:${String(model.agreed)} Alerts:${String(model.alerts)}`,
+      ),
+      NativeList.list(h).children(
+        NativeList.listItem(h).children(text(h).children(`Priority:${model.priority ?? ''}`)),
+      ),
+      NativeList.listRow(h, { first: true, last: true }).children(text(h).children('Row')),
     ),
 });
 
@@ -185,14 +195,14 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Showcase(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Showcase(h, {}) }),
 });
 
 const SkeletonView = Native.component({
   name: 'NativeSkeletonTest',
   model: Schema.Null,
   message: Schema.Never,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => null,
   update: {},
@@ -209,7 +219,7 @@ const SkeletonRoot = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => SkeletonView(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => SkeletonView(h, {}) }),
 });
 
 test('native skeleton takes its size in spacing steps, pulses at rest and stops for reduced motion', async () => {
@@ -283,7 +293,9 @@ test('native core components render, respond to interaction and react to theme c
 
         device.setColorScheme('dark');
         yield* TestHost.settle;
-        expect(play.root.get(byLabel('Title')).props?.['color']).toBe(nativeTokens.dark.fg);
+        expect(play.root.get(byLabel('Title')).props?.['color']).toBe(
+          NativeTokens.nativeTokens.dark.fg,
+        );
       }),
     ).pipe(Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios')))),
   );
@@ -294,7 +306,7 @@ const NotificationSample = Native.component({
   name: 'NativeNotificationAdapterTest',
   model: Schema.Struct({ dismissed: Schema.Boolean }),
   message: NotificationMessage,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ dismissed: false }),
   update: { Dismissed: ($) => $.evolve({ dismissed: true }) },
@@ -315,7 +327,7 @@ const NotificationRoot = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => NotificationSample(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => NotificationSample(h, {}) }),
 });
 
 test('native notification dismiss dispatch removes it from source state', async () => {
@@ -339,7 +351,7 @@ const AvatarSample = Native.component({
   name: 'NativeAvatarSample',
   model: Schema.Null,
   message: Schema.Never,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => null,
   update: {},
@@ -363,7 +375,7 @@ const AvatarRoot = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => AvatarSample(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => AvatarSample(h, {}) }),
 });
 
 test('native avatar shows fallback after failure and image after successful load', async () => {

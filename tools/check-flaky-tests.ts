@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { findBase } from '@tools/check-base';
-import { escape, journeyFile, parseRegistry, registry, registryFile } from '@tools/flaky';
+import * as CheckBase from '@tools/check-base';
+import * as Flaky from '@tools/flaky';
 import type { FlakyTest, RemovedTest } from '@tools/flaky';
 import { Option } from 'effect';
 
@@ -42,8 +42,8 @@ function issueStatus(root: string, issue: string): string | null {
  * the name, or a name built from a variable or a template with `${}`.
  */
 export function declares(source: string, name: string, file: string): boolean {
-  const quoted = `(['"\`])${escape(name)}\\1`;
-  const call = journeyFile.test(file)
+  const quoted = `(['"\`])${Flaky.escape(name)}\\1`;
+  const call = Flaky.journeyFile.test(file)
     ? String.raw`\bsnap\([^,\n]*,\s*`
     : String.raw`(?:^|[^\w.$])(?:test|it)(?:\.\w+)*(?:\([^\n]*?\))?\s*\(\s*`;
   return new RegExp(call + quoted, 'mu').test(source);
@@ -79,7 +79,7 @@ function entryProblems(
   base: ReadonlyArray<Partial<FlakyTest>>,
   removed: ReadonlyArray<RemovedTest>,
 ): string[] {
-  const where = `${registryFile}: ${entry.file ?? '?'} "${entry.name ?? '?'}"`;
+  const where = `${Flaky.registryFile}: ${entry.file ?? '?'} "${entry.name ?? '?'}"`;
   const missing = missingFields(entry, ['file', 'name', 'issue', 'since', 'until', 'reason']);
   if (missing.length) {
     return [
@@ -87,7 +87,7 @@ function entryProblems(
     ];
   }
   const problems: string[] = [];
-  if (!bunTest.test(entry.file) && !journeyFile.test(entry.file)) {
+  if (!bunTest.test(entry.file) && !Flaky.journeyFile.test(entry.file)) {
     problems.push(
       `${where}: only bun test files and journey screenshots can be quarantined. Fix the test, or file an issue.`,
     );
@@ -156,7 +156,7 @@ function entryProblems(
 }
 
 function removedProblems(root: string, entry: RemovedTest, today: string): string[] {
-  const where = `${registryFile}: removed ${entry.file ?? '?'} "${entry.name ?? '?'}"`;
+  const where = `${Flaky.registryFile}: removed ${entry.file ?? '?'} "${entry.name ?? '?'}"`;
   const missing = missingFields(entry, ['file', 'name', 'removed', 'reason', 'issue']);
   if (missing.length) {
     return [
@@ -190,8 +190,8 @@ export function baseTests(root: string, base: string | null): FlakyTest[] {
   if (!base) {
     return [];
   }
-  const run = Bun.spawnSync(['git', '-C', root, 'show', `${base}:${registryFile}`]);
-  return run.exitCode === 0 ? parseRegistry(run.stdout.toString()).tests : [];
+  const run = Bun.spawnSync(['git', '-C', root, 'show', `${base}:${Flaky.registryFile}`]);
+  return run.exitCode === 0 ? Flaky.parseRegistry(run.stdout.toString()).tests : [];
 }
 
 /**
@@ -204,7 +204,7 @@ export function checkFlakyTests(
   today: string,
   base: ReadonlyArray<Partial<FlakyTest>> = [],
 ): string[] {
-  const { tests: entries, removed } = registry(root);
+  const { tests: entries, removed } = Flaky.registry(root);
   const problems = [
     ...entries.flatMap((entry) => entryProblems(root, entry, today, base, removed)),
     ...removed.flatMap((entry) => removedProblems(root, entry, today)),
@@ -213,7 +213,9 @@ export function checkFlakyTests(
   for (const entry of entries) {
     const key = `${entry.file}\n${entry.name}`;
     if (seen.has(key)) {
-      problems.push(`${registryFile}: ${entry.file} "${entry.name}" is listed twice. Keep one.`);
+      problems.push(
+        `${Flaky.registryFile}: ${entry.file} "${entry.name}" is listed twice. Keep one.`,
+      );
     }
     seen.add(key);
   }
@@ -222,7 +224,7 @@ export function checkFlakyTests(
 
 if (import.meta.main) {
   const root = process.cwd();
-  const base = baseTests(root, findBase(root, process.env['CHECK_BASE']));
+  const base = baseTests(root, CheckBase.findBase(root, process.env['CHECK_BASE']));
   const problems = checkFlakyTests(root, new Date().toISOString().slice(0, 10), base);
   if (problems.length) {
     console.error(
@@ -235,7 +237,7 @@ if (import.meta.main) {
     );
     process.exitCode = 1;
   } else {
-    const { tests, removed } = registry(root);
+    const { tests, removed } = Flaky.registry(root);
     console.log(
       `${tests.length} quarantined test(s), each with an open issue and an expiry. ${removed.length} removed test(s), each with a reason.`,
     );

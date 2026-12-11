@@ -1,4 +1,4 @@
-import { fileDiffLabels } from '@repo/design-system/ui/file-diff-options';
+import * as UiFileDiffOptions from '@repo/design-system/ui/file-diff-options';
 import type { FileDiffOptions, FileDiffRow } from '@repo/design-system/ui/file-diff-options';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
@@ -72,7 +72,7 @@ export const fileProps = <M>(options: FileDiffOptions<M>) => ({
   file: options.file,
   rows: options.rows,
   defaultMode: options.defaultMode ?? 'unified',
-  labels: { ...fileDiffLabels, ...options.labels },
+  labels: { ...UiFileDiffOptions.fileDiffLabels, ...options.labels },
   ...(options.className === undefined ? {} : { className: options.className }),
 });
 

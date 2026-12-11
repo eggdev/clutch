@@ -3,9 +3,9 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { lock, stateDir } from '@tools/deploy-lock';
-import { defaultBranch, must } from '@tools/github/github';
-import { ask } from '@tools/github/needs-owner';
+import * as DeployLock from '@tools/deploy-lock';
+import * as Github from '@tools/github/github';
+import * as NeedsOwner from '@tools/github/needs-owner';
 import type { Result, Run as GitHubRun } from '@tools/github/stack';
 import { deployTarget } from '@tools/sprig/deploy-target';
 import { parse } from 'yaml';
@@ -86,7 +86,7 @@ async function postStatus(
   description: string,
 ) {
   const args = ['gh', 'api', '--method', 'POST', `repos/${repo}/statuses/${sha}`];
-  await must(run, [
+  await Github.must(run, [
     ...args,
     '-f',
     `state=${state}`,
@@ -194,7 +194,7 @@ async function shipAndProve(
     const title = ship
       ? `Production failed after the deploy of ${sha.slice(0, 7)}`
       : `Production verification failed for ${sha.slice(0, 7)}`;
-    await ask(run, title, file);
+    await NeedsOwner.ask(run, title, file);
     return 1;
   };
   if (ship) {
@@ -268,7 +268,7 @@ async function runTip(
   ship: boolean,
   timing?: TimingOptions,
 ) {
-  const repo = await must(run, [
+  const repo = await Github.must(run, [
     'gh',
     'repo',
     'view',
@@ -277,13 +277,13 @@ async function runTip(
     '--jq',
     '.nameWithOwner',
   ]);
-  const state = stateDir(repo);
-  const unlock = await lock(state, log);
+  const state = DeployLock.stateDir(repo);
+  const unlock = await DeployLock.lock(state, log);
   const dir = await mkdtemp(path.join(tmpdir(), 'clutch-deploy-'));
   try {
-    const branch = await defaultBranch(run);
+    const branch = await Github.defaultBranch(run);
     const main = `refs/remotes/origin/${branch}`;
-    await must(run, [
+    await Github.must(run, [
       'git',
       '-C',
       root,
@@ -292,7 +292,14 @@ async function runTip(
       'origin',
       `+refs/heads/${branch}:${main}`,
     ]);
-    const tip = await must(run, ['git', '-C', root, 'rev-parse', '--verify', `${main}^{commit}`]);
+    const tip = await Github.must(run, [
+      'git',
+      '-C',
+      root,
+      'rev-parse',
+      '--verify',
+      `${main}^{commit}`,
+    ]);
     const yaml = await clutchYamlAt(run, root, tip);
     const config =
       yaml === null ? null : ((parse(yaml) as { deploy?: Deploy } | null)?.deploy ?? null);
@@ -320,7 +327,17 @@ async function runTip(
       return 0;
     }
     // Exactly the commit: no uncommitted change of the checkout ships.
-    await must(run, ['git', '-C', root, 'worktree', 'add', '--quiet', '--detach', dir, commit]);
+    await Github.must(run, [
+      'git',
+      '-C',
+      root,
+      'worktree',
+      'add',
+      '--quiet',
+      '--detach',
+      dir,
+      commit,
+    ]);
     const installed = await run(['bun', 'install', '--frozen-lockfile', '--ignore-scripts'], {
       cwd: dir,
     });

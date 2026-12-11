@@ -2,20 +2,7 @@ import type {
   IxActivityPhase,
   IxLiveActivityOptions,
 } from '@repo/design-system/ui/ix-live-activity-options';
-import {
-  activityCompactLabel,
-  activityPercent,
-  currentIxLiveActivityExpanded,
-  describeActivityPhase,
-  ixActivityAlertIcon,
-  ixActivityCheckIcon,
-  ixActivityChevronIcon,
-  ixActivityCloseIcon,
-  ixActivitySpinnerIcon,
-  ixLiveActivityEvents,
-  ixLiveActivityMessage,
-  ixLiveActivitySpec,
-} from '@repo/design-system/ui/ix-live-activity-state';
+import * as IxLiveActivityState from '@repo/design-system/ui/ix-live-activity-state';
 import { ixLiveActivity as ixLiveActivityStyles } from '@repo/design-system/ui/styles/ix-live-activity';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixLiveWeb } from '@repo/design-system/ui/web/internal/ix-live.stylex';
@@ -28,7 +15,7 @@ const escapeRegion = Mount.makeStream(
   'IxLiveActivityEscape',
   { args: { active: Schema.Boolean } },
   (node: unknown, args, changes) =>
-    Stream.callback<typeof ixLiveActivityMessage.Type>((queue) =>
+    Stream.callback<typeof IxLiveActivityState.ixLiveActivityMessage.Type>((queue) =>
       Effect.acquireRelease(
         Effect.gen(function* () {
           if (!(node instanceof HTMLElement)) {
@@ -40,7 +27,7 @@ const escapeRegion = Mount.makeStream(
               return;
             }
             event.preventDefault();
-            Queue.offerUnsafe(queue, ixLiveActivityMessage.Escaped());
+            Queue.offerUnsafe(queue, IxLiveActivityState.ixLiveActivityMessage.Escaped());
           };
           node.addEventListener('keydown', onKeyDown);
           yield* Effect.forkScoped(
@@ -57,42 +44,44 @@ const escapeRegion = Mount.makeStream(
     ),
 );
 
-const IxLiveActivityControl = Html.component(ixLiveActivitySpec).make({
+const IxLiveActivityControl = Html.component(IxLiveActivityState.ixLiveActivitySpec).make({
   init: ($) => ({ internalExpanded: $.props.defaultExpanded }),
   update: {
     Toggled: ($) => {
-      const next = !currentIxLiveActivityExpanded($.props, $.model);
+      const next = !IxLiveActivityState.currentIxLiveActivityExpanded($.props, $.model);
       return ($.props.expanded === undefined ? $.evolve({ internalExpanded: next }) : $).emit(
-        ixLiveActivityEvents.ExpandedChanged({ expanded: next }),
+        IxLiveActivityState.ixLiveActivityEvents.ExpandedChanged({ expanded: next }),
       );
     },
     Collapsed: ($) =>
       ($.props.expanded === undefined ? $.evolve({ internalExpanded: false }) : $).emit(
-        ixLiveActivityEvents.ExpandedChanged({ expanded: false }),
+        IxLiveActivityState.ixLiveActivityEvents.ExpandedChanged({ expanded: false }),
       ),
     Escaped: ($) => {
       const phase = $.props.activity?.phase ?? 'running';
       if (phase === 'running') {
         return ($.props.expanded === undefined ? $.evolve({ internalExpanded: false }) : $).emit(
-          ixLiveActivityEvents.ExpandedChanged({ expanded: false }),
+          IxLiveActivityState.ixLiveActivityEvents.ExpandedChanged({ expanded: false }),
         );
       }
-      return $.props.dismissible ? $.emit(ixLiveActivityEvents.Dismissed()) : $;
+      return $.props.dismissible ? $.emit(IxLiveActivityState.ixLiveActivityEvents.Dismissed()) : $;
     },
-    ClickedAction: ($) => $.emit(ixLiveActivityEvents.ActionClicked()),
-    ClickedDismiss: ($) => $.emit(ixLiveActivityEvents.Dismissed()),
+    ClickedAction: ($) => $.emit(IxLiveActivityState.ixLiveActivityEvents.ActionClicked()),
+    ClickedDismiss: ($) => $.emit(IxLiveActivityState.ixLiveActivityEvents.Dismissed()),
   },
   parts: (p, model) => {
-    const expanded = currentIxLiveActivityExpanded(p.props, model);
+    const expanded = IxLiveActivityState.currentIxLiveActivityExpanded(p.props, model);
     return {
       expanded,
       region: p.part((el) => el.onMount(escapeRegion({ active: p.props.activity !== null }))),
-      toggle: p.part('button', (button) => button.on('click', ixLiveActivityMessage.Toggled())),
+      toggle: p.part('button', (button) =>
+        button.on('click', IxLiveActivityState.ixLiveActivityMessage.Toggled()),
+      ),
       action: p.part('button', (button) =>
-        button.on('click', ixLiveActivityMessage.ClickedAction()),
+        button.on('click', IxLiveActivityState.ixLiveActivityMessage.ClickedAction()),
       ),
       dismiss: p.part('button', (button) =>
-        button.on('click', ixLiveActivityMessage.ClickedDismiss()),
+        button.on('click', IxLiveActivityState.ixLiveActivityMessage.ClickedDismiss()),
       ),
     };
   },
@@ -105,9 +94,9 @@ function phaseGlyph<M>(h: Html.H<M>, phase: IxActivityPhase) {
     error: ixLiveActivityStyles.glyphError,
   } as const;
   const icons = {
-    running: ixActivitySpinnerIcon,
-    success: ixActivityCheckIcon,
-    error: ixActivityAlertIcon,
+    running: IxLiveActivityState.ixActivitySpinnerIcon,
+    success: IxLiveActivityState.ixActivityCheckIcon,
+    error: IxLiveActivityState.ixActivityAlertIcon,
   } as const;
   return h.span
     .attr('aria-hidden', 'true')
@@ -143,8 +132,8 @@ export function ixLiveActivity<M>(h: Html.H<M>, options: IxLiveActivityOptions<M
     view: (parts) => {
       const { activity } = options;
       const expanded = activity !== null && parts.expanded;
-      const percent = activityPercent(activity);
-      const spoken = describeActivityPhase(activity);
+      const percent = IxLiveActivityState.activityPercent(activity);
+      const spoken = IxLiveActivityState.describeActivityPhase(activity);
       let dataState: 'idle' | 'expanded' | 'compact' = 'idle';
       if (activity !== null) {
         dataState = expanded ? 'expanded' : 'compact';
@@ -203,7 +192,7 @@ export function ixLiveActivity<M>(h: Html.H<M>, options: IxLiveActivityOptions<M
                                 )
                                 .children(
                                   icon(h, {
-                                    icon: ixActivityChevronIcon,
+                                    icon: IxLiveActivityState.ixActivityChevronIcon,
                                     size: 12,
                                     strokeWidth: 2,
                                   }),
@@ -238,7 +227,11 @@ export function ixLiveActivity<M>(h: Html.H<M>, options: IxLiveActivityOptions<M
                                   ),
                               )
                               .children(
-                                icon(h, { icon: ixActivityCloseIcon, size: 11, strokeWidth: 2 }),
+                                icon(h, {
+                                  icon: IxLiveActivityState.ixActivityCloseIcon,
+                                  size: 11,
+                                  strokeWidth: 2,
+                                }),
                               ),
                         ),
                       activity.detail &&
@@ -304,18 +297,22 @@ export function ixLiveActivity<M>(h: Html.H<M>, options: IxLiveActivityOptions<M
                                 stylex.props(ixLiveActivityStyles.compactPercent, ixLiveWeb.tabular)
                                   .className,
                               )
-                              .children(activityCompactLabel(activity))
+                              .children(IxLiveActivityState.activityCompactLabel(activity))
                           : h.span
                               .class(
                                 stylex.props(ixLiveActivityStyles.compactTitle, ixLiveWeb.truncate)
                                   .className,
                               )
-                              .children(activityCompactLabel(activity)),
+                              .children(IxLiveActivityState.activityCompactLabel(activity)),
                         h.span
                           .attr('aria-hidden', 'true')
                           .class(stylex.props(ixLiveActivityStyles.caret).className)
                           .children(
-                            icon(h, { icon: ixActivityChevronIcon, size: 12, strokeWidth: 2 }),
+                            icon(h, {
+                              icon: IxLiveActivityState.ixActivityChevronIcon,
+                              size: 12,
+                              strokeWidth: 2,
+                            }),
                           ),
                       ),
               ),

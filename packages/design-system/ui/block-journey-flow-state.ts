@@ -1,5 +1,5 @@
-import { blockStatusProps, statusProps, withLabels } from '@repo/design-system/ui/block-analytics';
-import { journeyOf } from '@repo/design-system/ui/block-journey-flow-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockJourneyFlowData from '@repo/design-system/ui/block-journey-flow-data';
 import { journeyFlowLabels } from '@repo/design-system/ui/block-journey-flow-options';
 import type { BlockJourneyFlowOptions } from '@repo/design-system/ui/block-journey-flow-options';
 import { Schema } from 'effect';
@@ -50,7 +50,7 @@ export const blockJourneyFlowSpec = {
     ),
     diagramLabel: Schema.String,
     defaultChannel: Schema.String,
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: Schema.Struct({
     channel: Schema.String,
@@ -77,7 +77,11 @@ type Update = Component.Update<
 >;
 
 const journeyFor = (props: Props) =>
-  journeyOf(props, withLabels(journeyFlowLabels, props.labels), props.locale);
+  BlockJourneyFlowData.journeyOf(
+    props,
+    BlockAnalytics.withLabels(journeyFlowLabels, props.labels),
+    props.locale,
+  );
 
 /** `all`, or the channel when the props have it. */
 const channelOr = (props: Props, id: string) =>
@@ -146,7 +150,7 @@ export const blockJourneyFlowProps = <M>(options: BlockJourneyFlowOptions<M>): P
   steps: options.steps,
   diagramLabel: options.diagramLabel,
   defaultChannel: options.defaultChannel ?? 'all',
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -156,8 +160,8 @@ export const blockJourneyFlowEmit = <M>(options: BlockJourneyFlowOptions<M>) => 
 });
 
 export function blockJourneyFlowView(props: Props, model: BlockJourneyFlowModel) {
-  const labels = withLabels(journeyFlowLabels, props.labels);
-  const j = journeyOf(props, labels, props.locale);
+  const labels = BlockAnalytics.withLabels(journeyFlowLabels, props.labels);
+  const j = BlockJourneyFlowData.journeyOf(props, labels, props.locale);
   const tab = channelOr(props, model.channel);
   let trace = '';
   if (model.hover !== '') {

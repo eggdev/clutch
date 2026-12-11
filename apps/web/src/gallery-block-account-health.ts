@@ -1,16 +1,11 @@
-import {
-  AccountIntent,
-  accountInitial,
-  accountOptions,
-  accountSimulator,
-} from '@repo/application/ui/gallery-account-health';
-import { loadStatus } from '@repo/application/ui/gallery-analytics';
+import * as GalleryAccountHealth from '@repo/application/ui/gallery-account-health';
+import * as GalleryAnalytics from '@repo/application/ui/gallery-analytics';
 import { blockAccountHealth } from '@repo/design-system/ui/web/block-account-health';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
 
-const crm = accountSimulator('GalleryBlockAccountHealth');
+const crm = GalleryAccountHealth.accountSimulator('GalleryBlockAccountHealth');
 
 /** The account against its simulated CRM: periods load, summaries rewrite, a task saves. */
 const Live = Html.component(crm.spec).make({
@@ -18,13 +13,14 @@ const Live = Html.component(crm.spec).make({
   view: (h, model) =>
     blockAccountHealth(h, {
       key: 'account-health',
-      ...accountOptions(model.data),
-      status: loadStatus(model.data.status),
+      ...GalleryAccountHealth.accountOptions(model.data),
+      status: GalleryAnalytics.loadStatus(model.data.status),
       errorMessage: 'Could not load the signals. Try again.',
-      onPeriodChange: (period) => crm.ask(AccountIntent.PeriodChanged({ period })),
-      onRewrite: () => crm.ask(AccountIntent.Rewrite()),
-      onAddTask: () => crm.ask(AccountIntent.TaskAdded()),
-      onRetry: () => crm.ask(AccountIntent.Retried()),
+      onPeriodChange: (period) =>
+        crm.ask(GalleryAccountHealth.AccountIntent.PeriodChanged({ period })),
+      onRewrite: () => crm.ask(GalleryAccountHealth.AccountIntent.Rewrite()),
+      onAddTask: () => crm.ask(GalleryAccountHealth.AccountIntent.TaskAdded()),
+      onRetry: () => crm.ask(GalleryAccountHealth.AccountIntent.Retried()),
     }),
 });
 
@@ -34,15 +30,19 @@ export function galleryBlockAccountHealth<M>(h: Html.H<M>) {
     'block-account-health': () =>
       blockStates(
         h,
-        Live(h, { key: 'live', props: accountInitial() }),
+        Live(h, { key: 'live', props: GalleryAccountHealth.accountInitial() }),
         blockAccountHealth(h, {
           key: 'loading',
-          ...accountOptions(),
+          ...GalleryAccountHealth.accountOptions(),
           signals: [],
           status: 'loading',
         }),
-        Live(h, { key: 'error', props: accountInitial('error') }),
-        blockAccountHealth(h, { key: 'empty', ...accountOptions(), signals: [] }),
+        Live(h, { key: 'error', props: GalleryAccountHealth.accountInitial('error') }),
+        blockAccountHealth(h, {
+          key: 'empty',
+          ...GalleryAccountHealth.accountOptions(),
+          signals: [],
+        }),
       ),
   };
 }

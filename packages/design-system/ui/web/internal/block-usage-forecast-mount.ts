@@ -1,5 +1,5 @@
-import { clamp } from '@repo/design-system/ui/block-usage-forecast-data';
-import { BlockUsageForecastMessage as Message } from '@repo/design-system/ui/block-usage-forecast-state';
+import * as BlockUsageForecastData from '@repo/design-system/ui/block-usage-forecast-data';
+import * as BlockUsageForecastState from '@repo/design-system/ui/block-usage-forecast-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
@@ -14,7 +14,7 @@ export const budgetHandleDrag = Mount.makeStream(
     },
   },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) =>
+    Stream.callback<typeof BlockUsageForecastState.BlockUsageForecastMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -26,8 +26,15 @@ export const budgetHandleDrag = Mount.makeStream(
         const listen = { signal: abort.signal };
 
         const emit = (value: number) => {
-          const snapped = clamp(Math.round(value / cur.step) * cur.step, cur.step, cur.top);
-          Queue.offerUnsafe(queue, Message.SetBudget({ value: snapped }));
+          const snapped = BlockUsageForecastData.clamp(
+            Math.round(value / cur.step) * cur.step,
+            cur.step,
+            cur.top,
+          );
+          Queue.offerUnsafe(
+            queue,
+            BlockUsageForecastState.BlockUsageForecastMessage.SetBudget({ value: snapped }),
+          );
         };
         const valueAt = (clientY: number) => {
           const box = node.parentElement?.getBoundingClientRect();
@@ -88,7 +95,7 @@ export const forecastPlotTrack = Mount.makeStream(
   'BlockUsageForecastPlotTrack',
   { args: { days: Schema.Number } },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) =>
+    Stream.callback<typeof BlockUsageForecastState.BlockUsageForecastMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -108,17 +115,27 @@ export const forecastPlotTrack = Mount.makeStream(
           if (box.width <= 0) {
             return;
           }
-          const x = clamp(event.clientX - box.left, 0, box.width);
-          const index = clamp(Math.round((x / box.width) * (days - 1)), 0, days - 1);
+          const x = BlockUsageForecastData.clamp(event.clientX - box.left, 0, box.width);
+          const index = BlockUsageForecastData.clamp(
+            Math.round((x / box.width) * (days - 1)),
+            0,
+            days - 1,
+          );
           if (index !== last) {
             last = index;
-            Queue.offerUnsafe(queue, Message.HoveredDay({ index }));
+            Queue.offerUnsafe(
+              queue,
+              BlockUsageForecastState.BlockUsageForecastMessage.HoveredDay({ index }),
+            );
           }
         };
         const onLeave = () => {
           if (last !== -1) {
             last = -1;
-            Queue.offerUnsafe(queue, Message.HoveredDay({ index: -1 }));
+            Queue.offerUnsafe(
+              queue,
+              BlockUsageForecastState.BlockUsageForecastMessage.HoveredDay({ index: -1 }),
+            );
           }
         };
 

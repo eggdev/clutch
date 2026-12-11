@@ -1,19 +1,7 @@
 import { AccessibilityInfo, Image, Modal, Pressable, SafeArea } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxLightboxOptions } from '@repo/design-system/ui/ix-lightbox-options';
-import {
-  canStepLightbox,
-  clampLightboxIndex,
-  clampLightboxScale,
-  IX_LIGHTBOX_ZOOM_STEP,
-  ixLightboxDefaults,
-  ixLightboxEvent,
-  ixLightboxItems,
-  ixLightboxMessage,
-  ixLightboxSpec,
-  stepLightboxIndex,
-  toggleLightboxScale,
-} from '@repo/design-system/ui/ix-lightbox-state';
+import * as IxLightboxState from '@repo/design-system/ui/ix-lightbox-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { ixLightbox as ixLightboxStyles } from '@repo/design-system/ui/native/styles/ix-lightbox';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -28,88 +16,107 @@ const focusTitle = Command.make('IxLightboxFocusTitle', {}, () =>
   AccessibilityInfo.focus(titleRef).pipe(Effect.as(Component.noop)),
 );
 
-const Control = Native.component(ixLightboxSpec).make({
+const Control = Native.component(IxLightboxState.ixLightboxSpec).make({
   init: ($) => ({
-    index: clampLightboxIndex($.props.index ?? $.props.defaultIndex, $.props.count),
+    index: IxLightboxState.clampLightboxIndex($.props.index ?? $.props.defaultIndex, $.props.count),
     scale: 1,
   }),
   update: {
     Shown: ($) => $.run(focusTitle.make()),
-    DismissRequested: ($) => $.evolve({ scale: 1 }).emit(ixLightboxEvent.Closed()),
-    Close: ($) => $.evolve({ scale: 1 }).emit(ixLightboxEvent.Closed()),
+    DismissRequested: ($) => $.evolve({ scale: 1 }).emit(IxLightboxState.ixLightboxEvent.Closed()),
+    Close: ($) => $.evolve({ scale: 1 }).emit(IxLightboxState.ixLightboxEvent.Closed()),
     Prev: ($) => {
-      const current = clampLightboxIndex($.props.index ?? $.model.index, $.props.count);
-      const next = stepLightboxIndex(current, -1, $.props.count, $.props.loop);
+      const current = IxLightboxState.clampLightboxIndex(
+        $.props.index ?? $.model.index,
+        $.props.count,
+      );
+      const next = IxLightboxState.stepLightboxIndex(current, -1, $.props.count, $.props.loop);
       if (next === current) {
         return $.model;
       }
       return (
         $.props.index === undefined ? $.evolve({ index: next, scale: 1 }) : $.evolve({ scale: 1 })
-      ).emit(ixLightboxEvent.IndexChanged({ index: next }));
+      ).emit(IxLightboxState.ixLightboxEvent.IndexChanged({ index: next }));
     },
     Next: ($) => {
-      const current = clampLightboxIndex($.props.index ?? $.model.index, $.props.count);
-      const next = stepLightboxIndex(current, 1, $.props.count, $.props.loop);
+      const current = IxLightboxState.clampLightboxIndex(
+        $.props.index ?? $.model.index,
+        $.props.count,
+      );
+      const next = IxLightboxState.stepLightboxIndex(current, 1, $.props.count, $.props.loop);
       if (next === current) {
         return $.model;
       }
       return (
         $.props.index === undefined ? $.evolve({ index: next, scale: 1 }) : $.evolve({ scale: 1 })
-      ).emit(ixLightboxEvent.IndexChanged({ index: next }));
+      ).emit(IxLightboxState.ixLightboxEvent.IndexChanged({ index: next }));
     },
-    ToggleZoom: ($) => $.evolve({ scale: toggleLightboxScale($.model.scale, $.props.maxScale) }),
+    ToggleZoom: ($) =>
+      $.evolve({ scale: IxLightboxState.toggleLightboxScale($.model.scale, $.props.maxScale) }),
     ZoomIn: ($) =>
       $.evolve({
-        scale: clampLightboxScale($.model.scale * IX_LIGHTBOX_ZOOM_STEP, $.props.maxScale),
+        scale: IxLightboxState.clampLightboxScale(
+          $.model.scale * IxLightboxState.IX_LIGHTBOX_ZOOM_STEP,
+          $.props.maxScale,
+        ),
       }),
     ZoomOut: ($) =>
       $.evolve({
-        scale: clampLightboxScale($.model.scale / IX_LIGHTBOX_ZOOM_STEP, $.props.maxScale),
+        scale: IxLightboxState.clampLightboxScale(
+          $.model.scale / IxLightboxState.IX_LIGHTBOX_ZOOM_STEP,
+          $.props.maxScale,
+        ),
       }),
     ResetZoom: ($) => $.evolve({ scale: 1 }),
   },
   parts: (p, model) => ({
     open: p.props.open,
-    activeIndex: clampLightboxIndex(p.props.index ?? model.index, p.props.count),
+    activeIndex: IxLightboxState.clampLightboxIndex(p.props.index ?? model.index, p.props.count),
     scale: model.scale,
     id: p.id('ix-lightbox'),
     close: p.part('view', (b) =>
-      Pressable({ view: b }, { onPress: ixLightboxMessage.Close() })
+      Pressable({ view: b }, { onPress: IxLightboxState.ixLightboxMessage.Close() })
         .prop('accessible', true)
         .prop('accessibilityRole', 'button'),
     ),
     prev: p.part('view', (b, disabled: boolean) =>
-      (disabled ? b : Pressable({ view: b }, { onPress: ixLightboxMessage.Prev() }))
+      (disabled ? b : Pressable({ view: b }, { onPress: IxLightboxState.ixLightboxMessage.Prev() }))
         .prop('accessible', true)
         .prop('accessibilityRole', 'button')
         .prop('accessibilityState', { disabled }),
     ),
     next: p.part('view', (b, disabled: boolean) =>
-      (disabled ? b : Pressable({ view: b }, { onPress: ixLightboxMessage.Next() }))
+      (disabled ? b : Pressable({ view: b }, { onPress: IxLightboxState.ixLightboxMessage.Next() }))
         .prop('accessible', true)
         .prop('accessibilityRole', 'button')
         .prop('accessibilityState', { disabled }),
     ),
     zoom: p.part('view', (b) =>
-      Pressable({ view: b }, { onPress: ixLightboxMessage.ToggleZoom() })
+      Pressable({ view: b }, { onPress: IxLightboxState.ixLightboxMessage.ToggleZoom() })
         .prop('accessible', true)
         .prop('accessibilityRole', 'button'),
     ),
     backdrop: p.part('view', (b) =>
-      Pressable({ view: b }, { onPress: ixLightboxMessage.Close() }).prop('accessible', false),
+      Pressable({ view: b }, { onPress: IxLightboxState.ixLightboxMessage.Close() }).prop(
+        'accessible',
+        false,
+      ),
     ),
     portal: p.part((b) =>
       b
-        .on('requestClose', ixLightboxMessage.DismissRequested({ reason: 'close-watcher' }))
-        .on('show', ixLightboxMessage.Shown()),
+        .on(
+          'requestClose',
+          IxLightboxState.ixLightboxMessage.DismissRequested({ reason: 'close-watcher' }),
+        )
+        .on('show', IxLightboxState.ixLightboxMessage.Shown()),
     ),
     title: p.part('text', (b) => b.ref(titleRef)),
   }),
 });
 
 export function ixLightbox<M>(h: ThemedH<M>, options: IxLightboxOptions<M>): View.Child<M> {
-  const items = ixLightboxItems(options);
-  const defaults = ixLightboxDefaults(options);
+  const items = IxLightboxState.ixLightboxItems(options);
+  const defaults = IxLightboxState.ixLightboxDefaults(options);
   const styles = ixLightboxStyles(h.reads.theme);
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
@@ -132,8 +139,18 @@ export function ixLightbox<M>(h: ThemedH<M>, options: IxLightboxOptions<M>): Vie
       }
       const zoomed = p.scale > 1.05;
       const multiple = items.length > 1;
-      const canPrev = canStepLightbox(p.activeIndex, -1, items.length, defaults.loop);
-      const canNext = canStepLightbox(p.activeIndex, 1, items.length, defaults.loop);
+      const canPrev = IxLightboxState.canStepLightbox(
+        p.activeIndex,
+        -1,
+        items.length,
+        defaults.loop,
+      );
+      const canNext = IxLightboxState.canStepLightbox(
+        p.activeIndex,
+        1,
+        items.length,
+        defaults.loop,
+      );
       return h.view.children(
         p
           .portal(

@@ -1,24 +1,13 @@
-import {
-  AdvancedLineOverlayBrushPropsSchema,
-  AdvancedLineOverlayChartPropsSchema,
-} from '@repo/design-system/ui/advanced-line-overlay-options';
+import * as AdvancedLineOverlayOptions from '@repo/design-system/ui/advanced-line-overlay-options';
 import type {
   AdvancedLineOverlayBrushOptions,
   AdvancedLineOverlayChartOptions,
   AdvancedLineOverlayLoadingOptions,
 } from '@repo/design-system/ui/advanced-line-overlay-options';
-import {
-  buildLoadingSkeleton,
-  buildOverlayHover,
-  buildOverlayScene,
-} from '@repo/design-system/ui/advanced-line-overlay-scene';
+import * as AdvancedLineOverlayScene from '@repo/design-system/ui/advanced-line-overlay-scene';
 import { advancedLineOverlay as styles } from '@repo/design-system/ui/styles/advanced-line-overlay';
 import { button } from '@repo/design-system/ui/web/button';
-import {
-  OverlayChartMessage,
-  renderSvgPlot,
-  tooltipLayer,
-} from '@repo/design-system/ui/web/internal/advanced-line-overlay-layers';
+import * as AdvancedLineOverlayLayers from '@repo/design-system/ui/web/internal/advanced-line-overlay-layers';
 import { overlayMotion } from '@repo/design-system/ui/web/internal/advanced-line-overlay.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
@@ -37,28 +26,28 @@ function dimensionsFor(aspect?: '2 / 1' | '3 / 1' | '5 / 1') {
 
 function keyToMessage(key: string) {
   if (key === 'ArrowRight') {
-    return OverlayChartMessage.Step({ delta: 1 });
+    return AdvancedLineOverlayLayers.OverlayChartMessage.Step({ delta: 1 });
   }
   if (key === 'ArrowLeft') {
-    return OverlayChartMessage.Step({ delta: -1 });
+    return AdvancedLineOverlayLayers.OverlayChartMessage.Step({ delta: -1 });
   }
   if (key === 'Home') {
-    return OverlayChartMessage.Edge({ end: false });
+    return AdvancedLineOverlayLayers.OverlayChartMessage.Edge({ end: false });
   }
   if (key === 'End') {
-    return OverlayChartMessage.Edge({ end: true });
+    return AdvancedLineOverlayLayers.OverlayChartMessage.Edge({ end: true });
   }
   if (key === 'Escape') {
-    return OverlayChartMessage.Hovered({ index: -1 });
+    return AdvancedLineOverlayLayers.OverlayChartMessage.Hovered({ index: -1 });
   }
   return null;
 }
 
 const ChartImpl = Html.component({
   name: 'AdvancedLineOverlayChart',
-  props: AdvancedLineOverlayChartPropsSchema,
+  props: AdvancedLineOverlayOptions.AdvancedLineOverlayChartPropsSchema,
   model: Schema.Struct({ hovered: Schema.Number }),
-  message: OverlayChartMessage,
+  message: AdvancedLineOverlayLayers.OverlayChartMessage,
 }).make({
   init: () => ({ hovered: -1 }),
   update: {
@@ -83,9 +72,11 @@ const ChartImpl = Html.component({
   },
   view: (h, model) => {
     const dim = dimensionsFor(h.props.aspectRatio);
-    const scene = buildOverlayScene(h.props, dim.width, dim.height);
+    const scene = AdvancedLineOverlayScene.buildOverlayScene(h.props, dim.width, dim.height);
     const interactive = h.props.interactive ?? true;
-    const hover = interactive ? buildOverlayHover(scene, model.hovered) : null;
+    const hover = interactive
+      ? AdvancedLineOverlayScene.buildOverlayHover(scene, model.hovered)
+      : null;
     const id = h.id('overlay-chart');
     return h.div
       .class(stylex.props(styles.plot, dim.style, interactive && overlayMotion.focusable).className)
@@ -96,7 +87,7 @@ const ChartImpl = Html.component({
       })
       .on('keydown', (e) => (interactive ? (keyToMessage(e.key) ?? undefined) : undefined))
       .children(
-        renderSvgPlot(h, scene, hover, interactive, id),
+        AdvancedLineOverlayLayers.renderSvgPlot(h, scene, hover, interactive, id),
         scene.showXAxis &&
           h.div
             .key('x-axis')
@@ -146,7 +137,7 @@ const ChartImpl = Html.component({
                 ),
               ),
             ),
-        hover && tooltipLayer(h, scene, hover),
+        hover && AdvancedLineOverlayLayers.tooltipLayer(h, scene, hover),
       );
   },
 });
@@ -165,7 +156,7 @@ export function advancedLineOverlayLoading<M>(
   const mode = options.loadingStyle ?? 'pulse';
   const label = options.label ?? 'Loading';
   const dim = dimensionsFor(options.aspectRatio);
-  const skel = buildLoadingSkeleton(dim.width, dim.height);
+  const skel = AdvancedLineOverlayScene.buildLoadingSkeleton(dim.width, dim.height);
   return h.div
     .key(options.key ?? `loading-${mode}`)
     .class(stylex.props(styles.plot, dim.style).className)
@@ -214,7 +205,7 @@ const BrushMessage = UiSchema.TaggedEnum({
 
 const BrushImpl = Html.component({
   name: 'AdvancedLineOverlayBrush',
-  props: AdvancedLineOverlayBrushPropsSchema,
+  props: AdvancedLineOverlayOptions.AdvancedLineOverlayBrushPropsSchema,
   model: Schema.Struct({ start: Schema.Number, end: Schema.Number }),
   message: BrushMessage,
 }).make({
@@ -240,7 +231,7 @@ const BrushImpl = Html.component({
     const start = model.start < 0 ? h.props.initialStart : model.start;
     const end = model.end < 0 ? h.props.initialEnd : model.end;
     const brushOpts = { startIndex: start, endIndex: end, pattern: h.props.pattern ?? 'solid' };
-    const stripScene = buildOverlayScene(
+    const stripScene = AdvancedLineOverlayScene.buildOverlayScene(
       {
         kind: 'area',
         title: h.props.title,

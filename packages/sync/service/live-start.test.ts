@@ -1,22 +1,22 @@
 import { expect, test } from 'bun:test';
 
-import { defineContract } from '@repo/sync/contract/define';
-import { organizationGroup } from '@repo/sync/contract/engine-groups';
-import { record } from '@repo/sync/contract/record';
+import * as Define from '@repo/sync/contract/define';
+import * as EngineGroups from '@repo/sync/contract/engine-groups';
+import * as ContractRecord from '@repo/sync/contract/record';
 import { WakeSqlite } from '@repo/sync/runtime/wake.server';
 import { Database } from '@repo/sync/service/database';
-import { EventLog, eventLog } from '@repo/sync/service/event-log';
+import * as ServiceEventLog from '@repo/sync/service/event-log';
 import { feed } from '@repo/sync/service/feed';
 import type { LoadRequest } from '@repo/sync/service/feed';
 import { DatabaseTest } from '@repo/sync/testing/database';
 import type { SyncMessage } from '@repo/sync/types/protocol';
 import { Context, Deferred, Effect, Fiber, Layer, Queue, Stream } from 'effect';
 
-const cardRecord = record('Card', {
+const cardRecord = ContractRecord.record('Card', {
   fields: { id: 'string', title: 'string' },
-  groups: [organizationGroup.ofScope],
+  groups: [EngineGroups.organizationGroup.ofScope],
 });
-const cards = defineContract('cards', { records: [cardRecord], commands: [], loads: [] });
+const cards = Define.defineContract('cards', { records: [cardRecord], commands: [], loads: [] });
 
 /**
  * The database of the test with one change: the first read of the head of a
@@ -52,15 +52,17 @@ const heldHead = (
 
 /** One server process with its own wake, over the database of the test. */
 const serverProcess = () =>
-  Layer.fresh(eventLog([cards]).pipe(Layer.provide(Layer.fresh(WakeSqlite))));
+  Layer.fresh(ServiceEventLog.eventLog([cards]).pipe(Layer.provide(Layer.fresh(WakeSqlite))));
 
 /** One server process whose first head read waits, as `heldHead` says. */
 const heldProcess = (...held: Parameters<typeof heldHead>) =>
   Layer.fresh(
-    eventLog([cards]).pipe(Layer.provide(Layer.merge(heldHead(...held), Layer.fresh(WakeSqlite)))),
+    ServiceEventLog.eventLog([cards]).pipe(
+      Layer.provide(Layer.merge(heldHead(...held), Layer.fresh(WakeSqlite))),
+    ),
   );
 
-const commit = (log: Context.Service.Shape<typeof EventLog>, id: string) =>
+const commit = (log: Context.Service.Shape<typeof ServiceEventLog.EventLog>, id: string) =>
   log.commit('org-a', `t-${id}`, () =>
     Effect.succeed([
       { model: 'Card', id, action: 'upsert' as const, data: { id, title: id }, groups: ['org:a'] },
@@ -68,7 +70,7 @@ const commit = (log: Context.Service.Shape<typeof EventLog>, id: string) =>
   );
 
 /** The messages of a new client of `org:a` at sync ID 0. */
-const connect = (log: Context.Service.Shape<typeof EventLog>) =>
+const connect = (log: Context.Service.Shape<typeof ServiceEventLog.EventLog>) =>
   Effect.map(Queue.unbounded<LoadRequest>(), (requests) =>
     feed(log, {
       organizationId: 'org-a',
@@ -89,11 +91,14 @@ const cardIds = (message: SyncMessage) =>
 test('a connection that subscribes while the live reader reads its head gets each event of that time', async () => {
   const received = await Effect.runPromise(
     Effect.gen(function* () {
-      const writer = Context.get(yield* Layer.build(serverProcess()), EventLog);
+      const writer = Context.get(yield* Layer.build(serverProcess()), ServiceEventLog.EventLog);
       yield* commit(writer, 'c1');
       const reading = yield* Deferred.make<true>();
       const release = yield* Deferred.make<true>();
-      const log = Context.get(yield* Layer.build(heldProcess(reading, release)), EventLog);
+      const log = Context.get(
+        yield* Layer.build(heldProcess(reading, release)),
+        ServiceEventLog.EventLog,
+      );
 
       // The first connection makes the reader, and the reader's head read waits.
       const firstOpened = yield* Deferred.make<true>();
@@ -136,11 +141,14 @@ test('a connection that subscribes while the live reader reads its head gets eac
 test('a reader whose head read fails ends each connection that waited for it, and the next connection gets a new reader', async () => {
   const { waited, next } = await Effect.runPromise(
     Effect.gen(function* () {
-      const writer = Context.get(yield* Layer.build(serverProcess()), EventLog);
+      const writer = Context.get(yield* Layer.build(serverProcess()), ServiceEventLog.EventLog);
       yield* commit(writer, 'c1');
       const reading = yield* Deferred.make<true>();
       const release = yield* Deferred.make<true>();
-      const log = Context.get(yield* Layer.build(heldProcess(reading, release, true)), EventLog);
+      const log = Context.get(
+        yield* Layer.build(heldProcess(reading, release, true)),
+        ServiceEventLog.EventLog,
+      );
       const firstMessage = Effect.flatMap(connect(log), (messages) =>
         messages.pipe(Stream.take(1), Stream.runCollect),
       );

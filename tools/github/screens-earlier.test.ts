@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { fake } from '@tools/github/fake-run';
+import * as FakeRun from '@tools/github/fake-run';
 import { visibleChange } from '@tools/github/visible-change';
 
 const captured = 'a'.repeat(40);
@@ -12,7 +12,7 @@ const changed = [{ filename: 'features/notes/web/notes-screen.ts', patch: '+a' }
 
 /** GitHub's compare of the captured head with the PR head, as `--jq` shapes it. */
 const compare = (status: string, files: string[]) =>
-  fake([
+  FakeRun.fake([
     [
       `gh api repos/{owner}/{repo}/compare/${captured}...${head}`,
       { out: JSON.stringify({ status, files }) },

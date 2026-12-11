@@ -1,5 +1,5 @@
-import { isAgentPr as agentRule, isScheduledBranch } from '@tools/github/auto-merge-rules';
-import { roundsToday } from '@tools/github/babysit-log';
+import * as AutoMergeRules from '@tools/github/auto-merge-rules';
+import * as BabysitLog from '@tools/github/babysit-log';
 import type { Comment, FailedCheck, PrState, Thread } from '@tools/github/babysit-read';
 
 /**
@@ -75,8 +75,8 @@ export function isAgentPr(
 ) {
   return (
     !state.fork &&
-    (isScheduledBranch(state.headRef) ||
-      agentRule(
+    (AutoMergeRules.isScheduledBranch(state.headRef) ||
+      AutoMergeRules.isAgentPr(
         {
           headRefName: state.headRef,
           author: { login: state.author, is_bot: state.authorIsBot },
@@ -214,7 +214,7 @@ export function plan(state: PrState, now: string, branchPrefix?: string): Plan {
       true,
     );
   }
-  if (roundsToday(state.log, now) >= roundsPerDay) {
+  if (BabysitLog.roundsToday(state.log, now) >= roundsPerDay) {
     return skip(`${roundsPerDay} rounds today already`, true);
   }
   return { ...base, skip: null, stuck: false };

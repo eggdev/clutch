@@ -2,33 +2,26 @@ import { LayoutAnimation, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { KanbanLabels, KanbanOptions } from '@repo/design-system/ui/kanban-options';
 import { kanbanLabels } from '@repo/design-system/ui/kanban-options';
-import {
-  adjacentKanbanColumn,
-  applyKanbanLayout,
-  kanbanLayout,
-  kanbanMessage,
-  kanbanSpec,
-  kanbanState,
-} from '@repo/design-system/ui/kanban-state';
+import * as KanbanState from '@repo/design-system/ui/kanban-state';
 import { fillLabel } from '@repo/design-system/ui/labels';
 import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
-import { dataError } from '@repo/design-system/ui/native/internal/data-state';
+import * as DataState from '@repo/design-system/ui/native/internal/data-state';
 import { spinner } from '@repo/design-system/ui/native/spinner';
 import { kanban as kanbanStyles } from '@repo/design-system/ui/native/styles/kanban';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 import { ArrowLeft, ArrowRight, GripVertical } from 'lucide';
 
 const KanbanControl = Native.component({
-  ...kanbanSpec,
-  reads: nativeThemeReads,
+  ...KanbanState.kanbanSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
-  init: kanbanState.init,
+  init: KanbanState.kanbanState.init,
   update: {
-    ...kanbanState.update,
+    ...KanbanState.kanbanState.update,
     MoveCard: ($, payload) => {
-      const next = kanbanState.update.MoveCard($, payload);
+      const next = KanbanState.kanbanState.update.MoveCard($, payload);
       return $.reads.theme.reducedMotion || !('viewTransition' in next)
         ? next
         : next.viewTransition([LayoutAnimation.spring]);
@@ -40,7 +33,10 @@ const KanbanControl = Native.component({
       (view, itemId: string, toColumnId: string, label: string, disabled: boolean) =>
         (disabled
           ? view
-          : Pressable({ view }, { onPress: kanbanMessage.MoveCard({ itemId, toColumnId }) })
+          : Pressable(
+              { view },
+              { onPress: KanbanState.kanbanMessage.MoveCard({ itemId, toColumnId }) },
+            )
         )
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
@@ -88,7 +84,7 @@ export function kanban<M, T, R = never>(
   const readOnly = options.onMove === undefined;
   const disabled = options.disabled === true || readOnly;
   const pending = options.pending ?? [];
-  const layout = kanbanLayout(options.columns, options.getItemId);
+  const layout = KanbanState.kanbanLayout(options.columns, options.getItemId);
   const frame = h.view.prop('accessibilityLabel', options.label).style(styles.root.view);
 
   if (options.status === 'loading') {
@@ -96,7 +92,7 @@ export function kanban<M, T, R = never>(
   }
   if (options.status === 'error') {
     return frame.children(
-      dataError(h, {
+      DataState.dataError(h, {
         message: options.errorMessage ?? labels.error,
         retryLabel: labels.retry,
         onRetry: options.onRetry?.(),
@@ -109,15 +105,18 @@ export function kanban<M, T, R = never>(
     props: { columns: layout, disabled, pending },
     onEmit: {
       Moved: ({ columns, move }) =>
-        options.onMove?.(move, applyKanbanLayout(options.columns, columns, options.getItemId)),
+        options.onMove?.(
+          move,
+          KanbanState.applyKanbanLayout(options.columns, columns, options.getItemId),
+        ),
     },
     view: (parts) =>
       frame.children(
         h.view.style(styles.board.view).children(
           options.columns.map((column) => {
             const columnDisabled = options.disabled === true || column.disabled === true;
-            const before = adjacentKanbanColumn(layout, column.id, -1);
-            const after = adjacentKanbanColumn(layout, column.id, 1);
+            const before = KanbanState.adjacentKanbanColumn(layout, column.id, -1);
+            const after = KanbanState.adjacentKanbanColumn(layout, column.id, 1);
             const moveButton = (
               itemId: string,
               itemLabel: string,

@@ -1,29 +1,27 @@
 import { LayoutAnimation, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxWizardStepsOptions } from '@repo/design-system/ui/ix-wizard-steps-options';
-import {
-  clampIxWizardIndex,
-  currentIxWizardIndex,
-  furthestIxWizardIndex,
-  ixWizardStepsEvents,
-  ixWizardStepsMessage,
-  ixWizardStepsSpec,
-  stepIxWizardTransition,
-} from '@repo/design-system/ui/ix-wizard-steps-state';
+import * as IxWizardStepsState from '@repo/design-system/ui/ix-wizard-steps-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { ixWizardSteps as ixWizardStepsStyles } from '@repo/design-system/ui/native/styles/ix-wizard-steps';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 import { Check } from 'lucide';
 
 const IxWizardStepsView = Native.component({
-  ...ixWizardStepsSpec,
-  reads: nativeThemeReads,
+  ...IxWizardStepsState.ixWizardStepsSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: ($) => {
-    const internal = clampIxWizardIndex($.props.defaultIndex ?? 0, $.props.steps.length);
-    const current = clampIxWizardIndex($.props.index ?? internal, $.props.steps.length);
+    const internal = IxWizardStepsState.clampIxWizardIndex(
+      $.props.defaultIndex ?? 0,
+      $.props.steps.length,
+    );
+    const current = IxWizardStepsState.clampIxWizardIndex(
+      $.props.index ?? internal,
+      $.props.steps.length,
+    );
     return {
       internal,
       furthest: current,
@@ -33,7 +31,7 @@ const IxWizardStepsView = Native.component({
   },
   update: {
     Went: ($, { target, intent }) => {
-      const transition = stepIxWizardTransition($.props, $.model, target);
+      const transition = IxWizardStepsState.stepIxWizardTransition($.props, $.model, target);
       if (transition === undefined) {
         return $.model;
       }
@@ -43,7 +41,7 @@ const IxWizardStepsView = Native.component({
         focusSeq: (n) => n + 1,
         focusIntent: intent,
       }).emit(
-        ixWizardStepsEvents.ChangedIndex({
+        IxWizardStepsState.ixWizardStepsEvents.ChangedIndex({
           index: transition.next,
           direction: transition.direction,
         }),
@@ -52,12 +50,12 @@ const IxWizardStepsView = Native.component({
     },
     PressedKey: ($) => $.model,
     PressedNext: ($) => {
-      const current = currentIxWizardIndex($.props, $.model);
+      const current = IxWizardStepsState.currentIxWizardIndex($.props, $.model);
       if (current >= $.props.steps.length - 1) {
-        const done = $.emit(ixWizardStepsEvents.Completed());
+        const done = $.emit(IxWizardStepsState.ixWizardStepsEvents.Completed());
         return $.reads.theme.reducedMotion ? done : done.viewTransition([LayoutAnimation.spring]);
       }
-      const transition = stepIxWizardTransition($.props, $.model, current + 1);
+      const transition = IxWizardStepsState.stepIxWizardTransition($.props, $.model, current + 1);
       if (transition === undefined) {
         return $.model;
       }
@@ -67,7 +65,7 @@ const IxWizardStepsView = Native.component({
         focusSeq: (n) => n + 1,
         focusIntent: 'panel' as const,
       }).emit(
-        ixWizardStepsEvents.ChangedIndex({
+        IxWizardStepsState.ixWizardStepsEvents.ChangedIndex({
           index: transition.next,
           direction: transition.direction,
         }),
@@ -76,9 +74,9 @@ const IxWizardStepsView = Native.component({
     },
   },
   parts: (p, model) => {
-    const index = currentIxWizardIndex(p.props, model);
+    const index = IxWizardStepsState.currentIxWizardIndex(p.props, model);
     const total = p.props.steps.length;
-    const furthest = furthestIxWizardIndex(p.props, model);
+    const furthest = IxWizardStepsState.furthestIxWizardIndex(p.props, model);
     return {
       index,
       total,
@@ -91,7 +89,9 @@ const IxWizardStepsView = Native.component({
           { view },
           {
             onPress:
-              i === index ? undefined : ixWizardStepsMessage.Went({ target: i, intent: 'list' }),
+              i === index
+                ? undefined
+                : IxWizardStepsState.ixWizardStepsMessage.Went({ target: i, intent: 'list' }),
           },
         )
           .prop('accessible', true)
@@ -102,14 +102,19 @@ const IxWizardStepsView = Native.component({
       back: p.part('view', (view, label: string) =>
         Pressable(
           { view },
-          { onPress: ixWizardStepsMessage.Went({ target: index - 1, intent: 'panel' }) },
+          {
+            onPress: IxWizardStepsState.ixWizardStepsMessage.Went({
+              target: index - 1,
+              intent: 'panel',
+            }),
+          },
         )
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
           .prop('accessibilityLabel', label),
       ),
       advance: p.part('view', (view, label: string) =>
-        Pressable({ view }, { onPress: ixWizardStepsMessage.PressedNext() })
+        Pressable({ view }, { onPress: IxWizardStepsState.ixWizardStepsMessage.PressedNext() })
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
           .prop('accessibilityLabel', label),

@@ -1,26 +1,12 @@
-import {
-  ADDONS,
-  PLANS,
-  YEARLY_DISCOUNT,
-  cents,
-  usd,
-} from '@repo/design-system/ui/block-checkout-live-data';
+import * as BlockCheckoutLiveData from '@repo/design-system/ui/block-checkout-live-data';
 import type { Period } from '@repo/design-system/ui/block-checkout-live-data';
 import type { BlockCheckoutLiveOptions } from '@repo/design-system/ui/block-checkout-live-options';
-import {
-  BlockCheckoutLiveMessage as Message,
-  blockCheckoutLiveSpec,
-  blockCheckoutLiveState,
-  blockCheckoutLiveView,
-} from '@repo/design-system/ui/block-checkout-live-state';
+import * as BlockCheckoutLiveState from '@repo/design-system/ui/block-checkout-live-state';
 import { button } from '@repo/design-system/ui/web/button';
-import { checkbox } from '@repo/design-system/ui/web/checkbox';
+import * as WebCheckbox from '@repo/design-system/ui/web/checkbox';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { input } from '@repo/design-system/ui/web/input';
-import {
-  receiptCard,
-  summaryAside,
-} from '@repo/design-system/ui/web/internal/block-checkout-live-parts';
+import * as BlockCheckoutLiveParts from '@repo/design-system/ui/web/internal/block-checkout-live-parts';
 import { blockCheckoutLiveWeb as web } from '@repo/design-system/ui/web/internal/block-checkout-live.stylex';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { numberInput } from '@repo/design-system/ui/web/number-input';
@@ -34,12 +20,12 @@ import { CreditCard, Lock } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockCheckoutLiveSpec).make({
-  ...blockCheckoutLiveState,
+const Control = Html.component(BlockCheckoutLiveState.blockCheckoutLiveSpec).make({
+  ...BlockCheckoutLiveState.blockCheckoutLiveState,
   view: (h, model) => {
-    const order = blockCheckoutLiveView(model);
+    const order = BlockCheckoutLiveState.blockCheckoutLiveView(model);
     if (model.paidWith !== null) {
-      return receiptCard(h, model, order, model.paidWith, h.props.className);
+      return BlockCheckoutLiveParts.receiptCard(h, model, order, model.paidWith, h.props.className);
     }
 
     const planLabelId = h.id('live-plan');
@@ -52,7 +38,10 @@ const Control = Html.component(blockCheckoutLiveSpec).make({
       })
         .attr('type', 'button')
         .attr('aria-pressed', model.period === value ? 'true' : 'false')
-        .on('click', Message.PickedPeriod({ period: value }))
+        .on(
+          'click',
+          BlockCheckoutLiveState.BlockCheckoutLiveMessage.PickedPeriod({ period: value }),
+        )
         .children(label, badge !== undefined && h.span.class(css(web.saveTag)).children(badge));
 
     const planGroupCls = css(web.planGrid);
@@ -62,11 +51,17 @@ const Control = Html.component(blockCheckoutLiveSpec).make({
           h.div.class(css(web.payTop)).children(
             button(h, { variant: 'outline', className: css(web.payTopBtn) })
               .attr('type', 'button')
-              .on('click', Message.Paid({ method: 'wallet' }))
+              .on(
+                'click',
+                BlockCheckoutLiveState.BlockCheckoutLiveMessage.Paid({ method: 'wallet' }),
+              )
               .children('Pay with your wallet'),
             button(h, { variant: 'outline', className: css(web.payTopBtn) })
               .attr('type', 'button')
-              .on('click', Message.Paid({ method: 'bank account' }))
+              .on(
+                'click',
+                BlockCheckoutLiveState.BlockCheckoutLiveMessage.Paid({ method: 'bank account' }),
+              )
               .children('Pay from your bank'),
           ),
           h.div
@@ -98,15 +93,18 @@ const Control = Html.component(blockCheckoutLiveSpec).make({
           radioGroup(h, {
             key: 'checkout-live-plan',
             value: model.plan,
-            onValueChange: (plan) => Message.PickedPlan({ plan }),
+            onValueChange: (plan) =>
+              BlockCheckoutLiveState.BlockCheckoutLiveMessage.PickedPlan({ plan }),
             attrs: { 'aria-labelledby': planLabelId },
             ...(planGroupCls === undefined ? {} : { className: planGroupCls }),
             view: (g) =>
               g.root().children(
-                PLANS.map((p) => {
+                BlockCheckoutLiveData.PLANS.map((p) => {
                   const inputId = h.id(`live-plan-${p.id}`);
-                  const price = cents(
-                    model.period === 'yearly' ? p.monthly * (1 - YEARLY_DISCOUNT) : p.monthly,
+                  const price = BlockCheckoutLiveData.cents(
+                    model.period === 'yearly'
+                      ? p.monthly * (1 - BlockCheckoutLiveData.YEARLY_DISCOUNT)
+                      : p.monthly,
                   );
                   const srCls = css(blockChromeWeb.srOnly);
                   return h.label
@@ -119,7 +117,7 @@ const Control = Html.component(blockCheckoutLiveSpec).make({
                         h.span.class(css(web.planPrice)).children(
                           rollingNumber(h, {
                             key: `plan-price-${p.id}-${price}`,
-                            text: usd(price),
+                            text: BlockCheckoutLiveData.usd(price),
                           }),
                         ),
                         h.span.class(css(web.planUnit)).children('a seat a month'),
@@ -149,24 +147,29 @@ const Control = Html.component(blockCheckoutLiveSpec).make({
               max: order.plan.maxSeats,
               ...(css(web.seatsInput) === undefined ? {} : { className: css(web.seatsInput) }),
               attrs: { id: seatsId, 'aria-label': 'Practitioner seats' },
-              onChange: (seats) => Message.ChangedSeats({ seats }),
+              onChange: (seats) =>
+                BlockCheckoutLiveState.BlockCheckoutLiveMessage.ChangedSeats({ seats }),
             }),
           ),
         ),
         h.div.class(css(web.section)).children(
           h.h3.class(css(web.sectionTitle)).children('Add-ons'),
           h.div.class(css(web.addonsCard)).children(
-            ADDONS.map((a, i) => {
+            BlockCheckoutLiveData.ADDONS.map((a, i) => {
               const id = h.id(`live-addon-${a.id}`);
               return h.div
                 .key(a.id)
                 .class(css(web.addonRow, i > 0 && web.addonRowBorder))
                 .children(
-                  checkbox(h, {
+                  WebCheckbox.checkbox(h, {
                     key: a.id,
                     id,
                     checked: model.addons.includes(a.id),
-                    onCheckedChange: (on) => Message.ToggledAddon({ id: a.id, on }),
+                    onCheckedChange: (on) =>
+                      BlockCheckoutLiveState.BlockCheckoutLiveMessage.ToggledAddon({
+                        id: a.id,
+                        on,
+                      }),
                   }),
                   h.label
                     .attr('for', id)
@@ -178,7 +181,7 @@ const Control = Html.component(blockCheckoutLiveSpec).make({
                   h.span
                     .class(css(web.addonPrice))
                     .children(
-                      usd(a.monthly).replace('.00', ''),
+                      BlockCheckoutLiveData.usd(a.monthly).replace('.00', ''),
                       h.span.class(css(web.addonUnit)).children('a month'),
                     ),
                 );
@@ -211,7 +214,9 @@ const Control = Html.component(blockCheckoutLiveSpec).make({
               .attr('autocomplete', 'off')
               .attr('aria-invalid', model.emailError ? 'true' : undefined)
               .value(model.email)
-              .on('input', ({ value }) => Message.EditedEmail({ value })),
+              .on('input', ({ value }) =>
+                BlockCheckoutLiveState.BlockCheckoutLiveMessage.EditedEmail({ value }),
+              ),
             model.emailError &&
               h.p
                 .class(css(web.emailError))
@@ -220,11 +225,17 @@ const Control = Html.component(blockCheckoutLiveSpec).make({
           ),
           button(h, { size: 'lg', className: css(web.payBtn) })
             .attr('type', 'button')
-            .on('click', Message.Paid({ method: 'Visa ending 4242' }))
-            .children(icon(h, { icon: Lock, size: 14 }), `Pay ${usd(order.total)}`),
+            .on(
+              'click',
+              BlockCheckoutLiveState.BlockCheckoutLiveMessage.Paid({ method: 'Visa ending 4242' }),
+            )
+            .children(
+              icon(h, { icon: Lock, size: 14 }),
+              `Pay ${BlockCheckoutLiveData.usd(order.total)}`,
+            ),
         ),
       ),
-      summaryAside(h, model, order),
+      BlockCheckoutLiveParts.summaryAside(h, model, order),
     );
   },
 });

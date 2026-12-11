@@ -2,32 +2,19 @@ import type {
   AdvancedBarChartOptions,
   AdvancedBarLegendOptions,
 } from '@repo/design-system/ui/advanced-bar-options';
-import {
-  AdvancedBarMessage,
-  advancedBarBehavior,
-  advancedBarProps,
-  advancedBarSpec,
-} from '@repo/design-system/ui/advanced-bar-options';
-import {
-  advancedBarHover,
-  advancedBarScene,
-  advancedBarSummary,
-} from '@repo/design-system/ui/advanced-bar-scene';
+import * as AdvancedBarOptions from '@repo/design-system/ui/advanced-bar-options';
+import * as AdvancedBarScene from '@repo/design-system/ui/advanced-bar-scene';
 import type { AdvancedBarHover } from '@repo/design-system/ui/advanced-bar-scene';
-import { groupedInteger } from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
 import { advancedBarChart as styles } from '@repo/design-system/ui/styles/advanced-bar-chart';
 import { barMotion } from '@repo/design-system/ui/web/internal/advanced-bar-chart.stylex';
-import {
-  annotationsLayer,
-  barsLayer,
-  defsLayer,
-} from '@repo/design-system/ui/web/internal/advanced-bar-layers';
+import * as AdvancedBarLayers from '@repo/design-system/ui/web/internal/advanced-bar-layers';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
-type Msg = typeof AdvancedBarMessage.Type;
+type Msg = typeof AdvancedBarOptions.AdvancedBarMessage.Type;
 type H = Html.H<Msg>;
 
 const trackBarPlot = Mount.makeStream(
@@ -42,7 +29,10 @@ const trackBarPlot = Mount.makeStream(
         const report = () =>
           Queue.offerUnsafe(
             queue,
-            AdvancedBarMessage.Resized({ width: node.clientWidth, height: node.clientHeight }),
+            AdvancedBarOptions.AdvancedBarMessage.Resized({
+              width: node.clientWidth,
+              height: node.clientHeight,
+            }),
           );
         const observer = new ResizeObserver(report);
         observer.observe(node);
@@ -63,7 +53,10 @@ const measureBarBox = Mount.makeStream(
           return;
         }
         const report = () =>
-          Queue.offerUnsafe(queue, AdvancedBarMessage.BoxSized({ width: node.offsetWidth }));
+          Queue.offerUnsafe(
+            queue,
+            AdvancedBarOptions.AdvancedBarMessage.BoxSized({ width: node.offsetWidth }),
+          );
         const observer = new ResizeObserver(report);
         observer.observe(node);
         report();
@@ -130,14 +123,17 @@ function tooltipLayer(h: H, hover: AdvancedBarHover) {
     );
 }
 
-const Chart = Html.component(advancedBarSpec).make({
-  ...advancedBarBehavior,
+const Chart = Html.component(AdvancedBarOptions.advancedBarSpec).make({
+  ...AdvancedBarOptions.advancedBarBehavior,
   view: (h, model) => {
-    const scene = advancedBarScene(h.props, model.width, model.height);
-    const hover = model.hovered >= 0 ? advancedBarHover(scene, model.hovered, model.box) : null;
+    const scene = AdvancedBarScene.advancedBarScene(h.props, model.width, model.height);
+    const hover =
+      model.hovered >= 0
+        ? AdvancedBarScene.advancedBarHover(scene, model.hovered, model.box)
+        : null;
     const id = h.id('advanced-bar');
     const ratioStyle = h.props.aspectRatio === '3 / 1' ? barMotion.ratio3 : barMotion.ratio2;
-    const summary = hover ? advancedBarSummary(hover) : h.props.title;
+    const summary = hover ? AdvancedBarScene.advancedBarSummary(hover) : h.props.title;
     return h.div
       .class(stylex.props(styles.plot, barMotion.plot, ratioStyle).className)
       .attrs({
@@ -150,9 +146,11 @@ const Chart = Html.component(advancedBarSpec).make({
       .onMount(trackBarPlot({ ratio: h.props.aspectRatio }))
       .on('keydown', (event) => {
         const next = nextIndex(model.hovered, event.key, scene.rows.length, scene.isVertical);
-        return next === model.hovered ? undefined : AdvancedBarMessage.Hovered({ index: next });
+        return next === model.hovered
+          ? undefined
+          : AdvancedBarOptions.AdvancedBarMessage.Hovered({ index: next });
       })
-      .on('blur', AdvancedBarMessage.Hovered({ index: -1 }))
+      .on('blur', AdvancedBarOptions.AdvancedBarMessage.Hovered({ index: -1 }))
       .children(
         h.svg
           .class(stylex.props(barMotion.svg).className)
@@ -162,11 +160,11 @@ const Chart = Html.component(advancedBarSpec).make({
             height: String(scene.height),
           })
           .children(
-            defsLayer(h, scene, id),
+            AdvancedBarLayers.defsLayer(h, scene, id),
             h.g
               .class(stylex.props(barMotion.hit).className)
               .attr('transform', `translate(${scene.margin.left},${scene.margin.top})`)
-              .on('pointerleave', AdvancedBarMessage.Hovered({ index: -1 }))
+              .on('pointerleave', AdvancedBarOptions.AdvancedBarMessage.Hovered({ index: -1 }))
               .children(
                 ...(scene.showGridHorizontal
                   ? (scene.isVertical ? scene.valueTicks : scene.categoryTicks).map((t) =>
@@ -194,8 +192,8 @@ const Chart = Html.component(advancedBarSpec).make({
                       }),
                     )
                   : []),
-                ...annotationsLayer(h, scene, id),
-                ...barsLayer(
+                ...AdvancedBarLayers.annotationsLayer(h, scene, id),
+                ...AdvancedBarLayers.barsLayer(
                   h,
                   scene,
                   model.hovered,
@@ -214,8 +212,14 @@ const Chart = Html.component(advancedBarSpec).make({
                       fill: 'transparent',
                       'data-row': String(band.index),
                     })
-                    .on('pointerenter', AdvancedBarMessage.Hovered({ index: band.index }))
-                    .on('pointerdown', AdvancedBarMessage.Hovered({ index: band.index })),
+                    .on(
+                      'pointerenter',
+                      AdvancedBarOptions.AdvancedBarMessage.Hovered({ index: band.index }),
+                    )
+                    .on(
+                      'pointerdown',
+                      AdvancedBarOptions.AdvancedBarMessage.Hovered({ index: band.index }),
+                    ),
                 ),
               ),
           ),
@@ -263,7 +267,10 @@ const Chart = Html.component(advancedBarSpec).make({
 });
 
 export function advancedBarChart<M>(h: Html.H<M>, options: AdvancedBarChartOptions) {
-  return Chart(h, { key: options.key ?? options.title, props: advancedBarProps(options) });
+  return Chart(h, {
+    key: options.key ?? options.title,
+    props: AdvancedBarOptions.advancedBarProps(options),
+  });
 }
 
 export function advancedBarLegend<M>(h: Html.H<M>, options: AdvancedBarLegendOptions<M>) {
@@ -286,7 +293,7 @@ export function advancedBarLegend<M>(h: Html.H<M>, options: AdvancedBarLegendOpt
           .attrs({
             role: 'listitem',
             tabindex: '0',
-            'aria-label': `${item.label}: ${groupedInteger(item.value)}`,
+            'aria-label': `${item.label}: ${Format.groupedInteger(item.value)}`,
           })
           .on('pointerenter', hover(index))
           .on('pointerleave', hover(null))
@@ -299,7 +306,7 @@ export function advancedBarLegend<M>(h: Html.H<M>, options: AdvancedBarLegendOpt
             h.span.class(stylex.props(styles.legendLabel).className).children(item.label),
             h.span
               .class(stylex.props(styles.legendValue).className)
-              .children(groupedInteger(item.value)),
+              .children(Format.groupedInteger(item.value)),
           ),
       ),
     );

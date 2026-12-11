@@ -1,9 +1,5 @@
-import {
-  LAYER_AT,
-  explodedClamp,
-  explodedSceneAt,
-} from '@repo/design-system/ui/block-exploded-view-data';
-import { BlockExplodedViewMessage as Message } from '@repo/design-system/ui/block-exploded-view-state';
+import * as BlockExplodedViewData from '@repo/design-system/ui/block-exploded-view-data';
+import * as BlockExplodedViewState from '@repo/design-system/ui/block-exploded-view-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
 
@@ -15,7 +11,7 @@ export const explodedSceneMount = Mount.makeStream(
   'BlockExplodedViewScene',
   { args: { requestN: Schema.Number, requestP: Schema.Number } },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) =>
+    Stream.callback<typeof BlockExplodedViewState.BlockExplodedViewMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -41,7 +37,7 @@ export const explodedSceneMount = Mount.makeStream(
         const fraction = () => node.scrollTop / range();
 
         const paint = () => {
-          const scene = explodedSceneAt(fraction());
+          const scene = BlockExplodedViewData.explodedSceneAt(fraction());
           stage.style.setProperty('--tilt', `${scene.tilt}deg`);
           stage.style.setProperty('--turn', `${scene.turn}deg`);
           stage.style.setProperty('--size', String(scene.size));
@@ -59,12 +55,15 @@ export const explodedSceneMount = Mount.makeStream(
           }
           if (scene.step !== step || scene.focus !== focus) {
             ({ step, focus } = scene);
-            Queue.offerUnsafe(queue, Message.Scrolled({ step, focus }));
+            Queue.offerUnsafe(
+              queue,
+              BlockExplodedViewState.BlockExplodedViewMessage.Scrolled({ step, focus }),
+            );
           }
         };
 
         const goTo = (p: number) => {
-          const top = explodedClamp(p, 0, 1) * range();
+          const top = BlockExplodedViewData.explodedClamp(p, 0, 1) * range();
           const reduce =
             typeof window !== 'undefined' &&
             window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -97,7 +96,7 @@ export const explodedSceneMount = Mount.makeStream(
           event.preventDefault();
           event.stopPropagation();
           const chip = chips[next];
-          const at = LAYER_AT[next];
+          const at = BlockExplodedViewData.LAYER_AT[next];
           if (chip !== undefined) {
             chip.tabIndex = 0;
             chip.focus({ preventScroll: true });
@@ -115,8 +114,8 @@ export const explodedSceneMount = Mount.makeStream(
           if (i === -1) {
             return;
           }
-          const now = explodedSceneAt(fraction());
-          const at = LAYER_AT[i];
+          const now = BlockExplodedViewData.explodedSceneAt(fraction());
+          const at = BlockExplodedViewData.LAYER_AT[i];
           if (at !== undefined && (i === 0 ? (now.label[0] ?? 0) < 0.5 : now.focus !== i)) {
             goTo(at);
           }

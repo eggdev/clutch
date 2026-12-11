@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
 
-import { checkFileSize } from '@tools/check-file-size';
-import { formatFinding } from '@tools/findings';
+import * as CheckFileSize from '@tools/check-file-size';
+import * as Findings from '@tools/findings';
 import { inRepo } from '@tools/testing/in-repo';
 
 /** The text that the check prints for each finding at `root`. */
 async function fileSizeText(root: string) {
-  const findings = await checkFileSize(root);
-  return findings.map(formatFinding);
+  const findings = await CheckFileSize.checkFileSize(root);
+  return findings.map(Findings.formatFinding);
 }
 
 /** A file of `count` short lines. */
@@ -35,7 +35,7 @@ test('file size holds AGENTS.md to 20 lines and each source file to the limit or
       'tools/large.ts': sourceLines(11),
       'packages/x/node_modules/dep.js': sourceLines(50),
     },
-    checkFileSize,
+    CheckFileSize.checkFileSize,
   );
   // An id names the kind of problem. It stays when the message is reworded.
   expect(findings.map((finding) => [finding.id, finding.file])).toEqual([
@@ -46,7 +46,7 @@ test('file size holds AGENTS.md to 20 lines and each source file to the limit or
     ['check-file-size/budget-without-reason', 'tools/silent.ts'],
     ['check-file-size/budget-not-needed', 'tools/small.ts'],
   ]);
-  expect(findings.map(formatFinding)).toEqual([
+  expect(findings.map(Findings.formatFinding)).toEqual([
     'AGENTS.md: 21 lines, budget 20. Move detail to the page that owns it.',
     'tools/file-size-budgets.json: tools/gone.ts does not exist. Delete its entry.',
     'tools/grown.ts: 13 lines, budget 12. Split the file, or raise the budget and update its reason in the same change.',

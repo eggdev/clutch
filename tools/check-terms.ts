@@ -1,4 +1,4 @@
-import { blankFences, listDocs, maskInlineCode, readDoc } from '@tools/docs-files';
+import * as DocsFiles from '@tools/docs-files';
 import { Option } from 'effect';
 
 /**
@@ -37,11 +37,11 @@ export function findTerms(file: string, content: string, terms: Term[]): Match[]
     return [];
   }
   const matches: Match[] = [];
-  const prose = blankFences(content).replaceAll(/<!--[\s\S]*?-->/gu, (comment) =>
+  const prose = DocsFiles.blankFences(content).replaceAll(/<!--[\s\S]*?-->/gu, (comment) =>
     comment.replaceAll(/[^\n]/gu, ' '),
   );
   for (const [index, line] of prose.split('\n').entries()) {
-    const text = maskInlineCode(line).replaceAll(/\]\([^)]*\)/gu, (link) =>
+    const text = DocsFiles.maskInlineCode(line).replaceAll(/\]\([^)]*\)/gu, (link) =>
       ' '.repeat(link.length),
     );
     for (const { word, instead, pattern } of terms) {
@@ -55,13 +55,13 @@ export function findTerms(file: string, content: string, terms: Term[]): Match[]
 }
 
 export async function checkTerms(root: string): Promise<string[]> {
-  const terms = parseTerms(await readDoc(root, glossary));
+  const terms = parseTerms(await DocsFiles.readDoc(root, glossary));
   if (!terms.length) {
     return [`${glossary}: the "Rejected words" table is missing or empty. Restore it.`];
   }
   const problems: string[] = [];
-  for (const file of await listDocs(root)) {
-    for (const m of findTerms(file, await readDoc(root, file), terms)) {
+  for (const file of await DocsFiles.listDocs(root)) {
+    for (const m of findTerms(file, await DocsFiles.readDoc(root, file), terms)) {
       problems.push(`${m.file}:${m.line}:${m.column}: \`${m.word}\`. Use ${m.instead}.`);
     }
   }

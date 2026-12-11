@@ -2,16 +2,10 @@ import { expect, test } from 'bun:test';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import {
-  applyRulesets,
-  compareRulesets,
-  renderRulesets,
-  resolveRuleset,
-  rulesetDifferences,
-} from '@/ruleset/ruleset';
+import * as Ruleset from '@/ruleset/ruleset';
 import type { Gh } from '@/ruleset/ruleset';
 import { defined } from '@/testing/defined';
-import { gitRepo } from '@/testing/git-repo';
+import * as GitRepo from '@/testing/git-repo';
 
 const repo = 'acme/shop';
 
@@ -51,12 +45,12 @@ test('a bypass actor that names a variable gets its value, or is dropped with a 
     bypass_actors: [{ actor_type: 'Integration', actor_id: 'vars.APP_ID', bypass_mode: 'always' }],
   };
   const withVar = fakeGh({ [`repos/${repo}/actions/variables/APP_ID`]: { value: '42' } });
-  const resolved = await resolveRuleset(app, repo, withVar.gh);
+  const resolved = await Ruleset.resolveRuleset(app, repo, withVar.gh);
   expect(resolved.notes).toEqual([]);
   expect(resolved.ruleset.bypass_actors).toEqual([
     { actor_type: 'Integration', actor_id: 42, bypass_mode: 'always' },
   ]);
-  const without = await resolveRuleset(app, repo, fakeGh({}).gh);
+  const without = await Ruleset.resolveRuleset(app, repo, fakeGh({}).gh);
   expect(without.ruleset.bypass_actors).toHaveLength(0);
   expect(without.notes[0]).toContain('APP_ID is not set');
 });
@@ -77,7 +71,7 @@ test('differences ignore the defaults GitHub adds and list order, and name missi
     ],
   };
   const want = { name: 'main', rules: file.rules };
-  expect(rulesetDifferences(want, live)).toEqual([]);
+  expect(Ruleset.rulesetDifferences(want, live)).toEqual([]);
   const drifted = {
     ...live,
     rules: [
@@ -88,17 +82,17 @@ test('differences ignore the defaults GitHub adds and list order, and name missi
       { type: 'deletion' },
     ],
   };
-  expect(rulesetDifferences(want, drifted)).toEqual([
+  expect(Ruleset.rulesetDifferences(want, drifted)).toEqual([
     'rules[required_status_checks].parameters.required_status_checks: missing sast',
     'rules[required_status_checks].parameters.required_status_checks: extra old',
   ]);
-  expect(rulesetDifferences({ enforcement: 'active' }, { enforcement: 'disabled' })).toEqual([
-    'enforcement: "disabled", want "active"',
-  ]);
+  expect(
+    Ruleset.rulesetDifferences({ enforcement: 'active' }, { enforcement: 'disabled' }),
+  ).toEqual(['enforcement: "disabled", want "active"']);
 });
 
 test('apply creates a missing ruleset with POST and updates one by name with PUT', async () => {
-  await using project = await gitRepo(
+  await using project = await GitRepo.gitRepo(
     { '.github/rulesets/main.json': JSON.stringify(file) },
     { git: false },
   );
@@ -108,7 +102,7 @@ test('apply creates a missing ruleset with POST and updates one by name with PUT
     return Promise.resolve(`/tmp/body-${bodies.length}.json`);
   };
   const empty = fakeGh({ [`repos/${repo}/rulesets?per_page=100`]: [] });
-  expect(await applyRulesets(project.root, repo, empty.gh, writeInput)).toEqual([
+  expect(await Ruleset.applyRulesets(project.root, repo, empty.gh, writeInput)).toEqual([
     { file: '.github/rulesets/main.json', name: 'main', action: 'created' },
   ]);
   expect(empty.writes).toEqual([
@@ -120,7 +114,7 @@ test('apply creates a missing ruleset with POST and updates one by name with PUT
     [`repos/${repo}/rulesets?per_page=100`]: [{ id: 7, name: 'main' }],
     [`repos/${repo}/rulesets/7`]: { id: 7, name: 'main' },
   });
-  await applyRulesets(project.root, repo, existing.gh, writeInput);
+  await Ruleset.applyRulesets(project.root, repo, existing.gh, writeInput);
   expect(defined(existing.writes[0]).slice(1, 4)).toEqual([
     '-X',
     'PUT',
@@ -129,7 +123,7 @@ test('apply creates a missing ruleset with POST and updates one by name with PUT
 });
 
 test('compare reports matches and missing, skips keys the file does not name, and never writes', async () => {
-  await using project = await gitRepo(
+  await using project = await GitRepo.gitRepo(
     { '.github/rulesets/main.json': JSON.stringify(file) },
     { git: false },
   );
@@ -138,18 +132,18 @@ test('compare reports matches and missing, skips keys the file does not name, an
     [`repos/${repo}/rulesets?per_page=100`]: [{ id: 7, name: 'main' }],
     [`repos/${repo}/rulesets/7`]: live,
   });
-  const states = await compareRulesets(project.root, repo, matching.gh);
+  const states = await Ruleset.compareRulesets(project.root, repo, matching.gh);
   expect(states.map((item) => item.state)).toEqual(['matches']);
   expect(matching.writes).toEqual([]);
-  expect(renderRulesets(states)).toBe('Ruleset main: matches .github/rulesets/main.json');
+  expect(Ruleset.renderRulesets(states)).toBe('Ruleset main: matches .github/rulesets/main.json');
   const missing = fakeGh({ [`repos/${repo}/rulesets?per_page=100`]: [] });
-  const [absent] = await compareRulesets(project.root, repo, missing.gh);
+  const [absent] = await Ruleset.compareRulesets(project.root, repo, missing.gh);
   expect(defined(absent).state).toBe('missing');
   const drifted = fakeGh({
     [`repos/${repo}/rulesets?per_page=100`]: [{ id: 7, name: 'main' }],
     [`repos/${repo}/rulesets/7`]: { ...live, enforcement: 'disabled' },
   });
-  const [unnamed] = await compareRulesets(project.root, repo, drifted.gh);
+  const [unnamed] = await Ruleset.compareRulesets(project.root, repo, drifted.gh);
   expect(defined(unnamed).state).toBe('matches');
 });
 
@@ -170,7 +164,7 @@ test('a required check pinned to an app differs from an unpinned one on GitHub',
       },
     ],
   };
-  expect(rulesetDifferences(want, unpinned)).toEqual([
+  expect(Ruleset.rulesetDifferences(want, unpinned)).toEqual([
     'rules[required_status_checks].parameters.required_status_checks[validate].integration_id: null, want 15368',
   ]);
   const pinned = {
@@ -181,7 +175,7 @@ test('a required check pinned to an app differs from an unpinned one on GitHub',
       },
     ],
   };
-  expect(rulesetDifferences(want, pinned)).toEqual([]);
+  expect(Ruleset.rulesetDifferences(want, pinned)).toEqual([]);
 });
 
 test('the main ruleset lets only the admin role bypass, requires only validate, and pins no app', async () => {

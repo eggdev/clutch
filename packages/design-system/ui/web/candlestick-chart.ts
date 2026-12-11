@@ -1,12 +1,5 @@
 import type { CandlestickChartOptions } from '@repo/design-system/ui/candlestick-chart-options';
-import {
-  candlestickMargin,
-  candlestickOpacity,
-  candlestickScene,
-  candlestickSummary,
-  formatPrice,
-  formatSignedPct,
-} from '@repo/design-system/ui/candlestick-chart-scene';
+import * as CandlestickChartScene from '@repo/design-system/ui/candlestick-chart-scene';
 import { chartsFinance as styles } from '@repo/design-system/ui/styles/charts-finance';
 import { chartsFinanceWeb as webStyles } from '@repo/design-system/ui/web/internal/charts-finance.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -45,9 +38,9 @@ function nextHoveredIndex(current: number, delta: number, count: number): number
 
 function computeTooltipLeft(cx: number, innerWidth: number, width: number): number {
   if (cx > innerWidth * 0.55) {
-    return Math.max(8, candlestickMargin.left + cx - 180);
+    return Math.max(8, CandlestickChartScene.candlestickMargin.left + cx - 180);
   }
-  return Math.min(width - 176, candlestickMargin.left + cx + 14);
+  return Math.min(width - 176, CandlestickChartScene.candlestickMargin.left + cx + 14);
 }
 
 const InnerCandlestick = Html.component({
@@ -69,7 +62,7 @@ const InnerCandlestick = Html.component({
     },
   },
   view: (h, model) => {
-    const scene = candlestickScene(
+    const scene = CandlestickChartScene.candlestickScene(
       {
         title: h.props.title,
         data: h.props.data,
@@ -89,7 +82,9 @@ const InnerCandlestick = Html.component({
       .attrs({
         role: 'img',
         tabindex: '0',
-        'aria-label': active ? `${h.props.title}. ${candlestickSummary(active)}` : h.props.title,
+        'aria-label': active
+          ? `${h.props.title}. ${CandlestickChartScene.candlestickSummary(active)}`
+          : h.props.title,
         'data-reveal': h.props.revealSignature ?? '0',
       })
       .on('keydown', (event) => {
@@ -111,7 +106,10 @@ const InnerCandlestick = Html.component({
           .children(
             h.g
               .class(stylex.props(webStyles.hit).className)
-              .attr('transform', `translate(${candlestickMargin.left},${candlestickMargin.top})`)
+              .attr(
+                'transform',
+                `translate(${CandlestickChartScene.candlestickMargin.left},${CandlestickChartScene.candlestickMargin.top})`,
+              )
               .on('pointerleave', Message.Hovered({ index: -1 }))
               .children(
                 ...scene.yTicks.map((tick) =>
@@ -140,7 +138,7 @@ const InnerCandlestick = Html.component({
                     ]
                   : []),
                 ...scene.candles.map((candle) => {
-                  const opacity = candlestickOpacity(
+                  const opacity = CandlestickChartScene.candlestickOpacity(
                     candle,
                     model.hovered,
                     h.props.legendHoveredIndex,
@@ -193,14 +191,14 @@ const InnerCandlestick = Html.component({
             h.div
               .key(`ytick-${tick.label}`)
               .class(stylex.props(styles.yTick).className)
-              .style({ top: `${candlestickMargin.top + tick.position}px` })
+              .style({ top: `${CandlestickChartScene.candlestickMargin.top + tick.position}px` })
               .children(h.span.class(stylex.props(styles.tickText).className).children(tick.label)),
           ),
           ...scene.xTicks.map((tick) =>
             h.div
               .key(`xtick-${tick.label}`)
               .class(stylex.props(styles.xTick).className)
-              .style({ left: `${candlestickMargin.left + tick.position}px` })
+              .style({ left: `${CandlestickChartScene.candlestickMargin.left + tick.position}px` })
               .children(h.span.class(stylex.props(styles.tickText).className).children(tick.label)),
           ),
         ),
@@ -208,18 +206,21 @@ const InnerCandlestick = Html.component({
           h.div
             .key('tooltip')
             .class(stylex.props(styles.tooltipAnchor).className)
-            .style({ left: `${tooltipLeft}px`, top: `${candlestickMargin.top}px` })
+            .style({
+              left: `${tooltipLeft}px`,
+              top: `${CandlestickChartScene.candlestickMargin.top}px`,
+            })
             .children(
               h.div.class(stylex.props(styles.tooltipPanel).className).children(
                 h.div.class(stylex.props(styles.tooltipHeader).className).children(active.fullDate),
                 h.div.class(stylex.props(styles.tooltipBody).className).children(
                   ...(
                     [
-                      ['Open', formatPrice(active.open)],
-                      ['High', formatPrice(active.high)],
-                      ['Low', formatPrice(active.low)],
-                      ['Close', formatPrice(active.close)],
-                      ['Change', formatSignedPct(active.changePct)],
+                      ['Open', CandlestickChartScene.formatPrice(active.open)],
+                      ['High', CandlestickChartScene.formatPrice(active.high)],
+                      ['Low', CandlestickChartScene.formatPrice(active.low)],
+                      ['Close', CandlestickChartScene.formatPrice(active.close)],
+                      ['Change', CandlestickChartScene.formatSignedPct(active.changePct)],
                     ] as const
                   ).map(([label, value]) =>
                     h.div

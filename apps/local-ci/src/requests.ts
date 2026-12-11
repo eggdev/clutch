@@ -3,7 +3,7 @@ import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import type { Config } from '@/config';
-import { paths } from '@/config';
+import * as ModConfig from '@/config';
 
 const commitId = /^[0-9a-f]{40}$/u;
 const jobName = /^[\w.-]+$/u;
@@ -90,7 +90,7 @@ export async function isAncestor(
   repo: string,
   sha: string,
   branch: string,
-  mirror = path.join(paths.cache, 'mirrors', `${repo}.git`),
+  mirror = path.join(ModConfig.paths.cache, 'mirrors', `${repo}.git`),
 ) {
   const run = Bun.spawn(
     ['git', '-C', mirror, 'merge-base', '--is-ancestor', sha, `refs/heads/${branch}`],

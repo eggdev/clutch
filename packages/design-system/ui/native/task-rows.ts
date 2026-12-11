@@ -3,7 +3,7 @@ import * as Native from '@effect/ui-native/Native';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { taskRows as taskRowsStyles } from '@repo/design-system/ui/native/styles/task-rows';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type {
   TaskRowOptions,
@@ -11,16 +11,7 @@ import type {
   TaskRowStatus,
   TaskSubRowOptions,
 } from '@repo/design-system/ui/task-rows-options';
-import {
-  isRowOpen,
-  statusText,
-  taskRowsProps,
-  taskRowsPropValues,
-  TaskRowsMessage,
-  TaskRowsModel,
-  taskRowsSubscriptions,
-  visibleRows,
-} from '@repo/design-system/ui/task-rows-state';
+import * as TaskRowsState from '@repo/design-system/ui/task-rows-state';
 import { Check, ChevronDown, ChevronUp, RotateCw, X } from 'lucide';
 
 type Styles = ReturnType<typeof taskRowsStyles>;
@@ -33,7 +24,7 @@ function mark<M>(h: ThemedH<M>, s: Styles, status: TaskRowStatus, index: number 
     return h.view
       .style({ ...s.badge.view, ...(ok ? s.badgeOk.view : s.badgeFail.view) })
       .prop('accessible', true)
-      .prop('accessibilityLabel', statusText[status])
+      .prop('accessibilityLabel', TaskRowsState.statusText[status])
       .children(
         icon(h, {
           icon: ok ? Check : X,
@@ -46,7 +37,7 @@ function mark<M>(h: ThemedH<M>, s: Styles, status: TaskRowStatus, index: number 
   return h.view
     .style({ ...s.ring.view, ...(status === 'running' && s.ringActive.view) })
     .prop('accessible', true)
-    .prop('accessibilityLabel', statusText[status])
+    .prop('accessibilityLabel', TaskRowsState.statusText[status])
     .children(index !== undefined && h.text.style(s.index.text).children(String(index)));
 }
 
@@ -61,17 +52,17 @@ function pill<M>(h: ThemedH<M>, s: Styles, status: TaskRowStatus, spin: boolean)
     .children(
       h.text
         .style({ ...s.pillText.text, ...(ok ? s.pillTextOk.text : s.pillTextFail.text) })
-        .children(statusText[status]),
+        .children(TaskRowsState.statusText[status]),
       !ok && spin && icon(h, { icon: RotateCw, size: 12, color: theme.errorFg }),
     );
 }
 
 const Control = Native.component({
   name: 'TaskRows',
-  props: taskRowsProps,
-  model: TaskRowsModel,
-  message: TaskRowsMessage,
-  reads: nativeThemeReads,
+  props: TaskRowsState.taskRowsProps,
+  model: TaskRowsState.TaskRowsModel,
+  message: TaskRowsState.TaskRowsMessage,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ tick: 0, manualOpen: {}, hideCompleted: false }),
   update: {
@@ -80,11 +71,11 @@ const Control = Native.component({
     FilterToggled: ($) => $.evolve({ hideCompleted: !$.model.hideCompleted }),
     Toggled: ($, { key, open }) => $.evolve({ manualOpen: { ...$.model.manualOpen, [key]: open } }),
   },
-  subscriptions: ({ model, props }) => taskRowsSubscriptions(model, props),
+  subscriptions: ({ model, props }) => TaskRowsState.taskRowsSubscriptions(model, props),
   view: (h, model) => {
     const s = taskRowsStyles(h.reads.theme);
     const list = h.props.variant === 'List';
-    const rows = visibleRows(model);
+    const rows = TaskRowsState.visibleRows(model);
     const root = h.view.style(s.root.view);
     return (
       h.props.className === undefined ? root : root.prop('className', h.props.className)
@@ -94,12 +85,12 @@ const Control = Native.component({
           label: model.hideCompleted ? 'Show completed tasks' : 'Hide completed tasks',
           variant: 'secondary',
           size: 'sm',
-          onPress: TaskRowsMessage.FilterToggled(),
+          onPress: TaskRowsState.TaskRowsMessage.FilterToggled(),
         }),
       ),
       h.view.style({ ...s.rows.view, ...(list && s.card.view) }).children(
         rows.map((row, i) => {
-          const open = isRowOpen(model, row.key);
+          const open = TaskRowsState.isRowOpen(model, row.key);
           return h.view
             .key(row.key)
             .style({
@@ -109,14 +100,14 @@ const Control = Native.component({
             })
             .children(
               Pressable(h, {
-                onPress: TaskRowsMessage.Toggled({ key: row.key, open: !open }),
+                onPress: TaskRowsState.TaskRowsMessage.Toggled({ key: row.key, open: !open }),
               })
                 .style(s.header.view)
                 .prop('accessible', true)
                 .prop('accessibilityRole', 'button')
                 .prop(
                   'accessibilityLabel',
-                  [row.label, row.amount, statusText[row.status]].join(', '),
+                  [row.label, row.amount, TaskRowsState.statusText[row.status]].join(', '),
                 )
                 .prop('accessibilityState', { expanded: open })
                 .children(
@@ -145,7 +136,7 @@ const Control = Native.component({
                           label: 'Retry task',
                           variant: 'secondary',
                           size: 'sm',
-                          onPress: TaskRowsMessage.Retried(),
+                          onPress: TaskRowsState.TaskRowsMessage.Retried(),
                         }),
                       ),
                     row.details.map((detail) =>
@@ -172,7 +163,7 @@ const Control = Native.component({
 export const taskRows = <M>(h: ThemedH<M>, options: TaskRowsOptions = {}) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: taskRowsPropValues(options),
+    props: TaskRowsState.taskRowsPropValues(options),
   });
 
 /** One standalone task row with an optional list of sub rows. */

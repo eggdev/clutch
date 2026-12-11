@@ -3,12 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import {
-  ActorsBetterAuth,
-  ActorsDevWithAuth,
-  AuthBetterAuth,
-  resolveAuthSecret,
-} from '@repo/identity/runtime/better-auth.server';
+import * as BetterAuth from '@repo/identity/runtime/better-auth.server';
 import { Actors } from '@repo/identity/service/actors';
 import { Auth } from '@repo/identity/service/auth';
 import { Data, Effect, Exit, Layer, Option } from 'effect';
@@ -26,9 +21,9 @@ function cookieHeader(response: Response): string {
 }
 
 function makeAuthLayer(databasePath = ':memory:') {
-  return AuthBetterAuth({
+  return BetterAuth.AuthBetterAuth({
     databasePath,
-    secret: resolveAuthSecret(databasePath),
+    secret: BetterAuth.resolveAuthSecret(databasePath),
     baseURL: testOrigin,
   });
 }
@@ -109,7 +104,7 @@ describe('AuthBetterAuth', () => {
 
   it('ActorsBetterAuth rejects unauthenticated requests and ignores dev headers', async () => {
     const authLayer = makeAuthLayer();
-    const actorsLayer = ActorsBetterAuth(() => Effect.die(new NoSession())).pipe(
+    const actorsLayer = BetterAuth.ActorsBetterAuth(() => Effect.die(new NoSession())).pipe(
       Layer.provideMerge(authLayer),
     );
 
@@ -153,7 +148,7 @@ describe('AuthBetterAuth', () => {
 
   it('ActorsDevWithAuth prefers a real BetterAuth session and falls back to dev headers', async () => {
     const authLayer = makeAuthLayer();
-    const actorsLayer = ActorsDevWithAuth.pipe(Layer.provideMerge(authLayer));
+    const actorsLayer = BetterAuth.ActorsDevWithAuth.pipe(Layer.provideMerge(authLayer));
 
     await Effect.runPromise(
       Effect.gen(function* () {
@@ -194,11 +189,11 @@ describe('AuthBetterAuth', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'clutch-auth-secret-'));
     try {
       const dbPath = path.join(dir, 'app.sqlite');
-      const first = resolveAuthSecret(dbPath);
-      const second = resolveAuthSecret(dbPath);
+      const first = BetterAuth.resolveAuthSecret(dbPath);
+      const second = BetterAuth.resolveAuthSecret(dbPath);
       expect(first.length).toBeGreaterThanOrEqual(64);
       expect(second).toBe(first);
-      expect(resolveAuthSecret(dbPath, 'a'.repeat(32))).toBe('a'.repeat(32));
+      expect(BetterAuth.resolveAuthSecret(dbPath, 'a'.repeat(32))).toBe('a'.repeat(32));
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

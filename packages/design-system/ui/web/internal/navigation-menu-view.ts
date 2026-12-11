@@ -5,20 +5,12 @@ import type {
   NavigationMenuParts,
   NavigationMenuSubOptions,
 } from '@repo/design-system/ui/navigation-menu-options';
-import { navigationMenuProps } from '@repo/design-system/ui/navigation-menu-state';
+import * as NavigationMenuState from '@repo/design-system/ui/navigation-menu-state';
 import { icon } from '@repo/design-system/ui/web/icon';
-import {
-  effective,
-  navigationSpec,
-  navigationState,
-} from '@repo/design-system/ui/web/internal/navigation-menu-model';
+import * as NavigationMenuModel from '@repo/design-system/ui/web/internal/navigation-menu-model';
 import type { NavigationMotion } from '@repo/design-system/ui/web/internal/navigation-menu-model';
 import { navigationMenu } from '@repo/design-system/ui/web/internal/navigation-menu.stylex';
-import {
-  navigationContent,
-  navigationIndicator,
-  navigationViewport,
-} from '@repo/design-system/ui/web/internal/navigation-parts';
+import * as NavigationParts from '@repo/design-system/ui/web/internal/navigation-parts';
 import { navigationRoot } from '@repo/design-system/ui/web/internal/navigation-root';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import * as stylex from '@stylexjs/stylex';
@@ -45,10 +37,10 @@ const motionStyle = {
   'to-start': navigationMenu.motionToStart,
 } as const satisfies globalThis.Record<NavigationMotion, stylex.StaticStyles>;
 
-const State = Html.component(navigationSpec).make({
-  ...navigationState,
+const State = Html.component(NavigationMenuModel.navigationSpec).make({
+  ...NavigationMenuModel.navigationState,
   parts: (p, raw) => {
-    const model = effective(p.props, raw);
+    const model = NavigationMenuModel.effective(p.props, raw);
     const root = navigationRoot({
       value: model.value,
       delay: p.props.delay,
@@ -67,14 +59,14 @@ const State = Html.component(navigationSpec).make({
       root: p.part('nav', (b) => b.onMount(root)),
       subRoot: p.part('div', (b) => b.onMount(root)),
       viewport: p.part('div', (b) =>
-        b.onMount(navigationViewport({ present: model.value !== '', active })),
+        b.onMount(NavigationParts.navigationViewport({ present: model.value !== '', active })),
       ),
       content: p.part('div', (b, id: string, present: boolean) =>
-        b.onMount(navigationContent({ present, id })),
+        b.onMount(NavigationParts.navigationContent({ present, id })),
       ),
       indicator: p.part('div', (b) =>
         b.onMount(
-          navigationIndicator({
+          NavigationParts.navigationIndicator({
             present: model.value !== '',
             value: active,
             vertical: p.props.orientation === 'vertical',
@@ -120,7 +112,7 @@ export function renderNavigationMenu<M, R>(
   return State(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
-      ...navigationMenuProps(options),
+      ...NavigationMenuState.navigationMenuProps(options),
       isRoot,
       skipDelay: 300,
     },

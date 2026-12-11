@@ -1,5 +1,5 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import { morphPriceLine } from '@repo/design-system/ui/block-layout-morph-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockLayoutMorphData from '@repo/design-system/ui/block-layout-morph-data';
 import type { MorphRoom } from '@repo/design-system/ui/block-layout-morph-data';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockLayoutMorphWeb as web } from '@repo/design-system/ui/web/internal/block-layout-morph.stylex';
@@ -11,9 +11,9 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
   stylex.props(...styles).className;
 
 export function morphPicture<M>(h: Html.H<M>, room: MorphRoom) {
-  const { fill } = hueColors[room.hue];
-  const bg = withAlpha(fill, 0.22);
-  const mid = withAlpha(fill, 0.55);
+  const { fill } = BlockColors.hueColors[room.hue];
+  const bg = BlockColors.withAlpha(fill, 0.22);
+  const mid = BlockColors.withAlpha(fill, 0.55);
 
   const shapes = Match.value(room.art).pipe(
     Match.when('bed', () => [
@@ -83,8 +83,8 @@ export function morphPicture<M>(h: Html.H<M>, room: MorphRoom) {
 }
 
 export function morphCardFace<M>(h: Html.H<M>, room: MorphRoom, list: boolean) {
-  const hue = hueColors[room.hue];
-  const tileBg = withAlpha(hue.fill, 0.15);
+  const hue = BlockColors.hueColors[room.hue];
+  const tileBg = BlockColors.withAlpha(hue.fill, 0.15);
 
   if (list) {
     return h.span
@@ -103,7 +103,9 @@ export function morphCardFace<M>(h: Html.H<M>, room: MorphRoom, list: boolean) {
             h.span.class(css(web.roomName, blockChromeWeb.truncate)).children(room.name),
             h.span.class(css(web.roomSub, blockChromeWeb.truncate)).children(room.building),
           ),
-        h.span.class(css(web.listPrice, blockChromeWeb.tabular)).children(morphPriceLine(room)),
+        h.span
+          .class(css(web.listPrice, blockChromeWeb.tabular))
+          .children(BlockLayoutMorphData.morphPriceLine(room)),
       );
   }
 
@@ -125,7 +127,7 @@ export function morphCardFace<M>(h: Html.H<M>, room: MorphRoom, list: boolean) {
             .children(
               room.art === 'price'
                 ? `an hour, ${room.building}`
-                : `${morphPriceLine(room)}, ${room.building}`,
+                : `${BlockLayoutMorphData.morphPriceLine(room)}, ${room.building}`,
             ),
         ),
     );

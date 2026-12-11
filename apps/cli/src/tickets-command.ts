@@ -4,27 +4,16 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { loadClutchConfig } from '@/clutch-config/load';
-import { git } from '@/git';
-import {
-  addTicket,
-  claimPhase,
-  editTicket,
-  holdTicket,
-  linkTicket,
-  oneOf,
-  readyPhases,
-  releaseTicket,
-  routeTicket,
-  setPhase,
-} from '@/tickets/change';
+import * as Git from '@/git';
+import * as Change from '@/tickets/change';
 import type { Edit } from '@/tickets/change';
-import { checkDone, dispatch, sendStatusPrompt } from '@/tickets/dispatch';
+import * as Dispatch from '@/tickets/dispatch';
 import type { Driver } from '@/tickets/dispatch';
-import { checkMerged } from '@/tickets/finish';
-import { missingSkills, missingWorkflows, phaseFilePath, readPhaseFile } from '@/tickets/phases';
-import { openStore, phaseNames, phaseStatuses } from '@/tickets/store';
+import * as Finish from '@/tickets/finish';
+import * as Phases from '@/tickets/phases';
+import * as Store from '@/tickets/store';
 import type { Event, TicketStore } from '@/tickets/store';
-import { branchPrefixOf } from '@/worktree/branch-prefix';
+import * as BranchPrefix from '@/worktree/branch-prefix';
 
 export const ticketsUsage = [
   'clutch tickets add <title> --description TEXT [--kind KIND] [--hold]',
@@ -98,7 +87,7 @@ const written = (store: TicketStore, id: string, event: Event | null) => ({
 
 /** `tickets.prefix` in clutch.yaml: the part of a ticket id before the number. */
 async function prefixOf(cwd: string) {
-  const top = await git(cwd, 'rev-parse', '--show-toplevel');
+  const top = await Git.git(cwd, 'rev-parse', '--show-toplevel');
   const loaded = await loadClutchConfig(top.ok ? top.out : cwd);
   if (loaded.kind !== 'loaded' || !loaded.config.tickets) {
     throw new Error('Set tickets.prefix in clutch.yaml, such as `tickets: { prefix: CL }`.');
@@ -108,14 +97,14 @@ async function prefixOf(cwd: string) {
 
 /** The checkout that holds `cwd`. Its `clutch.yaml` and phase file apply. */
 async function rootOf(cwd: string) {
-  const top = await git(cwd, 'rev-parse', '--show-toplevel');
+  const top = await Git.git(cwd, 'rev-parse', '--show-toplevel');
   return top.ok ? top.out : cwd;
 }
 
 /** The driver of the project, or null when the checkout has no phase file. */
 async function driverOf(store: TicketStore, cwd: string, values: Values): Promise<Driver | null> {
   const root = await rootOf(cwd);
-  const file = await readPhaseFile(root);
+  const file = await Phases.readPhaseFile(root);
   if (!file) {
     return null;
   }
@@ -126,7 +115,7 @@ async function driverOf(store: TicketStore, cwd: string, values: Values): Promis
     file,
     actor: actorOf(values),
     project: config?.project ?? path.basename(root),
-    branchPrefix: branchPrefixOf(config),
+    branchPrefix: BranchPrefix.branchPrefixOf(config),
     // The store is `<git-common-dir>/clutch/tickets.sqlite`, in the main checkout.
     projectDir: path.dirname(path.dirname(path.dirname(store.file))),
     cwd: path.resolve(cwd),
@@ -135,24 +124,24 @@ async function driverOf(store: TicketStore, cwd: string, values: Values): Promis
 
 async function dispatched(store: TicketStore, cwd: string, values: Values) {
   const driver = await driverOf(store, cwd, values);
-  return driver ? await dispatch(driver) : [];
+  return driver ? await Dispatch.dispatch(driver) : [];
 }
 
 /** `tickets phases [--check]`: reads only the phase file, so it opens no store. */
 async function phasesCommand(values: Values, cwd: string) {
   const root = await rootOf(cwd);
-  const file = await readPhaseFile(root);
+  const file = await Phases.readPhaseFile(root);
   if (!values.check) {
-    return { file: phaseFilePath(root), phases: file };
+    return { file: Phases.phaseFilePath(root), phases: file };
   }
   if (!file) {
-    throw new Error(`${phaseFilePath(root)} does not exist.`);
+    throw new Error(`${Phases.phaseFilePath(root)} does not exist.`);
   }
-  const missing = missingSkills(file, root);
+  const missing = Phases.missingSkills(file, root);
   if (missing.length > 0) {
     throw new Error(missing.map((skill) => `The skill ${skill} is not installed.`).join('\n'));
   }
-  const absentWorkflows = missingWorkflows(file, root);
+  const absentWorkflows = Phases.missingWorkflows(file, root);
   if (absentWorkflows.length > 0) {
     throw new Error(
       absentWorkflows
@@ -160,7 +149,7 @@ async function phasesCommand(values: Values, cwd: string) {
         .join('\n'),
     );
   }
-  return { status: 'ok', file: phaseFilePath(root) };
+  return { status: 'ok', file: Phases.phaseFilePath(root) };
 }
 
 /** The commands that run no dispatch after them. `dispatch` itself writes only through the driver. */
@@ -174,10 +163,10 @@ const reads: globalThis.Record<string, [number, Handler]> = {
     (store, _args, values) => {
       const { phase, status } = values;
       if (phase !== undefined) {
-        oneOf('--phase', phaseNames, phase);
+        Change.oneOf('--phase', Store.phaseNames, phase);
       }
       if (status !== undefined) {
-        oneOf('--status', phaseStatuses, status);
+        Change.oneOf('--status', Store.phaseStatuses, status);
       }
       const tickets = store
         .ids()
@@ -194,8 +183,11 @@ const reads: globalThis.Record<string, [number, Handler]> = {
     },
   ],
   show: [1, (store, [id = required('ticket ID')]) => ({ ticket: shown(store, id) })],
-  merged: [1, (store, [id = required('ticket ID')], _values, cwd) => checkMerged(store, id, cwd)],
-  ready: [0, (store) => ({ phases: readyPhases(store) })],
+  merged: [
+    1,
+    (store, [id = required('ticket ID')], _values, cwd) => Finish.checkMerged(store, id, cwd),
+  ],
+  ready: [0, (store) => ({ phases: Change.readyPhases(store) })],
   events: [
     0,
     (store, _args, values) => {
@@ -221,7 +213,7 @@ const writes: globalThis.Record<string, [number, Handler]> = {
   add: [
     1,
     async (store, [title = required('title')], values, cwd) => {
-      const event = addTicket(store, actorOf(values), {
+      const event = Change.addTicket(store, actorOf(values), {
         prefix: await prefixOf(cwd),
         title,
         description: required('--description', values.description),
@@ -243,7 +235,7 @@ const writes: globalThis.Record<string, [number, Handler]> = {
         ...(values.kind === undefined ? {} : { kind: values.kind }),
         ...(values.major === undefined
           ? {}
-          : { major: oneOf('--major', ['yes', 'no'], values.major) === 'yes' }),
+          : { major: Change.oneOf('--major', ['yes', 'no'], values.major) === 'yes' }),
         ...(values.depends === undefined
           ? {}
           : {
@@ -256,7 +248,7 @@ const writes: globalThis.Record<string, [number, Handler]> = {
           ? {}
           : { body: await readFile(values['body-file'], 'utf-8') }),
       };
-      return written(store, id, editTicket(store, actorOf(values), id, edit));
+      return written(store, id, Change.editTicket(store, actorOf(values), id, edit));
     },
   ],
   route: [
@@ -266,23 +258,23 @@ const writes: globalThis.Record<string, [number, Handler]> = {
         .split(',')
         .map((phase) => phase.trim());
       const reason = required('--reason', values.reason);
-      return written(store, id, routeTicket(store, actorOf(values), id, { phases, reason }));
+      return written(store, id, Change.routeTicket(store, actorOf(values), id, { phases, reason }));
     },
   ],
   hold: [
     1,
     (store, [id = required('ticket ID')], values) =>
-      written(store, id, holdTicket(store, actorOf(values), id, values.reason ?? null)),
+      written(store, id, Change.holdTicket(store, actorOf(values), id, values.reason ?? null)),
   ],
   release: [
     1,
     (store, [id = required('ticket ID')], values) =>
-      written(store, id, releaseTicket(store, actorOf(values), id)),
+      written(store, id, Change.releaseTicket(store, actorOf(values), id)),
   ],
   claim: [
     2,
     (store, [id = required('ticket ID'), phase = required('phase')], values) => {
-      const event = claimPhase(
+      const event = Change.claimPhase(
         store,
         required('--as', values.as),
         id,
@@ -307,10 +299,11 @@ const writes: globalThis.Record<string, [number, Handler]> = {
           ...(values['approved-by'] === undefined ? {} : { approvedBy: values['approved-by'] }),
           ...(values.quote === undefined ? {} : { quote: values.quote }),
         };
-        reason = (await checkDone(driver, { id, phase, cwd, ...approval })) ?? reason;
+        reason = (await Dispatch.checkDone(driver, { id, phase, cwd, ...approval })) ?? reason;
       }
-      const event = setPhase(store, actorOf(values), id, { phase, status, reason });
-      const prompt = driver && event ? await sendStatusPrompt(driver, id, phase, status) : null;
+      const event = Change.setPhase(store, actorOf(values), id, { phase, status, reason });
+      const prompt =
+        driver && event ? await Dispatch.sendStatusPrompt(driver, id, phase, status) : null;
       return { ...written(store, id, event), statusPrompt: prompt };
     },
   ],
@@ -318,7 +311,7 @@ const writes: globalThis.Record<string, [number, Handler]> = {
     2,
     (store, [id = required('ticket ID'), value = required('value')], values) => {
       const kind = required('--kind', values.kind);
-      return written(store, id, linkTicket(store, actorOf(values), id, { kind, value }));
+      return written(store, id, Change.linkTicket(store, actorOf(values), id, { kind, value }));
     },
   ],
 };
@@ -333,7 +326,7 @@ async function run(args: string[], cwd: string) {
   if (!command || command[0] !== rest.length) {
     throw new Error(`Usage:\n${ticketsUsage}`);
   }
-  using store = await openStore(cwd);
+  using store = await Store.openStore(cwd);
   const result = await command[1](store, rest, values, path.resolve(cwd));
   if (!(action in writes)) {
     return result;

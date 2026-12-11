@@ -1,13 +1,13 @@
-import { toneColors, tokenize } from '@repo/design-system/ui/agent-kit';
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import type { Hue } from '@repo/design-system/ui/block-colors';
 
 /** A tinted chip: a wash of a hue behind ink of the same hue. */
 export type Chip = { readonly wash: string; readonly ink: string };
 
 export const chip = (hue: Hue): Chip => ({
-  wash: withAlpha(hueColors[hue].fill, 0.2),
-  ink: hueColors[hue].ink,
+  wash: BlockColors.withAlpha(BlockColors.hueColors[hue].fill, 0.2),
+  ink: BlockColors.hueColors[hue].ink,
 });
 
 /** Tailwind's blue at 500 and 300; the block colors have sky but no blue. */
@@ -29,18 +29,24 @@ const HANNAH: Person = {
   name: 'Hannah Weber',
   org: 'Lakeside Physio',
   hue: 'sky',
-  dot: toneColors.blue.solid,
+  dot: AgentKit.toneColors.blue.solid,
   share: 44,
 };
 
 export const PEOPLE: ReadonlyArray<Person> = [
   HANNAH,
-  { name: 'Priya Nair', org: 'Fernhill', hue: 'emerald', dot: toneColors.green.solid, share: 38 },
+  {
+    name: 'Priya Nair',
+    org: 'Fernhill',
+    hue: 'emerald',
+    dot: AgentKit.toneColors.green.solid,
+    share: 38,
+  },
   {
     name: 'Owen Clarke',
     org: 'Lakeside Physio',
     hue: 'orange',
-    dot: toneColors.violet.solid,
+    dot: AgentKit.toneColors.violet.solid,
     share: 18,
   },
 ];
@@ -58,10 +64,10 @@ export const TOPIC_NAMES: ReadonlyArray<Topic> = ['Pricing', 'Competitor', 'Obje
 export const TOPICS: Readonly<
   globalThis.Record<Topic, { readonly dot: string; readonly pill: Chip }>
 > = {
-  Pricing: { dot: toneColors.blue.solid, pill: blue },
-  Competitor: { dot: toneColors.lilac.solid, pill: chip('violet') },
-  Objection: { dot: toneColors.orange.solid, pill: chip('orange') },
-  Interest: { dot: toneColors.green.solid, pill: chip('green') },
+  Pricing: { dot: AgentKit.toneColors.blue.solid, pill: blue },
+  Competitor: { dot: AgentKit.toneColors.lilac.solid, pill: chip('violet') },
+  Objection: { dot: AgentKit.toneColors.orange.solid, pill: chip('orange') },
+  Interest: { dot: AgentKit.toneColors.green.solid, pill: chip('green') },
 };
 
 export type Moment = {
@@ -118,7 +124,8 @@ export const momentAt = (index: number): Moment => MOMENTS.at(index) ?? DEFAULT_
 export const personAt = (index: number): Person => PEOPLE.at(index) ?? HANNAH;
 
 /** How long a quote plays, in seconds: about 0.7 s a word and 3 s of lead. */
-export const lengthOf = (m: Moment): number => Math.round(tokenize(m.quote).length * 0.7 + 3);
+export const lengthOf = (m: Moment): number =>
+  Math.round(AgentKit.tokenize(m.quote).length * 0.7 + 3);
 
 export const BARS = 44;
 
@@ -170,7 +177,7 @@ export const riskFor = (open: number): number => {
 
 export const SUMMARY =
   'Lakeside runs four rooms and loses about six slots a week to late cancellations. Hannah wants the waitlist; Owen is worried about the price of part-timers and about moving records.';
-export const SUMMARY_TOKENS = tokenize(SUMMARY);
+export const SUMMARY_TOKENS = AgentKit.tokenize(SUMMARY);
 
 /** `m:ss` */
 export const clock = (seconds: number): string =>
@@ -180,4 +187,4 @@ export const clock = (seconds: number): string =>
 export const CARD_WASH = '#08090a66';
 
 /** The play button, wave bars and a done step's strike use these muted tones. */
-export const WAVE_ON = toneColors.blue.solid;
+export const WAVE_ON = AgentKit.toneColors.blue.solid;

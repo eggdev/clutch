@@ -1,4 +1,4 @@
-import { card, cardContent } from '@repo/design-system/ui/web/card';
+import * as WebCard from '@repo/design-system/ui/web/card';
 import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
@@ -74,7 +74,7 @@ const HorizontalGallery = Html.component({
   update: {},
   view: (h) => {
     const row = (icon: typeof Cloud, title: string, description: string) =>
-      card(h, { layout: 'row', flat: true })
+      WebCard.card(h, { layout: 'row', flat: true })
         .key(title)
         .children(
           h.div
@@ -156,7 +156,7 @@ const media = <M>(
   palette: Palette,
   dense: boolean,
 ) =>
-  card(h)
+  WebCard.card(h)
     .key(title)
     .children(
       h.div.class(stylex.props(layout.media).className).children(
@@ -183,7 +183,7 @@ const media = <M>(
           ),
         h.span.class(stylex.props(layout.chip).className).children(chip),
       ),
-      cardContent(h, { size: 'sm' }).children(
+      WebCard.cardContent(h, { size: 'sm' }).children(
         h.div.class(stylex.props(layout.mediaTitle).className).children(title),
         h.div.class(stylex.props(layout.readTime).className).children(readTime),
       ),
@@ -219,7 +219,7 @@ const StatsGallery = Html.component({
   update: {},
   view: (h) => {
     const stat = (label: string, value: string, change: string) =>
-      card(h, { flat: true, size: 'sm' })
+      WebCard.card(h, { flat: true, size: 'sm' })
         .key(label)
         .children(
           h.div.class(stylex.props(layout.caption).className).children(label),

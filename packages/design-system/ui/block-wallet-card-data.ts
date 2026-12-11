@@ -1,4 +1,4 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import type { IconShape } from '@repo/design-system/ui/options';
 import { area, line } from 'd3-shape';
 import { Schema } from 'effect';
@@ -91,14 +91,23 @@ export const signed = (n: number): string => (n < 0 ? usd(n) : `+${usd(n)}`);
 
 const compact = (v: number): string => `$${(v / 1000).toFixed(1)}K`;
 
-export const CHART_BLUE = hueColors.sky.fill;
+export const CHART_BLUE = BlockColors.hueColors.sky.fill;
 
 export const KIND_TINT: Readonly<
   globalThis.Record<ActivityKind, { readonly bg: string; readonly fg: string } | null>
 > = {
-  visit: { bg: withAlpha(hueColors.sky.fill, 0.15), fg: hueColors.sky.ink },
-  claims: { bg: withAlpha(hueColors.violet.fill, 0.15), fg: hueColors.violet.ink },
-  supply: { bg: withAlpha(hueColors.pink.fill, 0.15), fg: hueColors.pink.ink },
+  visit: {
+    bg: BlockColors.withAlpha(BlockColors.hueColors.sky.fill, 0.15),
+    fg: BlockColors.hueColors.sky.ink,
+  },
+  claims: {
+    bg: BlockColors.withAlpha(BlockColors.hueColors.violet.fill, 0.15),
+    fg: BlockColors.hueColors.violet.ink,
+  },
+  supply: {
+    bg: BlockColors.withAlpha(BlockColors.hueColors.pink.fill, 0.15),
+    fg: BlockColors.hueColors.pink.ink,
+  },
   transfer: null,
 };
 

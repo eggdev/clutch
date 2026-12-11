@@ -1,10 +1,10 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { EVAL_CATEGORIES, EVAL_HISTORY } from '@repo/design-system/ui/block-eval-suite-data';
+import * as BlockEvalSuiteData from '@repo/design-system/ui/block-eval-suite-data';
 import type { EvalCase } from '@repo/design-system/ui/block-eval-suite-data';
-import { BlockEvalSuiteMessage as Message } from '@repo/design-system/ui/block-eval-suite-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockEvalSuiteState from '@repo/design-system/ui/block-eval-suite-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { icon } from '@repo/design-system/ui/native/icon';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowDown, ArrowUp, ChevronDown, ChevronUp } from 'lucide';
 
@@ -15,7 +15,7 @@ function circleD(cx: number, cy: number, r: number): string {
 export function evalSparkSvg<M>(h: ThemedH<M>, sparkValues: ReadonlyArray<number>) {
   const W = 280;
   const Hh = 46;
-  const baseline = EVAL_HISTORY.at(-1) ?? 90.6;
+  const baseline = BlockEvalSuiteData.EVAL_HISTORY.at(-1) ?? 90.6;
   const lo = Math.min(...sparkValues, baseline) - 0.3;
   const hi = Math.max(...sparkValues, baseline) + 0.1;
   const y = (v: number) => 3 + (1 - (v - lo) / (hi - lo)) * (Hh - 8);
@@ -32,27 +32,27 @@ export function evalSparkSvg<M>(h: ThemedH<M>, sparkValues: ReadonlyArray<number
     )
     .style({ height: Hh, width: '100%' })
     .children(
-      chartSurface
+      ChartSvg.chartSurface
         .prop('vbWidth', W)
         .prop('vbHeight', Hh)
         .prop('bbWidth', W)
         .prop('bbHeight', Hh)
         .style({ width: '100%', height: Hh })
         .children(
-          chartPath
+          ChartSvg.chartPath
             .key('baseline')
             .prop('d', `M0 ${baseY} H${W}`)
             .prop('stroke', 'rgba(148, 163, 184, 0.55)')
             .prop('strokeWidth', 1)
             .prop('strokeDasharray', '2,3'),
-          chartPath
+          ChartSvg.chartPath
             .key('line')
             .prop('d', d)
             .prop('fill', 'none')
             .prop('stroke', '#4ade80')
             .prop('strokeWidth', 1.25),
           ...sparkValues.map((v, i) =>
-            chartPath
+            ChartSvg.chartPath
               .key(`pt-${i}`)
               .prop('d', circleD(x(i), y(v), i === sparkValues.length - 1 ? 2.5 : 2))
               .prop('fill', i === sparkValues.length - 1 ? '#60a5fa' : '#4ade80'),
@@ -62,7 +62,7 @@ export function evalSparkSvg<M>(h: ThemedH<M>, sparkValues: ReadonlyArray<number
 }
 
 export function evalChangeRow(
-  h: ThemedH<typeof Message.Type>,
+  h: ThemedH<typeof BlockEvalSuiteState.BlockEvalSuiteMessage.Type>,
   x: { readonly c: EvalCase; readonly kind: 'worse' | 'fixed' },
   i: number,
   open: boolean,
@@ -72,13 +72,13 @@ export function evalChangeRow(
   const { theme } = h.reads;
   const worseOne = x.kind === 'worse';
   const bodyText = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 14,
     lineHeight: 20,
     color: theme.fg,
   };
   const smallMuted = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 12,
     lineHeight: 16,
     color: theme.fgMuted,
@@ -95,7 +95,7 @@ export function evalChangeRow(
     })
     .children(
       Pressable(h, {
-        onPress: Message.Open({ id: x.c.id }),
+        onPress: BlockEvalSuiteState.BlockEvalSuiteMessage.Open({ id: x.c.id }),
         props: { pressedStyle: { opacity: 0.8 } },
       })
         .prop('accessible', true)
@@ -121,7 +121,9 @@ export function evalChangeRow(
             .style({ flex: 1, minWidth: 0 })
             .children(
               h.text.prop('numberOfLines', 1).style(bodyText).children(x.c.text),
-              h.text.style(smallMuted).children(EVAL_CATEGORIES[x.c.cat]?.name ?? ''),
+              h.text
+                .style(smallMuted)
+                .children(BlockEvalSuiteData.EVAL_CATEGORIES[x.c.cat]?.name ?? ''),
             ),
           icon(h, { icon: open ? ChevronUp : ChevronDown, size: 16, color: theme.fgMuted }),
         ),

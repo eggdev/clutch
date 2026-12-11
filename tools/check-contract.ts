@@ -4,20 +4,13 @@ import path from 'node:path';
 import type { compareManifests } from '@repo/sync/contract/compatibility';
 import type { Contract, isContract, unlistedParts } from '@repo/sync/contract/define';
 import type { Manifest, manifestOf } from '@repo/sync/contract/manifest';
-import { findBase } from '@tools/check-base';
-import { claimsFindings } from '@tools/contract-claims';
-import {
-  check,
-  committedSnapshot,
-  snapshotAt,
-  snapshotFile,
-  snapshotProblems,
-  write,
-} from '@tools/contract-snapshot';
+import * as CheckBase from '@tools/check-base';
+import * as ContractClaims from '@tools/contract-claims';
+import * as ContractSnapshot from '@tools/contract-snapshot';
 import type { Snapshot } from '@tools/contract-snapshot';
-import { formatFinding, writeFindings } from '@tools/findings';
+import * as Findings from '@tools/findings';
 import type { Finding } from '@tools/findings';
-import { starterAt } from '@tools/kickoff-strip';
+import * as KickoffStrip from '@tools/kickoff-strip';
 
 /**
  * The contract check. It loads the contract of each package, builds the
@@ -113,7 +106,7 @@ async function loadContracts(root: string, engine: Engine) {
         // A contract that breaks a rule fails as it loads, and its message lists each problem.
         problems.push(
           ...errorLines(error).map((line) => ({
-            id: `${check}/contract-rejected`,
+            id: `${ContractSnapshot.check}/contract-rejected`,
             file: path.relative(root, file),
             problem: line,
             fix: '',
@@ -126,7 +119,7 @@ async function loadContracts(root: string, engine: Engine) {
     const folder = `packages/${name}/contract/`;
     if (found.length > 1) {
       problems.push({
-        id: `${check}/two-contracts`,
+        id: `${ContractSnapshot.check}/two-contracts`,
         file: folder,
         problem: `exports ${found.length} contracts. A package has one.`,
         fix: `Export it from \`contract/${name}.ts\` with \`defineContract('${name}', ...)\`.`,
@@ -137,13 +130,13 @@ async function loadContracts(root: string, engine: Engine) {
       problems.push(
         found.length
           ? {
-              id: `${check}/part-not-in-contract`,
+              id: `${ContractSnapshot.check}/part-not-in-contract`,
               file: folder,
               problem: `the ${part.kind} \`${part.name}\` is not in the contract.`,
               fix: `Add it to \`${part.list}\`.`,
             }
           : {
-              id: `${check}/part-without-contract`,
+              id: `${ContractSnapshot.check}/part-without-contract`,
               file: folder,
               problem: `declares the ${part.kind} \`${part.name}\` and exports no contract.`,
               fix: `Export \`defineContract('${name}', ...)\` from \`contract/${name}.ts\`, and add it to \`${part.list}\`.`,
@@ -153,7 +146,7 @@ async function loadContracts(root: string, engine: Engine) {
     for (const contract of found) {
       if (contract.name !== name) {
         problems.push({
-          id: `${check}/contract-misnamed`,
+          id: `${ContractSnapshot.check}/contract-misnamed`,
           file: folder,
           problem: `the contract is named \`${contract.name}\`.`,
           fix: `Name it \`${name}\`, after its package, so each command name starts with the package.`,
@@ -162,7 +155,7 @@ async function loadContracts(root: string, engine: Engine) {
     }
     if (found.length) {
       const contractName = named.find(([, value]) => value === found[0])?.[0];
-      unproven.push(...claimsFindings(root, name, contractName));
+      unproven.push(...ContractClaims.claimsFindings(root, name, contractName));
     }
     contracts.push(...found);
   }
@@ -188,7 +181,7 @@ async function appProblems(root: string, engine: Engine, contracts: ReadonlyArra
         const loaded = await import(file).catch((error: unknown) => errorLines(error)[0]);
         if (typeof loaded === 'string') {
           problems.push({
-            id: `${check}/app-list-did-not-load`,
+            id: `${ContractSnapshot.check}/app-list-did-not-load`,
             file: where,
             problem: `did not load, so its lists are not checked. ${loaded}`,
             fix: '',
@@ -206,7 +199,7 @@ async function appProblems(root: string, engine: Engine, contracts: ReadonlyArra
             ...contracts
               .filter((contract) => !names.has(contract.name))
               .map((contract) => ({
-                id: `${check}/app-list-missing-contract`,
+                id: `${ContractSnapshot.check}/app-list-missing-contract`,
                 file: where,
                 problem: `\`packages\` does not list the contract \`${contract.name}\`.`,
                 fix: "Run `nx sync`, which writes the list from each package's runtime/client.ts or runtime/server.server.ts.",
@@ -214,7 +207,7 @@ async function appProblems(root: string, engine: Engine, contracts: ReadonlyArra
           );
         } else if (contracts.length) {
           problems.push({
-            id: `${check}/app-list-missing`,
+            id: `${ContractSnapshot.check}/app-list-missing`,
             file: where,
             problem: 'exports no `packages` list.',
             fix: 'Run `nx sync`, which writes it.',
@@ -253,11 +246,13 @@ async function inspect(root: string, options: Options) {
   const manifest = engine.manifestOf(contracts);
   const baseCommit =
     options.baseCommit === undefined
-      ? findBase(root, process.env['CHECK_BASE'])
+      ? CheckBase.findBase(root, process.env['CHECK_BASE'])
       : options.baseCommit;
   // The template's starter is no product, so replacing its notes example breaks nothing.
   const base =
-    baseCommit && !(await starterAt(root, baseCommit)) ? snapshotAt(root, baseCommit) : null;
+    baseCommit && !(await KickoffStrip.starterAt(root, baseCommit))
+      ? ContractSnapshot.snapshotAt(root, baseCommit)
+      : null;
   return {
     problems: [...unproven, ...(await appProblems(root, engine, contracts))],
     manifest,
@@ -289,13 +284,13 @@ export async function checkContract(root: string, options: Options = {}): Promis
   if (!found.manifest) {
     return found.problems;
   }
-  const committed = committedSnapshot(root);
+  const committed = ContractSnapshot.committedSnapshot(root);
   if (committed === null && isEmpty(found.manifest)) {
     return found.problems;
   }
   return [
     ...found.problems,
-    ...snapshotProblems(found.manifest, committed, found.base, found.changes),
+    ...ContractSnapshot.snapshotProblems(found.manifest, committed, found.base, found.changes),
   ];
 }
 
@@ -311,14 +306,14 @@ export async function writeSnapshot(
 ): Promise<string[]> {
   const found = await inspect(root, options);
   if (!found?.manifest) {
-    return (found?.problems ?? []).map(formatFinding);
+    return (found?.problems ?? []).map(Findings.formatFinding);
   }
   const oneWay = found.changes.filter((change) => change.door === 'one-way');
   if (oneWay.length && !acceptBreaks) {
     return [
       'This change is a one-way door for installed builds. See docs/principles/two-way-doors.md.',
       ...oneWay.map((change) => `  ${change.id}: ${change.says}`),
-      `  Keep the old shape, or add the new one beside it. When the owner agreed to the break, run \`${write} --accept-breaks\`.`,
+      `  Keep the old shape, or add the new one beside it. When the owner agreed to the break, run \`${ContractSnapshot.write} --accept-breaks\`.`,
     ];
   }
   const { version, digest, records, commands, loads, jobs, routes, workflows } = found.manifest;
@@ -334,14 +329,14 @@ export async function writeSnapshot(
     routes,
     workflows,
   };
-  const file = path.join(root, snapshotFile);
+  const file = path.join(root, ContractSnapshot.snapshotFile);
   writeFileSync(file, `${JSON.stringify(snapshot, null, 2)}\n`);
   // The repository formatter decides the layout, so `format-check` passes on the file as written.
   Bun.spawnSync([path.join(options.engineRoot ?? root, 'node_modules/.bin/oxfmt'), file]);
   for (const change of found.changes) {
     console.log(`${change.door}  ${change.id}: ${change.says}`);
   }
-  return found.problems.map(formatFinding);
+  return found.problems.map(Findings.formatFinding);
 }
 
 /**
@@ -352,7 +347,7 @@ export function failureText(problems: ReadonlyArray<string>): string {
   const lines = problems.flatMap((problem) => problem.split('\n'));
   return [
     `Contract check failed (${lines.length}).`,
-    `\`${snapshotFile}\` is what the app offers on the wire. Change a contract, then run \`${write}\`.`,
+    `\`${ContractSnapshot.snapshotFile}\` is what the app offers on the wire. Change a contract, then run \`${ContractSnapshot.write}\`.`,
     'See docs/contributing/architecture/contract.md.',
     '',
     ...lines,
@@ -366,8 +361,8 @@ if (import.meta.main) {
     problems = await writeSnapshot(root, process.argv.includes('--accept-breaks'));
   } else {
     const findings = await checkContract(root);
-    writeFindings(root, check, findings);
-    problems = findings.map(formatFinding);
+    Findings.writeFindings(root, ContractSnapshot.check, findings);
+    problems = findings.map(Findings.formatFinding);
   }
   if (problems.length) {
     console.error(failureText(problems));

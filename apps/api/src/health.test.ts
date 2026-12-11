@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test';
 import { ConfigProvider, Effect } from 'effect';
 import { HttpServer } from 'effect/http';
 
-import { testServer } from '@/test/socket';
+import * as Socket from '@/test/socket';
 
 test('GET /health returns 200 and the access mode of the Actors Layer', async () => {
   const status = await Effect.runPromise(
@@ -12,7 +12,7 @@ test('GET /health returns 200 and the access mode of the Actors Layer', async ()
         const response = await fetch(new URL('/health', origin));
         return { status: response.status, body: await response.json() };
       }),
-    ).pipe(Effect.provide(testServer)),
+    ).pipe(Effect.provide(Socket.testServer)),
   );
   expect(status).toEqual({ status: 200, body: { status: 'ok', access: 'sign-in' } });
 });
@@ -26,7 +26,7 @@ test('GET /health includes revision when APP_REVISION is configured', async () =
         return { status: response.status, body: await response.json() };
       }),
     ).pipe(
-      Effect.provide(testServer),
+      Effect.provide(Socket.testServer),
       Effect.provideService(ConfigProvider.ConfigProvider, provider),
     ),
   );

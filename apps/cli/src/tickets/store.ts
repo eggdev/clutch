@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import { Array } from 'effect';
 
-import { git } from '@/git';
+import * as Git from '@/git';
 
 export const phaseNames = ['triage', 'planning', 'design', 'build', 'review', 'deploy'] as const;
 export const phaseStatuses = [
@@ -390,7 +390,7 @@ export class TicketStore implements Disposable {
 
 /** `<git-common-dir>/clutch/tickets.sqlite`: one file for every worktree of the project. */
 export async function storeFile(cwd: string) {
-  const common = await git(cwd, 'rev-parse', '--path-format=absolute', '--git-common-dir');
+  const common = await Git.git(cwd, 'rev-parse', '--path-format=absolute', '--git-common-dir');
   if (!common.ok) {
     throw new Error('clutch tickets runs inside a git checkout of the project.');
   }

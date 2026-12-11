@@ -1,4 +1,4 @@
-import { styleValueProblem } from '@tools/lint/class-policy.mjs';
+import * as ClassPolicyMjs from '@tools/lint/class-policy.mjs';
 import { Predicate } from 'effect';
 
 /**
@@ -36,7 +36,7 @@ export function styleTokenProblems(
         continue;
       }
       for (const leaf of leaves(value)) {
-        const problem = styleValueProblem(property, leaf, themeVariables);
+        const problem = ClassPolicyMjs.styleValueProblem(property, leaf, themeVariables);
         if (problem) {
           problems.push(`${file}: ${path}: ${problem.text}.`);
         }

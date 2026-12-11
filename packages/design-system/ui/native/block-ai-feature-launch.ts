@@ -1,34 +1,21 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { toneColors } from '@repo/design-system/ui/agent-kit';
-import {
-  BENEFITS,
-  CELL,
-  GRID,
-  ROOMS,
-  STAGES,
-  TIMES,
-  WAITLIST,
-} from '@repo/design-system/ui/block-ai-feature-launch-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAiFeatureLaunchData from '@repo/design-system/ui/block-ai-feature-launch-data';
 import type { BlockAiFeatureLaunchOptions } from '@repo/design-system/ui/block-ai-feature-launch-options';
-import {
-  LaunchMessage as Message,
-  launchSpec,
-  launchState,
-  launchView,
-} from '@repo/design-system/ui/block-ai-feature-launch-state';
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import * as BlockAiFeatureLaunchState from '@repo/design-system/ui/block-ai-feature-launch-state';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import { icon } from '@repo/design-system/ui/native/icon';
-import { textButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import * as InternalAgentKit from '@repo/design-system/ui/native/internal/agent-kit';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockAiFeatureLaunch as blockAiFeatureLaunchStyles } from '@repo/design-system/ui/native/styles/block-ai-feature-launch';
 import { switchControl } from '@repo/design-system/ui/native/switch';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, Sparkles } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
-type View = ReturnType<typeof launchView>;
+type H = ThemedH<typeof BlockAiFeatureLaunchState.LaunchMessage.Type>;
+type View = ReturnType<typeof BlockAiFeatureLaunchState.launchView>;
 
 const cell = (h: H, kind: string, r: number, c: number, v: View) => {
   const s = blockAiFeatureLaunchStyles(h.reads.theme);
@@ -37,24 +24,35 @@ const cell = (h: H, kind: string, r: number, c: number, v: View) => {
   if (!free) {
     return node.style({
       ...s.cell.view,
-      backgroundColor: nativeColor(kind === 'b' ? CELL.booked : CELL.empty),
+      backgroundColor: nativeColor(
+        kind === 'b' ? BlockAiFeatureLaunchData.CELL.booked : BlockAiFeatureLaunchData.CELL.empty,
+      ),
     });
   }
   return node
     .style({
       ...s.cell.view,
       ...(v.filled
-        ? { backgroundColor: nativeColor(CELL.filled) }
+        ? { backgroundColor: nativeColor(BlockAiFeatureLaunchData.CELL.filled) }
         : {
             ...s.cellFree.view,
-            backgroundColor: nativeColor(CELL.free),
-            borderColor: nativeColor(CELL.freeLine),
+            backgroundColor: nativeColor(BlockAiFeatureLaunchData.CELL.free),
+            borderColor: nativeColor(BlockAiFeatureLaunchData.CELL.freeLine),
           }),
     })
     .children(
       v.filled
-        ? icon(h, { icon: Check, size: 14, color: nativeColor(CELL.filledInk) })
-        : h.text.style({ ...s.cellText.text, color: nativeColor(CELL.freeInk) }).children('Free'),
+        ? icon(h, {
+            icon: Check,
+            size: 14,
+            color: nativeColor(BlockAiFeatureLaunchData.CELL.filledInk),
+          })
+        : h.text
+            .style({
+              ...s.cellText.text,
+              color: nativeColor(BlockAiFeatureLaunchData.CELL.freeInk),
+            })
+            .children('Free'),
     );
 };
 
@@ -70,20 +68,22 @@ const schedule = (h: H, v: View) => {
         .style(s.row.view)
         .children(
           h.view.key('spacer').style(s.spacer.view),
-          ROOMS.map((room) =>
+          BlockAiFeatureLaunchData.ROOMS.map((room) =>
             h.view
               .key(room)
               .style(s.roomLabel.view)
               .children(h.text.style(s.roomLabel.text).children(room)),
           ),
         ),
-      TIMES.map((time, r) =>
+      BlockAiFeatureLaunchData.TIMES.map((time, r) =>
         h.view
           .key(`time-${time}`)
           .style(s.row.view)
           .children(
             h.view.style(s.rowLabel.view).children(h.text.style(s.rowLabel.text).children(time)),
-            (GRID[r] ?? '').split('').map((kind, c) => cell(h, kind, r, c, v)),
+            (BlockAiFeatureLaunchData.GRID[r] ?? '')
+              .split('')
+              .map((kind, c) => cell(h, kind, r, c, v)),
           ),
       ),
     );
@@ -97,23 +97,27 @@ const waitlist = (h: H, v: View) => {
     .prop('importantForAccessibility', 'no-hide-descendants')
     .style({ ...s.waitlist.view, opacity: v.asking ? 1 : 0 })
     .children(
-      WAITLIST.map((w, i) => {
+      BlockAiFeatureLaunchData.WAITLIST.map((w, i) => {
         const yes = v.filled && i === 0;
         const answer = yes ? 'Yes!' : 'Me too';
-        const hue = hueColors[w.hue];
-        const ink = yes ? nativeColor(CELL.filledInk) : h.reads.theme.fgMuted;
+        const hue = BlockColors.hueColors[w.hue];
+        const ink = yes
+          ? nativeColor(BlockAiFeatureLaunchData.CELL.filledInk)
+          : h.reads.theme.fgMuted;
         return h.view
           .key(`wait-${w.initial}`)
           .style({
             ...s.waiter.view,
-            backgroundColor: nativeColor(yes ? CELL.filled : CELL.waiter),
+            backgroundColor: nativeColor(
+              yes ? BlockAiFeatureLaunchData.CELL.filled : BlockAiFeatureLaunchData.CELL.waiter,
+            ),
             opacity: v.filled && i > 0 ? 0.6 : 1,
           })
           .children(
             h.view
               .style({
                 ...s.waiterAvatar.view,
-                backgroundColor: nativeColor(withAlpha(hue.fill, 0.2)),
+                backgroundColor: nativeColor(BlockColors.withAlpha(hue.fill, 0.2)),
               })
               .children(
                 h.text
@@ -129,10 +133,13 @@ const waitlist = (h: H, v: View) => {
 const dots = (h: H, v: View) => {
   const s = blockAiFeatureLaunchStyles(h.reads.theme);
   return h.view.style(s.dots.view).children(
-    STAGES.map((stage, i) => ({ stage, i }))
+    BlockAiFeatureLaunchData.STAGES.map((stage, i) => ({ stage, i }))
       .filter(({ i }) => v.seen(i))
       .map(({ stage, i }) =>
-        Pressable(h, { onPress: Message.Picked({ index: i }), props: { hitSlop: 10 } })
+        Pressable(h, {
+          onPress: BlockAiFeatureLaunchState.LaunchMessage.Picked({ index: i }),
+          props: { hitSlop: 10 },
+        })
           .key(`dot-${i}`)
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
@@ -142,7 +149,7 @@ const dots = (h: H, v: View) => {
           .children(
             h.view.style({
               ...s.dot.view,
-              backgroundColor: toneColors.blue.solid,
+              backgroundColor: AgentKit.toneColors.blue.solid,
               opacity: i === v.stage ? 1 : 0.5,
               width: i === v.stage ? 6 + v.progress * 26 : 6,
             }),
@@ -151,11 +158,14 @@ const dots = (h: H, v: View) => {
   );
 };
 
-const Control = Native.component({ ...launchSpec, reads: nativeThemeReads }).make({
-  ...launchState,
+const Control = Native.component({
+  ...BlockAiFeatureLaunchState.launchSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockAiFeatureLaunchState.launchState,
   view: (h, model) => {
     const s = blockAiFeatureLaunchStyles(h.reads.theme);
-    const v = launchView(model);
+    const v = BlockAiFeatureLaunchState.launchView(model);
     const { theme } = h.reads;
     return h.view
       .prop('accessibilityLabel', 'Feature launch card')
@@ -175,9 +185,13 @@ const Control = Native.component({ ...launchSpec, reads: nativeThemeReads }).mak
               .style(s.stepTitle.view)
               .children(
                 icon(h, { icon: Sparkles, size: 14, color: theme.accent }),
-                h.text.style(s.stepTitle.text).children(STAGES[v.stage]?.title ?? ''),
+                h.text
+                  .style(s.stepTitle.text)
+                  .children(BlockAiFeatureLaunchData.STAGES[v.stage]?.title ?? ''),
               ),
-            h.text.style(s.stepText.text).children(STAGES[v.stage]?.text ?? ''),
+            h.text
+              .style(s.stepText.text)
+              .children(BlockAiFeatureLaunchData.STAGES[v.stage]?.text ?? ''),
           ),
         h.text
           .prop('accessibilityRole', 'header')
@@ -189,7 +203,7 @@ const Control = Native.component({ ...launchSpec, reads: nativeThemeReads }).mak
             'Gap filler offers every freed slot to your waitlist, then books the first yes.',
           ),
         h.view.style(s.benefits.view).children(
-          BENEFITS.map((b) =>
+          BlockAiFeatureLaunchData.BENEFITS.map((b) =>
             h.view
               .key(b.text)
               .style(s.benefit.view)
@@ -211,7 +225,7 @@ const Control = Native.component({ ...launchSpec, reads: nativeThemeReads }).mak
           switchControl(h, {
             key: 'launch',
             checked: model.enabled,
-            onCheckedChange: (on) => Message.Switched({ on }),
+            onCheckedChange: (on) => BlockAiFeatureLaunchState.LaunchMessage.Switched({ on }),
             attrs: { 'aria-label': 'Turn on for my workspace' },
           }),
         ),
@@ -222,14 +236,16 @@ const Control = Native.component({ ...launchSpec, reads: nativeThemeReads }).mak
               .prop('accessibilityLiveRegion', 'polite')
               .style({ ...s.note.view, ...s.note.text })
               .children(model.note),
-          textButton(h, {
+          InternalAgentKit.textButton(h, {
             label: 'Learn more',
             variant: 'outline',
-            onPress: Message.Learned(),
+            onPress: BlockAiFeatureLaunchState.LaunchMessage.Learned(),
           }).key('learn'),
-          textButton(h, { label: 'Try it now', variant: 'primary', onPress: Message.Tried() }).key(
-            'try',
-          ),
+          InternalAgentKit.textButton(h, {
+            label: 'Try it now',
+            variant: 'primary',
+            onPress: BlockAiFeatureLaunchState.LaunchMessage.Tried(),
+          }).key('try'),
         ),
       );
   },

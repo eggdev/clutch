@@ -1,9 +1,6 @@
-import {
-  commandSearchSample,
-  commandSearchTasks,
-} from '@repo/application/ui/gallery-command-search';
+import * as GalleryCommandSearch from '@repo/application/ui/gallery-command-search';
 import { button } from '@repo/design-system/ui/web/button';
-import { command, commandDialog, commandShortcut } from '@repo/design-system/ui/web/command';
+import * as WebCommand from '@repo/design-system/ui/web/command';
 import { commandSearch } from '@repo/design-system/ui/web/command-search';
 import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import * as stylex from '@stylexjs/stylex';
@@ -46,10 +43,10 @@ const Demo = Html.component({
     const row = (size: number, icon: typeof Calendar, label: string, shortcut?: string) => [
       uiIcon(h, { icon, size, className: stylex.props(view.icon).className }),
       h.span.children(label),
-      ...(shortcut === undefined ? [] : [commandShortcut(h).children(shortcut)]),
+      ...(shortcut === undefined ? [] : [WebCommand.commandShortcut(h).children(shortcut)]),
     ];
     return h.div.class(stylex.props(view.column).className).children(
-      command(h, {
+      WebCommand.command(h, {
         key: 'inline',
         className: stylex.props(view.frame).className,
         view: (c) => [
@@ -95,7 +92,7 @@ const Demo = Html.component({
       button(h, { variant: 'outline', className: stylex.props(view.fit).className })
         .on('click', Message.SetOpen({ open: true }))
         .children('Open command palette'),
-      commandDialog(h, {
+      WebCommand.commandDialog(h, {
         key: 'palette',
         open: model.open,
         onOpenChange: (open) => Message.SetOpen({ open }),
@@ -136,8 +133,8 @@ export function galleryCommand<M>(h: Html.H<M>) {
       h.div
         .class(stylex.props(view.row).className)
         .children(
-          commandSearch(h, { key: 'default', ...commandSearchSample }),
-          commandSearch(h, { key: 'custom', ...commandSearchTasks }),
+          commandSearch(h, { key: 'default', ...GalleryCommandSearch.commandSearchSample }),
+          commandSearch(h, { key: 'custom', ...GalleryCommandSearch.commandSearchTasks }),
         ),
   };
 }

@@ -1,25 +1,12 @@
-import {
-  FREE_DELIVERY_FROM,
-  GREEN_COLOR,
-  GREEN_SOFT,
-  MAX_QTY,
-  ORDER_ID,
-  PROMOS,
-  kitShapes,
-  supplyOf,
-  usd,
-} from '@repo/design-system/ui/block-cart-drawer-data';
+import * as BlockCartDrawerData from '@repo/design-system/ui/block-cart-drawer-data';
 import type { CartLine, KitKind } from '@repo/design-system/ui/block-cart-drawer-data';
 import type { BlockCartDrawerModel } from '@repo/design-system/ui/block-cart-drawer-state';
-import {
-  BlockCartDrawerMessage as Message,
-  blockCartDrawerView,
-} from '@repo/design-system/ui/block-cart-drawer-state';
+import * as BlockCartDrawerState from '@repo/design-system/ui/block-cart-drawer-state';
 import { blockCartDrawer as styles } from '@repo/design-system/ui/styles/block-cart-drawer';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { input } from '@repo/design-system/ui/web/input';
-import { css } from '@repo/design-system/ui/web/internal/agent-kit';
+import * as AgentKit from '@repo/design-system/ui/web/internal/agent-kit';
 import { cartButton } from '@repo/design-system/ui/web/internal/block-cart-drawer-buttons';
 import { blockCartDrawerWeb as web } from '@repo/design-system/ui/web/internal/block-cart-drawer.stylex';
 import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
@@ -27,7 +14,7 @@ import type { Html } from 'effect/ui/html';
 import { CircleCheck, Minus, Plus, Tag, Trash2, Truck, X } from 'lucide';
 
 export function kitArtSvg<M>(h: Html.H<M>, kind: KitKind, cls: string | undefined) {
-  const shapes = kitShapes(
+  const shapes = BlockCartDrawerData.kitShapes(
     kind,
     'var(--surface)',
     'color-mix(in oklch, var(--fg-muted) 30%, transparent)',
@@ -57,55 +44,68 @@ export function kitArtSvg<M>(h: Html.H<M>, kind: KitKind, cls: string | undefine
     );
 }
 
-export function cartDrawerBody(h: Html.H<typeof Message.Type>, model: BlockCartDrawerModel) {
-  const { totals, toFree, free } = blockCartDrawerView(model);
+export function cartDrawerBody(
+  h: Html.H<typeof BlockCartDrawerState.BlockCartDrawerMessage.Type>,
+  model: BlockCartDrawerModel,
+) {
+  const { totals, toFree, free } = BlockCartDrawerState.blockCartDrawerView(model);
   if (model.placed) {
     return h.div
       .key('receipt')
       .attr('role', 'status')
-      .class(css(styles.receipt))
+      .class(AgentKit.css(styles.receipt))
       .children(
-        icon(h, { icon: CircleCheck, size: 40, color: GREEN_COLOR }),
-        h.p.class(css(styles.receiptTitle)).children(`Order ${ORDER_ID} placed`),
+        icon(h, { icon: CircleCheck, size: 40, color: BlockCartDrawerData.GREEN_COLOR }),
         h.p
-          .class(css(styles.receiptSub))
+          .class(AgentKit.css(styles.receiptTitle))
+          .children(`Order ${BlockCartDrawerData.ORDER_ID} placed`),
+        h.p
+          .class(AgentKit.css(styles.receiptSub))
           .children('It ships tomorrow to Harbour Street Clinic. A receipt is on its way.'),
         button(h, { variant: 'outline' })
           .style(cartButton.keep)
           .attr('type', 'button')
-          .on('click', Message.KeptShopping())
+          .on('click', BlockCartDrawerState.BlockCartDrawerMessage.KeptShopping())
           .children('Keep shopping'),
       );
   }
 
   const lineItem = (line: CartLine, index: number) => {
-    const s = supplyOf(line.id);
+    const s = BlockCartDrawerData.supplyOf(line.id);
     if (s === undefined) {
       return null;
     }
     return h.li
       .key(line.id)
-      .class(css(styles.lineRow, index === 0 && styles.lineRowFirst))
+      .class(AgentKit.css(styles.lineRow, index === 0 && styles.lineRowFirst))
       .children(
-        h.span.class(css(styles.lineThumb)).children(kitArtSvg(h, s.kind, css(web.artThumbSvg))),
-        h.div.class(css(styles.lineBody)).children(
-          h.div.class(css(styles.lineHead)).children(
-            h.span.class(css(styles.lineName)).children(s.name),
+        h.span
+          .class(AgentKit.css(styles.lineThumb))
+          .children(kitArtSvg(h, s.kind, AgentKit.css(web.artThumbSvg))),
+        h.div.class(AgentKit.css(styles.lineBody)).children(
+          h.div.class(AgentKit.css(styles.lineHead)).children(
+            h.span.class(AgentKit.css(styles.lineName)).children(s.name),
             rollingNumber(h, {
               key: `line-${s.id}-price`,
-              text: usd(s.price * line.qty),
-              className: css(styles.linePrice),
+              text: BlockCartDrawerData.usd(s.price * line.qty),
+              className: AgentKit.css(styles.linePrice),
             }),
           ),
-          h.div.class(css(styles.lineControls)).children(
-            h.div.class(css(styles.qtyGroup)).children(
+          h.div.class(AgentKit.css(styles.lineControls)).children(
+            h.div.class(AgentKit.css(styles.qtyGroup)).children(
               button(h, { variant: 'ghost', size: 'icon-sm' })
                 .style(cartButton.qty)
                 .key('less')
                 .attr('type', 'button')
                 .attr('aria-label', `Remove one from quantity of ${s.name.toLowerCase()}`)
                 .disabled(line.qty <= 1)
-                .on('click', Message.ChangedQuantity({ id: s.id, qty: line.qty - 1 }))
+                .on(
+                  'click',
+                  BlockCartDrawerState.BlockCartDrawerMessage.ChangedQuantity({
+                    id: s.id,
+                    qty: line.qty - 1,
+                  }),
+                )
                 .children(icon(h, { icon: Minus, size: 16 })),
               h.div
                 .key('qty')
@@ -114,18 +114,30 @@ export function cartDrawerBody(h: Html.H<typeof Message.Type>, model: BlockCartD
                 .attr('aria-label', `Quantity of ${s.name}`)
                 .attr('aria-valuenow', String(line.qty))
                 .attr('aria-valuemin', '1')
-                .attr('aria-valuemax', String(MAX_QTY))
-                .class(css(styles.qtyVal, web.qtyVal))
+                .attr('aria-valuemax', String(BlockCartDrawerData.MAX_QTY))
+                .class(AgentKit.css(styles.qtyVal, web.qtyVal))
                 .on('keydown', ({ key }) => {
-                  let msg: typeof Message.Type | undefined;
+                  let msg: typeof BlockCartDrawerState.BlockCartDrawerMessage.Type | undefined;
                   if (key === 'ArrowUp' || key === 'ArrowRight') {
-                    msg = Message.ChangedQuantity({ id: s.id, qty: line.qty + 1 });
+                    msg = BlockCartDrawerState.BlockCartDrawerMessage.ChangedQuantity({
+                      id: s.id,
+                      qty: line.qty + 1,
+                    });
                   } else if (key === 'ArrowDown' || key === 'ArrowLeft') {
-                    msg = Message.ChangedQuantity({ id: s.id, qty: line.qty - 1 });
+                    msg = BlockCartDrawerState.BlockCartDrawerMessage.ChangedQuantity({
+                      id: s.id,
+                      qty: line.qty - 1,
+                    });
                   } else if (key === 'Home') {
-                    msg = Message.ChangedQuantity({ id: s.id, qty: 1 });
+                    msg = BlockCartDrawerState.BlockCartDrawerMessage.ChangedQuantity({
+                      id: s.id,
+                      qty: 1,
+                    });
                   } else if (key === 'End') {
-                    msg = Message.ChangedQuantity({ id: s.id, qty: MAX_QTY });
+                    msg = BlockCartDrawerState.BlockCartDrawerMessage.ChangedQuantity({
+                      id: s.id,
+                      qty: BlockCartDrawerData.MAX_QTY,
+                    });
                   }
                   return msg;
                 })
@@ -135,15 +147,21 @@ export function cartDrawerBody(h: Html.H<typeof Message.Type>, model: BlockCartD
                 .key('more')
                 .attr('type', 'button')
                 .attr('aria-label', `Add one to quantity of ${s.name.toLowerCase()}`)
-                .disabled(line.qty >= MAX_QTY)
-                .on('click', Message.ChangedQuantity({ id: s.id, qty: line.qty + 1 }))
+                .disabled(line.qty >= BlockCartDrawerData.MAX_QTY)
+                .on(
+                  'click',
+                  BlockCartDrawerState.BlockCartDrawerMessage.ChangedQuantity({
+                    id: s.id,
+                    qty: line.qty + 1,
+                  }),
+                )
                 .children(icon(h, { icon: Plus, size: 16 })),
             ),
             button(h, { variant: 'ghost', size: 'sm' })
               .style(cartButton.add)
               .attr('type', 'button')
               .attr('aria-label', `Remove ${s.name}`)
-              .on('click', Message.RemovedItem({ id: s.id }))
+              .on('click', BlockCartDrawerState.BlockCartDrawerMessage.RemovedItem({ id: s.id }))
               .children(icon(h, { icon: Trash2, size: 16 }), 'Remove'),
           ),
         ),
@@ -156,11 +174,13 @@ export function cartDrawerBody(h: Html.H<typeof Message.Type>, model: BlockCartD
       ? h.form
           .key('promo')
           .attr('aria-label', 'Apply promo code')
-          .class(css(styles.promoForm))
-          .on('submit', Message.AppliedCode(), { preventDefault: true })
+          .class(AgentKit.css(styles.promoForm))
+          .on('submit', BlockCartDrawerState.BlockCartDrawerMessage.AppliedCode(), {
+            preventDefault: true,
+          })
           .children(
-            h.div.class(css(styles.promoRow)).children(
-              input(h, { className: css(web.promoInput) })
+            h.div.class(AgentKit.css(styles.promoRow)).children(
+              input(h, { className: AgentKit.css(web.promoInput) })
                 .style(cartButton.input)
                 .attr('type', 'text')
                 .attr('placeholder', 'Promo code')
@@ -169,7 +189,9 @@ export function cartDrawerBody(h: Html.H<typeof Message.Type>, model: BlockCartD
                 .attr('aria-invalid', model.error === '' ? 'false' : 'true')
                 .attr('aria-describedby', promoNoteId)
                 .value(model.draft)
-                .on('input', ({ value }) => Message.EditedCode({ value })),
+                .on('input', ({ value }) =>
+                  BlockCartDrawerState.BlockCartDrawerMessage.EditedCode({ value }),
+                ),
               button(h, { variant: 'outline' })
                 .style(cartButton.apply)
                 .attr('type', 'submit')
@@ -178,24 +200,27 @@ export function cartDrawerBody(h: Html.H<typeof Message.Type>, model: BlockCartD
             h.p
               .attr('id', promoNoteId)
               .attr('aria-live', 'polite')
-              .class(css(model.error === '' ? styles.promoNote : styles.promoError))
+              .class(AgentKit.css(model.error === '' ? styles.promoNote : styles.promoError))
               .children(model.error === '' ? 'Try FERN10.' : model.error),
           )
       : h.div
           .key('chip')
-          .class(css(styles.promoChipWrap))
+          .class(AgentKit.css(styles.promoChipWrap))
           .children(
             h.span
-              .class(css(styles.promoChip))
-              .style({ backgroundColor: GREEN_SOFT, color: GREEN_COLOR })
+              .class(AgentKit.css(styles.promoChip))
+              .style({
+                backgroundColor: BlockCartDrawerData.GREEN_SOFT,
+                color: BlockCartDrawerData.GREEN_COLOR,
+              })
               .children(
                 icon(h, { icon: Tag, size: 14 }),
                 model.code,
                 h.button
                   .attr('type', 'button')
                   .attr('aria-label', `Remove code ${model.code}`)
-                  .class(css(web.promoChipRemove))
-                  .on('click', Message.RemovedCode())
+                  .class(AgentKit.css(web.promoChipRemove))
+                  .on('click', BlockCartDrawerState.BlockCartDrawerMessage.RemovedCode())
                   .children(icon(h, { icon: X, size: 12 })),
               ),
           );
@@ -203,83 +228,90 @@ export function cartDrawerBody(h: Html.H<typeof Message.Type>, model: BlockCartD
   const row = (label: string, value: string, key: string, green = false) =>
     h.div
       .key(key)
-      .class(css(styles.totalLine))
+      .class(AgentKit.css(styles.totalLine))
       .children(
-        h.dt.class(css(styles.totalTerm)).children(label),
+        h.dt.class(AgentKit.css(styles.totalTerm)).children(label),
         h.dd
-          .class(css(styles.totalDesc))
-          .style(green ? { color: GREEN_COLOR } : {})
+          .class(AgentKit.css(styles.totalDesc))
+          .style(green ? { color: BlockCartDrawerData.GREEN_COLOR } : {})
           .children(rollingNumber(h, { key: `row-${key}`, text: value })),
       );
 
   return h.div
     .key('cart')
-    .class(css(styles.cartWrap))
+    .class(AgentKit.css(styles.cartWrap))
     .children(
-      h.div.class(css(styles.cartScroll, web.cartScroll)).children(
-        h.div.class(css(styles.deliveryBox)).children(
+      h.div.class(AgentKit.css(styles.cartScroll, web.cartScroll)).children(
+        h.div.class(AgentKit.css(styles.deliveryBox)).children(
           h.p
-            .class(css(styles.deliveryText))
+            .class(AgentKit.css(styles.deliveryText))
             .children(
-              icon(h, { icon: Truck, size: 16, color: GREEN_COLOR }),
+              icon(h, { icon: Truck, size: 16, color: BlockCartDrawerData.GREEN_COLOR }),
               free
                 ? 'Delivery is free on this order.'
-                : `Add ${usd(toFree)} more for free delivery.`,
+                : `Add ${BlockCartDrawerData.usd(toFree)} more for free delivery.`,
             ),
           h.span
             .attr('role', 'progressbar')
             .attr('aria-label', 'Progress toward free delivery')
             .attr('aria-valuemin', '0')
-            .attr('aria-valuemax', String(FREE_DELIVERY_FROM))
-            .attr('aria-valuenow', String(Math.min(totals.subtotal, FREE_DELIVERY_FROM)))
-            .class(css(styles.progressTrack))
+            .attr('aria-valuemax', String(BlockCartDrawerData.FREE_DELIVERY_FROM))
+            .attr(
+              'aria-valuenow',
+              String(Math.min(totals.subtotal, BlockCartDrawerData.FREE_DELIVERY_FROM)),
+            )
+            .class(AgentKit.css(styles.progressTrack))
             .children(
-              h.span.class(css(styles.progressFill, web.progressFill)).style({
-                backgroundColor: GREEN_COLOR,
-                transform: `scaleX(${Math.min(1, totals.subtotal / FREE_DELIVERY_FROM)})`,
+              h.span.class(AgentKit.css(styles.progressFill, web.progressFill)).style({
+                backgroundColor: BlockCartDrawerData.GREEN_COLOR,
+                transform: `scaleX(${Math.min(1, totals.subtotal / BlockCartDrawerData.FREE_DELIVERY_FROM)})`,
               }),
             ),
         ),
         model.lines.length === 0
-          ? h.p.class(css(styles.emptyText)).children('The cart is empty.')
+          ? h.p.class(AgentKit.css(styles.emptyText)).children('The cart is empty.')
           : h.ul
               .attr('aria-label', 'Products in the cart')
-              .class(css(styles.linesList, web.linesList))
+              .class(AgentKit.css(styles.linesList, web.linesList))
               .children(model.lines.map(lineItem)),
       ),
-      h.div.class(css(styles.cartFoot)).children(
+      h.div.class(AgentKit.css(styles.cartFoot)).children(
         promoCode,
-        h.dl.class(css(styles.totalsList, web.totalsList)).children(
-          row('Subtotal', usd(totals.subtotal), 'subtotal'),
+        h.dl.class(AgentKit.css(styles.totalsList, web.totalsList)).children(
+          row('Subtotal', BlockCartDrawerData.usd(totals.subtotal), 'subtotal'),
           totals.discount > 0 &&
             row(
-              PROMOS[model.code]?.label ?? 'Discount',
-              `-${usd(totals.discount)}`,
+              BlockCartDrawerData.PROMOS[model.code]?.label ?? 'Discount',
+              `-${BlockCartDrawerData.usd(totals.discount)}`,
               'discount',
               true,
             ),
-          row('Delivery', totals.delivery === 0 ? 'Free' : usd(totals.delivery), 'delivery'),
+          row(
+            'Delivery',
+            totals.delivery === 0 ? 'Free' : BlockCartDrawerData.usd(totals.delivery),
+            'delivery',
+          ),
           h.div
             .key('total')
-            .class(css(styles.totalLineFinal))
+            .class(AgentKit.css(styles.totalLineFinal))
             .children(
-              h.dt.class(css(styles.totalTermBold)).children('Total'),
-              h.dd.class(css(styles.totalDesc)).children(
+              h.dt.class(AgentKit.css(styles.totalTermBold)).children('Total'),
+              h.dd.class(AgentKit.css(styles.totalDesc)).children(
                 rollingNumber(h, {
                   key: 'row-total',
-                  text: usd(totals.total),
-                  className: css(styles.totalAmount),
+                  text: BlockCartDrawerData.usd(totals.total),
+                  className: AgentKit.css(styles.totalAmount),
                 }),
               ),
             ),
         ),
-        button(h, { className: css(model.lines.length === 0 && web.checkoutDisabled) })
+        button(h, { className: AgentKit.css(model.lines.length === 0 && web.checkoutDisabled) })
           .style(cartButton.checkout)
           .attr('type', 'button')
           .attr('aria-disabled', model.lines.length === 0 ? 'true' : 'false')
-          .on('click', Message.CheckedOut())
+          .on('click', BlockCartDrawerState.BlockCartDrawerMessage.CheckedOut())
           .children('Check out'),
-        h.p.class(css(styles.cardNote)).children('Pays with Visa ending 4242 on file.'),
+        h.p.class(AgentKit.css(styles.cardNote)).children('Pays with Visa ending 4242 on file.'),
       ),
     );
 }

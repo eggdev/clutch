@@ -1,43 +1,35 @@
 import { dataTableLabels } from '@repo/design-system/ui/data-table-options';
 import type { DataTableCell, DataTableOptions } from '@repo/design-system/ui/data-table-options';
-import {
-  DataTableMessage,
-  dataTableAriaSort,
-  dataTableRowKey,
-  dataTableRows,
-  dataTableSortIcon,
-  dataTableSpec,
-  dataTableState,
-} from '@repo/design-system/ui/data-table-state';
+import * as DataTableState from '@repo/design-system/ui/data-table-state';
 import { fillLabel } from '@repo/design-system/ui/labels';
 import { dataTable as dataTableStyles } from '@repo/design-system/ui/styles/data-table';
 import { specialty } from '@repo/design-system/ui/styles/specialty-input';
 import { icon } from '@repo/design-system/ui/web/icon';
-import { dataError } from '@repo/design-system/ui/web/internal/data-state';
+import * as DataState from '@repo/design-system/ui/web/internal/data-state';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import { skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Search, X } from 'lucide';
 
-const Control = Html.component(dataTableSpec).make({
-  ...dataTableState,
+const Control = Html.component(DataTableState.dataTableSpec).make({
+  ...DataTableState.dataTableState,
   parts: (p, model) => ({
     ...model,
     sort: p.part('button', (button, key: string) =>
-      button.on('click', DataTableMessage.SortedBy({ key })),
+      button.on('click', DataTableState.DataTableMessage.SortedBy({ key })),
     ),
     search: p.part('input', (input) =>
-      input.on('input', ({ value }) => DataTableMessage.Searched({ query: value })),
+      input.on('input', ({ value }) => DataTableState.DataTableMessage.Searched({ query: value })),
     ),
     clear: p.part('button', (button) =>
-      button.on('click', DataTableMessage.Searched({ query: '' })),
+      button.on('click', DataTableState.DataTableMessage.Searched({ query: '' })),
     ),
     select: p.part('input', (input, key: string) =>
-      input.on('change', () => DataTableMessage.Selected({ key })),
+      input.on('change', () => DataTableState.DataTableMessage.Selected({ key })),
     ),
     goTo: p.part('button', (button, page: number) =>
-      button.on('click', DataTableMessage.ChangedPage({ page })),
+      button.on('click', DataTableState.DataTableMessage.ChangedPage({ page })),
     ),
   }),
 });
@@ -59,7 +51,7 @@ export function dataTable<M, T extends globalThis.Record<string, DataTableCell>>
   const width = columns.length + (selectable === true ? 1 : 0);
   if (options.status === 'error') {
     return h.div.class(styles(dataTableStyles.root), options.className).children(
-      dataError(h, {
+      DataState.dataError(h, {
         message: options.errorMessage ?? labels.error,
         retryLabel: labels.retry,
         onRetry: options.onRetry?.(),
@@ -69,7 +61,7 @@ export function dataTable<M, T extends globalThis.Record<string, DataTableCell>>
   const loading = options.status === 'loading';
   const footer = (
     table: Parameters<Parameters<typeof Control>[1]['view']>[0],
-    rows: ReturnType<typeof dataTableRows>,
+    rows: ReturnType<typeof DataTableState.dataTableRows>,
   ) =>
     h.div.class(styles(dataTableStyles.footer)).children(
       h.span.children(
@@ -116,14 +108,15 @@ export function dataTable<M, T extends globalThis.Record<string, DataTableCell>>
     },
     view: (table) => {
       const paged = options.pageSize !== undefined;
-      const rows = dataTableRows(
+      const rows = DataTableState.dataTableRows(
         options.data,
         columns,
         table,
         options.pageSize ?? Math.max(1, options.data.length),
       );
       const toolbar = options.searchable === true || selectable === true;
-      const glyph = (key: string) => dataTableSortIcon(table.sortKey === key, table.sortDir);
+      const glyph = (key: string) =>
+        DataTableState.dataTableSortIcon(table.sortKey === key, table.sortDir);
       const skeletonRows = globalThis.Array.from({ length: options.pageSize ?? 5 }, (_, index) =>
         h.tr.key(`skeleton-${index}`).children(
           h.td
@@ -194,7 +187,7 @@ export function dataTable<M, T extends globalThis.Record<string, DataTableCell>>
                       .attr('scope', 'col')
                       .attr(
                         'aria-sort',
-                        dataTableAriaSort(table.sortKey === col.key, table.sortDir),
+                        DataTableState.dataTableAriaSort(table.sortKey === col.key, table.sortDir),
                       )
                       .class(
                         styles(dataTableStyles.head, col.align === 'end' && dataTableStyles.end),
@@ -223,7 +216,7 @@ export function dataTable<M, T extends globalThis.Record<string, DataTableCell>>
                 !loading &&
                   rows.shown.length > 0 &&
                   rows.shown.map((row, index) => {
-                    const id = dataTableRowKey(row, columns, index, options.rowKey);
+                    const id = DataTableState.dataTableRowKey(row, columns, index, options.rowKey);
                     const checked = table.selected.includes(id);
                     return h.tr
                       .key(id)

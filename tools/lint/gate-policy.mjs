@@ -70,13 +70,16 @@ function routeCalls(node, found = []) {
     return found;
   }
   const { callee } = node;
-  if (
-    node.type === 'CallExpression' &&
-    callee.type === 'MemberExpression' &&
-    callee.object.type === 'Identifier' &&
-    !callee.computed
-  ) {
-    found.push({ node, name: `${callee.object.name}.${callee.property.name}` });
+  if (node.type === 'CallExpression' && callee.type === 'MemberExpression' && !callee.computed) {
+    if (callee.object.type === 'Identifier') {
+      found.push({ node, name: `${callee.object.name}.${callee.property.name}` });
+    } else if (
+      callee.object.type === 'MemberExpression' &&
+      !callee.object.computed &&
+      callee.object.property.type === 'Identifier'
+    ) {
+      found.push({ node, name: `${callee.object.property.name}.${callee.property.name}` });
+    }
   }
   for (const [key, value] of Object.entries(node)) {
     if (!skippedKeys.has(key)) {

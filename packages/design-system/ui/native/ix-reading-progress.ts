@@ -1,19 +1,15 @@
 import type { IxReadingProgressOptions } from '@repo/design-system/ui/ix-reading-progress-options';
-import {
-  deriveIxReadingProgress,
-  ixReadingProgressProps,
-  stepFromReadingRatio,
-} from '@repo/design-system/ui/ix-reading-progress-state';
+import * as IxReadingProgressState from '@repo/design-system/ui/ix-reading-progress-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { ixReadingProgress as ixReadingProgressStyles } from '@repo/design-system/ui/native/styles/ix-reading-progress';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check } from 'lucide';
 
 export function ixReadingProgress<M>(h: ThemedH<M>, options: IxReadingProgressOptions = {}) {
-  const props = ixReadingProgressProps(options);
+  const props = IxReadingProgressState.ixReadingProgressProps(options);
   const styles = ixReadingProgressStyles(h.reads.theme);
-  const step = stepFromReadingRatio(props.progress ?? 0, props.steps);
-  const derived = deriveIxReadingProgress({
+  const step = IxReadingProgressState.stepFromReadingRatio(props.progress ?? 0, props.steps);
+  const derived = IxReadingProgressState.deriveIxReadingProgress({
     step,
     steps: props.steps,
     words: props.words,

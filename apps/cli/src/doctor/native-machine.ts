@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { configBase } from '@/config';
+import * as Config from '@/config';
 
 /** Whether this machine has one native setting. `unknown` means doctor cannot tell. */
 type MachineState = 'present' | 'missing' | 'unknown';
@@ -44,7 +44,7 @@ async function hasNativeApp(root: string): Promise<boolean> {
 
 /** The build machine setting: `{ "ssh": "<host>", "root": "<absolute folder>" }`. */
 const buildMachineFile = (place: MachinePlace) =>
-  path.join(configBase(place.env, place.home), 'clutch', 'build-machine.json');
+  path.join(Config.configBase(place.env, place.home), 'clutch', 'build-machine.json');
 
 /**
  * Text that a shell command holds with no quotes, and that ssh does not read as

@@ -3,7 +3,7 @@ import { button } from '@repo/design-system/ui/web/button';
 import { hoverCard as uiHoverCard } from '@repo/design-system/ui/web/hover-card';
 import { input } from '@repo/design-system/ui/web/input';
 import { popover as uiPopover } from '@repo/design-system/ui/web/popover';
-import { tooltip, tooltipProvider } from '@repo/design-system/ui/web/tooltip';
+import * as WebTooltip from '@repo/design-system/ui/web/tooltip';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -217,7 +217,7 @@ function tooltips<M>(h: Html.H<M>) {
     options: PopoverPlacement & { readonly slow?: boolean },
     marked = false,
   ) =>
-    tooltip(h, {
+    WebTooltip.tooltip(h, {
       key,
       ...options,
       view: (t) =>
@@ -234,7 +234,7 @@ function tooltips<M>(h: Html.H<M>) {
           t.content({ slow: options.slow }).children(h.p.children(text)),
         ),
     });
-  return tooltipProvider(h, {
+  return WebTooltip.tooltipProvider(h, {
     view: () =>
       h.div.class(props(view.tips).className).children(
         h.div

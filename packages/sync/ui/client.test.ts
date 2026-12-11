@@ -1,23 +1,20 @@
 import { expect, test } from 'bun:test';
 
-import { localChange } from '@repo/sync/contract/command';
-import { createPool } from '@repo/sync/runtime/pool';
-import { testCommand, testModel, testStamps } from '@repo/sync/testing/pool-state';
-import {
-  ClientSync,
-  pendingTransaction,
-  recordIds,
-  recordValue,
-  runCommand,
-  watchSnapshot,
-} from '@repo/sync/ui/client';
+import * as ContractCommand from '@repo/sync/contract/command';
+import * as Pool from '@repo/sync/runtime/pool';
+import * as PoolState from '@repo/sync/testing/pool-state';
+import * as Client from '@repo/sync/ui/client';
 import { Deferred, Effect, Fiber, Stream } from 'effect';
 
-const card = testModel('Card', { id: 'string', title: 'string' });
-const put = testCommand('cards/put', { id: 'string', title: 'string' }, 'local');
-const local = localChange(put, (draft, input) => draft.put(card, input));
+const card = PoolState.testModel('Card', { id: 'string', title: 'string' });
+const put = PoolState.testCommand('cards/put', { id: 'string', title: 'string' }, 'local');
+const local = ContractCommand.localChange(put, (draft, input) => draft.put(card, input));
 const makePool = () =>
-  createPool([local], { records: [card], commands: [put] }, { stamps: testStamps() });
+  Pool.createPool(
+    [local],
+    { records: [card], commands: [put] },
+    { stamps: PoolState.testStamps() },
+  );
 
 test('snapshot streams subscribe before reading and release the watcher when interrupted', async () => {
   let value = 'first';
@@ -31,7 +28,7 @@ test('snapshot streams subscribe before reading and release the watcher when int
       Effect.gen(function* () {
         const first = yield* Deferred.make<null>();
         const second = yield* Deferred.make<null>();
-        const fiber = yield* watchSnapshot(
+        const fiber = yield* Client.watchSnapshot(
           () => value,
           (listener) => {
             changed = listener;
@@ -65,16 +62,18 @@ test('snapshot streams subscribe before reading and release the watcher when int
 test('the Effect command uses the same optimistic pool and stamps as the existing client', async () => {
   const pool = makePool();
   const id = await Effect.runPromise(
-    runCommand(put, { id: 'a', title: 'Draft' }).pipe(Effect.provide(ClientSync.layer(pool))),
+    Client.runCommand(put, { id: 'a', title: 'Draft' }).pipe(
+      Effect.provide(Client.ClientSync.layer(pool)),
+    ),
   );
   expect(id).toBe('id-1');
   expect(pool.get(card, 'a')?.title).toBe('Draft');
   const [ids, row, pending] = await Effect.runPromise(
     Effect.all([
-      Stream.runCollect(recordIds(card).pipe(Stream.take(1))),
-      Stream.runCollect(recordValue(card, 'a').pipe(Stream.take(1))),
-      Stream.runCollect(pendingTransaction(id).pipe(Stream.take(1))),
-    ]).pipe(Effect.provide(ClientSync.layer(pool))),
+      Stream.runCollect(Client.recordIds(card).pipe(Stream.take(1))),
+      Stream.runCollect(Client.recordValue(card, 'a').pipe(Stream.take(1))),
+      Stream.runCollect(Client.pendingTransaction(id).pipe(Stream.take(1))),
+    ]).pipe(Effect.provide(Client.ClientSync.layer(pool))),
   );
   expect(ids).toEqual([['a']]);
   expect(row).toEqual([{ id: 'a', title: 'Draft' }]);
@@ -90,7 +89,7 @@ test('a rejected queued write rolls back through the record stream', async () =>
         const initial = yield* Deferred.make<null>();
         const added = yield* Deferred.make<null>();
         const rejected = yield* Deferred.make<null>();
-        const fiber = yield* recordValue(card, 'a').pipe(
+        const fiber = yield* Client.recordValue(card, 'a').pipe(
           Stream.runForEach((row) =>
             Effect.gen(function* () {
               titles.push(row?.title);
@@ -104,7 +103,7 @@ test('a rejected queued write rolls back through the record stream', async () =>
           Effect.forkScoped,
         );
         yield* Deferred.await(initial);
-        const transactionId = yield* runCommand(put, { id: 'a', title: 'Draft' });
+        const transactionId = yield* Client.runCommand(put, { id: 'a', title: 'Draft' });
         yield* Deferred.await(added);
         pool.settle([
           { transactionId, status: 'rejected', syncId: null, code: 'failed', reason: 'Refused' },
@@ -112,7 +111,7 @@ test('a rejected queued write rolls back through the record stream', async () =>
         yield* Deferred.await(rejected);
         yield* Fiber.interrupt(fiber);
       }),
-    ).pipe(Effect.provide(ClientSync.layer(pool))),
+    ).pipe(Effect.provide(Client.ClientSync.layer(pool))),
   );
   expect(titles).toEqual([undefined, 'Draft', undefined]);
 });

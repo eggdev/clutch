@@ -1,11 +1,6 @@
-import { FORM_STEPS, plural } from '@repo/design-system/ui/block-multi-step-form-data';
+import * as BlockMultiStepFormData from '@repo/design-system/ui/block-multi-step-form-data';
 import type { BlockMultiStepFormOptions } from '@repo/design-system/ui/block-multi-step-form-options';
-import {
-  BlockMultiStepFormMessage as Message,
-  blockMultiStepFormSpec,
-  blockMultiStepFormState,
-  blockMultiStepFormView,
-} from '@repo/design-system/ui/block-multi-step-form-state';
+import * as BlockMultiStepFormState from '@repo/design-system/ui/block-multi-step-form-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
@@ -20,10 +15,11 @@ import { Check, LoaderCircle } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockMultiStepFormSpec).make({
-  ...blockMultiStepFormState,
+const Control = Html.component(BlockMultiStepFormState.blockMultiStepFormSpec).make({
+  ...BlockMultiStepFormState.blockMultiStepFormState,
   view: (h, model) => {
-    const { clinicName, step, last, summaryRows } = blockMultiStepFormView(model);
+    const { clinicName, step, last, summaryRows } =
+      BlockMultiStepFormState.blockMultiStepFormView(model);
     const busy = model.creating;
 
     const header = h.header.class(css(web.header)).children(
@@ -36,9 +32,11 @@ const Control = Html.component(blockMultiStepFormSpec).make({
           'Step ',
           rollingNumber(h, {
             key: 'step-roll',
-            text: String(model.created ? FORM_STEPS.length : model.index + 1),
+            text: String(
+              model.created ? BlockMultiStepFormData.FORM_STEPS.length : model.index + 1,
+            ),
           }),
-          ` of ${FORM_STEPS.length}`,
+          ` of ${BlockMultiStepFormData.FORM_STEPS.length}`,
         ),
       ),
       !model.created &&
@@ -46,11 +44,11 @@ const Control = Html.component(blockMultiStepFormSpec).make({
           .attr('aria-label', 'Clinic setup steps')
           .class(css(web.stepperList))
           .children(
-            FORM_STEPS.map((s, i) => {
+            BlockMultiStepFormData.FORM_STEPS.map((s, i) => {
               const done = i < model.index;
               const here = i === model.index;
               const reached = i <= model.furthest;
-              const isLast = i === FORM_STEPS.length - 1;
+              const isLast = i === BlockMultiStepFormData.FORM_STEPS.length - 1;
               return h.li
                 .key(s.id)
                 .class(css(web.stepperItem, isLast && web.stepperItemLast))
@@ -71,7 +69,10 @@ const Control = Html.component(blockMultiStepFormSpec).make({
                         (!reached || busy) && blockChrome.disabled,
                       ),
                     )
-                    .on('click', Message.ChangedIndex({ index: i }))
+                    .on(
+                      'click',
+                      BlockMultiStepFormState.BlockMultiStepFormMessage.ChangedIndex({ index: i }),
+                    )
                     .children(
                       h.span
                         .attr('aria-hidden', 'true')
@@ -122,9 +123,12 @@ const Control = Html.component(blockMultiStepFormSpec).make({
         h.p
           .class(css(web.finishedSub))
           .children(
-            `${plural(model.rooms, 'room', 'rooms')} and ${plural(model.people, 'practitioner', 'practitioners')} are set up. Next, invite your team.`,
+            `${BlockMultiStepFormData.plural(model.rooms, 'room', 'rooms')} and ${BlockMultiStepFormData.plural(model.people, 'practitioner', 'practitioners')} are set up. Next, invite your team.`,
           ),
-        button(h, { variant: 'outline', onPress: Message.Restart() }).children('Start again'),
+        button(h, {
+          variant: 'outline',
+          onPress: BlockMultiStepFormState.BlockMultiStepFormMessage.Restart(),
+        }).children('Start again'),
       );
 
     return h.section
@@ -137,7 +141,7 @@ const Control = Html.component(blockMultiStepFormSpec).make({
           .children(
             model.created
               ? 'Clinic created'
-              : `Step ${model.index + 1} of ${FORM_STEPS.length}: ${step.title}`,
+              : `Step ${model.index + 1} of ${BlockMultiStepFormData.FORM_STEPS.length}: ${step.title}`,
           ),
         header,
         model.created
@@ -149,7 +153,9 @@ const Control = Html.component(blockMultiStepFormSpec).make({
                 h.form
                   .attr('novalidate', '')
                   .class(css(web.form))
-                  .on('submit', Message.Continue(), { preventDefault: true })
+                  .on('submit', BlockMultiStepFormState.BlockMultiStepFormMessage.Continue(), {
+                    preventDefault: true,
+                  })
                   .children(
                     h.div
                       .class(css(web.stepHead))
@@ -162,7 +168,7 @@ const Control = Html.component(blockMultiStepFormSpec).make({
                       button(h, {
                         variant: 'outline',
                         disabled: model.index === 0 || busy,
-                        onPress: Message.Back(),
+                        onPress: BlockMultiStepFormState.BlockMultiStepFormMessage.Back(),
                       })
                         .key('back')
                         .children('Back'),
@@ -171,7 +177,7 @@ const Control = Html.component(blockMultiStepFormSpec).make({
                         return button(h, {
                           variant: 'primary',
                           disabled: busy,
-                          onPress: Message.Continue(),
+                          onPress: BlockMultiStepFormState.BlockMultiStepFormMessage.Continue(),
                         })
                           .key('continue')
                           .children(

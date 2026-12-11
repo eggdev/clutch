@@ -1,24 +1,16 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import {
-  compareBaseline,
-  formatJson,
-  lintFindings,
-  readBaseline,
-  ruleTotals,
-  tally,
-  writeBaseline,
-} from '@tools/design-system/baseline';
+import * as Baseline from '@tools/design-system/baseline';
 import type { Counts, Located, Stale } from '@tools/design-system/baseline';
-import { designDocs, docsFindings, metaFindings } from '@tools/design-system/checks';
-import { inventoryFile, inventoryFindings } from '@tools/design-system/inventory';
+import * as Checks from '@tools/design-system/checks';
+import * as Inventory from '@tools/design-system/inventory';
 import { checkParity } from '@tools/design-system/parity';
-import { componentsSection, systemIndex, systemModules } from '@tools/design-system/system';
+import * as System from '@tools/design-system/system';
 import type { SystemModule } from '@tools/design-system/system';
-import { formatFinding } from '@tools/findings';
+import * as Findings from '@tools/findings';
 import type { Finding } from '@tools/findings';
-import { baselineFile, indexFile } from '@tools/lint/component-policy.mjs';
+import * as ComponentPolicyMjs from '@tools/lint/component-policy.mjs';
 
 /**
  * The design-system validator. It checks what needs the whole system: web and
@@ -51,7 +43,7 @@ export type Result = {
 
 /** The design docs and the files of the system folders and packages, which a hook run checks. */
 export function isDesignFile(root: string, file: string) {
-  const { folders } = componentsSection(root);
+  const { folders } = System.componentsSection(root);
   return (
     file.endsWith('.meta.ts') ||
     file === 'DESIGN.md' ||
@@ -98,22 +90,25 @@ const asFinding = ({ file, rule, line, problem, fix }: Located): Finding => ({
 
 /** Writes the index that the lint reads, or in CI reports that it is stale. */
 function syncIndex(root: string, modules: ReadonlyArray<SystemModule>, ci: boolean) {
-  const index = formatJson(indexFile, systemIndex(root, modules));
-  const indexPath = path.join(root, indexFile);
+  const index = Baseline.formatJson(
+    ComponentPolicyMjs.indexFile,
+    System.systemIndex(root, modules),
+  );
+  const indexPath = path.join(root, ComponentPolicyMjs.indexFile);
   if ((existsSync(indexPath) ? readFileSync(indexPath, 'utf-8') : '') === index) {
     return { errors: [], wrote: [] };
   }
   if (ci) {
     const error: Finding = {
       id: 'design-system/stale-index',
-      file: indexFile,
+      file: ComponentPolicyMjs.indexFile,
       problem: 'The index of the design system does not match the code.',
       fix: 'Run `bun tools/check-design-system.ts` and commit the index.',
     };
     return { errors: [error], wrote: [] };
   }
   writeFileSync(indexPath, index);
-  return { errors: [], wrote: [indexFile] };
+  return { errors: [], wrote: [ComponentPolicyMjs.indexFile] };
 }
 
 /**
@@ -127,7 +122,7 @@ function ownFindings(
 ) {
   const touched = (files: ReadonlyArray<string>) =>
     !hook || files.some((file) => hook.includes(file));
-  const metas = metaFindings(root, modules);
+  const metas = Checks.metaFindings(root, modules);
   const metaFiles = new Set(
     modules
       .map((module) => [module.metaFile, ...module.files.map(({ file }) => file)])
@@ -148,25 +143,25 @@ function ownFindings(
           fix: finding.fix,
         }))),
     ...metas.baselined.filter(inScope),
-    ...docsFindings(
+    ...Checks.docsFindings(
       root,
       modules,
-      designDocs(root).filter((file) => touched([file])),
+      Checks.designDocs(root).filter((file) => touched([file])),
     ),
     ...(!hook || stylexFiles.length > 0 ? stylexFindings(root, stylexFiles) : []),
-    ...(touched([inventoryFile]) ? inventoryFindings(root) : []),
+    ...(touched([Inventory.inventoryFile]) ? Inventory.inventoryFindings(root) : []),
   ];
   return { errors: metas.errors.filter(inScope), own, touched };
 }
 
 /** Runs the validator on `root`. */
 export function validateDesignSystem(root: string, options: Options): Result {
-  const modules = systemModules(root);
+  const modules = System.systemModules(root);
   const index = syncIndex(root, modules, options.ci);
   const wrote = [...index.wrote];
   const hook = options.hook?.filter((file) => isDesignFile(root, file));
   const { errors, own, touched } = ownFindings(root, modules, hook);
-  const baseline = readBaseline(root);
+  const baseline = Baseline.readBaseline(root);
   const lintFiles = options.writeBaseline
     ? ['apps', 'features', 'packages']
     : Object.keys(baseline).filter(
@@ -174,27 +169,27 @@ export function validateDesignSystem(root: string, options: Options): Result {
           !hook &&
           Object.keys(baseline[file] ?? {}).some((rule) => !rule.startsWith('design-system/')),
       );
-  const lint = lintFiles.length > 0 ? lintFindings(root, lintFiles) : [];
+  const lint = lintFiles.length > 0 ? Baseline.lintFindings(root, lintFiles) : [];
   if (options.writeBaseline) {
-    const counts = tally([...own, ...lint]);
-    writeBaseline(root, counts);
+    const counts = Baseline.tally([...own, ...lint]);
+    Baseline.writeBaseline(root, counts);
     return {
       errors: [...index.errors, ...errors],
       added: [],
       stale: [],
       baseline: counts,
-      wrote: [...wrote, baselineFile],
+      wrote: [...wrote, ComponentPolicyMjs.baselineFile],
     };
   }
   const linted = new Set(lintFiles);
   const checked = (file: string, rule: string) =>
     rule.startsWith('design-system/') ? touched([file]) : linted.has(file);
-  const { added, stale, next } = compareBaseline(baseline, [...own, ...lint], checked);
+  const { added, stale, next } = Baseline.compareBaseline(baseline, [...own, ...lint], checked);
   const ownAdded = added.filter(({ rule }) => rule.startsWith('design-system/'));
   const lower = stale.length > 0 && !options.ci && !hook;
   if (lower) {
-    writeBaseline(root, next);
-    wrote.push(baselineFile);
+    Baseline.writeBaseline(root, next);
+    wrote.push(ComponentPolicyMjs.baselineFile);
   }
   return {
     errors: [...index.errors, ...errors, ...ownAdded.map(asFinding)],
@@ -219,13 +214,13 @@ if (import.meta.main) {
     writeBaseline: args.includes('--write-baseline'),
     ...(hook ? { hook } : {}),
   });
-  const totals = ruleTotals(result.baseline);
+  const totals = Baseline.ruleTotals(result.baseline);
   const entries = totals.reduce((sum, [, count]) => sum + count, 0);
   const problems = [
-    ...result.errors.map(formatFinding),
+    ...result.errors.map(Findings.formatFinding),
     ...result.stale.map(
       ({ file, rule, text, from, to }) =>
-        `${baselineFile}: ${file} ${rule} \`${text}\` counts ${from}, and ${to} remain. Run \`bun tools/check-design-system.ts\` and commit the smaller baseline.`,
+        `${ComponentPolicyMjs.baselineFile}: ${file} ${rule} \`${text}\` counts ${from}, and ${to} remain. Run \`bun tools/check-design-system.ts\` and commit the smaller baseline.`,
     ),
   ];
   if (problems.length > 0) {

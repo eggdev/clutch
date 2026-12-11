@@ -1,4 +1,4 @@
-import { ResizableMessage } from '@repo/design-system/ui/resizable-state';
+import * as ResizableState from '@repo/design-system/ui/resizable-state';
 import type { Cause } from 'effect';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
@@ -41,8 +41,8 @@ function showCursor(group: string, cursor: string | null) {
 
 const parseHandles = (text: string): ReadonlyArray<HandleData> => JSON.parse(text);
 const sender =
-  (queue: Queue.Queue<typeof ResizableMessage.Type, Cause.Done>) =>
-  (message: typeof ResizableMessage.Type) =>
+  (queue: Queue.Queue<typeof ResizableState.ResizableMessage.Type, Cause.Done>) =>
+  (message: typeof ResizableState.ResizableMessage.Type) =>
     Queue.offerUnsafe(queue, message);
 const pointerListener =
   (listener: (event: PointerEvent) => void): EventListener =>
@@ -66,7 +66,7 @@ export const ResizablePointer = Mount.makeStream(
   'DesignSystemResizablePointer',
   { args: { group: Schema.String, vertical: Schema.Boolean, handles: Schema.String } },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof ResizableMessage.Type>((queue) =>
+    Stream.callback<typeof ResizableState.ResizableMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -105,7 +105,7 @@ export const ResizablePointer = Mount.makeStream(
         const along = (event: PointerEvent) => (args.vertical ? event.clientY : event.clientX);
         const end = () => {
           if (drag !== null) {
-            offer(ResizableMessage.DragEnd({ handle: drag.id }));
+            offer(ResizableState.ResizableMessage.DragEnd({ handle: drag.id }));
             drag = null;
           }
         };
@@ -122,7 +122,7 @@ export const ResizablePointer = Mount.makeStream(
           }
           drag = { id: handle.id, start: along(event) };
           cursor(true);
-          offer(ResizableMessage.DragStart({ handle: handle.id }));
+          offer(ResizableState.ResizableMessage.DragStart({ handle: handle.id }));
         };
         const move = (event: PointerEvent) => {
           if (drag !== null && event.buttons === 0) {
@@ -138,7 +138,9 @@ export const ResizablePointer = Mount.makeStream(
           const extent = args.vertical ? box.height : box.width;
           const rtl = !args.vertical && getComputedStyle(node).direction === 'rtl';
           const delta = extent > 0 ? ((along(event) - drag.start) / extent) * 100 : 0;
-          offer(ResizableMessage.Drag({ handle: drag.id, delta: rtl ? -delta : delta }));
+          offer(
+            ResizableState.ResizableMessage.Drag({ handle: drag.id, delta: rtl ? -delta : delta }),
+          );
         };
         const up = (event: MouseEvent) => {
           if (drag === null) {
@@ -177,7 +179,11 @@ export const ResizablePointer = Mount.makeStream(
           body.addEventListener(type, listener, { capture: true });
         }
         node.addEventListener('keydown', key);
-        offer(ResizableMessage.Direction({ rtl: getComputedStyle(node).direction === 'rtl' }));
+        offer(
+          ResizableState.ResizableMessage.Direction({
+            rtl: getComputedStyle(node).direction === 'rtl',
+          }),
+        );
         yield* Effect.addFinalizer(() =>
           Effect.sync(() => {
             for (const [type, listener] of listeners) {

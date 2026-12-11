@@ -1,6 +1,6 @@
 import vm from 'node:vm';
 
-import { portlessCA } from '@tools/dev-proxy';
+import * as DevProxy from '@tools/dev-proxy';
 import { parseAllDocuments, stringify } from 'yaml';
 
 /**
@@ -176,7 +176,7 @@ export function syncPost(
   const target = new URL(url);
   const ca =
     target.protocol === 'https:' && target.hostname.endsWith('.localhost')
-      ? portlessCA()
+      ? DevProxy.portlessCA()
       : undefined;
   const child = Bun.spawnSync(command, {
     timeout: 30_000,

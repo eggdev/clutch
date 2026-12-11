@@ -1,16 +1,11 @@
-import {
-  otpEdited,
-  otpFocusRange,
-  otpPasted,
-  otpSelection,
-} from '@repo/design-system/ui/input-otp-selection';
+import * as InputOtpSelection from '@repo/design-system/ui/input-otp-selection';
 import type { OtpCaret } from '@repo/design-system/ui/input-otp-selection';
-import { otpMessage, otpTransformer } from '@repo/design-system/ui/input-otp-state';
+import * as InputOtpState from '@repo/design-system/ui/input-otp-state';
 import { trackBadge } from '@repo/design-system/ui/web/internal/input-otp-badge';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
-type Message = typeof otpMessage.Type;
+type Message = typeof InputOtpState.otpMessage.Type;
 
 /**
  * The listeners of the hidden input of a one-time code field, as the
@@ -37,7 +32,7 @@ export const OtpInput = Mount.makeStream(
       maxLength: Schema.Number,
       answered: Schema.Number,
       pattern: Schema.optional(Schema.String),
-      pasteTransformer: Schema.optional(otpTransformer),
+      pasteTransformer: Schema.optional(InputOtpState.otpTransformer),
       pushPasswordManagerStrategy: Schema.optional(Schema.Literals(['increase-width', 'none'])),
       autoFocus: Schema.optional(Schema.Boolean),
       error: Schema.optional(Schema.Boolean),
@@ -66,7 +61,7 @@ export const OtpInput = Mount.makeStream(
             typed.shift();
           }
           reported++;
-          offer(otpMessage.Changed({ value }));
+          offer(InputOtpState.otpMessage.Changed({ value }));
         };
         const caret = (): OtpCaret => ({
           start: input.selectionStart,
@@ -79,7 +74,7 @@ export const OtpInput = Mount.makeStream(
           const key = `${start}:${end}`;
           if (key !== shown) {
             shown = key;
-            offer(otpMessage.Selected({ start, end }));
+            offer(InputOtpState.otpMessage.Selected({ start, end }));
           }
         };
         const onSelectionChange = () => {
@@ -87,7 +82,12 @@ export const OtpInput = Mount.makeStream(
             show(null, null);
             return;
           }
-          const next = otpSelection(caret(), input.value, current.maxLength, previous);
+          const next = InputOtpSelection.otpSelection(
+            caret(),
+            input.value,
+            current.maxLength,
+            previous,
+          );
           if (next.select) {
             input.setSelectionRange(next.select.start, next.select.end, next.select.direction);
           }
@@ -117,7 +117,7 @@ export const OtpInput = Mount.makeStream(
           if (raw === latest()) {
             return;
           }
-          const next = otpEdited(raw, current.maxLength, current.pattern);
+          const next = InputOtpSelection.otpEdited(raw, current.maxLength, current.pattern);
           if (next === undefined) {
             input.value = latest();
             return;
@@ -129,11 +129,11 @@ export const OtpInput = Mount.makeStream(
           report(next);
         };
         const onFocus = () => {
-          const { start, end } = otpFocusRange(input.value, current.maxLength);
+          const { start, end } = InputOtpSelection.otpFocusRange(input.value, current.maxLength);
           input.setSelectionRange(start, end);
-          offer(otpMessage.Focused({ start, end }));
+          offer(InputOtpState.otpMessage.Focused({ start, end }));
         };
-        const onBlur = () => offer(otpMessage.Blurred());
+        const onBlur = () => offer(InputOtpState.otpMessage.Blurred());
         const isIOS = Boolean(window.CSS?.supports?.('-webkit-touch-callout', 'none'));
         const onPaste = (event: ClipboardEvent) => {
           const transform = current.pasteTransformer;
@@ -143,7 +143,7 @@ export const OtpInput = Mount.makeStream(
           const text = event.clipboardData?.getData('text/plain') ?? '';
           event.preventDefault();
           const range = { start: input.selectionStart ?? 0, end: input.selectionEnd ?? 0 };
-          const next = otpPasted(
+          const next = InputOtpSelection.otpPasted(
             latest(),
             transform === undefined ? text : transform(text),
             range,
@@ -171,7 +171,10 @@ export const OtpInput = Mount.makeStream(
         onSelectionChange();
         if (document.activeElement === input) {
           offer(
-            otpMessage.Focused({ start: input.selectionStart ?? 0, end: input.selectionEnd ?? 0 }),
+            InputOtpState.otpMessage.Focused({
+              start: input.selectionStart ?? 0,
+              end: input.selectionEnd ?? 0,
+            }),
           );
           badge.focus();
         }
@@ -223,7 +226,7 @@ export const OtpInput = Mount.makeStream(
             }
             // `onComplete`: the value reached `maxLength` from a shorter one.
             if (before.value.length < next.maxLength && next.value.length === next.maxLength) {
-              offer(otpMessage.Completed({ value: next.value }));
+              offer(InputOtpState.otpMessage.Completed({ value: next.value }));
             }
             // A value set from outside moves the caret to its end without a `selectionchange`.
             onSelectionChange();

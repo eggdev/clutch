@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { sampleSentences } from '@repo/design-system/ui/thinking-reasoning-state';
+import * as Theme from '@repo/design-system/ui/native/theme';
+import * as ThinkingReasoningState from '@repo/design-system/ui/thinking-reasoning-state';
 import { Effect, Layer, Schema } from 'effect';
 import { TestClock } from 'effect/testing';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -12,7 +12,7 @@ import { galleryThinkingBasic } from '@/src/gallery-thinking-basic';
 const demo = (route: 'thinking-indicator' | 'thinking-state' | 'thinking-reasoning') => {
   const Inner = Native.component({
     name: `Thinking${route}`,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
     model: Schema.Null,
     message: Schema.Never,
   }).make({
@@ -27,7 +27,7 @@ const demo = (route: 'thinking-indicator' | 'thinking-state' | 'thinking-reasoni
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
   });
 };
 
@@ -63,12 +63,12 @@ test('native thinking-reasoning reveals, collapses, and toggles its sentences', 
   Effect.runPromise(
     Effect.gen(function* () {
       const p = yield* Play.make(demo('thinking-reasoning'), {});
-      const firstSentence = sampleSentences[0] ?? '';
+      const firstSentence = ThinkingReasoningState.sampleSentences[0] ?? '';
       expect(p.root.all(Locator.text('Thought for 5s')).length).toBe(1);
       expect(p.root.all(Locator.text(firstSentence)).length).toBe(0);
 
       yield* p.fire(byLabel('Toggle thought'), 'press');
-      for (const sentence of sampleSentences) {
+      for (const sentence of ThinkingReasoningState.sampleSentences) {
         expect(p.root.all(Locator.text(sentence)).length).toBe(1);
       }
 

@@ -1,8 +1,4 @@
-import {
-  MORPH_LAYOUTS,
-  MORPH_ROOMS,
-  morphLayoutIndex,
-} from '@repo/design-system/ui/block-layout-morph-data';
+import * as BlockLayoutMorphData from '@repo/design-system/ui/block-layout-morph-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -48,8 +44,11 @@ const blockLayoutMorphStateRaw = {
     Picked: ($, { layout }) => $.evolve({ layout }),
     Stepped: ($, { by }) => {
       const next =
-        MORPH_LAYOUTS[
-          (morphLayoutIndex($.model.layout) + by + MORPH_LAYOUTS.length) % MORPH_LAYOUTS.length
+        BlockLayoutMorphData.MORPH_LAYOUTS[
+          (BlockLayoutMorphData.morphLayoutIndex($.model.layout) +
+            by +
+            BlockLayoutMorphData.MORPH_LAYOUTS.length) %
+            BlockLayoutMorphData.MORPH_LAYOUTS.length
         ];
       return next === undefined ? $.model : $.evolve({ layout: next.id });
     },
@@ -57,7 +56,7 @@ const blockLayoutMorphStateRaw = {
     Opened: ($, { index }) => $.evolve({ open: index, active: index }),
     Closed: ($) => $.evolve({ open: -1 }),
     Requested: ($, { index }) => {
-      const room = MORPH_ROOMS[index];
+      const room = BlockLayoutMorphData.MORPH_ROOMS[index];
       if (room === undefined) {
         return $.model;
       }

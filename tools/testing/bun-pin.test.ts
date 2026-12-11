@@ -1,21 +1,23 @@
 import { expect, test } from 'bun:test';
 import path from 'node:path';
 
-import { bunPinProblem, pinnedBun } from '@tools/testing/bun-pin';
+import * as BunPin from '@tools/testing/bun-pin';
 import { inRepo } from '@tools/testing/in-repo';
 
 test('the pin is the bun line of mise.toml', () => {
-  expect(pinnedBun('[tools]\ngh = "2.103.3"\nbun = "1.4.5"\nnode = "24.15.0"\n')).toBe('1.4.5');
-  expect(pinnedBun('[tools]\nnode = "24.15.0"\n')).toBeUndefined();
+  expect(BunPin.pinnedBun('[tools]\ngh = "2.103.3"\nbun = "1.4.5"\nnode = "24.15.0"\n')).toBe(
+    '1.4.5',
+  );
+  expect(BunPin.pinnedBun('[tools]\nnode = "24.15.0"\n')).toBeUndefined();
 });
 
 test('the pinned bun runs the tests, and so does any bun when none is pinned', () => {
-  expect(bunPinProblem('1.4.5', '1.4.5', '/usr/bin/bun')).toBeNull();
-  expect(bunPinProblem(undefined, '1.4.2', '/usr/bin/bun')).toBeNull();
+  expect(BunPin.bunPinProblem('1.4.5', '1.4.5', '/usr/bin/bun')).toBeNull();
+  expect(BunPin.bunPinProblem(undefined, '1.4.2', '/usr/bin/bun')).toBeNull();
 });
 
 test('another bun is refused with the binary that ran and the fix', () => {
-  expect(bunPinProblem('1.4.5', '1.4.2', '/home/me/.local/bin/bun')).toBe(
+  expect(BunPin.bunPinProblem('1.4.5', '1.4.2', '/home/me/.local/bin/bun')).toBe(
     [
       'bun test ran on Bun 1.4.2 (/home/me/.local/bin/bun), but mise.toml pins Bun 1.4.5.',
       'Run it through mise: mise exec -- bun test <path>.',

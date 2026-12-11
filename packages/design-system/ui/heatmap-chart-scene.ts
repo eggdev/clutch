@@ -1,8 +1,5 @@
-import { weekdayDate } from '@repo/design-system/ui/advanced-cartesian/format';
-import {
-  HEATMAP_PALETTE,
-  HEATMAP_SKELETON_PALETTE,
-} from '@repo/design-system/ui/heatmap-chart-options';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
+import * as HeatmapChartOptions from '@repo/design-system/ui/heatmap-chart-options';
 import type { HeatmapProps } from '@repo/design-system/ui/heatmap-chart-options';
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -180,10 +177,11 @@ function buildCells(
       }
       const isLoading = props.status === 'loading';
       const level = isLoading
-        ? (c + r) % HEATMAP_SKELETON_PALETTE.length
+        ? (c + r) % HeatmapChartOptions.HEATMAP_SKELETON_PALETTE.length
         : levelFor(bin.count, maxCount, palette.length);
       const color = isLoading
-        ? (HEATMAP_SKELETON_PALETTE[level] ?? HEATMAP_SKELETON_PALETTE[0])
+        ? (HeatmapChartOptions.HEATMAP_SKELETON_PALETTE[level] ??
+          HeatmapChartOptions.HEATMAP_SKELETON_PALETTE[0])
         : (palette[level] ?? palette[0] ?? 'var(--hover)');
       cells.push({
         index: flatIndex,
@@ -196,7 +194,7 @@ function buildCells(
         count: bin.count,
         level,
         color,
-        dateLabel: weekdayDate(new Date(bin.time)),
+        dateLabel: Format.weekdayDate(new Date(bin.time)),
       });
       flatIndex += 1;
     }
@@ -208,7 +206,8 @@ function buildCells(
 export function heatmapScene(props: HeatmapProps, containerWidth: number): HeatmapScene {
   const cols = props.data.length;
   const rows = 7;
-  const palette = props.palette.length >= 2 ? props.palette : [...HEATMAP_PALETTE];
+  const palette =
+    props.palette.length >= 2 ? props.palette : [...HeatmapChartOptions.HEATMAP_PALETTE];
   const plotLeft = 32;
   const plotTop = props.separatorShowLabels ? 24 : 20;
   const width = Math.max(320, containerWidth || 720);

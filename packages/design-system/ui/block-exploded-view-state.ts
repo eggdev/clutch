@@ -1,5 +1,5 @@
-import { blockStatusProps, statusProps, withLabels } from '@repo/design-system/ui/block-analytics';
-import { LAYER_AT, STEP_AT, explodedClamp } from '@repo/design-system/ui/block-exploded-view-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockExplodedViewData from '@repo/design-system/ui/block-exploded-view-data';
 import { explodedViewLabels } from '@repo/design-system/ui/block-exploded-view-options';
 import type { BlockExplodedViewOptions } from '@repo/design-system/ui/block-exploded-view-options';
 import { Schema } from 'effect';
@@ -55,7 +55,7 @@ export const blockExplodedViewSpec = {
     currency: Schema.String,
     steps: Schema.Array(Schema.Struct({ label: Schema.String, text: Schema.String })),
     layers: Schema.Array(Schema.Struct({ name: Schema.String, blurb: Schema.String })),
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: BlockExplodedViewModel,
   message: BlockExplodedViewMessage,
@@ -88,14 +88,17 @@ const blockExplodedViewStateRaw = {
         $.evolve({
           step,
           requestN: $.model.requestN + 1,
-          requestP: STEP_AT[step] ?? 0,
+          requestP: BlockExplodedViewData.STEP_AT[step] ?? 0,
           ...(focus
             ? { focusToken: $.model.focusToken + 1, focusSelector: `[data-step="${step}"]` }
             : {}),
         }).emit(BlockExplodedViewEvents.StepChanged({ step })),
       LayerChosen: ({ layer }) =>
-        $.evolve({ requestN: $.model.requestN + 1, requestP: LAYER_AT[layer] ?? 0 }),
-      Scrubbed: ({ p }) => $.evolve({ requestP: explodedClamp(p, 0, 1) }),
+        $.evolve({
+          requestN: $.model.requestN + 1,
+          requestP: BlockExplodedViewData.LAYER_AT[layer] ?? 0,
+        }),
+      Scrubbed: ({ p }) => $.evolve({ requestP: BlockExplodedViewData.explodedClamp(p, 0, 1) }),
       Retried: () => $.emit(BlockExplodedViewEvents.RetryAsked()),
     }),
 };
@@ -109,7 +112,7 @@ export const blockExplodedViewProps = <M>(options: BlockExplodedViewOptions<M>):
   currency: options.currency,
   steps: options.steps,
   layers: options.layers,
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -120,7 +123,7 @@ export const blockExplodedViewEmit = <M>(options: BlockExplodedViewOptions<M>) =
 
 /** What a view draws from the props and model: the words, the money and the bar heights. */
 export function blockExplodedViewView(props: Props, model: BlockExplodedViewModel) {
-  const labels = withLabels(explodedViewLabels, props.labels);
+  const labels = BlockAnalytics.withLabels(explodedViewLabels, props.labels);
   const money = new Intl.NumberFormat(props.locale, {
     style: 'currency',
     currency: props.currency,

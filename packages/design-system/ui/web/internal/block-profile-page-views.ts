@@ -1,10 +1,6 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import {
-  PROFILE_ACTIVITY,
-  PROFILE_FIELDS,
-  PROFILE_PROJECTS,
-} from '@repo/design-system/ui/block-profile-page-data';
-import { BlockProfilePageMessage as Message } from '@repo/design-system/ui/block-profile-page-state';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockProfilePageData from '@repo/design-system/ui/block-profile-page-data';
+import * as BlockProfilePageState from '@repo/design-system/ui/block-profile-page-state';
 import type { BlockProfilePageModel } from '@repo/design-system/ui/block-profile-page-state';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
@@ -13,7 +9,7 @@ import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome
 import { blockProfilePageWeb as web } from '@repo/design-system/ui/web/internal/block-profile-page.stylex';
 import { label as uiLabel } from '@repo/design-system/ui/web/label';
 import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { sheet, sheetFooter, sheetHeader } from '@repo/design-system/ui/web/sheet';
+import * as WebSheet from '@repo/design-system/ui/web/sheet';
 import { textarea } from '@repo/design-system/ui/web/textarea';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Stream } from 'effect';
@@ -21,7 +17,7 @@ import { Component, Mount } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 import { Pencil, Star } from 'lucide';
 
-export type ProfileMessage = typeof Message.Type;
+export type ProfileMessage = typeof BlockProfilePageState.BlockProfilePageMessage.Type;
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
@@ -48,24 +44,24 @@ export function profileBanner<M>(h: Html.H<M>) {
       h.rect
         .attr('width', '640')
         .attr('height', '160')
-        .attr('fill', withAlpha(hueColors.sky.fill, 0.2)),
+        .attr('fill', BlockColors.withAlpha(BlockColors.hueColors.sky.fill, 0.2)),
       h.circle
         .attr('cx', '470')
         .attr('cy', '70')
         .attr('r', '34')
-        .attr('fill', withAlpha(hueColors.orange.fill, 0.72)),
+        .attr('fill', BlockColors.withAlpha(BlockColors.hueColors.orange.fill, 0.72)),
       h.path
         .attr('d', 'M0 110C90 70 180 80 270 105S450 140 640 95V160H0Z')
-        .attr('fill', withAlpha(hueColors.violet.fill, 0.45)),
+        .attr('fill', BlockColors.withAlpha(BlockColors.hueColors.violet.fill, 0.45)),
       h.path
         .attr('d', 'M0 130C120 100 230 115 330 132S520 150 640 120V160H0Z')
-        .attr('fill', withAlpha(hueColors.green.fill, 0.6)),
+        .attr('fill', BlockColors.withAlpha(BlockColors.hueColors.green.fill, 0.6)),
       h.path
         .attr('d', 'M0 150C140 132 260 140 380 152S560 160 640 146V160H0Z')
-        .attr('fill', withAlpha(hueColors.violet.fill, 0.5)),
+        .attr('fill', BlockColors.withAlpha(BlockColors.hueColors.violet.fill, 0.5)),
       h.path
         .attr('d', 'M96 130c10-22 22-38 40-50M118 132c4-16 12-30 26-40')
-        .attr('stroke', hueColors.green.fill)
+        .attr('stroke', BlockColors.hueColors.green.fill)
         .attr('stroke-width', '3')
         .attr('fill', 'none')
         .attr('stroke-linecap', 'round'),
@@ -74,7 +70,7 @@ export function profileBanner<M>(h: Html.H<M>) {
 
 export function activityList<M>(h: Html.H<M>) {
   return h.ol.class(css(web.activityList)).children(
-    PROFILE_ACTIVITY.map((a) =>
+    BlockProfilePageData.PROFILE_ACTIVITY.map((a) =>
       h.li
         .key(a.text)
         .class(css(web.activityItem))
@@ -94,7 +90,7 @@ export function activityList<M>(h: Html.H<M>) {
 
 export function projectsGrid(h: Html.H<ProfileMessage>, starred: ReadonlyArray<string>) {
   return h.ul.class(css(web.projectsGrid)).children(
-    PROFILE_PROJECTS.map((p) => {
+    BlockProfilePageData.PROFILE_PROJECTS.map((p) => {
       const on = starred.includes(p.id);
       const count = p.stars + (on ? 1 : 0);
       return h.li
@@ -116,7 +112,7 @@ export function projectsGrid(h: Html.H<ProfileMessage>, starred: ReadonlyArray<s
               .attr('aria-pressed', on ? 'true' : 'false')
               .attr('aria-label', `${on ? 'Unstar' : 'Star'} ${p.title}, ${count} stars`)
               .class(css(web.starButton, blockChromeWeb.interactive, blockChromeWeb.hoverFill))
-              .on('click', Message.Starred({ id: p.id }))
+              .on('click', BlockProfilePageState.BlockProfilePageMessage.Starred({ id: p.id }))
               .children(
                 icon(h, { icon: Star, size: 16 }),
                 rollingNumber(h, { key: `star-${p.id}`, text: String(count) }),
@@ -129,7 +125,7 @@ export function projectsGrid(h: Html.H<ProfileMessage>, starred: ReadonlyArray<s
 }
 
 export function editProfileSheet(h: Html.H<ProfileMessage>, model: BlockProfilePageModel) {
-  const field = (id: (typeof PROFILE_FIELDS)[number]['id'], label: string) => {
+  const field = (id: (typeof BlockProfilePageData.PROFILE_FIELDS)[number]['id'], label: string) => {
     const value = model.draft[id] ?? '';
     const fieldId = `profile-${id}`;
     const bad = id === 'name' && model.invalid;
@@ -143,7 +139,7 @@ export function editProfileSheet(h: Html.H<ProfileMessage>, model: BlockProfileP
               .attr('id', fieldId)
               .value(value)
               .on('input', ({ value: next }: { readonly value: string }) =>
-                Message.Edited({ field: id, value: next }),
+                BlockProfilePageState.BlockProfilePageMessage.Edited({ field: id, value: next }),
               )
           : (id === 'name' ? input(h, {}).onMount(FocusSelect({})) : input(h, {}))
               .attr('id', fieldId)
@@ -151,7 +147,7 @@ export function editProfileSheet(h: Html.H<ProfileMessage>, model: BlockProfileP
               .attr('aria-describedby', bad ? 'profile-name-error' : undefined)
               .value(value)
               .on('input', ({ value: next }: { readonly value: string }) =>
-                Message.Edited({ field: id, value: next }),
+                BlockProfilePageState.BlockProfilePageMessage.Edited({ field: id, value: next }),
               ),
         bad
           ? h.p
@@ -163,27 +159,36 @@ export function editProfileSheet(h: Html.H<ProfileMessage>, model: BlockProfileP
       );
   };
 
-  return sheet(h, {
+  return WebSheet.sheet(h, {
     key: 'profile-sheet',
     open: model.open,
-    onOpenChange: (open) => Message.SetOpen({ open }),
+    onOpenChange: (open) => BlockProfilePageState.BlockProfilePageMessage.SetOpen({ open }),
     view: (s) =>
       h.div.style({ display: 'contents' }).children(
         s.trigger(button(h, {})).children(icon(h, { icon: Pencil, size: 14 }), 'Edit profile'),
         s.content()?.children(
-          sheetHeader(h, {}).children(
+          WebSheet.sheetHeader(h, {}).children(
             s.title().children('Edit profile'),
             s.description().children('Colleagues at every Fernhill clinic see this profile.'),
           ),
           h.form
             .class(css(web.sheetBody))
-            .on('submit', Message.SavedProfile(), { preventDefault: true })
-            .children(PROFILE_FIELDS.map((f) => field(f.id, f.label))),
-          sheetFooter(h, {}).children(
+            .on('submit', BlockProfilePageState.BlockProfilePageMessage.SavedProfile(), {
+              preventDefault: true,
+            })
+            .children(BlockProfilePageData.PROFILE_FIELDS.map((f) => field(f.id, f.label))),
+          WebSheet.sheetFooter(h, {}).children(
             s
-              .close(button(h, { variant: 'outline', onPress: Message.Cancelled() }))
+              .close(
+                button(h, {
+                  variant: 'outline',
+                  onPress: BlockProfilePageState.BlockProfilePageMessage.Cancelled(),
+                }),
+              )
               .children('Cancel'),
-            button(h, { onPress: Message.SavedProfile() }).children('Save profile'),
+            button(h, {
+              onPress: BlockProfilePageState.BlockProfilePageMessage.SavedProfile(),
+            }).children('Save profile'),
           ),
         ),
       ),

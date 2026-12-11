@@ -2,12 +2,12 @@ import { expect, test } from 'bun:test';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { schemaFiles } from '@/factory/schema-files';
+import * as SchemaFiles from '@/factory/schema-files';
 
 const committed = path.resolve(import.meta.dir, '../../schemas/factory');
 
 test('the committed JSON Schema files match the schemas in code', async () => {
-  const expected = schemaFiles();
+  const expected = SchemaFiles.schemaFiles();
   const listed = await readdir(committed);
   const names = listed.toSorted();
   expect(names).toEqual(Object.keys(expected).toSorted());

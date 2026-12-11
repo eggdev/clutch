@@ -1,5 +1,5 @@
 import { accordion } from '@repo/design-system/ui/web/accordion';
-import { alert, alertDescription, alertTitle } from '@repo/design-system/ui/web/alert';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
 import { badge } from '@repo/design-system/ui/web/badge';
 import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import { input } from '@repo/design-system/ui/web/input';
@@ -138,7 +138,7 @@ export function galleryVariantsA<M>(h: Html.H<M>) {
     'alert-with-icons': () =>
       h.div.class(stylex.props(layout.box).className).children(
         h.div.class(stylex.props(layout.column).className).children(
-          alert(h, {
+          WebAlert.alert(h, {
             size: 'sm',
             icon: Info,
             iconStrokeWidth: 1.5,
@@ -146,12 +146,12 @@ export function galleryVariantsA<M>(h: Html.H<M>) {
           })
             .key('info')
             .children(
-              alertTitle(h, { size: 'sm' }).children('Info'),
-              alertDescription(h, { className: 'text-fg-muted' }).children(
+              WebAlert.alertTitle(h, { size: 'sm' }).children('Info'),
+              WebAlert.alertDescription(h, { className: 'text-fg-muted' }).children(
                 'Your plan renews in 3 days.',
               ),
             ),
-          alert(h, {
+          WebAlert.alert(h, {
             variant: 'destructive',
             size: 'sm',
             icon: TriangleAlert,
@@ -160,8 +160,8 @@ export function galleryVariantsA<M>(h: Html.H<M>) {
           })
             .key('warning')
             .children(
-              alertTitle(h, { size: 'sm' }).children('Warning'),
-              alertDescription(h).children('Disk usage is at 92% capacity.'),
+              WebAlert.alertTitle(h, { size: 'sm' }).children('Warning'),
+              WebAlert.alertDescription(h).children('Disk usage is at 92% capacity.'),
             ),
         ),
       ),

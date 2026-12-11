@@ -1,25 +1,10 @@
-import {
-  DELIVERY_GREEN,
-  DELIVERY_GREEN_BORDER,
-  DELIVERY_ITEMS,
-  DELIVERY_NOTES,
-  DELIVERY_STEPS,
-  LAST_DELIVERY_STAGE,
-} from '@repo/design-system/ui/block-delivery-tracker-data';
+import * as BlockDeliveryTrackerData from '@repo/design-system/ui/block-delivery-tracker-data';
 import type { BlockDeliveryTrackerOptions } from '@repo/design-system/ui/block-delivery-tracker-options';
-import {
-  BlockDeliveryTrackerMessage as Message,
-  blockDeliveryTrackerSpec,
-  blockDeliveryTrackerState,
-  blockDeliveryTrackerView,
-} from '@repo/design-system/ui/block-delivery-tracker-state';
+import * as BlockDeliveryTrackerState from '@repo/design-system/ui/block-delivery-tracker-state';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  ContactFocus,
-  supplyArt,
-} from '@repo/design-system/ui/web/internal/block-delivery-tracker-art';
+import * as BlockDeliveryTrackerArt from '@repo/design-system/ui/web/internal/block-delivery-tracker-art';
 import { blockDeliveryTrackerWeb as web } from '@repo/design-system/ui/web/internal/block-delivery-tracker.stylex';
 import { radioGroup } from '@repo/design-system/ui/web/radio-group';
 import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
@@ -42,10 +27,10 @@ function stepSrText(i: number, current: number): string {
   return ', to come';
 }
 
-const Control = Html.component(blockDeliveryTrackerSpec).make({
-  ...blockDeliveryTrackerState,
+const Control = Html.component(BlockDeliveryTrackerState.blockDeliveryTrackerSpec).make({
+  ...BlockDeliveryTrackerState.blockDeliveryTrackerState,
   view: (h, model) => {
-    const { stage, shown } = blockDeliveryTrackerView(model);
+    const { stage, shown } = BlockDeliveryTrackerState.blockDeliveryTrackerView(model);
 
     const header = h.header.class(css(web.header)).children(
       h.div
@@ -76,8 +61,11 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
             h.span
               .key('fill')
               .class(css(web.fill))
-              .style({ width: stop(model.stage), backgroundColor: DELIVERY_GREEN }),
-            DELIVERY_STEPS.map((_, i) =>
+              .style({
+                width: stop(model.stage),
+                backgroundColor: BlockDeliveryTrackerData.DELIVERY_GREEN,
+              }),
+            BlockDeliveryTrackerData.DELIVERY_STEPS.map((_, i) =>
               i === model.stage
                 ? ''
                 : h.span
@@ -86,7 +74,10 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
                     .style({
                       left: stop(i),
                       ...(i < model.stage
-                        ? { backgroundColor: DELIVERY_GREEN, color: '#ffffff' }
+                        ? {
+                            backgroundColor: BlockDeliveryTrackerData.DELIVERY_GREEN,
+                            color: '#ffffff',
+                          }
                         : {}),
                     })
                     .children(i < model.stage ? icon(h, { icon: Check, size: 12 }) : ''),
@@ -96,13 +87,13 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
               .class(css(web.marker))
               .style({
                 left: stop(model.stage),
-                borderColor: DELIVERY_GREEN_BORDER,
-                color: DELIVERY_GREEN,
+                borderColor: BlockDeliveryTrackerData.DELIVERY_GREEN_BORDER,
+                color: BlockDeliveryTrackerData.DELIVERY_GREEN,
               })
               .children(icon(h, { icon: Truck, size: 16 })),
           ),
         h.ol.class(css(web.stepsList)).children(
-          DELIVERY_STEPS.map((name, i) =>
+          BlockDeliveryTrackerData.DELIVERY_STEPS.map((name, i) =>
             h.li
               .key(name)
               .attr('aria-current', i === model.stage ? 'step' : undefined)
@@ -128,10 +119,12 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
           button(h, {
             variant: 'outline',
             size: 'sm',
-            onPress: Message.PlayedNext(),
+            onPress: BlockDeliveryTrackerState.BlockDeliveryTrackerMessage.PlayedNext(),
           }).children(
             icon(h, { icon: RefreshCw, size: 16 }),
-            model.stage >= LAST_DELIVERY_STAGE ? 'Replay from the order' : 'Play the next update',
+            model.stage >= BlockDeliveryTrackerData.LAST_DELIVERY_STAGE
+              ? 'Replay from the order'
+              : 'Play the next update',
           ),
         ),
         h.ol.class(css(web.updatesList)).children(
@@ -145,7 +138,9 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
                   .children(
                     h.span
                       .class(css(latest ? web.updateDotLatest : web.updateDotOld))
-                      .style(latest ? { backgroundColor: DELIVERY_GREEN } : {}),
+                      .style(
+                        latest ? { backgroundColor: BlockDeliveryTrackerData.DELIVERY_GREEN } : {},
+                      ),
                     i < shown.length - 1 ? h.span.class(css(web.updateLine)) : '',
                   ),
                 h.span
@@ -168,9 +163,9 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
       .attrs({ role: 'region', 'aria-label': 'Contact the courier' })
       .class(css(web.contactPanel))
       .on('keydown', ({ key }: { readonly key: string }) => {
-        let msg: typeof Message.Type | undefined;
+        let msg: typeof BlockDeliveryTrackerState.BlockDeliveryTrackerMessage.Type | undefined;
         if (key === 'Escape') {
-          msg = Message.ClosedContact();
+          msg = BlockDeliveryTrackerState.BlockDeliveryTrackerMessage.ClosedContact();
         }
         return msg;
       })
@@ -183,7 +178,7 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
           button(h, {
             variant: 'ghost',
             size: 'icon-sm',
-            onPress: Message.ClosedContact(),
+            onPress: BlockDeliveryTrackerState.BlockDeliveryTrackerMessage.ClosedContact(),
           })
             .attr('aria-label', 'Close contact options')
             .children(icon(h, { icon: X, size: 16 })),
@@ -192,7 +187,7 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
           button(h, {
             variant: 'outline',
             size: 'sm',
-            onPress: Message.Called(),
+            onPress: BlockDeliveryTrackerState.BlockDeliveryTrackerMessage.Called(),
           })
             .key('call')
             .attr('data-first', '')
@@ -200,7 +195,7 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
           button(h, {
             variant: 'outline',
             size: 'sm',
-            onPress: Message.Messaged(),
+            onPress: BlockDeliveryTrackerState.BlockDeliveryTrackerMessage.Messaged(),
           })
             .key('message')
             .children(icon(h, { icon: MessageSquare, size: 16 }), 'Message'),
@@ -214,12 +209,13 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
             key: 'delivery-tracker-note',
             value: model.note,
             attrs: { 'aria-labelledby': 'delivery-tracker-note' },
-            onValueChange: (note) => Message.PickedNote({ note }),
+            onValueChange: (note) =>
+              BlockDeliveryTrackerState.BlockDeliveryTrackerMessage.PickedNote({ note }),
             view: (g) =>
               g
                 .root({})
                 .children(
-                  DELIVERY_NOTES.map((n) =>
+                  BlockDeliveryTrackerData.DELIVERY_NOTES.map((n) =>
                     h.label.key(n).class(css(web.noteLabel)).children(g.item(n, {}), n),
                   ),
                 ),
@@ -230,7 +226,7 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
           button(h, {
             size: 'sm',
             disabled: model.sent,
-            onPress: Message.SentNote(),
+            onPress: BlockDeliveryTrackerState.BlockDeliveryTrackerMessage.SentNote(),
           }).children(model.sent ? 'Note sent' : 'Send note'),
         ),
       );
@@ -242,12 +238,14 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
         h.div.class(css(web.itemsGroup)).children(
           h.h3.class(css(web.sectionTitle)).children('From Lindengrove Medical Supply'),
           h.ul.class(css(web.itemsList)).children(
-            DELIVERY_ITEMS.map((item) =>
+            BlockDeliveryTrackerData.DELIVERY_ITEMS.map((item) =>
               h.li
                 .key(item.name)
                 .class(css(web.itemRow))
                 .children(
-                  h.span.class(css(web.itemThumb)).children(supplyArt(h, item.kind)),
+                  h.span
+                    .class(css(web.itemThumb))
+                    .children(BlockDeliveryTrackerArt.supplyArt(h, item.kind)),
                   h.span
                     .class(css(web.itemText))
                     .children(
@@ -275,14 +273,16 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
           ),
         h.div
           .class(css(web.contactBox, model.contact && web.contactBoxOpen))
-          .onMount(ContactFocus({ open: model.contact, token: model.toggled }))
+          .onMount(
+            BlockDeliveryTrackerArt.ContactFocus({ open: model.contact, token: model.toggled }),
+          )
           .children(
             model.contact
               ? contactPanel
               : button(h, {
                   variant: 'ghost',
                   className: css(web.fullBtn),
-                  onPress: Message.OpenedContact(),
+                  onPress: BlockDeliveryTrackerState.BlockDeliveryTrackerMessage.OpenedContact(),
                 })
                   .key('contact-open')
                   .attrs({ 'data-open-contact': '', 'aria-expanded': 'false' })

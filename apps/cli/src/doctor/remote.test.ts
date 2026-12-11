@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 
-import { remoteProber } from '@/doctor/remote';
+import * as Remote from '@/doctor/remote';
 import type { Gh } from '@/doctor/remote';
 import { defined } from '@/testing/defined';
-import { gitRepo } from '@/testing/git-repo';
+import * as GitRepo from '@/testing/git-repo';
 
 /** A fake `gh`. It answers `api <route>` from `routes`, records each call, and fails on anything else. */
 function fakeGh(routes: globalThis.Record<string, unknown | number>) {
@@ -25,7 +25,7 @@ function fakeGh(routes: globalThis.Record<string, unknown | number>) {
 
 const repo = 'acme/shop';
 
-async function outcomeOf(probe: ReturnType<typeof remoteProber>, name: string) {
+async function outcomeOf(probe: ReturnType<typeof Remote.remoteProber>, name: string) {
   const result = await probe(name);
   return result.outcome;
 }
@@ -40,13 +40,13 @@ const ruleset = [
 ];
 
 test('without a ruleset file, pull requests and the validate check protect main', async () => {
-  await using bare = await gitRepo({}, { git: false });
+  await using bare = await GitRepo.gitRepo({}, { git: false });
   const { gh, calls } = fakeGh({
     [`repos/${repo}`]: settings(),
     [`repos/${repo}/rules/branches/main`]: ruleset,
     [`repos/${repo}/branches/main/protection`]: 404,
   });
-  const probe = remoteProber({ root: bare.root, repo, gh });
+  const probe = Remote.remoteProber({ root: bare.root, repo, gh });
   expect(await outcomeOf(probe, 'protected_main')).toBe('pass');
   expect(await outcomeOf(probe, 'merge_queue')).toBe('pass');
   expect(await outcomeOf(probe, 'required_check:validate')).toBe('pass');
@@ -55,7 +55,7 @@ test('without a ruleset file, pull requests and the validate check protect main'
 });
 
 test('classic branch protection counts, and a 404 means main is not protected', async () => {
-  await using bare = await gitRepo({}, { git: false });
+  await using bare = await GitRepo.gitRepo({}, { git: false });
   const protectedRepo = fakeGh({
     [`repos/${repo}`]: settings(),
     [`repos/${repo}/rules/branches/main`]: [],
@@ -66,7 +66,7 @@ test('classic branch protection counts, and a 404 means main is not protected', 
   });
   expect(
     await outcomeOf(
-      remoteProber({ root: bare.root, repo, gh: protectedRepo.gh }),
+      Remote.remoteProber({ root: bare.root, repo, gh: protectedRepo.gh }),
       'protected_main',
     ),
   ).toBe('pass');
@@ -77,7 +77,7 @@ test('classic branch protection counts, and a 404 means main is not protected', 
     [`repos/${repo}/branches/main/protection`]: 404,
   });
   expect(
-    await outcomeOf(remoteProber({ root: bare.root, repo, gh: open.gh }), 'protected_main'),
+    await outcomeOf(Remote.remoteProber({ root: bare.root, repo, gh: open.gh }), 'protected_main'),
   ).toBe('fail');
 });
 
@@ -117,11 +117,13 @@ function liveMain(change: (live: typeof mainFile) => void = () => {}) {
 }
 
 async function protectedMain(routes: globalThis.Record<string, unknown>) {
-  await using project = await gitRepo(
+  await using project = await GitRepo.gitRepo(
     { '.github/rulesets/main.json': JSON.stringify(mainFile) },
     { git: false },
   );
-  return await remoteProber({ root: project.root, repo, gh: fakeGh(routes).gh })('protected_main');
+  return await Remote.remoteProber({ root: project.root, repo, gh: fakeGh(routes).gh })(
+    'protected_main',
+  );
 }
 
 test('a ruleset that matches its file protects main', async () => {
@@ -191,13 +193,13 @@ test('security settings pass when enabled, fail when disabled, and are unknown w
       allow_auto_merge: true,
     }),
   });
-  const probe = remoteProber({ root: '.', repo, gh: enabled.gh });
+  const probe = Remote.remoteProber({ root: '.', repo, gh: enabled.gh });
   expect(await outcomeOf(probe, 'secret_scanning')).toBe('pass');
   expect(await outcomeOf(probe, 'push_protection')).toBe('fail');
   expect(await outcomeOf(probe, 'allow_auto_merge')).toBe('pass');
 
   const hidden = fakeGh({ [`repos/${repo}`]: settings() });
-  const blind = remoteProber({ root: '.', repo, gh: hidden.gh });
+  const blind = Remote.remoteProber({ root: '.', repo, gh: hidden.gh });
   expect(await blind('secret_scanning')).toEqual({
     outcome: 'unknown',
     evidence: ['secret_scanning is not visible to this token'],
@@ -210,17 +212,17 @@ test('a 403, a failed gh and an unknown probe are unknown, never missing', async
     [`repos/${repo}`]: settings(),
     [`repos/${repo}/code-scanning/default-setup`]: 403,
   });
-  const probe = remoteProber({ root: '.', repo, gh: forbidden.gh });
+  const probe = Remote.remoteProber({ root: '.', repo, gh: forbidden.gh });
   expect(await outcomeOf(probe, 'code_scanning_default_setup')).toBe('unknown');
   expect(await outcomeOf(probe, 'branch_names')).toBe('unknown');
   const broken = fakeGh({});
-  expect(await outcomeOf(remoteProber({ root: '.', repo, gh: broken.gh }), 'protected_main')).toBe(
-    'unknown',
-  );
+  expect(
+    await outcomeOf(Remote.remoteProber({ root: '.', repo, gh: broken.gh }), 'protected_main'),
+  ).toBe('unknown');
 });
 
 test('every probe only reads: gh never gets a method, a field or an input', async () => {
-  await using project = await gitRepo(
+  await using project = await GitRepo.gitRepo(
     { '.github/rulesets/main.json': JSON.stringify(mainFile) },
     { git: false },
   );
@@ -229,7 +231,7 @@ test('every probe only reads: gh never gets a method, a field or an input', asyn
     [`repos/${repo}`]: settings({ security_and_analysis: {}, allow_auto_merge: false }),
     [`repos/${repo}/code-scanning/default-setup`]: { state: 'not-configured' },
   });
-  const probe = remoteProber({ root: project.root, repo, gh });
+  const probe = Remote.remoteProber({ root: project.root, repo, gh });
   for (const name of [
     'protected_main',
     'secret_scanning',
@@ -257,7 +259,7 @@ test('bot_review passes when a named bot reviewed or commented on a recent pull 
     [`repos/${repo}/pulls/8/reviews`]: [],
     [`repos/${repo}/issues/8/comments`]: [{ user: { login: 'coderabbitai[bot]' } }],
   };
-  const probe = remoteProber({ root: '.', repo, gh: fakeGh(routes).gh });
+  const probe = Remote.remoteProber({ root: '.', repo, gh: fakeGh(routes).gh });
   expect(await outcomeOf(probe, 'bot_review:cursor|coderabbitai')).toBe('pass');
   expect(await outcomeOf(probe, 'bot_review:cursor')).toBe('fail');
 });
@@ -265,7 +267,7 @@ test('bot_review passes when a named bot reviewed or commented on a recent pull 
 test('code_scanning passes on a public repository, and fails on a 403 from a private one', async () => {
   const alerts = `repos/${repo}/code-scanning/alerts?per_page=1`;
   const outcome = (routes: globalThis.Record<string, unknown>) =>
-    outcomeOf(remoteProber({ root: '.', repo, gh: fakeGh(routes).gh }), 'code_scanning');
+    outcomeOf(Remote.remoteProber({ root: '.', repo, gh: fakeGh(routes).gh }), 'code_scanning');
   expect(await outcome({ [`repos/${repo}`]: settings({ private: false }) })).toBe('pass');
   const priv = { [`repos/${repo}`]: settings({ private: true }) };
   expect(await outcome({ ...priv, [alerts]: 403 })).toBe('fail');

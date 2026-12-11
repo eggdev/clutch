@@ -1,8 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { SUMMARY } from '@repo/design-system/ui/block-call-insights-data';
+import * as BlockCallInsightsData from '@repo/design-system/ui/block-call-insights-data';
 import { blockCallInsights } from '@repo/design-system/ui/native/block-call-insights';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -10,7 +10,7 @@ import { expect, test } from 'vitest';
 
 const Inner = Native.component({
   name: 'NativeCallInsightsInner',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -25,7 +25,7 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
 });
 
 const starts = (label: string) =>
@@ -76,6 +76,6 @@ test('native call insights lowers the risk as steps are ticked and writes the su
 
       yield* play.fire(exact('Write the summary again'), 'press');
       yield* TestHost.settle;
-      expect(play.root.text()).toContain(SUMMARY);
+      expect(play.root.text()).toContain(BlockCallInsightsData.SUMMARY);
     }),
   ));

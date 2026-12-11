@@ -1,9 +1,4 @@
-import {
-  carouselOffset,
-  carouselRelease,
-  carouselSnaps,
-  carouselStep,
-} from '@repo/design-system/ui/carousel-geometry';
+import * as CarouselGeometry from '@repo/design-system/ui/carousel-geometry';
 import type { CarouselOptions } from '@repo/design-system/ui/carousel-options';
 import { Schema } from 'effect';
 import type { Component } from 'effect/ui';
@@ -49,7 +44,7 @@ type Update = Component.Update<Model, typeof carouselMessage.Type, typeof events
 
 /** What the views draw: the snaps, the selected one, the buttons and where the content sits. */
 export function carouselPresentation(p: Props, m: Model) {
-  const snaps = carouselSnaps(p.count, m.view, m.slide);
+  const snaps = CarouselGeometry.carouselSnaps(p.count, m.view, m.slide);
   const last = Math.max(0, snaps.length - 1);
   const index = Math.min(last, Math.max(0, p.index ?? m.index));
   const movable = snaps.length > 1;
@@ -61,7 +56,7 @@ export function carouselPresentation(p: Props, m: Model) {
     vertical: p.orientation === 'vertical',
     canPrevious: movable && (p.loop || index > 0),
     canNext: movable && (p.loop || index < last),
-    offset: carouselOffset(snaps, index, m.drag ?? 0),
+    offset: CarouselGeometry.carouselOffset(snaps, index, m.drag ?? 0),
     dragging: m.drag !== null,
   };
 }
@@ -92,16 +87,18 @@ export const carouselBehavior = {
       Slide: ({ size }) => (size === $.model.slide ? $.model : $.evolve({ slide: size })),
       Previous: () =>
         scene.canPrevious
-          ? select($, carouselStep(scene.index, -1, scene.last, $.props.loop))
+          ? select($, CarouselGeometry.carouselStep(scene.index, -1, scene.last, $.props.loop))
           : $.model,
       Next: () =>
-        scene.canNext ? select($, carouselStep(scene.index, 1, scene.last, $.props.loop)) : $.model,
+        scene.canNext
+          ? select($, CarouselGeometry.carouselStep(scene.index, 1, scene.last, $.props.loop))
+          : $.model,
       Drag: ({ delta }) => ($.props.draggable ? $.evolve({ drag: delta }) : $.model),
       Cancel: () => $.evolve({ drag: null }),
       Release: ({ delta, velocity }) =>
         select(
           $,
-          carouselRelease({
+          CarouselGeometry.carouselRelease({
             delta,
             velocity,
             slide: $.model.slide,

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { docProblems, validateRegistry } from '@/doctor/registry';
+import * as Registry from '@/doctor/registry';
 
 const valid = {
   id: 'codeql_sast',
@@ -22,10 +22,13 @@ const valid = {
 };
 
 const problems = (capabilities: unknown[]) =>
-  validateRegistry({ version: 1, capabilities }).errors.map((error) => [error.id, error.field]);
+  Registry.validateRegistry({ version: 1, capabilities }).errors.map((error) => [
+    error.id,
+    error.field,
+  ]);
 
 test('a valid registry gives its entries', () => {
-  expect(validateRegistry({ version: 1, capabilities: [valid] })).toEqual({
+  expect(Registry.validateRegistry({ version: 1, capabilities: [valid] })).toEqual({
     capabilities: [valid],
     errors: [],
   });
@@ -92,22 +95,24 @@ test('a yaml rule takes an optional `in` list of plain values, and nothing else'
 });
 
 test('a file without version 1 and a capabilities list is one error', () => {
-  expect(validateRegistry({ capabilities: [] }).errors).toEqual([
+  expect(Registry.validateRegistry({ capabilities: [] }).errors).toEqual([
     { id: '', field: '', message: 'Expected version: 1 and a capabilities list.' },
   ]);
 });
 
 test('a capability without a page, and a page without a capability, are errors', () => {
   const entry = { ...valid, level: 'core' as const };
-  expect(docProblems([entry], [valid.doc])).toEqual([]);
-  expect(docProblems([entry], [])).toEqual([
+  expect(Registry.docProblems([entry], [valid.doc])).toEqual([]);
+  expect(Registry.docProblems([entry], [])).toEqual([
     {
       id: 'codeql_sast',
       field: 'doc',
       message: 'docs/contributing/capabilities/codeql-sast.md does not exist. Write the page.',
     },
   ]);
-  expect(docProblems([entry], [valid.doc, 'docs/contributing/capabilities/orphan.md'])).toEqual([
+  expect(
+    Registry.docProblems([entry], [valid.doc, 'docs/contributing/capabilities/orphan.md']),
+  ).toEqual([
     {
       id: '',
       field: 'doc',

@@ -1,33 +1,28 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { DIFF, SUGGESTIONS, replyWords } from '@repo/design-system/ui/block-ai-side-panel-data';
-import { PanelMessage as Message } from '@repo/design-system/ui/block-ai-side-panel-state';
+import * as BlockAiSidePanelData from '@repo/design-system/ui/block-ai-side-panel-data';
+import * as BlockAiSidePanelState from '@repo/design-system/ui/block-ai-side-panel-state';
 import type {
   PanelModel,
   PanelTurn,
   panelView,
 } from '@repo/design-system/ui/block-ai-side-panel-state';
-import { wordDiff } from '@repo/design-system/ui/block-prompt-studio-data';
+import * as BlockPromptStudioData from '@repo/design-system/ui/block-prompt-studio-data';
 import { icon } from '@repo/design-system/ui/native/icon';
-import {
-  caret,
-  iconButton,
-  stopGlyph,
-  textButton,
-} from '@repo/design-system/ui/native/internal/agent-kit';
+import * as AgentKit from '@repo/design-system/ui/native/internal/agent-kit';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockAiSidePanel } from '@repo/design-system/ui/native/styles/block-ai-side-panel';
 import { textField } from '@repo/design-system/ui/native/styles/text-field';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowUp, Check, Sparkles, Undo2, X } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockAiSidePanelState.PanelMessage.Type>;
 type View = ReturnType<typeof panelView>;
 
 const textOf = (s: { readonly view: object; readonly text: object }) => ({ ...s.view, ...s.text });
 
 /** A word diff as inline text: removed words struck through in red, added words in green. */
 const diffText = (h: H, before: string, after: string, key: string) =>
-  wordDiff(before, after).map((part, i) =>
+  BlockPromptStudioData.wordDiff(before, after).map((part, i) =>
     part.kind === 'same'
       ? part.text
       : h.text
@@ -35,14 +30,14 @@ const diffText = (h: H, before: string, after: string, key: string) =>
           .style(
             part.kind === 'del'
               ? {
-                  backgroundColor: nativeColor(DIFF.delWash),
-                  color: nativeColor(DIFF.delInk),
+                  backgroundColor: nativeColor(BlockAiSidePanelData.DIFF.delWash),
+                  color: nativeColor(BlockAiSidePanelData.DIFF.delInk),
                   textDecorationLine: 'line-through',
-                  textDecorationColor: nativeColor(DIFF.delLine),
+                  textDecorationColor: nativeColor(BlockAiSidePanelData.DIFF.delLine),
                 }
               : {
-                  backgroundColor: nativeColor(DIFF.addWash),
-                  color: nativeColor(DIFF.addInk),
+                  backgroundColor: nativeColor(BlockAiSidePanelData.DIFF.addWash),
+                  color: nativeColor(BlockAiSidePanelData.DIFF.addInk),
                 },
           )
           .children(part.text),
@@ -62,20 +57,20 @@ const decision = (h: H, t: PanelTurn) => {
   const s = blockAiSidePanel(h.reads.theme);
   if (t.state === 'pending') {
     return h.view.style(s.decide.view).children(
-      textButton(h, {
+      AgentKit.textButton(h, {
         label: `Apply the edit to paragraph ${t.edit + 1}`,
         text: 'Apply',
         variant: 'primary',
         icon: Check,
         iconColor: h.reads.theme.onAccent,
-        onPress: Message.Applied({ id: t.id }),
+        onPress: BlockAiSidePanelState.PanelMessage.Applied({ id: t.id }),
       }).key(`apply-${t.id}`),
-      textButton(h, {
+      AgentKit.textButton(h, {
         label: `Dismiss the edit to paragraph ${t.edit + 1}`,
         text: 'Dismiss',
         variant: 'outline',
         icon: X,
-        onPress: Message.Dismissed({ id: t.id }),
+        onPress: BlockAiSidePanelState.PanelMessage.Dismissed({ id: t.id }),
       }).key(`dismiss-${t.id}`),
     );
   }
@@ -84,18 +79,20 @@ const decision = (h: H, t: PanelTurn) => {
       .prop('accessibilityLiveRegion', 'polite')
       .style(s.applied.view)
       .children(
-        h.view
-          .style(s.appliedText.view)
-          .children(
-            icon(h, { icon: Check, size: 14, color: nativeColor(DIFF.applied) }),
-            h.text.style(textOf(s.applied)).children('Applied to the page.'),
-          ),
-        textButton(h, {
+        h.view.style(s.appliedText.view).children(
+          icon(h, {
+            icon: Check,
+            size: 14,
+            color: nativeColor(BlockAiSidePanelData.DIFF.applied),
+          }),
+          h.text.style(textOf(s.applied)).children('Applied to the page.'),
+        ),
+        AgentKit.textButton(h, {
           label: `Undo the edit to paragraph ${t.edit + 1}`,
           text: 'Undo',
           variant: 'ghost',
           icon: Undo2,
-          onPress: Message.Undone({ id: t.id }),
+          onPress: BlockAiSidePanelState.PanelMessage.Undone({ id: t.id }),
         }).key(`undo-${t.id}`),
       );
   }
@@ -132,7 +129,10 @@ const turnView = (h: H, t: PanelTurn, v: View, model: PanelModel) => {
             )
         : h.text
             .style(textOf(s.reply))
-            .children(replyWords(t.reply).slice(0, count).join(''), ...(live ? [caret(h)] : [])),
+            .children(
+              BlockAiSidePanelData.replyWords(t.reply).slice(0, count).join(''),
+              ...(live ? [AgentKit.caret(h)] : []),
+            ),
       done && t.edit >= 0 && editCard(h, t),
       !live && t.shown >= 0 && h.text.style(textOf(s.stopped)).children('Stopped.'),
     );
@@ -152,7 +152,7 @@ const suggestion = (h: H, text: string, model: PanelModel) => {
   const s = blockAiSidePanel(h.reads.theme);
   const on = model.asked === text;
   return Pressable(h, {
-    onPress: model.live ? undefined : Message.Suggested({ text }),
+    onPress: model.live ? undefined : BlockAiSidePanelState.PanelMessage.Suggested({ text }),
     props: { disabled: model.live },
   })
     .key(`suggest-${text}`)
@@ -179,18 +179,18 @@ export const composer = (h: H, model: PanelModel) => {
       .prop('accessibilityRole', 'radiogroup')
       .prop('accessibilityLabel', 'Suggestions')
       .style(s.suggestions.view)
-      .children(SUGGESTIONS.map((text) => suggestion(h, text, model))),
+      .children(BlockAiSidePanelData.SUGGESTIONS.map((text) => suggestion(h, text, model))),
     model.context !== '' &&
       h.view.style(s.context.view).children(
         h.text
           .prop('numberOfLines', 1)
           .style({ ...s.contextText.view, ...s.context.text })
           .children(`About: “${model.context}”`),
-        iconButton(h, {
+        AgentKit.iconButton(h, {
           variant: 'ghost',
           px: 6,
           label: 'Clear the selected passage',
-          onPress: Message.ClearContext(),
+          onPress: BlockAiSidePanelState.PanelMessage.ClearContext(),
         }).children(icon(h, { icon: X, size: 12, color: h.reads.theme.fgMuted })),
       ),
     h.view.style(s.form.view).children(
@@ -207,19 +207,23 @@ export const composer = (h: H, model: PanelModel) => {
         .prop('returnKeyType', 'send')
         .value(model.draft)
         .style({ ...tf.field.view, ...tf.field.text, ...s.field.view, ...s.field.text })
-        .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value }))
-        .on('submit', () => Message.Submitted()),
-      iconButton(h, {
+        .on('input', ({ value }: { readonly value: string }) =>
+          BlockAiSidePanelState.PanelMessage.Typed({ value }),
+        )
+        .on('submit', () => BlockAiSidePanelState.PanelMessage.Submitted()),
+      AgentKit.iconButton(h, {
         variant: 'primary',
         px: 10,
         label: model.live ? 'Stop the reply' : 'Send',
-        onPress: model.live ? Message.Stopped() : Message.Submitted(),
+        onPress: model.live
+          ? BlockAiSidePanelState.PanelMessage.Stopped()
+          : BlockAiSidePanelState.PanelMessage.Submitted(),
         disabled: !model.live && empty,
       })
         .key('send')
         .children(
           model.live
-            ? stopGlyph(h, h.reads.theme.onAccent)
+            ? AgentKit.stopGlyph(h, h.reads.theme.onAccent)
             : icon(h, { icon: ArrowUp, size: 16, color: h.reads.theme.onAccent }),
         ),
     ),

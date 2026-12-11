@@ -1,21 +1,17 @@
-import {
-  addDays,
-  addMonths,
-  startOfDay,
-  startOfMonth,
-  startOfWeek,
-} from '@repo/design-system/ui/calendar-dates';
-import { formatSpan, knownLocale } from '@repo/design-system/ui/date-picker-state';
+import * as CalendarDates from '@repo/design-system/ui/calendar-dates';
+import * as DatePickerState from '@repo/design-system/ui/date-picker-state';
 
 // The scheduling views' day arithmetic and their date words, shared by the
 // event calendar and the gantt chart.
 
-export const dayStart = (ms: number) => startOfDay(new Date(ms)).getTime();
-export const shiftDays = (ms: number, n: number) => addDays(new Date(ms), n).getTime();
-export const shiftMonths = (ms: number, n: number) => addMonths(new Date(ms), n).getTime();
-export const monthStart = (ms: number) => startOfMonth(new Date(ms)).getTime();
+export const dayStart = (ms: number) => CalendarDates.startOfDay(new Date(ms)).getTime();
+export const shiftDays = (ms: number, n: number) =>
+  CalendarDates.addDays(new Date(ms), n).getTime();
+export const shiftMonths = (ms: number, n: number) =>
+  CalendarDates.addMonths(new Date(ms), n).getTime();
+export const monthStart = (ms: number) => CalendarDates.startOfMonth(new Date(ms)).getTime();
 export const weekStart = (ms: number, weekStartsOn: number) =>
-  startOfWeek(new Date(ms), weekStartsOn).getTime();
+  CalendarDates.startOfWeek(new Date(ms), weekStartsOn).getTime();
 export const minutesOf = (ms: number) => {
   const d = new Date(ms);
   return d.getHours() * 60 + d.getMinutes();
@@ -54,14 +50,14 @@ function buildText(locale: string | undefined) {
     /** `9 AM`. */
     hour: fmt({ hour: 'numeric' }),
     /** `Dec 1 – 7, 2026`, as short as the two days allow. */
-    range: (from: number, to: number) => formatSpan(range, from, to),
+    range: (from: number, to: number) => DatePickerState.formatSpan(range, from, to),
   };
 }
 const texts = new Map<string, CalendarText>();
 
 /** The calendar's date and time words in `locale`, such as `"de-DE"`; left out, the runtime's. Built once per locale. */
 export function textFor(locale: string | undefined) {
-  const tag = locale === undefined ? undefined : knownLocale(locale);
+  const tag = locale === undefined ? undefined : DatePickerState.knownLocale(locale);
   const key = tag ?? '';
   const known = texts.get(key);
   if (known !== undefined) {

@@ -1,18 +1,7 @@
-import { fill } from '@repo/design-system/ui/block-analytics';
-import {
-  MARKET_MIN_WINDOW,
-  MARKET_RANGES,
-  marketFormats,
-} from '@repo/design-system/ui/block-market-terminal-format';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockMarketTerminalFormat from '@repo/design-system/ui/block-market-terminal-format';
 import type { BlockMarketTerminalOptions } from '@repo/design-system/ui/block-market-terminal-options';
-import {
-  BlockMarketTerminalMessage as Message,
-  blockMarketTerminalEmit,
-  blockMarketTerminalProps,
-  blockMarketTerminalSpec,
-  blockMarketTerminalState,
-  blockMarketTerminalView,
-} from '@repo/design-system/ui/block-market-terminal-state';
+import * as BlockMarketTerminalState from '@repo/design-system/ui/block-market-terminal-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon } from '@repo/design-system/ui/web/icon';
@@ -20,11 +9,7 @@ import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics'
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { marketChartInteract } from '@repo/design-system/ui/web/internal/block-market-terminal-mount';
 import { renderOrderTicket } from '@repo/design-system/ui/web/internal/block-market-terminal-order';
-import {
-  marketPillPicker,
-  renderCandlestickSvg,
-  renderWatchlistRow,
-} from '@repo/design-system/ui/web/internal/block-market-terminal-parts';
+import * as BlockMarketTerminalParts from '@repo/design-system/ui/web/internal/block-market-terminal-parts';
 import { blockMarketTerminalWeb as web } from '@repo/design-system/ui/web/internal/block-market-terminal.stylex';
 import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import { switchControl } from '@repo/design-system/ui/web/switch';
@@ -40,11 +25,11 @@ const DOWN = 'var(--error-fg)';
 const MA10 = 'var(--data-1-fill)';
 const MA40 = 'var(--data-2-fill)';
 
-const Control = Html.component(blockMarketTerminalSpec).make({
-  ...blockMarketTerminalState,
+const Control = Html.component(BlockMarketTerminalState.blockMarketTerminalSpec).make({
+  ...BlockMarketTerminalState.blockMarketTerminalState,
   view: (h, model) => {
     const p = h.props;
-    const f = marketFormats(p.locale, p.currency);
+    const f = BlockMarketTerminalFormat.marketFormats(p.locale, p.currency);
     const {
       book,
       days,
@@ -70,7 +55,7 @@ const Control = Html.component(blockMarketTerminalSpec).make({
       isEmpty,
       notice,
       labels: words,
-    } = blockMarketTerminalView(p, model);
+    } = BlockMarketTerminalState.blockMarketTerminalView(p, model);
 
     const tone = up ? UP : DOWN;
 
@@ -95,7 +80,7 @@ const Control = Html.component(blockMarketTerminalSpec).make({
             on && web.maPillOn,
           ),
         )
-        .on('click', Message.Averaged({ which }))
+        .on('click', BlockMarketTerminalState.BlockMarketTerminalMessage.Averaged({ which }))
         .children(
           h.span
             .attr('aria-hidden', 'true')
@@ -118,7 +103,9 @@ const Control = Html.component(blockMarketTerminalSpec).make({
           statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
-            retry: p.canRetry ? Message.Retried() : undefined,
+            retry: p.canRetry
+              ? BlockMarketTerminalState.BlockMarketTerminalMessage.Retried()
+              : undefined,
             empty: p.empty,
             isEmpty,
             labels: words,
@@ -154,7 +141,7 @@ const Control = Html.component(blockMarketTerminalSpec).make({
                   h.span
                     .class(css(blockChromeWeb.srOnly))
                     .children(`${up ? words.up : words.down} `),
-                  fill(words.today, { change: f.change(change), pct: f.pct(pct) }),
+                  BlockAnalytics.fill(words.today, { change: f.change(change), pct: f.pct(pct) }),
                 ),
             ),
             h.div
@@ -175,7 +162,8 @@ const Control = Html.component(blockMarketTerminalSpec).make({
             switchControl(h, {
               key: 'market-live',
               checked: p.live,
-              onCheckedChange: (on) => Message.Lived({ on }),
+              onCheckedChange: (on) =>
+                BlockMarketTerminalState.BlockMarketTerminalMessage.Lived({ on }),
               attrs: { 'aria-label': words.livePrices },
             }),
           ),
@@ -184,14 +172,19 @@ const Control = Html.component(blockMarketTerminalSpec).make({
         h.div.class(css(web.bodyGrid)).children(
           h.div.class(css(web.chartPane)).children(
             h.div.class(css(web.toolbar)).children(
-              marketPillPicker(
+              BlockMarketTerminalParts.marketPillPicker(
                 h,
                 words.range,
-                MARKET_RANGES.map(([value]) => ({ value, label: words[value] })),
+                BlockMarketTerminalFormat.MARKET_RANGES.map(([value]) => ({
+                  value,
+                  label: words[value],
+                })),
                 activeRange,
                 (value) => {
-                  const found = MARKET_RANGES.find(([v]) => v === value);
-                  return Message.Ranged({ win: found ? found[1] : 65 });
+                  const found = BlockMarketTerminalFormat.MARKET_RANGES.find(([v]) => v === value);
+                  return BlockMarketTerminalState.BlockMarketTerminalMessage.Ranged({
+                    win: found ? found[1] : 65,
+                  });
                 },
               ),
               h.div.class(css(web.toolbarRight)).children(
@@ -200,8 +193,11 @@ const Control = Html.component(blockMarketTerminalSpec).make({
                 button(h, {
                   variant: 'ghost',
                   size: 'icon',
-                  disabled: win <= MARKET_MIN_WINDOW,
-                  onPress: Message.Zoomed({ factor: 0.7, anchor: 0.5 }),
+                  disabled: win <= BlockMarketTerminalFormat.MARKET_MIN_WINDOW,
+                  onPress: BlockMarketTerminalState.BlockMarketTerminalMessage.Zoomed({
+                    factor: 0.7,
+                    anchor: 0.5,
+                  }),
                 })
                   .key('zoom-in')
                   .attr('aria-label', words.zoomIn)
@@ -210,7 +206,10 @@ const Control = Html.component(blockMarketTerminalSpec).make({
                   variant: 'ghost',
                   size: 'icon',
                   disabled: win >= days,
-                  onPress: Message.Zoomed({ factor: 1 / 0.7, anchor: 0.5 }),
+                  onPress: BlockMarketTerminalState.BlockMarketTerminalMessage.Zoomed({
+                    factor: 1 / 0.7,
+                    anchor: 0.5,
+                  }),
                 })
                   .key('zoom-out')
                   .attr('aria-label', words.zoomOut)
@@ -248,10 +247,13 @@ const Control = Html.component(blockMarketTerminalSpec).make({
               .class(css(web.chartBox))
               .attr('tabindex', '0')
               .attr('role', 'application')
-              .attr('aria-label', `${fill(words.chart, { symbol: book.id })}. ${words.chartKeys}`)
+              .attr(
+                'aria-label',
+                `${BlockAnalytics.fill(words.chart, { symbol: book.id })}. ${words.chartKeys}`,
+              )
               .onMount(marketChartInteract({ shown: rows.length, start }))
               .children(
-                renderCandlestickSvg(h, {
+                BlockMarketTerminalParts.renderCandlestickSvg(h, {
                   rows,
                   priceMin,
                   priceMax,
@@ -268,7 +270,9 @@ const Control = Html.component(blockMarketTerminalSpec).make({
             h.ul
               .class(css(web.watchList))
               .children(
-                p.instruments.map((b) => renderWatchlistRow(h, b, b.id === book.id, f, words)),
+                p.instruments.map((b) =>
+                  BlockMarketTerminalParts.renderWatchlistRow(h, b, b.id === book.id, f, words),
+                ),
               ),
             ...renderOrderTicket(h, {
               symbol: book.id,
@@ -295,7 +299,7 @@ const Control = Html.component(blockMarketTerminalSpec).make({
 export function blockMarketTerminal<M>(h: Html.H<M>, options: BlockMarketTerminalOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockMarketTerminalProps(options),
-    onEmit: blockMarketTerminalEmit(options),
+    props: BlockMarketTerminalState.blockMarketTerminalProps(options),
+    onEmit: BlockMarketTerminalState.blockMarketTerminalEmit(options),
   });
 }

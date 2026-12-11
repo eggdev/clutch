@@ -1,11 +1,4 @@
-import {
-  blockStatusProps,
-  count,
-  fill,
-  slotAt,
-  statusProps,
-  withLabels,
-} from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import { blockLeadScoringLabels } from '@repo/design-system/ui/block-lead-scoring-options';
 import type { BlockLeadScoringOptions } from '@repo/design-system/ui/block-lead-scoring-options';
 import { Schema } from 'effect';
@@ -56,7 +49,7 @@ export const blockLeadScoringSpec = {
     rescoring: Schema.Boolean,
     defaultSort: sortSchema,
     defaultOpenId: Schema.String,
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: Schema.Struct({ sort: sortSchema, open: Schema.String }),
   message: BlockLeadScoringMessage,
@@ -103,7 +96,7 @@ export const blockLeadScoringProps = <M>(options: BlockLeadScoringOptions<M>): P
   rescoring: options.rescoring === true,
   defaultSort: options.defaultSort ?? 'score',
   defaultOpenId: options.defaultOpenId ?? '',
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -149,11 +142,11 @@ const ageFormat = (locale: string | undefined, now: string) => {
 
 /** What both views read: the words, the sorted leads and each lead's figures. */
 export function blockLeadScoringView(props: Props, model: Model) {
-  const l = withLabels(blockLeadScoringLabels, props.labels);
-  const int = count(props.locale);
+  const l = BlockAnalytics.withLabels(blockLeadScoringLabels, props.labels);
+  const int = BlockAnalytics.count(props.locale);
   const plural = new Intl.PluralRules(props.locale);
   const many = (n: number, one: string, other: string) =>
-    fill(plural.select(n) === 'one' ? one : other, { count: int(n) });
+    BlockAnalytics.fill(plural.select(n) === 'one' ? one : other, { count: int(n) });
   const age = ageFormat(props.locale, props.now);
   const strong = props.leads.filter((lead) => scoreOf(lead) >= props.strongAt).length;
   const order = props.leads
@@ -168,11 +161,11 @@ export function blockLeadScoringView(props: Props, model: Model) {
   return {
     l,
     order,
-    summary: fill(props.rescoring ? l.rescoringSummary : l.summary, {
+    summary: BlockAnalytics.fill(props.rescoring ? l.rescoringSummary : l.summary, {
       leads: many(props.leads.length, l.leadOne, l.leadMany),
       strong: many(strong, l.strongOne, l.strongMany),
     }),
-    factors: props.factors.map((label, i) => ({ label, slot: slotAt(i) })),
+    factors: props.factors.map((label, i) => ({ label, slot: BlockAnalytics.slotAt(i) })),
     lead: (lead: LeadData) => {
       const score = scoreOf(lead);
       const sent = props.sentIds.includes(lead.id);
@@ -189,11 +182,14 @@ export function blockLeadScoringView(props: Props, model: Model) {
           .toUpperCase(),
         sent,
         sending,
-        scoreText: fill(l.score, { score: int(score) }),
-        whyText: fill(l.why, { name: lead.name, score: int(score) }),
-        send: fill(sent ? l.sent : l.send, named),
-        sendingText: fill(l.sending, named),
-        sendName: fill(sent ? l.sentName : l.sendName, { ...named, name: lead.name }),
+        scoreText: BlockAnalytics.fill(l.score, { score: int(score) }),
+        whyText: BlockAnalytics.fill(l.why, { name: lead.name, score: int(score) }),
+        send: BlockAnalytics.fill(sent ? l.sent : l.send, named),
+        sendingText: BlockAnalytics.fill(l.sending, named),
+        sendName: BlockAnalytics.fill(sent ? l.sentName : l.sendName, {
+          ...named,
+          name: lead.name,
+        }),
       };
     },
   };

@@ -1,9 +1,6 @@
-import {
-  estimateChartTooltipSize,
-  placeChartTooltip,
-} from '@repo/design-system/ui/chart-tooltip-place';
+import * as ChartTooltipPlace from '@repo/design-system/ui/chart-tooltip-place';
 import type { RadialChartName, RadialChartOptions } from '@repo/design-system/ui/radial-chart';
-import { angleOf, angleWithin, polarPoint, sectorPath } from '@repo/design-system/ui/radial-sector';
+import * as RadialSector from '@repo/design-system/ui/radial-sector';
 import { variants } from '@repo/design-system/ui/radial-variants';
 
 /** The step `d3` takes between about `count` ticks of a zero-based domain. */
@@ -73,9 +70,9 @@ export function radialChartGeometry(name: RadialChartName, options: RadialChartO
         value,
         color: item.color ?? row.color,
         ...bar,
-        path: sectorPath(bar, variant.cornerRadius),
+        path: RadialSector.sectorPath(bar, variant.cornerRadius),
         track: variant.background
-          ? sectorPath({ ...bar, startAngle, endAngle }, variant.cornerRadius)
+          ? RadialSector.sectorPath({ ...bar, startAngle, endAngle }, variant.cornerRadius)
           : undefined,
       };
     }),
@@ -85,8 +82,8 @@ export function radialChartGeometry(name: RadialChartName, options: RadialChartO
       ? globalThis.Array.from({ length: Math.floor(peak / tickStep(peak, 10)) + 1 }, (_, index) => {
           const angle = angleAt(index * tickStep(peak, 10));
           return {
-            from: polarPoint(cx, cy, innerRadius, angle),
-            to: polarPoint(cx, cy, outerRadius, angle),
+            from: RadialSector.polarPoint(cx, cy, innerRadius, angle),
+            to: RadialSector.polarPoint(cx, cy, outerRadius, angle),
           };
         })
       : [];
@@ -97,8 +94,8 @@ export function radialChartGeometry(name: RadialChartName, options: RadialChartO
     ? (items[0]?.bars ?? []).map((bar, index) => {
         const radius = (bar.innerRadius + bar.outerRadius) / 2;
         const labelAngle = bar.startAngle + 5;
-        const finish = polarPoint(cx, cy, radius, labelAngle + 359);
-        const begin = polarPoint(cx, cy, radius, labelAngle);
+        const finish = RadialSector.polarPoint(cx, cy, radius, labelAngle + 359);
+        const begin = RadialSector.polarPoint(cx, cy, radius, labelAngle);
         return {
           id: `${name}-label-${index}`,
           text: bar.row.label,
@@ -152,18 +149,21 @@ export function radialHover(scene: RadialChartGeometry, x: number, y: number): I
   if (!variant.tooltip) {
     return away;
   }
-  const { radius, angle } = angleOf(scene.cx, scene.cy, x, y);
+  const { radius, angle } = RadialSector.angleOf(scene.cx, scene.cy, x, y);
   if (radius < variant.innerRadius || radius > variant.outerRadius) {
     return away;
   }
-  if (!angleWithin(angle, variant.startAngle, variant.endAngle)) {
+  if (!RadialSector.angleWithin(angle, variant.startAngle, variant.endAngle)) {
     return away;
   }
   const index = nearestTick(scene.ticks, radius);
   if (index >= variant.rows.length) {
     return away;
   }
-  return { index, ...polarPoint(scene.cx, scene.cy, scene.ticks[index] ?? radius, angle) };
+  return {
+    index,
+    ...RadialSector.polarPoint(scene.cx, scene.cy, scene.ticks[index] ?? radius, angle),
+  };
 }
 
 /** What the tooltip says about one row, or nothing when no row is inspected. */
@@ -198,12 +198,12 @@ export function radialTooltipSpot(
   anchor: { readonly x: number; readonly y: number },
   size: { readonly width: number; readonly height: number },
 ) {
-  return placeChartTooltip(scene.bounds, anchor, size);
+  return ChartTooltipPlace.placeChartTooltip(scene.bounds, anchor, size);
 }
 
 /** A card size guess for a host that cannot measure it. */
 export function radialTooltipSize(tip: NonNullable<ReturnType<typeof radialTooltip>>) {
-  return estimateChartTooltipSize(tip);
+  return ChartTooltipPlace.estimateChartTooltipSize(tip);
 }
 
 /** The pointer for an arrow key on the chart, or none when the key does nothing. */
@@ -231,7 +231,7 @@ export function radialKeyStep(scene: RadialChartGeometry, index: number, key: st
   }
   const radius = scene.ticks[next] ?? (bar.innerRadius + bar.outerRadius) / 2;
   const angle = (bar.startAngle + bar.endAngle) / 2;
-  return { index: next, ...polarPoint(scene.cx, scene.cy, radius, angle) };
+  return { index: next, ...RadialSector.polarPoint(scene.cx, scene.cy, radius, angle) };
 }
 
 /** What a screen reader hears for the chart: each row and its series. */

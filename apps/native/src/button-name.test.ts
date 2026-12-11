@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { button } from '@repo/design-system/ui/native/button';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { Plus } from 'lucide';
@@ -16,7 +16,7 @@ const Row = Native.component({
   name: 'NativeButtonNameRow',
   model: Schema.Null,
   message: Schema.Never,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => null,
   update: {},
@@ -36,7 +36,7 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Row(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Row(h, {}) }),
 });
 
 test('repeated native buttons speak their own name, and a plain button speaks its label', async () => {

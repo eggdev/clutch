@@ -1,9 +1,9 @@
 import { lstat, mkdir, readdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { collectReferences } from '@tools/check-docs-file-refs';
-import { manifestFile, pruneProofManifest } from '@tools/check-proofs';
-import { dropPrimitives, isGone, registryFile } from '@tools/kickoff-primitives';
+import * as CheckDocsFileRefs from '@tools/check-docs-file-refs';
+import * as CheckProofs from '@tools/check-proofs';
+import * as KickoffPrimitives from '@tools/kickoff-primitives';
 import { isNode, parse, parseDocument } from 'yaml';
 
 /**
@@ -291,8 +291,8 @@ async function relink(root: string, gone: string[], repo: string) {
   for (const file of await markdown(root)) {
     const content = await readFile(path.join(root, file), 'utf-8');
     const lines = content.split('\n');
-    const stale = collectReferences(file, content).filter(
-      (reference) => reference.kind === 'link' && isGone(gone, reference.path),
+    const stale = CheckDocsFileRefs.collectReferences(file, content).filter(
+      (reference) => reference.kind === 'link' && KickoffPrimitives.isGone(gone, reference.path),
     );
     for (const { line, path: target } of stale) {
       lines[line - 1] = (lines[line - 1] ?? '').replaceAll(
@@ -333,8 +333,8 @@ export async function strip(root: string, name = ''): Promise<StripResult> {
     ...list.strip.empty,
     ...Object.keys(write),
     'clutch.yaml',
-    registryFile,
-    manifestFile,
+    KickoffPrimitives.registryFile,
+    CheckProofs.manifestFile,
   ]) {
     await guard(root, item);
   }
@@ -362,12 +362,12 @@ export async function strip(root: string, name = ''): Promise<StripResult> {
       written.push(item);
     }
   }
-  if (pruneProofManifest(root, removed)) {
-    emptied.push(manifestFile);
+  if (CheckProofs.pruneProofManifest(root, removed)) {
+    emptied.push(CheckProofs.manifestFile);
   }
   emptied.push(
     ...(await editConfig(root, list.strip.config, name)),
-    ...(await dropPrimitives(root, removed, format)),
+    ...(await KickoffPrimitives.dropPrimitives(root, removed, format)),
   );
   const repo = await templateRepo(root);
   const relinked = repo ? await relink(root, removed, repo) : [];

@@ -2,27 +2,25 @@ import { Animation, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import { sampleGooeyOptions } from '@repo/design-system/ui/gooey-dropdown-options';
 import type { GooeyDropdownOptions } from '@repo/design-system/ui/gooey-dropdown-options';
-import {
-  gooeyMessage,
-  gooeySelectedIndex,
-  gooeySpec,
-  gooeyState,
-} from '@repo/design-system/ui/gooey-dropdown-state';
+import * as GooeyDropdownState from '@repo/design-system/ui/gooey-dropdown-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { advancedPickers } from '@repo/design-system/ui/native/styles/advanced-pickers';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, ChevronDown } from 'lucide';
 
 const pour = Animation.timing({ duration: 180 });
 
-const Control = Native.component({ ...gooeySpec, reads: nativeThemeReads }).make({
-  ...gooeyState,
+const Control = Native.component({
+  ...GooeyDropdownState.gooeySpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...GooeyDropdownState.gooeyState,
   view: (h, model) => {
     const { theme } = h.reads;
     const s = advancedPickers(theme);
     const { options, label, className } = h.props;
-    const selectedIndex = gooeySelectedIndex(h.props, model.internal);
+    const selectedIndex = GooeyDropdownState.gooeySelectedIndex(h.props, model.internal);
     const selected = options[selectedIndex];
     const reduced = theme.reducedMotion === true;
     const menu = h.view
@@ -40,7 +38,7 @@ const Control = Native.component({ ...gooeySpec, reads: nativeThemeReads }).make
         ...options.map((option, index) => {
           const checked = index === selectedIndex;
           return Pressable(h, {
-            onPress: gooeyMessage.Picked({ index }),
+            onPress: GooeyDropdownState.gooeyMessage.Picked({ index }),
             props: { pressedStyle: { backgroundColor: theme.hover } },
           })
             .key(option.value)
@@ -63,7 +61,7 @@ const Control = Native.component({ ...gooeySpec, reads: nativeThemeReads }).make
     const root = h.view.style(s.gooRoot.view);
     return (className ? root.prop('className', className) : root).children(
       Pressable(h, {
-        onPress: gooeyMessage.TriggerClicked(),
+        onPress: GooeyDropdownState.gooeyMessage.TriggerClicked(),
         props: { pressedStyle: { backgroundColor: theme.hover } },
       })
         .key('trigger')

@@ -4,7 +4,7 @@ import type { DialogOptions } from '@repo/design-system/ui/disclosure-options';
 import { button } from '@repo/design-system/ui/native/button';
 import { heading } from '@repo/design-system/ui/native/heading';
 import type { Parts } from '@repo/design-system/ui/native/internal/overlay';
-import { renderOverlay, header, footer } from '@repo/design-system/ui/native/internal/overlay';
+import * as Overlay from '@repo/design-system/ui/native/internal/overlay';
 import { dialog as dialogStyles } from '@repo/design-system/ui/native/styles/dialog';
 import { text } from '@repo/design-system/ui/native/text';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -16,7 +16,7 @@ export function dialog<M, R = never>(
   options: DialogOptions<M, Native.NoTextInput<M, R>, Parts<M>, View.Content<M, R>>,
 ) {
   if ('view' in options) {
-    return renderOverlay(h, 'dialog', options);
+    return Overlay.renderOverlay(h, 'dialog', options);
   }
   if (!options.open) {
     return false;
@@ -76,10 +76,10 @@ export function dialog<M, R = never>(
   );
 }
 export function dialogHeader<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
-  return header(h);
+  return Overlay.header(h);
 }
 export function dialogFooter<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
-  return footer(h);
+  return Overlay.footer(h);
 }
 export function dialogPanel<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
   return h.view.style({ minHeight: 0 });

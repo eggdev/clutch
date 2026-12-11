@@ -1,14 +1,5 @@
 import type { IxSortableTableOptions } from '@repo/design-system/ui/ix-sortable-table-options';
-import {
-  ariaSortState,
-  currentIxSort,
-  ixSortableEvents,
-  ixSortableMessage,
-  ixSortableSpec,
-  ixSortStatusMessage,
-  nextIxSort,
-  orderIxSortableRows,
-} from '@repo/design-system/ui/ix-sortable-table-state';
+import * as IxSortableTableState from '@repo/design-system/ui/ix-sortable-table-state';
 import { ixSortableTable as ixSortableTableStyles } from '@repo/design-system/ui/styles/ix-sortable-table';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixDataWeb } from '@repo/design-system/ui/web/internal/ix-data.stylex';
@@ -17,7 +8,7 @@ import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { ArrowUp, Check } from 'lucide';
 
-const IxSortableTableControl = Html.component(ixSortableSpec).make({
+const IxSortableTableControl = Html.component(IxSortableTableState.ixSortableSpec).make({
   init: ($) => ({
     internal: $.props.defaultSort ?? null,
     marked: null,
@@ -26,27 +17,29 @@ const IxSortableTableControl = Html.component(ixSortableSpec).make({
   update: {
     Toggled: ($, { columnId }) => {
       const controlled = $.props.sort !== undefined;
-      const current = currentIxSort($.props, $.model);
-      const next = nextIxSort(current, columnId, $.props.restoreOriginal);
+      const current = IxSortableTableState.currentIxSort($.props, $.model);
+      const next = IxSortableTableState.nextIxSort(current, columnId, $.props.restoreOriginal);
       const draft = controlled
         ? $.evolve({ touched: true })
         : $.evolve({ internal: next, touched: true });
-      return draft.emit(ixSortableEvents.SortChanged({ sort: next }));
+      return draft.emit(IxSortableTableState.ixSortableEvents.SortChanged({ sort: next }));
     },
     MarkToggled: ($, { id }) => {
       const next = $.model.marked === id ? null : id;
-      return $.evolve({ marked: next }).emit(ixSortableEvents.MarkChanged({ id: next }));
+      return $.evolve({ marked: next }).emit(
+        IxSortableTableState.ixSortableEvents.MarkChanged({ id: next }),
+      );
     },
   },
   parts: (p, model) => ({
-    sort: currentIxSort(p.props, model),
+    sort: IxSortableTableState.currentIxSort(p.props, model),
     marked: model.marked,
     touched: model.touched,
     header: p.part('button', (button, columnId: string) =>
-      button.on('click', ixSortableMessage.Toggled({ columnId })),
+      button.on('click', IxSortableTableState.ixSortableMessage.Toggled({ columnId })),
     ),
     mark: p.part('button', (button, id: string) =>
-      button.on('click', ixSortableMessage.MarkToggled({ id })),
+      button.on('click', IxSortableTableState.ixSortableMessage.MarkToggled({ id })),
     ),
   }),
 });
@@ -78,11 +71,16 @@ export function ixSortableTable<M, T, R = never>(
     },
     view: (parts) => {
       const { marked, sort: current } = parts;
-      const ordered = orderIxSortableRows(options.rows, options.columns, options.getRowId, current);
+      const ordered = IxSortableTableState.orderIxSortableRows(
+        options.rows,
+        options.columns,
+        options.getRowId,
+        current,
+      );
       const nameOf = (row: T) =>
         options.getRowLabel?.(row) ??
         String(options.columns[0]?.value?.(row) ?? options.getRowId(row));
-      const statusMessage = ixSortStatusMessage(
+      const statusMessage = IxSortableTableState.ixSortStatusMessage(
         parts.touched,
         current,
         options.columns,
@@ -120,7 +118,7 @@ export function ixSortableTable<M, T, R = never>(
                           h.span.class(stylex.props(ixDataWeb.srOnly).className).children('Follow'),
                         ),
                     ...options.columns.map((column) => {
-                      const state = ariaSortState(current, column.id);
+                      const state = IxSortableTableState.ariaSortState(current, column.id);
                       const active = state !== 'none';
                       const end = column.align === 'end';
                       return h.div

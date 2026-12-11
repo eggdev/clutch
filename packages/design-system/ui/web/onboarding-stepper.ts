@@ -1,18 +1,12 @@
-import { navigateOnboardingKey } from '@repo/design-system/ui/ix-onboarding-navigation';
-import { DEFAULT_ONBOARDING_MOTION } from '@repo/design-system/ui/ix-onboarding-options';
+import * as IxOnboardingNavigation from '@repo/design-system/ui/ix-onboarding-navigation';
+import * as IxOnboardingOptions from '@repo/design-system/ui/ix-onboarding-options';
 import type {
   OnboardingMotion,
   OnboardingStepperOptions,
 } from '@repo/design-system/ui/ix-onboarding-options';
-import {
-  onboardingBindings,
-  onboardingBehavior,
-  onboardingSpec,
-  onboardingScene,
-  OnboardingFlowMessage,
-} from '@repo/design-system/ui/ix-onboarding-state';
+import * as IxOnboardingState from '@repo/design-system/ui/ix-onboarding-state';
 import { onboardingButton } from '@repo/design-system/ui/web/internal/onboarding-actions';
-import { renderOnboardingMarkers } from '@repo/design-system/ui/web/internal/onboarding-markers';
+import * as OnboardingMarkers from '@repo/design-system/ui/web/internal/onboarding-markers';
 import { renderOnboardingNavigation } from '@repo/design-system/ui/web/internal/onboarding-navigation';
 import { onboardingPanel as s } from '@repo/design-system/ui/web/internal/onboarding-panel.stylex';
 import { onboardingPresence } from '@repo/design-system/ui/web/internal/onboarding-presence';
@@ -36,7 +30,7 @@ const navigationKeys = Mount.make('OnboardingNavigationKeys', {}, (node: unknown
       if (index === -1) {
         return;
       }
-      const { change } = navigateOnboardingKey(
+      const { change } = IxOnboardingNavigation.navigateOnboardingKey(
         { index, furthest: buttons.length - 1, listSeq: 0, focusPending: false },
         event.key,
         buttons.length,
@@ -68,16 +62,22 @@ const focusCompletion = Mount.make(
     }),
 );
 
-const Control = Html.component(onboardingSpec).make({
-  ...onboardingBehavior,
+const Control = Html.component(IxOnboardingState.onboardingSpec).make({
+  ...IxOnboardingState.onboardingBehavior,
   parts: (p, model) => ({
-    ...onboardingScene(p.props, model),
-    previous: p.part('button', (button) => button.on('click', OnboardingFlowMessage.Previous())),
-    next: p.part('button', (button) => button.on('click', OnboardingFlowMessage.Next())),
-    skip: p.part('button', (button) => button.on('click', OnboardingFlowMessage.Skip())),
+    ...IxOnboardingState.onboardingScene(p.props, model),
+    previous: p.part('button', (button) =>
+      button.on('click', IxOnboardingState.OnboardingFlowMessage.Previous()),
+    ),
+    next: p.part('button', (button) =>
+      button.on('click', IxOnboardingState.OnboardingFlowMessage.Next()),
+    ),
+    skip: p.part('button', (button) =>
+      button.on('click', IxOnboardingState.OnboardingFlowMessage.Skip()),
+    ),
     /** The shown step's panel: exits, enters, and takes focus after Back or Next. */
     panel: p.part('div', (div, motion: OnboardingMotion) => {
-      const scene = onboardingScene(p.props, model);
+      const scene = IxOnboardingState.onboardingScene(p.props, model);
       return div.onMount(
         onboardingPresence({
           present: scene.present,
@@ -89,7 +89,7 @@ const Control = Html.component(onboardingSpec).make({
       );
     }),
     reachedStep: p.part('button', (button, index: number) =>
-      button.on('click', OnboardingFlowMessage.Move({ index, intent: 'list' })),
+      button.on('click', IxOnboardingState.OnboardingFlowMessage.Move({ index, intent: 'list' })),
     ),
   }),
 });
@@ -99,9 +99,9 @@ export function onboardingStepper<M, R = never>(
   options: OnboardingStepperOptions<M, View.Input<M, R>>,
 ) {
   const { steps } = options;
-  const motion = { ...DEFAULT_ONBOARDING_MOTION, ...options.motionConfig };
+  const motion = { ...IxOnboardingOptions.DEFAULT_ONBOARDING_MOTION, ...options.motionConfig };
   return Control(h, {
-    ...onboardingBindings(options),
+    ...IxOnboardingState.onboardingBindings(options),
     view: (parts) => {
       const host = h;
       const { index, furthest, complete, completionRequested, shown } = parts;
@@ -151,7 +151,7 @@ export function onboardingStepper<M, R = never>(
                     label: options.progressLabel ?? 'Onboarding progress',
                     decorate: (button, stepIndex) => parts.reachedStep(button, stepIndex),
                   }).onMount(navigationKeys({})),
-                  renderOnboardingMarkers(host, { index }, markerOptions),
+                  OnboardingMarkers.renderOnboardingMarkers(host, { index }, markerOptions),
                 ),
                 host.div.class(cx(s.content)).children(
                   parts

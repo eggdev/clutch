@@ -1,25 +1,18 @@
 import { LayoutAnimation, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxFilterGridOptions } from '@repo/design-system/ui/ix-filter-grid-options';
-import {
-  currentIxFilterGridActive,
-  initialIxFilterGridActive,
-  ixFilterGridEvents,
-  ixFilterGridMessage,
-  ixFilterGridSpec,
-  partitionIxFilterGridItems,
-} from '@repo/design-system/ui/ix-filter-grid-state';
+import * as IxFilterGridState from '@repo/design-system/ui/ix-filter-grid-state';
 import { ixFilterGrid as ixFilterGridStyles } from '@repo/design-system/ui/native/styles/ix-filter-grid';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
 const IxFilterGridControl = Native.component({
-  ...ixFilterGridSpec,
-  reads: nativeThemeReads,
+  ...IxFilterGridState.ixFilterGridSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: ($) => ({
-    active: initialIxFilterGridActive($.props),
+    active: IxFilterGridState.initialIxFilterGridActive($.props),
     focusSeq: 0,
     focusIndex: 0,
   }),
@@ -29,23 +22,23 @@ const IxFilterGridControl = Native.component({
       if (id === undefined) {
         return $.model;
       }
-      const current = currentIxFilterGridActive($.props, $.model);
+      const current = IxFilterGridState.currentIxFilterGridActive($.props, $.model);
       if (id === current) {
         return $.model;
       }
       const next = ($.props.value === undefined ? $.evolve({ active: id }) : $).emit(
-        ixFilterGridEvents.ValueChanged({ id }),
+        IxFilterGridState.ixFilterGridEvents.ValueChanged({ id }),
       );
       return $.reads.theme.reducedMotion ? next : next.viewTransition([LayoutAnimation.spring]);
     },
     PressedKey: ($) => $.model,
   },
   parts: (p, model) => {
-    const active = currentIxFilterGridActive(p.props, model);
+    const active = IxFilterGridState.currentIxFilterGridActive(p.props, model);
     return {
       active,
       chip: p.part('view', (view, index: number, checked: boolean, accessibilityLabel: string) =>
-        Pressable({ view }, { onPress: ixFilterGridMessage.Chose({ index }) })
+        Pressable({ view }, { onPress: IxFilterGridState.ixFilterGridMessage.Chose({ index }) })
           .prop('accessible', true)
           .prop('accessibilityRole', 'radio')
           .prop('accessibilityLabel', accessibilityLabel)
@@ -64,7 +57,10 @@ export function ixFilterGrid<M, T, R = never>(
   const gap = options.gap ?? 8;
   const emptyLabel = options.emptyLabel ?? 'Nothing matches this filter';
   const total = options.items.length;
-  const { counts, visibleByFilter } = partitionIxFilterGridItems(options.items, options.filters);
+  const { counts, visibleByFilter } = IxFilterGridState.partitionIxFilterGridItems(
+    options.items,
+    options.filters,
+  );
   const styles = ixFilterGridStyles(h.reads.theme);
 
   return IxFilterGridControl(h, {

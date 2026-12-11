@@ -1,28 +1,23 @@
 import type { RatingOptions } from '@repo/design-system/ui/choice-options';
-import {
-  ratingSpec,
-  ratingProps,
-  RatingEvent,
-  RatingMessage,
-  starIcon,
-} from '@repo/design-system/ui/rating';
+import * as Rating from '@repo/design-system/ui/rating';
 import { range } from '@repo/design-system/ui/styles/range';
 import { icon } from '@repo/design-system/ui/web/icon';
-import { choiceNavigation } from '@repo/design-system/ui/web/internal/choice-control';
+import * as ChoiceControl from '@repo/design-system/ui/web/internal/choice-control';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
-const Stars = Html.component(ratingSpec).make({
+const Stars = Html.component(Rating.ratingSpec).make({
   init: () => ({ hover: null }),
   update: {
     Hover: ($, { value }) => ($.props.readonly ? $.model : $.evolve({ hover: value })),
-    Pick: ($, { value }) => ($.props.readonly ? $.model : $.emit(RatingEvent.Changed({ value }))),
+    Pick: ($, { value }) =>
+      $.props.readonly ? $.model : $.emit(Rating.RatingEvent.Changed({ value })),
   },
   view: (h, m) =>
     h.div
       .class(stylex.props(range.rating).className, h.props.className)
       .attrs({ role: 'radiogroup', 'aria-label': 'Rating', 'data-choice-group': '' })
-      .onMount(choiceNavigation({ mode: 'radio' }))
+      .onMount(ChoiceControl.choiceNavigation({ mode: 'radio' }))
       .children(
         globalThis.Array.from({ length: h.props.count }, (_, i) => {
           const value = i + 1;
@@ -41,13 +36,13 @@ const Stars = Html.component(ratingSpec).make({
               'aria-checked': value === h.props.value ? 'true' : 'false',
             })
             .disabled(h.props.readonly)
-            .on('pointerenter', RatingMessage.Hover({ value }))
-            .on('pointerleave', RatingMessage.Hover({ value: null }))
-            .on('click', RatingMessage.Pick({ value }))
-            .children(icon(h, { size: h.props.size, icon: starIcon(filled) }));
+            .on('pointerenter', Rating.RatingMessage.Hover({ value }))
+            .on('pointerleave', Rating.RatingMessage.Hover({ value: null }))
+            .on('click', Rating.RatingMessage.Pick({ value }))
+            .children(icon(h, { size: h.props.size, icon: Rating.starIcon(filled) }));
         }),
       ),
 });
 export function rating<M>(h: Html.H<M>, options: RatingOptions<M> = {}) {
-  return Stars(h, ratingProps(options));
+  return Stars(h, Rating.ratingProps(options));
 }

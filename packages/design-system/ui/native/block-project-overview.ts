@@ -1,12 +1,12 @@
 import { defaultProjectCounts } from '@repo/design-system/ui/block-project-overview-data';
 import type { BlockProjectOverviewOptions } from '@repo/design-system/ui/block-project-overview-options';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 export function blockProjectOverview<M>(h: ThemedH<M>, options: BlockProjectOverviewOptions = {}) {
   const { theme } = h.reads;
-  const sp = nativeMetrics.spacing;
+  const sp = NativeTokens.nativeMetrics.spacing;
   const counts = options.counts ?? defaultProjectCounts;
   const root = options.key === undefined ? h.view : h.view.key(options.key);
 
@@ -34,8 +34,8 @@ export function blockProjectOverview<M>(h: ThemedH<M>, options: BlockProjectOver
               }),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textCaption,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.textCaption,
                   lineHeight: sp * 4,
                   color: theme.fgMuted,
                 })
@@ -43,8 +43,8 @@ export function blockProjectOverview<M>(h: ThemedH<M>, options: BlockProjectOver
             ),
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textCaption,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.textCaption,
                 lineHeight: sp * 4,
                 fontWeight: '700',
                 fontVariant: ['tabular-nums'],

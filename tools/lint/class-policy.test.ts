@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { classProblem, splitClass, tokenProblem } from '@tools/lint/class-policy.mjs';
+import * as ClassPolicyMjs from '@tools/lint/class-policy.mjs';
 
 const root = path.resolve(import.meta.dir, '../..');
 
@@ -35,11 +35,11 @@ async function lint(source: string): Promise<string[]> {
 }
 
 test('splitClass keeps brackets and parentheses inside one part', () => {
-  expect(splitClass('data-[state=open]:@md:hover:bg-surface')).toEqual({
+  expect(ClassPolicyMjs.splitClass('data-[state=open]:@md:hover:bg-surface')).toEqual({
     variants: ['data-[state=open]', '@md', 'hover'],
     utility: 'bg-surface',
   });
-  expect(splitClass('[&>svg]:-translate-x-1!')).toEqual({
+  expect(ClassPolicyMjs.splitClass('[&>svg]:-translate-x-1!')).toEqual({
     variants: ['[&>svg]'],
     utility: 'translate-x-1',
   });
@@ -59,21 +59,21 @@ test('classProblem accepts roles, variable shorthands and named transitions', ()
     'bg-(--accent)',
     'p-4',
   ]) {
-    expect(classProblem(token)).toBeNull();
+    expect(ClassPolicyMjs.classProblem(token)).toBeNull();
   }
 });
 
 test('classProblem names the rule that each class breaks', () => {
-  expect(classProblem('bg-[#fff]')).toBe('no-arbitrary-values');
-  expect(classProblem('hover:p-[13px]')).toBe('no-arbitrary-values');
-  expect(classProblem('[mask-type:luminance]')).toBe('no-arbitrary-values');
-  expect(classProblem('duration-[300ms]')).toBe('no-arbitrary-values');
-  expect(classProblem('duration-300')).toBe('speed-tokens-only');
-  expect(classProblem('delay-0')).toBe('speed-tokens-only');
-  expect(classProblem('duration-(--slow)')).toBe('speed-tokens-only');
-  expect(classProblem('transition-all')).toBe('no-transition-all');
-  expect(classProblem('dark:bg-surface')).toBe('no-dark-variant');
-  expect(classProblem('@md:dark:bg-[#000]')).toBe('no-dark-variant');
+  expect(ClassPolicyMjs.classProblem('bg-[#fff]')).toBe('no-arbitrary-values');
+  expect(ClassPolicyMjs.classProblem('hover:p-[13px]')).toBe('no-arbitrary-values');
+  expect(ClassPolicyMjs.classProblem('[mask-type:luminance]')).toBe('no-arbitrary-values');
+  expect(ClassPolicyMjs.classProblem('duration-[300ms]')).toBe('no-arbitrary-values');
+  expect(ClassPolicyMjs.classProblem('duration-300')).toBe('speed-tokens-only');
+  expect(ClassPolicyMjs.classProblem('delay-0')).toBe('speed-tokens-only');
+  expect(ClassPolicyMjs.classProblem('duration-(--slow)')).toBe('speed-tokens-only');
+  expect(ClassPolicyMjs.classProblem('transition-all')).toBe('no-transition-all');
+  expect(ClassPolicyMjs.classProblem('dark:bg-surface')).toBe('no-dark-variant');
+  expect(ClassPolicyMjs.classProblem('@md:dark:bg-[#000]')).toBe('no-dark-variant');
 });
 
 test('class lint reads attributes, templates, helpers and cva variants', async () => {
@@ -356,7 +356,7 @@ test('known-tokens agrees with Tailwind on which classes render with the reposit
       .replaceAll(/[\\()[\].*+?^$|]/gu, (char) => `\\${char}`);
     const renders =
       new RegExp(`\\.${escaped}(?![\\w-])`, 'u').test(css) && !token.includes('--nope');
-    return renders === Boolean(tokenProblem(token, read));
+    return renders === Boolean(ClassPolicyMjs.tokenProblem(token, read));
   });
   expect(disagree).toEqual([]);
 });

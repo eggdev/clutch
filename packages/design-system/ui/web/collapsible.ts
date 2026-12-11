@@ -1,7 +1,7 @@
 import type { CollapsibleOptions } from '@repo/design-system/ui/disclosure-options';
-import { collapsibleValue } from '@repo/design-system/ui/disclosure-state';
+import * as DisclosureState from '@repo/design-system/ui/disclosure-state';
 import type { Box, Trigger } from '@repo/design-system/ui/web/internal/disclosure-control';
-import { DisclosureControl, panel } from '@repo/design-system/ui/web/internal/disclosure-control';
+import * as InternalDisclosureControl from '@repo/design-system/ui/web/internal/disclosure-control';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 
@@ -10,14 +10,14 @@ export function collapsible<M, R = never>(
   options: CollapsibleOptions<M, Box<M>, Trigger<M>, View.Content<M, R>>,
 ) {
   const { key, disabled = false } = options;
-  return DisclosureControl(h, {
+  return InternalDisclosureControl.DisclosureControl(h, {
     key,
     props: {
       multiple: false,
       collapsible: true,
       disabled,
-      value: collapsibleValue(options.open),
-      defaultValue: collapsibleValue(options.defaultOpen),
+      value: DisclosureState.collapsibleValue(options.open),
+      defaultValue: DisclosureState.collapsibleValue(options.defaultOpen),
     },
     onEmit: { Change: ({ value }) => options.onOpenChange?.(value.length > 0) },
     view: (p) => {
@@ -40,7 +40,14 @@ export function collapsible<M, R = never>(
               'data-state': state,
             }),
         content: (element = h.div) =>
-          panel(h, element.attr('data-state', state), open, p.panelId('panel'), undefined, true),
+          InternalDisclosureControl.panel(
+            h,
+            element.attr('data-state', state),
+            open,
+            p.panelId('panel'),
+            undefined,
+            true,
+          ),
       });
     },
   });

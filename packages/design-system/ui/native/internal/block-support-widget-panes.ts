@@ -1,18 +1,18 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { AGENT } from '@repo/design-system/ui/block-support-widget-data';
+import * as BlockSupportWidgetData from '@repo/design-system/ui/block-support-widget-data';
 import type { ExportArticle } from '@repo/design-system/ui/block-support-widget-data';
-import { BlockSupportWidgetMessage as Message } from '@repo/design-system/ui/block-support-widget-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockSupportWidgetState from '@repo/design-system/ui/block-support-widget-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { input } from '@repo/design-system/ui/native/input';
-import { nativeAgentAvatar } from '@repo/design-system/ui/native/internal/block-support-widget-views';
+import * as BlockSupportWidgetViews from '@repo/design-system/ui/native/internal/block-support-widget-views';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Send, ThumbsDown, ThumbsUp } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
-const sp = nativeMetrics.spacing;
+type H = ThemedH<typeof BlockSupportWidgetState.BlockSupportWidgetMessage.Type>;
+const sp = NativeTokens.nativeMetrics.spacing;
 
 export function nativeWidgetArticle(
   h: H,
@@ -34,7 +34,7 @@ export function nativeWidgetArticle(
         .children(
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 16,
               fontWeight: '600',
               color: theme.fg,
@@ -46,7 +46,7 @@ export function nativeWidgetArticle(
               h.text
                 .key(`p${i}`)
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 14,
                   lineHeight: 20,
                   color: theme.fg,
@@ -77,13 +77,17 @@ export function nativeWidgetArticle(
                 .children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: 14,
                       color: theme.fgMuted,
                     })
                     .children('Did this help?'),
                   h.view.style({ flexDirection: 'row', gap: sp * 2 }).children(
-                    Pressable(h, { onPress: Message.Helpful({ value: 'yes' }) })
+                    Pressable(h, {
+                      onPress: BlockSupportWidgetState.BlockSupportWidgetMessage.Helpful({
+                        value: 'yes',
+                      }),
+                    })
                       .prop('accessible', true)
                       .prop('accessibilityRole', 'button')
                       .prop('accessibilityLabel', 'Yes')
@@ -92,7 +96,11 @@ export function nativeWidgetArticle(
                         icon(h, { icon: ThumbsUp, size: 16, color: theme.fg }),
                         h.text.style(chrome.outline.text).children('Yes'),
                       ),
-                    Pressable(h, { onPress: Message.Helpful({ value: 'no' }) })
+                    Pressable(h, {
+                      onPress: BlockSupportWidgetState.BlockSupportWidgetMessage.Helpful({
+                        value: 'no',
+                      }),
+                    })
                       .prop('accessible', true)
                       .prop('accessibilityRole', 'button')
                       .prop('accessibilityLabel', 'No')
@@ -106,7 +114,11 @@ export function nativeWidgetArticle(
             : h.text
                 .key('thanks')
                 .prop('accessibilityLiveRegion', 'polite')
-                .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 14, color: theme.fgMuted })
+                .style({
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: 14,
+                  color: theme.fgMuted,
+                })
                 .children(
                   helpful === 'yes'
                     ? 'Thanks. Glad it helped.'
@@ -150,7 +162,7 @@ export function nativeWidgetChat(
                 gap: sp * 2,
               })
               .children(
-                !mine && nativeAgentAvatar(h, true),
+                !mine && BlockSupportWidgetViews.nativeAgentAvatar(h, true),
                 h.view
                   .style({
                     maxWidth: '80%',
@@ -169,7 +181,7 @@ export function nativeWidgetChat(
                   .children(
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: 14,
                         color: mine ? theme.onAccent : theme.fg,
                       })
@@ -183,7 +195,7 @@ export function nativeWidgetChat(
               .prop('accessibilityLiveRegion', 'polite')
               .style({ flexDirection: 'row', alignItems: 'flex-end', gap: sp * 2 })
               .children(
-                nativeAgentAvatar(h, true),
+                BlockSupportWidgetViews.nativeAgentAvatar(h, true),
                 h.view
                   .style({
                     borderRadius: sp * 4,
@@ -197,11 +209,11 @@ export function nativeWidgetChat(
                   .children(
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: 12,
                         color: theme.fgMuted,
                       })
-                      .children(`${AGENT.first} is writing`),
+                      .children(`${BlockSupportWidgetData.AGENT.first} is writing`),
                   ),
               ),
         ),
@@ -220,8 +232,15 @@ export function nativeWidgetChat(
             .prop('placeholder', 'Write a message')
             .prop('value', opts.draft)
             .style({ flex: 1, backgroundColor: theme.bg })
-            .on('input', ({ value }) => Message.ChatTyped({ value })),
-          (canSend ? Pressable(h, { onPress: Message.ChatSent() }) : h.view)
+            .on('input', ({ value }) =>
+              BlockSupportWidgetState.BlockSupportWidgetMessage.ChatTyped({ value }),
+            ),
+          (canSend
+            ? Pressable(h, {
+                onPress: BlockSupportWidgetState.BlockSupportWidgetMessage.ChatSent(),
+              })
+            : h.view
+          )
             .prop('accessible', true)
             .prop('accessibilityRole', 'button')
             .prop('accessibilityLabel', 'Send')

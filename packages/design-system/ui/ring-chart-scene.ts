@@ -1,12 +1,7 @@
-import { translatePath } from '@repo/design-system/ui/pie-geometry';
-import { ringData } from '@repo/design-system/ui/ring-chart-options';
+import * as PieGeometry from '@repo/design-system/ui/pie-geometry';
+import * as UiRingChartOptions from '@repo/design-system/ui/ring-chart-options';
 import type { RingChartOptions } from '@repo/design-system/ui/ring-chart-options';
-import {
-  clamp,
-  placeTip,
-  polar,
-  specialtyPalette,
-} from '@repo/design-system/ui/specialty-chart-shared';
+import * as SpecialtyChartShared from '@repo/design-system/ui/specialty-chart-shared';
 import { arc as d3Arc } from 'd3-shape';
 
 const TAU = Math.PI * 2;
@@ -29,7 +24,7 @@ function ringPath(inner: number, outer: number, sweep: number, corner: number) {
 
 /** Renderer-neutral geometry of concentric progress rings: tracks, arcs, the lit variant of each, and the inspection card. */
 export function ringChartScene(options: RingChartOptions = {}) {
-  const data = options.data ?? ringData;
+  const data = options.data ?? UiRingChartOptions.ringData;
   const size = Math.max(40, options.size ?? 260);
   const strokeWidth = Math.max(2, options.strokeWidth ?? 16);
   const gap = Math.max(0, options.ringGap ?? 6);
@@ -41,7 +36,8 @@ export function ringChartScene(options: RingChartOptions = {}) {
     const slot = data.length - 1 - index;
     const inner = hole + slot * (strokeWidth + gap);
     const outer = inner + strokeWidth;
-    const fraction = datum.maxValue > 0 ? clamp(datum.value / datum.maxValue, 0, 1) : 0;
+    const fraction =
+      datum.maxValue > 0 ? SpecialtyChartShared.clamp(datum.value / datum.maxValue, 0, 1) : 0;
     const corner = round ? strokeWidth / 2 : 0;
     const percent = Math.round(fraction * 100);
     return {
@@ -52,18 +48,22 @@ export function ringChartScene(options: RingChartOptions = {}) {
       fraction,
       percent,
       color:
-        datum.color ?? specialtyPalette[index % specialtyPalette.length] ?? specialtyPalette[0],
+        datum.color ??
+        SpecialtyChartShared.specialtyPalette[
+          index % SpecialtyChartShared.specialtyPalette.length
+        ] ??
+        SpecialtyChartShared.specialtyPalette[0],
       innerRadius: inner,
       outerRadius: outer,
       radius: (inner + outer) / 2,
-      track: translatePath(ringPath(inner, outer, TAU, 0), cx, cy),
-      path: translatePath(ringPath(inner, outer, fraction * TAU, corner), cx, cy),
-      grownPath: translatePath(
+      track: PieGeometry.translatePath(ringPath(inner, outer, TAU, 0), cx, cy),
+      path: PieGeometry.translatePath(ringPath(inner, outer, fraction * TAU, corner), cx, cy),
+      grownPath: PieGeometry.translatePath(
         ringPath(inner - growth, outer + growth, fraction * TAU, corner + growth),
         cx,
         cy,
       ),
-      end: polar(cx, cy, (inner + outer) / 2, fraction * TAU),
+      end: SpecialtyChartShared.polar(cx, cy, (inner + outer) / 2, fraction * TAU),
       summary: `${datum.label}: ${datum.value} of ${datum.maxValue}, ${percent}%`,
     };
   });
@@ -84,7 +84,7 @@ export function ringChartScene(options: RingChartOptions = {}) {
       if (!ring) {
         return null;
       }
-      return placeTip(
+      return SpecialtyChartShared.placeTip(
         {
           title: ring.label,
           rows: [

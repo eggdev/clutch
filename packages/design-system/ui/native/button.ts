@@ -1,10 +1,10 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { buttonFace, buttonLook, buttonState } from '@repo/design-system/ui/button-face';
+import * as ButtonFace from '@repo/design-system/ui/button-face';
 import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import { spinner } from '@repo/design-system/ui/native/spinner';
 import { button as buttonStyles } from '@repo/design-system/ui/native/styles/button';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { buttonParts } from '@repo/design-system/ui/options';
+import * as Options from '@repo/design-system/ui/options';
 import type { ButtonOptions, ButtonResult } from '@repo/design-system/ui/options';
 import { Check, CircleAlert } from 'lucide';
 
@@ -20,20 +20,20 @@ function spokenName(
   options: Pick<ButtonOptions<never>, 'accessibleName' | 'label' | 'loading' | 'loadingLabel'> &
     ButtonResult,
 ) {
-  const face = buttonFace(options);
+  const face = ButtonFace.buttonFace(options);
   return face.lead === 'icon'
     ? (options.accessibleName ?? face.label)
     : (face.label ?? options.accessibleName);
 }
 type Styles = ReturnType<typeof buttonStyles>;
-type Parts = ReturnType<typeof buttonParts>;
+type Parts = ReturnType<typeof Options.buttonParts>;
 
 /** The control's view style: its variant and size, then its states. */
 function viewStyle(
   styles: Styles,
   variant: Parts['variant'],
   size: Parts['size'],
-  look: ReturnType<typeof buttonLook>,
+  look: ReturnType<typeof ButtonFace.buttonLook>,
 ) {
   return {
     ...styles.base.view,
@@ -47,14 +47,14 @@ function viewStyle(
 }
 
 export function button<M>(h: ThemedH<M>, options: ButtonOptions<M, Target<M>> = {}) {
-  const { variant, size } = buttonParts(options);
+  const { variant, size } = Options.buttonParts(options);
   const styles = buttonStyles(h.reads.theme);
   const disabled = options.loading === true || options.disabled === true;
-  const look = buttonLook(options, variant);
+  const look = ButtonFace.buttonLook(options, variant);
   const { failed } = look;
   const compact = options.small === true || size === 'sm' || size === 'iconSmall';
   const target = options.element ?? h.view;
-  const { face, shown, resting, onPress } = buttonState(options);
+  const { face, shown, resting, onPress } = ButtonFace.buttonState(options);
   const baseControl = (
     disabled || resting
       ? target

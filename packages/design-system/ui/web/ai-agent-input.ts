@@ -1,29 +1,11 @@
-import {
-  filterSlashSkills,
-  formatPrompt,
-  hasPromptContent,
-  registerAiAgentEnhancer,
-} from '@repo/design-system/ui/ai-agent-input-helpers';
+import * as AiAgentInputHelpers from '@repo/design-system/ui/ai-agent-input-helpers';
 import type { AiAgentInputOptions } from '@repo/design-system/ui/ai-agent-input-options';
-import {
-  defaultAiAgentModels,
-  defaultAiAgentPlaceholder,
-  defaultAiAgentSkills,
-} from '@repo/design-system/ui/ai-agent-input-options';
+import * as UiAiAgentInputOptions from '@repo/design-system/ui/ai-agent-input-options';
 import type { AiAgentInputModel } from '@repo/design-system/ui/ai-agent-input-state';
-import {
-  AiAgentInputMessage,
-  aiAgentInputSpec,
-  aiAgentInputState,
-} from '@repo/design-system/ui/ai-agent-input-state';
+import * as AiAgentInputState from '@repo/design-system/ui/ai-agent-input-state';
 import { aiAgentInput as styles } from '@repo/design-system/ui/styles/ai-agent-input';
 import { icon } from '@repo/design-system/ui/web/icon';
-import {
-  renderWebAttachmentChips,
-  renderWebPlusMenu,
-  renderWebSkillPills,
-  renderWebSlashMenu,
-} from '@repo/design-system/ui/web/internal/ai-agent-input-menus';
+import * as AiAgentInputMenus from '@repo/design-system/ui/web/internal/ai-agent-input-menus';
 import { aiAgentInputWeb as web } from '@repo/design-system/ui/web/internal/ai-agent-input.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -37,30 +19,34 @@ type KeyEvent = {
   readonly shiftKey?: boolean | undefined;
 };
 
-const slashKeyMessages: Readonly<globalThis.Record<string, typeof AiAgentInputMessage.Type>> = {
-  ArrowDown: AiAgentInputMessage.SlashMoved({ delta: 1 }),
-  ArrowUp: AiAgentInputMessage.SlashMoved({ delta: -1 }),
-  Enter: AiAgentInputMessage.SlashAccepted(),
-  Tab: AiAgentInputMessage.SlashAccepted(),
-  Escape: AiAgentInputMessage.SlashClosed(),
+const slashKeyMessages: Readonly<
+  globalThis.Record<string, typeof AiAgentInputState.AiAgentInputMessage.Type>
+> = {
+  ArrowDown: AiAgentInputState.AiAgentInputMessage.SlashMoved({ delta: 1 }),
+  ArrowUp: AiAgentInputState.AiAgentInputMessage.SlashMoved({ delta: -1 }),
+  Enter: AiAgentInputState.AiAgentInputMessage.SlashAccepted(),
+  Tab: AiAgentInputState.AiAgentInputMessage.SlashAccepted(),
+  Escape: AiAgentInputState.AiAgentInputMessage.SlashClosed(),
 };
 
 const handleEditorKeyDown = (
   event: KeyEvent,
   slashOpen: boolean,
   hasSlashResults: boolean,
-): typeof AiAgentInputMessage.Type | undefined => {
+): typeof AiAgentInputState.AiAgentInputMessage.Type | undefined => {
   if (slashOpen && hasSlashResults) {
     return slashKeyMessages[event.key];
   }
   if (event.key === 'Escape') {
-    return AiAgentInputMessage.MenuClosed();
+    return AiAgentInputState.AiAgentInputMessage.MenuClosed();
   }
-  return event.key === 'Enter' && !event.shiftKey ? AiAgentInputMessage.Submitted() : undefined;
+  return event.key === 'Enter' && !event.shiftKey
+    ? AiAgentInputState.AiAgentInputMessage.Submitted()
+    : undefined;
 };
 
 const renderWebActionPill = (
-  h: Html.H<typeof AiAgentInputMessage.Type>,
+  h: Html.H<typeof AiAgentInputState.AiAgentInputMessage.Type>,
   model: AiAgentInputModel,
   hasContent: boolean,
 ) => {
@@ -79,7 +65,7 @@ const renderWebActionPill = (
         .key('stop')
         .attr('type', 'button')
         .class(css(styles.pill, web.pill))
-        .on('click', AiAgentInputMessage.StopPressed())
+        .on('click', AiAgentInputState.AiAgentInputMessage.StopPressed())
         .children('Stop'),
     ];
   }
@@ -93,13 +79,15 @@ const renderWebActionPill = (
     .class(css(styles.pill, web.pill))
     .on(
       'click',
-      enhanced ? AiAgentInputMessage.RevertPressed() : AiAgentInputMessage.EnhancePressed(),
+      enhanced
+        ? AiAgentInputState.AiAgentInputMessage.RevertPressed()
+        : AiAgentInputState.AiAgentInputMessage.EnhancePressed(),
     )
     .children(enhanced ? 'Revert' : 'Enhance Prompt');
 };
 
 const renderWebNotice = (
-  h: Html.H<typeof AiAgentInputMessage.Type>,
+  h: Html.H<typeof AiAgentInputState.AiAgentInputMessage.Type>,
   notice: AiAgentInputModel['notice'],
 ) => {
   if (notice === 'none') {
@@ -122,21 +110,21 @@ const renderWebNotice = (
         h.button
           .attr('type', 'button')
           .class(css(styles.noticeAction, web.noticeAction))
-          .on('click', AiAgentInputMessage.EnhancePressed())
+          .on('click', AiAgentInputState.AiAgentInputMessage.EnhancePressed())
           .children('Try again'),
     );
 };
 
-const Control = Html.component(aiAgentInputSpec).make({
-  ...aiAgentInputState,
-  init: ($) => aiAgentInputState.init($.props),
+const Control = Html.component(AiAgentInputState.aiAgentInputSpec).make({
+  ...AiAgentInputState.aiAgentInputState,
+  init: ($) => AiAgentInputState.aiAgentInputState.init($.props),
   view: (h, model) => {
     const { placeholder, models, skills, className } = h.props;
     const enhancing = model.phase === 'enhancing';
-    const hasContent = hasPromptContent(model);
+    const hasContent = AiAgentInputHelpers.hasPromptContent(model);
     const sendActive = hasContent && !enhancing;
-    const slashResults = filterSlashSkills(skills, model.slashQuery);
-    const previewPrompt = formatPrompt(model.value, model.skills, skills);
+    const slashResults = AiAgentInputHelpers.filterSlashSkills(skills, model.slashQuery);
+    const previewPrompt = AiAgentInputHelpers.formatPrompt(model.value, model.skills, skills);
 
     const editor = enhancing
       ? h.div
@@ -155,7 +143,7 @@ const Control = Html.component(aiAgentInputSpec).make({
           })
           .class(css(styles.field, web.field))
           .on('input', ({ value }: { readonly value: string }) =>
-            AiAgentInputMessage.Edited({ value }),
+            AiAgentInputState.AiAgentInputMessage.Edited({ value }),
           )
           .on('keydown', (event: KeyEvent) =>
             handleEditorKeyDown(event, model.slashOpen, slashResults.length > 0),
@@ -177,7 +165,7 @@ const Control = Html.component(aiAgentInputSpec).make({
             !sendActive && web.sendDisabled,
           ),
         )
-        .on('click', AiAgentInputMessage.Submitted())
+        .on('click', AiAgentInputState.AiAgentInputMessage.Submitted())
         .children(icon(h, { icon: ArrowUp, size: 14, strokeWidth: 2 })),
     );
 
@@ -189,11 +177,11 @@ const Control = Html.component(aiAgentInputSpec).make({
         .attr('data-enhancing', enhancing ? 'true' : undefined)
         .class(css(styles.frame, web.frame, enhancing && styles.frameEnhancing))
         .children(
-          renderWebAttachmentChips(h, model.attachments),
-          renderWebSkillPills(h, model.skills, skills),
+          AiAgentInputMenus.renderWebAttachmentChips(h, model.attachments),
+          AiAgentInputMenus.renderWebSkillPills(h, model.skills, skills),
           h.div
             .class(css(styles.editorWrap))
-            .children(editor, renderWebSlashMenu(h, model, skills)),
+            .children(editor, AiAgentInputMenus.renderWebSlashMenu(h, model, skills)),
           h.div.class(css(styles.row)).children(
             h.div.class(css(styles.plusWrap)).children(
               h.button
@@ -204,13 +192,13 @@ const Control = Html.component(aiAgentInputSpec).make({
                   'data-open': model.menuOpen ? 'true' : undefined,
                 })
                 .class(css(styles.iconBtn, web.iconBtn, model.menuOpen && styles.plusBtnOpen))
-                .on('click', AiAgentInputMessage.MenuToggled())
+                .on('click', AiAgentInputState.AiAgentInputMessage.MenuToggled())
                 .children(
                   h.span
                     .class(css(web.plusIcon, model.menuOpen && web.plusIconOpen))
                     .children(icon(h, { icon: Plus, size: 14, strokeWidth: 2 })),
                 ),
-              renderWebPlusMenu(h, model, models, skills),
+              AiAgentInputMenus.renderWebPlusMenu(h, model, models, skills),
             ),
             rightControls,
           ),
@@ -227,14 +215,14 @@ const Control = Html.component(aiAgentInputSpec).make({
  */
 export function aiAgentInput<M>(h: Html.H<M>, options: AiAgentInputOptions<M> = {}) {
   const instance = options.key ?? 'ai-agent-input';
-  const models = options.models ?? defaultAiAgentModels;
-  const skills = options.skills ?? defaultAiAgentSkills;
-  registerAiAgentEnhancer(instance, options.onEnhance);
+  const models = options.models ?? UiAiAgentInputOptions.defaultAiAgentModels;
+  const skills = options.skills ?? UiAiAgentInputOptions.defaultAiAgentSkills;
+  AiAgentInputHelpers.registerAiAgentEnhancer(instance, options.onEnhance);
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
       instance,
-      placeholder: options.placeholder ?? defaultAiAgentPlaceholder,
+      placeholder: options.placeholder ?? UiAiAgentInputOptions.defaultAiAgentPlaceholder,
       models,
       skills,
       defaultModel: options.defaultModel ?? models[0]?.id ?? 'claude-opus-4.8',

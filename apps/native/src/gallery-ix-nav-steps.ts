@@ -2,7 +2,7 @@ import * as Native from '@effect/ui-native/Native';
 import { ixPagination } from '@repo/design-system/ui/native/ix-pagination';
 import { ixSegmentedControl } from '@repo/design-system/ui/native/ix-segmented-control';
 import { ixWizardSteps } from '@repo/design-system/ui/native/ix-wizard-steps';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -31,7 +31,7 @@ const SegmentedDemo = Native.component({
   name: 'IxSegmentedControlGalleryDemo',
   model: Schema.Struct({ layout: Schema.String }),
   message: SegmentedMessage,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ layout: 'list' }),
   update: {
@@ -62,7 +62,7 @@ const PaginationDemo = Native.component({
   name: 'IxPaginationGalleryDemo',
   model: Schema.Null,
   message: Schema.Never,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => null,
   update: {},
@@ -89,7 +89,7 @@ const WizardDemo = Native.component({
   name: 'IxWizardStepsGalleryDemo',
   model: Schema.Struct({ complete: Schema.Boolean }),
   message: WizardMessage,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ complete: false }),
   update: {

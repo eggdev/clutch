@@ -1,4 +1,4 @@
-import { beatSubscription } from '@repo/design-system/ui/agent-kit';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
 import { defaultCancelHoldMs } from '@repo/design-system/ui/block-cancel-flow-options';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
@@ -78,7 +78,7 @@ const state = {
   }),
   /** One wait while the cancel button is held. It ends the moment the hold does, so a short press never cancels. */
   subscriptions: definition.subscriptions(({ model, props }) => [
-    beatSubscription(
+    AgentKit.beatSubscription(
       'cancel-flow-hold',
       model.holding,
       [model.step],

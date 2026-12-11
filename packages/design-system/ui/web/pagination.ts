@@ -5,15 +5,7 @@ import type {
   PaginationOptions,
   PaginationRootOptions,
 } from '@repo/design-system/ui/pagination-options';
-import {
-  currentPage,
-  paginationBindings,
-  paginationLabels,
-  paginationMessage,
-  paginationRange,
-  paginationSpec,
-  paginationState,
-} from '@repo/design-system/ui/pagination-state';
+import * as PaginationState from '@repo/design-system/ui/pagination-state';
 import { pagination as paginationStyles } from '@repo/design-system/ui/styles/pagination';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
@@ -22,11 +14,13 @@ import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { ChevronLeft, ChevronRight, Ellipsis } from 'lucide';
 
-const Control = Html.component(paginationSpec).make({
-  ...paginationState,
+const Control = Html.component(PaginationState.paginationSpec).make({
+  ...PaginationState.paginationState,
   parts: (p, model) => ({
-    page: currentPage(p.props, model),
-    go: p.part('button', (b, page: number) => b.on('click', paginationMessage.Selected({ page }))),
+    page: PaginationState.currentPage(p.props, model),
+    go: p.part('button', (b, page: number) =>
+      b.on('click', PaginationState.paginationMessage.Selected({ page })),
+    ),
   }),
 });
 
@@ -94,11 +88,11 @@ export function paginationEllipsis<M>(h: Html.H<M>, options: PaginationEllipsisO
 
 /** A whole pagination: Previous, the page range with its gaps, and Next, as buttons. */
 function wholePagination<M>(h: Html.H<M>, options: PaginationOptions<M>) {
-  const labels = paginationLabels(options.labels);
+  const labels = PaginationState.paginationLabels(options.labels);
   const format = new Intl.NumberFormat(options.locale);
   const last = Math.max(1, Math.trunc(options.count));
   return Control(h, {
-    ...paginationBindings(options),
+    ...PaginationState.paginationBindings(options),
     view: (p) => {
       const step = (to: number, label: string, name: string, side: 'previous' | 'next') => {
         const disabled = to < 1 || to > last;
@@ -132,30 +126,31 @@ function wholePagination<M>(h: Html.H<M>, options: PaginationOptions<M>) {
         .children(
           paginationContent(h).children(
             step(p.page - 1, labels.previous, labels.previousPage, 'previous'),
-            paginationRange(last, p.page, options.siblings, options.boundaries).map((item) =>
-              typeof item === 'number'
-                ? paginationItem(h)
-                    .key(String(item))
-                    .children(
-                      p
-                        .go(h.button, item)
-                        .attrs({
-                          type: 'button',
-                          'aria-current': item === p.page ? 'page' : undefined,
-                          'aria-label': labels.page(format.format(item)),
-                        })
-                        .class(
-                          stylex.props(
-                            paginationStyles.link,
-                            paginationStyles.sizePage,
-                            item === p.page && paginationStyles.active,
-                          ).className,
-                        )
-                        .children(format.format(item)),
-                    )
-                : paginationItem(h)
-                    .key(item)
-                    .children(paginationEllipsis(h, { label: labels.more })),
+            PaginationState.paginationRange(last, p.page, options.siblings, options.boundaries).map(
+              (item) =>
+                typeof item === 'number'
+                  ? paginationItem(h)
+                      .key(String(item))
+                      .children(
+                        p
+                          .go(h.button, item)
+                          .attrs({
+                            type: 'button',
+                            'aria-current': item === p.page ? 'page' : undefined,
+                            'aria-label': labels.page(format.format(item)),
+                          })
+                          .class(
+                            stylex.props(
+                              paginationStyles.link,
+                              paginationStyles.sizePage,
+                              item === p.page && paginationStyles.active,
+                            ).className,
+                          )
+                          .children(format.format(item)),
+                      )
+                  : paginationItem(h)
+                      .key(item)
+                      .children(paginationEllipsis(h, { label: labels.more })),
             ),
             step(p.page + 1, labels.next, labels.nextPage, 'next'),
           ),

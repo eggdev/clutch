@@ -12,9 +12,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { addWorkflowStep } from '@tools/generators/workflow-step/generator.ts';
-import { addWorkflow } from '@tools/generators/workflow/generator.ts';
-import { parseWorkflowConfigSource } from '@tools/generators/workflow/render.ts';
+import * as GeneratorTs from '@tools/generators/workflow-step/generator.ts';
+import * as WorkflowGeneratorTs from '@tools/generators/workflow/generator.ts';
+import * as RenderTs from '@tools/generators/workflow/render.ts';
 
 const miseDafny = [
   'mise',
@@ -63,7 +63,7 @@ describe('workflow and workflow-step generators', () => {
       '# Kernel proofs\napps/cli/src/workflow/kernel.machine.ts\n',
     );
 
-    const file = addWorkflow(tree, {
+    const file = WorkflowGeneratorTs.addWorkflow(tree, {
       name: 'release-gate',
       description: 'Verifies release readiness.',
       execution: 'parallel',
@@ -74,7 +74,7 @@ describe('workflow and workflow-step generators', () => {
 
     expect(file).toBe('factory/workflows/release-gate.machine.ts');
     const source = tree.read(file, 'utf-8') ?? '';
-    const parsed = parseWorkflowConfigSource(source, file);
+    const parsed = RenderTs.parseWorkflowConfigSource(source, file);
     expect(parsed.name).toBe('release-gate');
     expect(parsed.steps.map((s) => s.id)).toEqual(['checks']);
     expect(source).toContain('//@ verify');
@@ -83,7 +83,9 @@ describe('workflow and workflow-step generators', () => {
     );
 
     // Duplicate workflow name fails loudly.
-    expect(() => addWorkflow(tree, { name: 'release-gate' })).toThrow('already exists');
+    expect(() => WorkflowGeneratorTs.addWorkflow(tree, { name: 'release-gate' })).toThrow(
+      'already exists',
+    );
   });
 
   test('addWorkflowStep updates the single canonical machine and LemmaScript postconditions', () => {
@@ -91,7 +93,7 @@ describe('workflow and workflow-step generators', () => {
     tree.write('factory/agents/review/agent.md', '---\nrole: review\n---\nReview.\n');
     tree.write('factory/agents/verify/agent.md', '---\nrole: verify\n---\nVerify.\n');
 
-    addWorkflow(tree, {
+    WorkflowGeneratorTs.addWorkflow(tree, {
       name: 'ship-check',
       step: 'council',
       agent: 'review',
@@ -99,7 +101,7 @@ describe('workflow and workflow-step generators', () => {
     const original = 'factory/workflows/ship-check.machine.ts';
     const helper = 'export const customHelper = () => true;';
     tree.write(original, `${tree.read(original, 'utf-8')}\n${helper}\n`);
-    const file = addWorkflowStep(tree, {
+    const file = GeneratorTs.addWorkflowStep(tree, {
       workflow: 'ship-check',
       step: 'security-audit',
       dependsOn: 'council,council',
@@ -110,7 +112,7 @@ describe('workflow and workflow-step generators', () => {
     });
 
     const source = tree.read(file, 'utf-8') ?? '';
-    const parsed = parseWorkflowConfigSource(source, file);
+    const parsed = RenderTs.parseWorkflowConfigSource(source, file);
     expect(parsed.steps.map((s) => s.id)).toEqual(['council', 'security-audit']);
     expect(parsed.steps[1]?.dependsOn).toEqual(['council']);
     expect(source).toContain('export function workflowSpec(): WorkflowGraphSpec');
@@ -118,42 +120,61 @@ describe('workflow and workflow-step generators', () => {
     expect(source).toContain(helper);
 
     // Duplicate step and unknown prerequisite fail loudly.
-    expect(() => addWorkflowStep(tree, { workflow: 'ship-check', step: 'council' })).toThrow(
-      'already declares step',
-    );
     expect(() =>
-      addWorkflowStep(tree, { workflow: 'ship-check', step: 'extra', dependsOn: 'missing' }),
+      GeneratorTs.addWorkflowStep(tree, { workflow: 'ship-check', step: 'council' }),
+    ).toThrow('already declares step');
+    expect(() =>
+      GeneratorTs.addWorkflowStep(tree, {
+        workflow: 'ship-check',
+        step: 'extra',
+        dependsOn: 'missing',
+      }),
     ).toThrow('does not exist');
   });
 
   test('uses factory.root and rejects missing handlers and duplicate manifest entries', () => {
     const tree = createTreeWithEmptyWorkspace();
     tree.write('clutch.yaml', 'factory:\n  root: custom/factory\n');
-    expect(() => addWorkflow(tree, { name: 'gate' })).toThrow('requires an agent or a command');
+    expect(() => WorkflowGeneratorTs.addWorkflow(tree, { name: 'gate' })).toThrow(
+      'requires an agent or a command',
+    );
     const stale = 'custom/factory/workflows/stale.machine.ts';
     tree.write('LemmaScript-files.txt', `# Existing entries\n${stale}\n`);
-    expect(() => addWorkflow(tree, { name: 'stale', command: ['true'] })).toThrow(
-      'duplicate entry',
-    );
+    expect(() =>
+      WorkflowGeneratorTs.addWorkflow(tree, { name: 'stale', command: ['true'] }),
+    ).toThrow('duplicate entry');
     expect(tree.exists(stale)).toBe(false);
-    const file = addWorkflow(tree, { name: 'gate', command: ['true'] });
+    const file = WorkflowGeneratorTs.addWorkflow(tree, { name: 'gate', command: ['true'] });
     expect(file).toBe('custom/factory/workflows/gate.machine.ts');
     expect(
-      addWorkflowStep(tree, { workflow: 'gate', step: 'final', command: ['bun', 'test'] }),
+      GeneratorTs.addWorkflowStep(tree, {
+        workflow: 'gate',
+        step: 'final',
+        command: ['bun', 'test'],
+      }),
     ).toBe(file);
-    const parsed = parseWorkflowConfigSource(tree.read(file, 'utf-8') ?? '', file);
+    const parsed = RenderTs.parseWorkflowConfigSource(tree.read(file, 'utf-8') ?? '', file);
     expect(parsed.steps[1]?.command).toEqual(['bun', 'test']);
     expect(() =>
-      addWorkflowStep(tree, { workflow: 'gate', step: 'extra', prompt: 'Only a prompt' }),
+      GeneratorTs.addWorkflowStep(tree, {
+        workflow: 'gate',
+        step: 'extra',
+        prompt: 'Only a prompt',
+      }),
     ).toThrow('requires an agent or a command');
   });
 
   test('generated and step-extended workflow verifies cleanly with LemmaScript and Dafny', () => {
     const tree = createTreeWithEmptyWorkspace();
-    addWorkflow(tree, { name: 'smoke-gate', step: 'build', maxRounds: 2, command: ['true'] });
+    WorkflowGeneratorTs.addWorkflow(tree, {
+      name: 'smoke-gate',
+      step: 'build',
+      maxRounds: 2,
+      command: ['true'],
+    });
     const rel = 'factory/workflows/smoke-gate.machine.ts';
     const initial = tree.read(rel, 'utf-8') ?? '';
-    addWorkflowStep(tree, {
+    GeneratorTs.addWorkflowStep(tree, {
       workflow: 'smoke-gate',
       step: 'verify-smoke',
       dependsOn: 'build',

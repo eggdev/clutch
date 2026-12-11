@@ -1,19 +1,19 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-import { git } from '@/git';
-import { isDone } from '@/tickets/change';
+import * as Git from '@/git';
+import * as Change from '@/tickets/change';
 import type { TicketStore } from '@/tickets/store';
-import { defaultBranchPrefix, idBranch } from '@/worktree/branch-prefix';
-import { gitBackend } from '@/worktree/git-backend';
-import { holds } from '@/worktree/prune';
+import * as BranchPrefix from '@/worktree/branch-prefix';
+import * as GitBackend from '@/worktree/git-backend';
+import * as Prune from '@/worktree/prune';
 
 /** What a removal or a kept worktree writes to the dispatch log. */
 type Finished = { kind: 'remove' | 'keep'; ticket: string; phase: string; reason: string };
 
 /** The base that a merged branch is in: `origin/HEAD`, or `main` with no remote. */
 async function baseOf(root: string) {
-  const remote = await git(root, 'rev-parse', '--abbrev-ref', 'origin/HEAD');
+  const remote = await Git.git(root, 'rev-parse', '--abbrev-ref', 'origin/HEAD');
   return remote.ok ? remote.out : 'main';
 }
 
@@ -23,13 +23,13 @@ async function branchesOf(
   id: string,
   links: string[],
   own: string | null,
-  branchPrefix = defaultBranchPrefix,
+  branchPrefix = BranchPrefix.defaultBranchPrefix,
 ) {
-  const listed = await git(
+  const listed = await Git.git(
     root,
     'for-each-ref',
     '--format=%(refname:short)',
-    `refs/heads/${idBranch(branchPrefix, id, '*')}`,
+    `refs/heads/${BranchPrefix.idBranch(branchPrefix, id, '*')}`,
   );
   const named = listed.ok ? listed.out.split('\n').filter(Boolean) : [];
   return [...new Set([...links, ...(own ? [own] : []), ...named])];
@@ -52,19 +52,19 @@ export async function removeFinished(input: {
 }): Promise<Finished[]> {
   const { store, projectDir, cwd, branchPrefix } = input;
   const lines: Finished[] = [];
-  const backend = gitBackend(projectDir);
+  const backend = GitBackend.gitBackend(projectDir);
   let fetched = false;
   for (const id of store.ids()) {
     const { links } = store.ticket(id);
     const folder = links.findLast((link) => link.kind === 'worktree')?.value;
     // The main checkout is never a ticket's to remove.
     const main = folder && path.resolve(folder) === path.resolve(projectDir);
-    if (!folder || main || !existsSync(folder) || !isDone(store, id)) {
+    if (!folder || main || !existsSync(folder) || !Change.isDone(store, id)) {
       continue;
     }
     const at = { ticket: id, phase: 'deploy' };
     const keep = (reason: string) => lines.push({ kind: 'keep', ...at, reason });
-    if (holds(folder, cwd)) {
+    if (Prune.holds(folder, cwd)) {
       keep(`${folder} stays: this command runs inside it.`);
       continue;
     }
@@ -82,7 +82,7 @@ export async function removeFinished(input: {
     }
     if (!fetched) {
       // The pull requests merged on the host, so the base must be fetched to show it.
-      await git(projectDir, 'fetch', '--quiet', 'origin');
+      await Git.git(projectDir, 'fetch', '--quiet', 'origin');
       fetched = true;
     }
     const base = await baseOf(projectDir);
@@ -102,9 +102,9 @@ export async function removeFinished(input: {
     }
     const deleted: string[] = [];
     for (const branch of branches) {
-      const merged = await git(projectDir, 'merge-base', '--is-ancestor', branch, base);
+      const merged = await Git.git(projectDir, 'merge-base', '--is-ancestor', branch, base);
       // `-D`, because a merge commit on the base holds the branch, which `-d` does not check.
-      const removedBranch = merged.ok && (await git(projectDir, 'branch', '-D', branch));
+      const removedBranch = merged.ok && (await Git.git(projectDir, 'branch', '-D', branch));
       if (removedBranch && removedBranch.ok) {
         deleted.push(branch);
       }

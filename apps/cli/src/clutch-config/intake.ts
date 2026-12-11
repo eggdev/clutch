@@ -1,7 +1,7 @@
 import { Effect, Schema } from 'effect';
 
 import type { ClutchConfig } from '@/clutch-config/schema';
-import { statuses } from '@/issues/parse';
+import * as Parse from '@/issues/parse';
 
 export type Intake = { github: string[]; linear: string[]; tracker: string[] };
 const defaultIntake: Intake = { github: ['factory'], linear: [], tracker: ['todo'] };
@@ -21,7 +21,7 @@ export const IntakeSchema = Schema.Struct({
       Schema.isMinLength(1),
       Schema.makeFilter(
         (values) =>
-          values.every((value) => statuses.some((status) => status === value)) ||
+          values.every((value) => Parse.statuses.some((status) => status === value)) ||
           'Expected known issue states.',
       ),
     )

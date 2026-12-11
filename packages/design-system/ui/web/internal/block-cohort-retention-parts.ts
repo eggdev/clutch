@@ -1,18 +1,8 @@
-import {
-  SHADE_LABELS,
-  curveGeoOf,
-  curveXOf,
-  curveYOf,
-  pctOf,
-  shadeOf,
-} from '@repo/design-system/ui/block-cohort-retention-data';
-import { BlockCohortRetentionMessage as Message } from '@repo/design-system/ui/block-cohort-retention-state';
+import * as BlockCohortRetentionData from '@repo/design-system/ui/block-cohort-retention-data';
+import * as BlockCohortRetentionState from '@repo/design-system/ui/block-cohort-retention-state';
 import type { CohortView } from '@repo/design-system/ui/block-cohort-retention-state';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  cohortCurveHover,
-  cohortGridKeys,
-} from '@repo/design-system/ui/web/internal/block-cohort-retention-mount';
+import * as BlockCohortRetentionMount from '@repo/design-system/ui/web/internal/block-cohort-retention-mount';
 import { blockCohortRetentionWeb as web } from '@repo/design-system/ui/web/internal/block-cohort-retention.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -20,7 +10,7 @@ import type { Html } from 'effect/ui/html';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-type H = Html.H<typeof Message.Type>;
+type H = Html.H<typeof BlockCohortRetentionState.BlockCohortRetentionMessage.Type>;
 
 function renderCohortTooltip(
   h: H,
@@ -73,7 +63,7 @@ export function renderCohortHeatmap(
           role: 'grid',
           'aria-label': v.gridLabel,
         })
-        .onMount(cohortGridKeys({ months }))
+        .onMount(BlockCohortRetentionMount.cohortGridKeys({ months }))
         .children(
           h.div
             .key('head')
@@ -124,7 +114,7 @@ export function renderCohortHeatmap(
                         h.span.class(css(blockChromeWeb.srOnly)).children(v.labels.notReached),
                       );
                   }
-                  const pct = pctOf(cohorts, r, m);
+                  const pct = BlockCohortRetentionData.pctOf(cohorts, r, m);
                   const active = heatFocused && heat.cohort === r && heat.month === m;
                   return h.div
                     .key(`m${m}`)
@@ -141,11 +131,37 @@ export function renderCohortHeatmap(
                           'aria-label': v.cellLabel(r, m),
                         })
                         .class(css(web.cellBtn))
-                        .style({ background: `var(--data-scale-${shadeOf(pct)})` })
-                        .on('pointerenter', Message.CellFocused({ cohort: r, month: m }))
-                        .on('focus', Message.CellFocused({ cohort: r, month: m }))
-                        .on('pointerleave', Message.CellFocused({ cohort: -1, month: -1 }))
-                        .on('blur', Message.CellFocused({ cohort: -1, month: -1 }))
+                        .style({
+                          background: `var(--data-scale-${BlockCohortRetentionData.shadeOf(pct)})`,
+                        })
+                        .on(
+                          'pointerenter',
+                          BlockCohortRetentionState.BlockCohortRetentionMessage.CellFocused({
+                            cohort: r,
+                            month: m,
+                          }),
+                        )
+                        .on(
+                          'focus',
+                          BlockCohortRetentionState.BlockCohortRetentionMessage.CellFocused({
+                            cohort: r,
+                            month: m,
+                          }),
+                        )
+                        .on(
+                          'pointerleave',
+                          BlockCohortRetentionState.BlockCohortRetentionMessage.CellFocused({
+                            cohort: -1,
+                            month: -1,
+                          }),
+                        )
+                        .on(
+                          'blur',
+                          BlockCohortRetentionState.BlockCohortRetentionMessage.CellFocused({
+                            cohort: -1,
+                            month: -1,
+                          }),
+                        )
                         .children(v.whole(pct)),
                       active &&
                         h.div
@@ -162,7 +178,7 @@ export function renderCohortHeatmap(
         .class(css(web.legend))
         .attr('aria-hidden', 'true')
         .children(
-          ...SHADE_LABELS.map((label, i) =>
+          ...BlockCohortRetentionData.SHADE_LABELS.map((label, i) =>
             h.span
               .key(label)
               .class(css(web.legendItem))
@@ -179,17 +195,29 @@ export function renderCohortHeatmap(
 }
 
 const movedCurveKey = ({ key }: { readonly key: string }) => {
-  let msg: typeof Message.Type | undefined;
+  let msg: typeof BlockCohortRetentionState.BlockCohortRetentionMessage.Type | undefined;
   if (key === 'ArrowRight') {
-    msg = Message.CurveMoved({ dCohort: 0, dMonth: 1 });
+    msg = BlockCohortRetentionState.BlockCohortRetentionMessage.CurveMoved({
+      dCohort: 0,
+      dMonth: 1,
+    });
   } else if (key === 'ArrowLeft') {
-    msg = Message.CurveMoved({ dCohort: 0, dMonth: -1 });
+    msg = BlockCohortRetentionState.BlockCohortRetentionMessage.CurveMoved({
+      dCohort: 0,
+      dMonth: -1,
+    });
   } else if (key === 'ArrowDown') {
-    msg = Message.CurveMoved({ dCohort: 1, dMonth: 0 });
+    msg = BlockCohortRetentionState.BlockCohortRetentionMessage.CurveMoved({
+      dCohort: 1,
+      dMonth: 0,
+    });
   } else if (key === 'ArrowUp') {
-    msg = Message.CurveMoved({ dCohort: -1, dMonth: 0 });
+    msg = BlockCohortRetentionState.BlockCohortRetentionMessage.CurveMoved({
+      dCohort: -1,
+      dMonth: 0,
+    });
   } else if (key === 'Escape') {
-    msg = Message.CurveLeft();
+    msg = BlockCohortRetentionState.BlockCohortRetentionMessage.CurveLeft();
   }
   return msg;
 };
@@ -201,8 +229,10 @@ export function renderCohortCurves(
 ) {
   const { cohorts, months, headline, curveFocused, summaryFor } = v;
   const { cohort, month } = focus;
-  const fx = curveFocused ? curveXOf(month, months) : 0;
-  const fy = curveFocused ? curveYOf(pctOf(cohorts, cohort, month)) : 0;
+  const fx = curveFocused ? BlockCohortRetentionData.curveXOf(month, months) : 0;
+  const fy = curveFocused
+    ? BlockCohortRetentionData.curveYOf(BlockCohortRetentionData.pctOf(cohorts, cohort, month))
+    : 0;
   const ticks = [100, 80, 60, 40, 20];
 
   return h.div
@@ -220,16 +250,26 @@ export function renderCohortCurves(
             'aria-label': v.labels.curvesHelp,
           })
           .on('keydown', movedCurveKey, { preventDefault: true })
-          .on('focus', Message.CurveMoved({ dCohort: 0, dMonth: 0 }))
-          .on('blur', Message.CurveLeft())
-          .onMount(cohortCurveHover({ geo: curveGeoOf(cohorts) }))
+          .on(
+            'focus',
+            BlockCohortRetentionState.BlockCohortRetentionMessage.CurveMoved({
+              dCohort: 0,
+              dMonth: 0,
+            }),
+          )
+          .on('blur', BlockCohortRetentionState.BlockCohortRetentionMessage.CurveLeft())
+          .onMount(
+            BlockCohortRetentionMount.cohortCurveHover({
+              geo: BlockCohortRetentionData.curveGeoOf(cohorts),
+            }),
+          )
           .children(
             ...ticks.map((t) =>
               h.div
                 .key(`tick-${t}`)
                 .attr('aria-hidden', 'true')
                 .class(css(web.tickLine))
-                .style({ top: `${curveYOf(t) * 100}%` }),
+                .style({ top: `${BlockCohortRetentionData.curveYOf(t) * 100}%` }),
             ),
             h.svg
               .key('lines')
@@ -246,7 +286,7 @@ export function renderCohortCurves(
                   .map(({ row, i }) => {
                     const baseOpacity = cohort >= 0 ? '0.4' : '0.75';
                     return h.path.key(cohorts[i]?.id ?? String(i)).attrs({
-                      d: `M ${row.map((_, m) => `${curveXOf(m, months) * 100} ${curveYOf(pctOf(cohorts, i, m)) * 100}`).join(' L ')}`,
+                      d: `M ${row.map((_, m) => `${BlockCohortRetentionData.curveXOf(m, months) * 100} ${BlockCohortRetentionData.curveYOf(BlockCohortRetentionData.pctOf(cohorts, i, m)) * 100}`).join(' L ')}`,
                       fill: 'none',
                       stroke: i === cohort ? 'var(--data-1-ink)' : 'var(--fg-muted)',
                       'stroke-opacity': i === cohort ? '1' : baseOpacity,
@@ -261,7 +301,7 @@ export function renderCohortCurves(
                 .key(`ylabel-${t}`)
                 .attr('aria-hidden', 'true')
                 .class(css(web.yLabel))
-                .style({ top: `${curveYOf(t) * 100}%` })
+                .style({ top: `${BlockCohortRetentionData.curveYOf(t) * 100}%` })
                 .children(`${t}%`),
             ),
             ...globalThis.Array.from({ length: months }, (_, m) =>
@@ -269,7 +309,7 @@ export function renderCohortCurves(
                 .key(`xlabel-${m}`)
                 .attr('aria-hidden', 'true')
                 .class(css(web.xLabel))
-                .style({ left: `${curveXOf(m, months) * 100}%` })
+                .style({ left: `${BlockCohortRetentionData.curveXOf(m, months) * 100}%` })
                 .children(String(m)),
             ),
             h.span

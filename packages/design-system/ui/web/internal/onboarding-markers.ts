@@ -3,8 +3,8 @@ import type {
   OnboardingProgressStyle,
   OnboardingStepperStep,
 } from '@repo/design-system/ui/ix-onboarding-options';
-import { resolveOnboardingLabelMode } from '@repo/design-system/ui/ix-onboarding-options';
-import { renderOnboardingShape } from '@repo/design-system/ui/web/internal/onboarding-shapes';
+import * as IxOnboardingOptions from '@repo/design-system/ui/ix-onboarding-options';
+import * as OnboardingShapes from '@repo/design-system/ui/web/internal/onboarding-shapes';
 import { onboardingShapes as s } from '@repo/design-system/ui/web/internal/onboarding-shapes.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -34,7 +34,7 @@ export function renderOnboardingIndicator<M>(
   },
 ) {
   const { style, ...props } = options;
-  return renderOnboardingShape(h, style, props);
+  return OnboardingShapes.renderOnboardingShape(h, style, props);
 }
 
 /** The "Step N of M" caption over one progress shape; the shape is hidden from assistive tech. */
@@ -48,7 +48,10 @@ export function renderOnboardingMarkers<M>(
     return null;
   }
   const index = clampIndex(state.index, steps.length);
-  const labelMode = resolveOnboardingLabelMode(style, options.labelMode ?? 'current');
+  const labelMode = IxOnboardingOptions.resolveOnboardingLabelMode(
+    style,
+    options.labelMode ?? 'current',
+  );
   return h.div
     .attrs({ 'data-testid': 'onboarding-progress', 'data-label-mode': labelMode })
     .children(

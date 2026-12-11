@@ -1,16 +1,13 @@
-import { handlersOf, itemsOf } from '@repo/design-system/ui/menu-nodes';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
 import type { MenuContentOptions, MenuNode } from '@repo/design-system/ui/menu-nodes';
 import type { IconShape } from '@repo/design-system/ui/options';
 import { menuParts } from '@repo/design-system/ui/styles/menu-parts';
 import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
-import {
-  menuSkipDisabled,
-  menuTriggerKeys,
-} from '@repo/design-system/ui/web/internal/menu-behavior';
+import * as MenuBehavior from '@repo/design-system/ui/web/internal/menu-behavior';
 import { MenuControl } from '@repo/design-system/ui/web/internal/menu-control';
 import type { MenuFamily } from '@repo/design-system/ui/web/internal/menu-family';
 import { menuWeb } from '@repo/design-system/ui/web/internal/menu-motion.stylex';
-import { physicalSide, positionerClass } from '@repo/design-system/ui/web/internal/popper';
+import * as Popper from '@repo/design-system/ui/web/internal/popper';
 import * as stylex from '@stylexjs/stylex';
 import { Match } from 'effect';
 import type { View } from 'effect/ui';
@@ -48,7 +45,7 @@ const stateOf = (open: boolean) => (open ? 'open' : 'closed');
  */
 export function renderMenu<M>(h: Html.H<M>, options: MenuRenderOptions<M>) {
   const { family, nodes, content: position } = options;
-  const handlers = handlersOf(nodes);
+  const handlers = MenuNodes.handlersOf(nodes);
   const scope = stylex.props(menuParts.scope).className;
   const isModal = options.modal !== false;
 
@@ -61,7 +58,7 @@ export function renderMenu<M>(h: Html.H<M>, options: MenuRenderOptions<M>) {
   }) =>
     MenuControl(h, {
       ...(config.key === undefined ? {} : { key: config.key }),
-      props: { ...config.props, items: [...itemsOf(config.nodes)] },
+      props: { ...config.props, items: [...MenuNodes.itemsOf(config.nodes)] },
       onEmit: {
         OpenChanged: ({ open }) => config.onOpenChange?.(open),
         Picked: ({ value, checked }) => handlers.get(value)?.(checked),
@@ -81,7 +78,7 @@ export function renderMenu<M>(h: Html.H<M>, options: MenuRenderOptions<M>) {
     const view = { open: parts.open, side: parts.side, align: parts.align, nested };
     return parts.popup(h.div.class(family.popup(view), className)).attrs({
       'data-state': stateOf(parts.open),
-      'data-side': physicalSide(parts.side),
+      'data-side': Popper.physicalSide(parts.side),
       inert: undefined,
     });
   };
@@ -196,7 +193,7 @@ export function renderMenu<M>(h: Html.H<M>, options: MenuRenderOptions<M>) {
                     .class(scope)
                     .children(
                       sub
-                        .positioner(h.div.class(positionerClass()))
+                        .positioner(h.div.class(Popper.positionerClass()))
                         .children(
                           popupFor(sub, true, submenu.contentClassName).children(
                             ...renderNodes(sub, submenu.nodes),
@@ -218,10 +215,10 @@ export function renderMenu<M>(h: Html.H<M>, options: MenuRenderOptions<M>) {
     );
     return h.div
       .class(scope)
-      .onMount(menuSkipDisabled())
+      .onMount(MenuBehavior.menuSkipDisabled())
       .children(
         isModal && parts.backdrop(h.div.class(stylex.props(menuWeb.backdrop).className)),
-        parts.positioner(h.div.class(positionerClass())).children(popup),
+        parts.positioner(h.div.class(Popper.positionerClass())).children(popup),
       );
   };
 
@@ -249,10 +246,9 @@ export function renderMenu<M>(h: Html.H<M>, options: MenuRenderOptions<M>) {
     view: (parts) => {
       const trigger = options.trigger(parts).attr('data-state', stateOf(parts.open));
       const root = h.div.class(scope);
-      return (options.triggerKind === 'button' ? root.onMount(menuTriggerKeys()) : root).children(
-        trigger,
-        contentOf(parts),
-      );
+      return (
+        options.triggerKind === 'button' ? root.onMount(MenuBehavior.menuTriggerKeys()) : root
+      ).children(trigger, contentOf(parts));
     },
   });
 }

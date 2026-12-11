@@ -1,11 +1,4 @@
-import {
-  gaugeBehavior,
-  gaugeMinWidth,
-  gaugeMode,
-  gaugeResponsiveSize,
-  gaugeSpec,
-  gaugeTrackHeight,
-} from '@repo/design-system/ui/gauge-layout';
+import * as GaugeLayout from '@repo/design-system/ui/gauge-layout';
 import type { GaugeMessage, GaugeModelType } from '@repo/design-system/ui/gauge-layout';
 import type { GaugeOptions } from '@repo/design-system/ui/gauge-options';
 import { measureGauge } from '@repo/design-system/ui/web/internal/gauge-measure';
@@ -31,29 +24,29 @@ function measured(h: H, body: ReturnType<typeof gaugeBody<typeof GaugeMessage.Ty
 }
 
 function responsive(h: H, options: GaugeOptions, model: GaugeModelType) {
-  const size = gaugeResponsiveSize(options, model);
+  const size = GaugeLayout.gaugeResponsiveSize(options, model);
   const body = size && gaugeBody(h, options, size);
   if (options.orientation === 'linear') {
     return h.div.class(stylex.props(gaugeConfig.fluidTrack).className, options.className).children(
       h.div
         .class(stylex.props(gaugeConfig.trackFrame).className)
         .style({
-          height: `${gaugeTrackHeight(options)}px`,
-          minWidth: `${gaugeMinWidth(options)}px`,
+          height: `${GaugeLayout.gaugeTrackHeight(options)}px`,
+          minWidth: `${GaugeLayout.gaugeMinWidth(options)}px`,
         })
         .children(measured(h, body)),
     );
   }
   return h.div
     .class(stylex.props(gaugeConfig.fluid).className, options.className)
-    .style({ minWidth: `${gaugeMinWidth(options)}px` })
+    .style({ minWidth: `${GaugeLayout.gaugeMinWidth(options)}px` })
     .children(
       h.div.class(stylex.props(gaugeConfig.arcFrame).className).children(measured(h, body)),
     );
 }
 
-const Shell = Html.component(gaugeSpec).make({
-  ...gaugeBehavior,
+const Shell = Html.component(GaugeLayout.gaugeSpec).make({
+  ...GaugeLayout.gaugeBehavior,
   view: (h, model) => responsive(h, h.props.options, model),
 });
 
@@ -63,7 +56,7 @@ const Shell = Html.component(gaugeSpec).make({
  * page because that gauge measures itself.
  */
 export function gauge<M>(h: Html.H<M>, options: GaugeOptions) {
-  const mode = gaugeMode(options);
+  const mode = GaugeLayout.gaugeMode(options);
   if (mode === 'arc') {
     return h.div
       .class(stylex.props(gaugeConfig.pinned).className, options.className)
@@ -74,7 +67,10 @@ export function gauge<M>(h: Html.H<M>, options: GaugeOptions) {
       .class(stylex.props(gaugeConfig.fluid).className, options.className)
       .style({ width: `${options.width}px` })
       .children(
-        gaugeBody(h, options, { width: options.width ?? 0, height: gaugeTrackHeight(options) }),
+        gaugeBody(h, options, {
+          width: options.width ?? 0,
+          height: GaugeLayout.gaugeTrackHeight(options),
+        }),
       );
   }
   return Shell(h, { key: options.key ?? 'gauge', props: { options } });

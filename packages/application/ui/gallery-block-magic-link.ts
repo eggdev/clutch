@@ -1,5 +1,5 @@
 import { simulator } from '@repo/application/ui/gallery-simulator';
-import { MAGIC_LINK_RESEND_SECONDS } from '@repo/design-system/fixtures/magic-link';
+import * as MagicLink from '@repo/design-system/fixtures/magic-link';
 import type { MagicLinkPending } from '@repo/design-system/ui/block-magic-link-options';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -31,7 +31,7 @@ const tick = (data: Data) =>
 const sent = (data: Data, email: string, notice: string): Data => ({
   ...data,
   sentTo: email,
-  resendIn: MAGIC_LINK_RESEND_SECONDS,
+  resendIn: MagicLink.MAGIC_LINK_RESEND_SECONDS,
   clock: data.clock + 1,
   error: '',
   notice,

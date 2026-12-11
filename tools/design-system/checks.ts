@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
 import type { Located } from '@tools/design-system/baseline';
-import { componentsSection } from '@tools/design-system/system';
+import * as System from '@tools/design-system/system';
 import type { Meta, SystemModule } from '@tools/design-system/system';
 import type { Finding } from '@tools/findings';
 
@@ -161,7 +161,7 @@ export function metaFindings(root: string, modules: ReadonlyArray<SystemModule>)
     }
   }
   const known = new Set(modules.map(({ metaFile }) => metaFile));
-  const { folders } = componentsSection(root);
+  const { folders } = System.componentsSection(root);
   const metaDirs = new Set(folders.flatMap((folder) => [folder, path.dirname(folder)]));
   for (const dir of metaDirs) {
     const full = path.join(root, dir);

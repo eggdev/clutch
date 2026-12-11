@@ -1,6 +1,6 @@
-import { pieDemos } from '@repo/design-system/ui/pie-chart';
-import { radarDemos } from '@repo/design-system/ui/radar-chart';
-import { radialDemos } from '@repo/design-system/ui/radial-chart';
+import * as PieChart from '@repo/design-system/ui/pie-chart';
+import * as RadarChart from '@repo/design-system/ui/radar-chart';
+import * as RadialChart from '@repo/design-system/ui/radial-chart';
 import { pieChart } from '@repo/design-system/ui/web/pie-chart';
 import { radarChart } from '@repo/design-system/ui/web/radar-chart';
 import { radialChart } from '@repo/design-system/ui/web/radial-chart';
@@ -14,9 +14,9 @@ export function galleryCharts<M>(h: Html.H<M>) {
   return {
     ...galleryAdvancedSeries(h),
     ...galleryTraceCharts(h),
-    ...pieDemos((name) => pieChart(h, { name })),
-    ...radialDemos((name) => radialChart(h, { name })),
-    ...radarDemos((name) => radarChart(h, { name })),
+    ...PieChart.pieDemos((name) => pieChart(h, { name })),
+    ...RadialChart.radialDemos((name) => radialChart(h, { name })),
+    ...RadarChart.radarDemos((name) => radarChart(h, { name })),
     ...galleryBarCharts(h),
   };
 }

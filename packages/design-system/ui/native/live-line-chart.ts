@@ -1,24 +1,11 @@
 import * as Native from '@effect/ui-native/Native';
 import type { LiveLineChartOptions } from '@repo/design-system/ui/live-line-chart-options';
-import {
-  liveLineIndexAt,
-  liveLineMargin,
-  liveLineScene,
-  liveLineSummary,
-} from '@repo/design-system/ui/live-line-chart-state';
-import {
-  chartDefs,
-  chartGradient,
-  chartPath,
-  chartSurface,
-} from '@repo/design-system/ui/native/internal/chart-svg';
-import {
-  chartTouchSurface,
-  locateChartTouch,
-} from '@repo/design-system/ui/native/internal/chart-touch';
+import * as LiveLineChartState from '@repo/design-system/ui/live-line-chart-state';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartTouch from '@repo/design-system/ui/native/internal/chart-touch';
 import { chartsFinance } from '@repo/design-system/ui/native/styles/charts-finance';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -58,7 +45,7 @@ function stepIndex(index: number, action: string, count: number): number {
 
 const InnerLiveLine = Native.component({
   name: 'DesignSystemLiveLineChart',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   props: Props,
   model: Schema.Struct({ width: Schema.Number, height: Schema.Number, hovered: Schema.Int }),
   message: Message,
@@ -70,9 +57,9 @@ const InnerLiveLine = Native.component({
         ? $.evolve({ width, height })
         : $.model,
     Hovered: ($, { index }) => (index === $.model.hovered ? $.model : $.evolve({ hovered: index })),
-    Touched: ($, { x, y }) => $.run(locateChartTouch.make({ x, y })),
+    Touched: ($, { x, y }) => $.run(ChartTouch.locateChartTouch.make({ x, y })),
     Located: ($, { x }) => {
-      const scene = liveLineScene(
+      const scene = LiveLineChartState.liveLineScene(
         {
           title: $.props.title,
           data: $.props.data,
@@ -86,7 +73,10 @@ const InnerLiveLine = Native.component({
         $.model.height,
       );
       return $.evolve({
-        hovered: liveLineIndexAt(scene, x * scene.width - liveLineMargin.left),
+        hovered: LiveLineChartState.liveLineIndexAt(
+          scene,
+          x * scene.width - LiveLineChartState.liveLineMargin.left,
+        ),
       });
     },
   },
@@ -94,7 +84,7 @@ const InnerLiveLine = Native.component({
     const t = h.reads.theme;
     const reduced = t.reducedMotion === true;
     const s = chartsFinance(t);
-    const scene = liveLineScene(
+    const scene = LiveLineChartState.liveLineScene(
       {
         title: h.props.title,
         data: h.props.data,
@@ -136,23 +126,23 @@ const InnerLiveLine = Native.component({
         .children(
           ...(model.width > 0
             ? [
-                chartSurface
+                ChartSvg.chartSurface
                   .key('svg')
                   .style(fill)
-                  .prop('minX', -liveLineMargin.left)
-                  .prop('minY', -liveLineMargin.top)
+                  .prop('minX', -LiveLineChartState.liveLineMargin.left)
+                  .prop('minY', -LiveLineChartState.liveLineMargin.top)
                   .prop('vbWidth', scene.width)
                   .prop('vbHeight', scene.height)
                   .prop('bbWidth', '100%')
                   .prop('bbHeight', '100%')
                   .children(
-                    chartDefs.children(
-                      chartGradient('live-line-area', false, [
+                    ChartSvg.chartDefs.children(
+                      ChartSvg.chartGradient('live-line-area', false, [
                         [0, scene.color, 0.28],
                         [1, scene.color, 0],
                       ]),
                     ),
-                    chartPath
+                    ChartSvg.chartPath
                       .key('grid')
                       .prop(
                         'd',
@@ -169,7 +159,7 @@ const InnerLiveLine = Native.component({
                       .prop('strokeDasharray', [4, 4]),
                     ...(scene.areaPath
                       ? [
-                          chartPath
+                          ChartSvg.chartPath
                             .key('area')
                             .prop('d', scene.areaPath)
                             .prop('fill', 'url(#live-line-area)'),
@@ -177,7 +167,7 @@ const InnerLiveLine = Native.component({
                       : []),
                     ...(scene.linePath
                       ? [
-                          chartPath
+                          ChartSvg.chartPath
                             .key('line')
                             .prop('d', scene.linePath)
                             .prop('fill', 'none')
@@ -190,14 +180,14 @@ const InnerLiveLine = Native.component({
                       ? [
                           ...(h.props.showPulse && !h.props.paused && !reduced
                             ? [
-                                chartPath
+                                ChartSvg.chartPath
                                   .key('pulse')
                                   .prop('d', circlePath(scene.head.x, scene.head.y, 9))
                                   .prop('fill', scene.color)
                                   .prop('fillOpacity', 0.25),
                               ]
                             : []),
-                          chartPath
+                          ChartSvg.chartPath
                             .key('head')
                             .prop('d', circlePath(scene.head.x, scene.head.y, 4))
                             .prop('fill', scene.color),
@@ -205,14 +195,14 @@ const InnerLiveLine = Native.component({
                       : []),
                     ...(active
                       ? [
-                          chartPath
+                          ChartSvg.chartPath
                             .key('crosshair')
                             .prop('d', `M${active.x.toFixed(1)},0 V${scene.innerHeight.toFixed(1)}`)
                             .prop('fill', 'none')
                             .prop('stroke', t.fgMuted)
                             .prop('strokeWidth', 1)
                             .prop('strokeDasharray', [3, 3]),
-                          chartPath
+                          ChartSvg.chartPath
                             .key('active-dot')
                             .prop('d', circlePath(active.x, active.y, 5))
                             .prop('fill', scene.color),
@@ -226,13 +216,19 @@ const InnerLiveLine = Native.component({
                     ...scene.yTicks.map((tick) =>
                       h.view
                         .key(`ytick-${tick.label}`)
-                        .style({ ...s.yTick.view, top: liveLineMargin.top + tick.position })
+                        .style({
+                          ...s.yTick.view,
+                          top: LiveLineChartState.liveLineMargin.top + tick.position,
+                        })
                         .children(h.text.style(s.tickText.text).children(tick.label)),
                     ),
                     ...scene.xTicks.map((tick, idx) =>
                       h.view
                         .key(`xtick-${idx}`)
-                        .style({ ...s.xTick.view, left: liveLineMargin.left + tick.position })
+                        .style({
+                          ...s.xTick.view,
+                          left: LiveLineChartState.liveLineMargin.left + tick.position,
+                        })
                         .children(h.text.style(s.tickText.text).children(tick.label)),
                     ),
                   ),
@@ -244,9 +240,9 @@ const InnerLiveLine = Native.component({
                           ...s.tooltipAnchor.view,
                           left: Math.min(
                             Math.max(8, scene.width - 130),
-                            liveLineMargin.left + active.x + 10,
+                            LiveLineChartState.liveLineMargin.left + active.x + 10,
                           ),
-                          top: liveLineMargin.top,
+                          top: LiveLineChartState.liveLineMargin.top,
                         })
                         .children(
                           h.view
@@ -270,14 +266,14 @@ const InnerLiveLine = Native.component({
             : []),
           h.view
             .key('touch')
-            .ref(chartTouchSurface)
+            .ref(ChartTouch.chartTouchSurface)
             .style(fill)
             .prop('accessible', true)
             .prop('accessibilityRole', 'adjustable')
             .prop('accessibilityLabel', h.props.title)
             .prop('accessibilityValue', {
               text: active
-                ? liveLineSummary(active)
+                ? LiveLineChartState.liveLineSummary(active)
                 : `${scene.latestLabel} (${scene.statusLabel})`,
             })
             .prop('accessibilityActions', [{ name: 'increment' }, { name: 'decrement' }])
@@ -286,7 +282,12 @@ const InnerLiveLine = Native.component({
               Message.Hovered({ index: stepIndex(model.hovered, actionName, scene.points.length) }),
             )
             .on('pointerMove', ({ offsetX }) =>
-              Message.Hovered({ index: liveLineIndexAt(scene, offsetX - liveLineMargin.left) }),
+              Message.Hovered({
+                index: LiveLineChartState.liveLineIndexAt(
+                  scene,
+                  offsetX - LiveLineChartState.liveLineMargin.left,
+                ),
+              }),
             )
             .on('pointerLeave', Message.Hovered({ index: -1 })),
         ),

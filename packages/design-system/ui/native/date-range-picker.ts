@@ -1,17 +1,7 @@
 import { Modal, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { DateRangePickerOptions } from '@repo/design-system/ui/date-range-picker-options';
-import {
-  asPickedRange,
-  dateRangePickerMessage as Message,
-  dateRangePickerProps,
-  dateRangePickerSpec,
-  dateRangePickerState,
-  formatDateRange,
-  isPresetRange,
-  rangeLimits,
-  shownRange,
-} from '@repo/design-system/ui/date-range-picker-state';
+import * as DateRangePickerState from '@repo/design-system/ui/date-range-picker-state';
 import { button as uiButton } from '@repo/design-system/ui/native/button';
 import { calendar } from '@repo/design-system/ui/native/calendar';
 import { icon } from '@repo/design-system/ui/native/icon';
@@ -19,21 +9,28 @@ import { label as uiLabel } from '@repo/design-system/ui/native/label';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import { datePicker } from '@repo/design-system/ui/native/styles/date-picker';
 import { field } from '@repo/design-system/ui/native/styles/field';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Calendar as CalendarIcon } from 'lucide';
 
-const Control = Native.component({ ...dateRangePickerSpec, reads: nativeThemeReads }).make({
-  ...dateRangePickerState,
+const Control = Native.component({
+  ...DateRangePickerState.dateRangePickerSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...DateRangePickerState.dateRangePickerState,
   view: (h, model) => {
     const { labels, presets, disabled, locale, min, max, numberOfMonths, today } = h.props;
     const { theme } = h.reads;
     const s = datePicker(theme);
     const b = button(theme);
-    const limits = rangeLimits(min, max);
-    const range = shownRange(h.props, model);
-    const label = formatDateRange(range, locale, labels);
-    const trigger = disabled ? h.view : Pressable(h, { onPress: Message.SetOpen({ open: true }) });
+    const limits = DateRangePickerState.rangeLimits(min, max);
+    const range = DateRangePickerState.shownRange(h.props, model);
+    const label = DateRangePickerState.formatDateRange(range, locale, labels);
+    const trigger = disabled
+      ? h.view
+      : Pressable(h, {
+          onPress: DateRangePickerState.dateRangePickerMessage.SetOpen({ open: true }),
+        });
     const id = h.id('date-range-picker');
     // The label shows above the trigger, as a form field's does.
     return h.view.style(field(theme).item.view).children(
@@ -67,13 +64,15 @@ const Control = Native.component({ ...dateRangePickerSpec, reads: nativeThemeRea
         ),
       model.open &&
         Modal(h, {
-          onRequestClose: Message.SetOpen({ open: false }),
+          onRequestClose: DateRangePickerState.dateRangePickerMessage.SetOpen({ open: false }),
           transparent: true,
           animationType: theme.reducedMotion ? 'none' : 'fade',
           statusBarTranslucent: true,
         }).children(
           h.view.style({ flex: 1 }).children(
-            Pressable(h, { onPress: Message.SetOpen({ open: false }) })
+            Pressable(h, {
+              onPress: DateRangePickerState.dateRangePickerMessage.SetOpen({ open: false }),
+            })
               .prop('accessible', false)
               .style(s.backdrop.view),
             h.view
@@ -90,9 +89,11 @@ const Control = Native.component({ ...dateRangePickerSpec, reads: nativeThemeRea
                         .style(s.presets.view)
                         .children(
                           presets.map((preset) => {
-                            const on = isPresetRange(range, preset.range);
+                            const on = DateRangePickerState.isPresetRange(range, preset.range);
                             return Pressable(h, {
-                              onPress: Message.Preset({ range: preset.range }),
+                              onPress: DateRangePickerState.dateRangePickerMessage.Preset({
+                                range: preset.range,
+                              }),
                               props: { hitSlop: 6 },
                             })
                               .key(preset.label)
@@ -118,8 +119,12 @@ const Control = Native.component({ ...dateRangePickerSpec, reads: nativeThemeRea
                       ...(limits.length === 0 ? {} : { disabled: limits }),
                       ...(min === undefined ? {} : { startMonth: min }),
                       ...(max === undefined ? {} : { endMonth: max }),
-                      onMonthChange: (month) => Message.Paged({ month }),
-                      onSelect: (selected) => Message.Picked({ range: asPickedRange(selected) }),
+                      onMonthChange: (month) =>
+                        DateRangePickerState.dateRangePickerMessage.Paged({ month }),
+                      onSelect: (selected) =>
+                        DateRangePickerState.dateRangePickerMessage.Picked({
+                          range: DateRangePickerState.asPickedRange(selected),
+                        }),
                     }),
                     range?.from !== undefined &&
                       h.view.style(s.rangeFooter.view).children(
@@ -127,7 +132,9 @@ const Control = Native.component({ ...dateRangePickerSpec, reads: nativeThemeRea
                           label: labels.clear,
                           variant: 'ghost',
                           size: 'sm',
-                          onPress: Message.Picked({ range: undefined }),
+                          onPress: DateRangePickerState.dateRangePickerMessage.Picked({
+                            range: undefined,
+                          }),
                         }),
                       ),
                   ),
@@ -146,7 +153,7 @@ const Control = Native.component({ ...dateRangePickerSpec, reads: nativeThemeRea
 export function dateRangePicker<M>(h: ThemedH<M>, options: DateRangePickerOptions<M>) {
   return Control(h, {
     key: options.key ?? 'date-range-picker',
-    props: dateRangePickerProps(options),
+    props: DateRangePickerState.dateRangePickerProps(options),
     onEmit: { Changed: ({ range }) => options.onChange?.(range) },
   });
 }

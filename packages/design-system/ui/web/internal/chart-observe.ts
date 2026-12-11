@@ -1,4 +1,4 @@
-import { CartesianMessage } from '@repo/design-system/ui/cartesian-state';
+import * as CartesianState from '@repo/design-system/ui/cartesian-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
@@ -7,7 +7,7 @@ export const observeChart = Mount.makeStream(
   'DesignSystemChartSurface',
   { args: { texts: Schema.Array(Schema.String) } },
   (node: HTMLElement, { texts }) =>
-    Stream.callback<typeof CartesianMessage.Type>((queue) =>
+    Stream.callback<typeof CartesianState.CartesianMessage.Type>((queue) =>
       Effect.acquireRelease(
         Effect.sync(() => {
           const measure = node.ownerDocument.createElement('canvas').getContext('2d');
@@ -22,14 +22,17 @@ export const observeChart = Mount.makeStream(
             );
             Queue.offerUnsafe(
               queue,
-              CartesianMessage.Resize({ width: r.width, height: r.height, widths }),
+              CartesianState.CartesianMessage.Resize({ width: r.width, height: r.height, widths }),
             );
           };
           const point = (event: PointerEvent) => {
             const r = node.getBoundingClientRect();
             Queue.offerUnsafe(
               queue,
-              CartesianMessage.Pointer({ x: event.clientX - r.left, y: event.clientY - r.top }),
+              CartesianState.CartesianMessage.Pointer({
+                x: event.clientX - r.left,
+                y: event.clientY - r.top,
+              }),
             );
           };
           const resize = new ResizeObserver(size);
@@ -55,13 +58,16 @@ export const measureChartTip = Mount.makeStream(
   'DesignSystemChartTipSize',
   { args: {} },
   (node: HTMLElement) =>
-    Stream.callback<typeof CartesianMessage.Type>((queue) =>
+    Stream.callback<typeof CartesianState.CartesianMessage.Type>((queue) =>
       Effect.acquireRelease(
         Effect.sync(() => {
           const size = () =>
             Queue.offerUnsafe(
               queue,
-              CartesianMessage.TipSize({ width: node.offsetWidth, height: node.offsetHeight }),
+              CartesianState.CartesianMessage.TipSize({
+                width: node.offsetWidth,
+                height: node.offsetHeight,
+              }),
             );
           const resize = new ResizeObserver(size);
           resize.observe(node);

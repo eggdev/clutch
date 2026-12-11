@@ -4,7 +4,7 @@ import path from 'node:path';
 import { parse } from 'yaml';
 
 import { loadClutchConfig } from '@/clutch-config/load';
-import { factoryTreeRoot } from '@/factory/check';
+import * as Check from '@/factory/check';
 import { namePattern } from '@/factory/common';
 import { runnerKind } from '@/factory/runner';
 import { check } from '@/factory/validate';
@@ -45,7 +45,7 @@ export async function loadRunner(projectRoot: string, name: string): Promise<Run
   }
   const loaded = await loadClutchConfig(projectRoot);
   const config = loaded.kind === 'loaded' ? loaded.config : undefined;
-  const file = path.join(factoryTreeRoot(config), 'runners', `${name}.yaml`);
+  const file = path.join(Check.factoryTreeRoot(config), 'runners', `${name}.yaml`);
   const text = await readFile(path.join(projectRoot, file), 'utf-8').catch(
     (error: NodeJS.ErrnoException) => {
       if (error.code === 'ENOENT') {

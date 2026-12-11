@@ -4,31 +4,27 @@ import type {
   IxLogoMarqueeItemOption,
   IxLogoMarqueeOptions,
 } from '@repo/design-system/ui/ix-logo-marquee-options';
-import {
-  ixLogoMarqueeEvents,
-  ixLogoMarqueeMessage,
-  ixLogoMarqueeSpec,
-} from '@repo/design-system/ui/ix-logo-marquee-state';
+import * as IxLogoMarqueeState from '@repo/design-system/ui/ix-logo-marquee-state';
 import { ixLogoMarquee as ixLogoMarqueeStyles } from '@repo/design-system/ui/native/styles/ix-logo-marquee';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
 const IxLogoMarqueeControl = Native.component({
-  ...ixLogoMarqueeSpec,
-  reads: nativeThemeReads,
+  ...IxLogoMarqueeState.ixLogoMarqueeSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ copies: 2, held: false }),
   update: {
     MeasuredCopies: ($, { copies }) => ($.model.copies === copies ? $.model : $.evolve({ copies })),
     HeldChanged: ($, { held }) => ($.model.held === held ? $.model : $.evolve({ held })),
-    Selected: ($, { id }) => $.emit(ixLogoMarqueeEvents.Selected({ id })),
+    Selected: ($, { id }) => $.emit(IxLogoMarqueeState.ixLogoMarqueeEvents.Selected({ id })),
   },
   parts: (p, model) => ({
     copies: model.copies,
     held: model.held,
     select: p.part('view', (view, id: string) =>
-      Pressable({ view }, { onPress: ixLogoMarqueeMessage.Selected({ id }) }),
+      Pressable({ view }, { onPress: IxLogoMarqueeState.ixLogoMarqueeMessage.Selected({ id }) }),
     ),
   }),
 });

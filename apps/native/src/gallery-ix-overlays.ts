@@ -6,7 +6,7 @@ import { ixDrawer } from '@repo/design-system/ui/native/ix-drawer';
 import { ixLightbox } from '@repo/design-system/ui/native/ix-lightbox';
 import { ixModal } from '@repo/design-system/ui/native/ix-modal';
 import { text } from '@repo/design-system/ui/native/text';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -50,7 +50,7 @@ const IxModalDemo = Native.component({
   name: 'NativeIxModalDemo',
   model: Schema.Struct({ tour: Schema.Boolean, terms: Schema.Boolean }),
   message: ModalDemoMessage,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ tour: false, terms: false }),
   update: {
@@ -134,7 +134,7 @@ const IxDrawerDemo = Native.component({
   name: 'NativeIxDrawerDemo',
   model: Schema.Struct({ filters: Schema.Boolean, menu: Schema.Boolean }),
   message: DrawerDemoMessage,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ filters: false, menu: false }),
   update: {
@@ -207,7 +207,7 @@ const IxLightboxDemo = Native.component({
   name: 'NativeIxLightboxDemo',
   model: Schema.Struct({ open: Schema.Boolean, index: Schema.Number }),
   message: LightboxDemoMessage,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ open: false, index: 0 }),
   update: {

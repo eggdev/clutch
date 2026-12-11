@@ -1,8 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
 import { calendarLocales } from '@repo/design-system/ui/calendar-locales';
-import { CalendarSelectionSchema } from '@repo/design-system/ui/calendar-state';
+import * as CalendarState from '@repo/design-system/ui/calendar-state';
 import { calendar } from '@repo/design-system/ui/native/calendar';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -20,18 +20,18 @@ import {
 // Every react-day-picker mode and prop the shadcn calendar passes through, on native.
 
 const Message = UiSchema.TaggedEnum({
-  PickedMultiple: { dates: CalendarSelectionSchema },
-  PickedRange: { range: CalendarSelectionSchema },
-  PickedSingle: { date: CalendarSelectionSchema },
+  PickedMultiple: { dates: CalendarState.CalendarSelectionSchema },
+  PickedRange: { range: CalendarState.CalendarSelectionSchema },
+  PickedSingle: { date: CalendarState.CalendarSelectionSchema },
 });
 
 export const CalendarVariantsDemo = Native.component({
   name: 'CalendarVariantsGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
-    dates: CalendarSelectionSchema,
-    range: CalendarSelectionSchema,
-    single: CalendarSelectionSchema,
+    dates: CalendarState.CalendarSelectionSchema,
+    range: CalendarState.CalendarSelectionSchema,
+    single: CalendarState.CalendarSelectionSchema,
   }),
   message: Message,
 }).make({

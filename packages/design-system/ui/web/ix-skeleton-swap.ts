@@ -1,10 +1,5 @@
 import type { IxSkeletonSwapOptions } from '@repo/design-system/ui/ix-skeleton-swap-options';
-import {
-  ixSkeletonSwapMessage,
-  ixSkeletonSwapSpec,
-  ixSkeletonSwapState,
-  skeletonLineWidth,
-} from '@repo/design-system/ui/ix-skeleton-swap-state';
+import * as IxSkeletonSwapState from '@repo/design-system/ui/ix-skeleton-swap-state';
 import { ixSkeletonSwap as ixSkeletonSwapStyles } from '@repo/design-system/ui/styles/ix-skeleton-swap';
 import { ixMediaWeb } from '@repo/design-system/ui/web/internal/ix-media.stylex';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
@@ -15,7 +10,7 @@ import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
 const observeOverflow = Mount.makeStream('IxSkeletonSwapOverflow', { args: {} }, (node: unknown) =>
-  Stream.callback<typeof ixSkeletonSwapMessage.Type>((queue) =>
+  Stream.callback<typeof IxSkeletonSwapState.ixSkeletonSwapMessage.Type>((queue) =>
     Effect.acquireRelease(
       Effect.sync(() => {
         if (!(node instanceof HTMLElement)) {
@@ -24,7 +19,7 @@ const observeOverflow = Mount.makeStream('IxSkeletonSwapOverflow', { args: {} },
         const check = () => {
           Queue.offerUnsafe(
             queue,
-            ixSkeletonSwapMessage.Scrollable({
+            IxSkeletonSwapState.ixSkeletonSwapMessage.Scrollable({
               value: node.scrollHeight - node.clientHeight > 1,
             }),
           );
@@ -46,8 +41,8 @@ const observeOverflow = Mount.makeStream('IxSkeletonSwapOverflow', { args: {} },
   ),
 );
 
-const IxSkeletonSwapControl = Html.component(ixSkeletonSwapSpec).make({
-  ...ixSkeletonSwapState,
+const IxSkeletonSwapControl = Html.component(IxSkeletonSwapState.ixSkeletonSwapSpec).make({
+  ...IxSkeletonSwapState.ixSkeletonSwapState,
   parts: (p, model) => ({
     showSkeleton: model.visible,
     busy: !p.props.ready,
@@ -130,7 +125,7 @@ export function ixSkeletonSwap<M, R = never>(
                       .children(
                         h.div.class(stylex.props(ixSkeletonSwapStyles.bar).className).style({
                           height: `${barHeight}px`,
-                          width: `${skeletonLineWidth(i, lines)}%`,
+                          width: `${IxSkeletonSwapState.skeletonLineWidth(i, lines)}%`,
                         }),
                       ),
                   ),

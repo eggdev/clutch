@@ -3,12 +3,12 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import type { ChangedFile } from '@tools/github/bot-rule';
-import { breaksOf } from '@tools/github/contract-breaks';
-import { must } from '@tools/github/github';
-import { majorChangesets } from '@tools/github/major-change';
-import { screensConfig, visibleFiles } from '@tools/github/screens-gate';
+import * as ContractBreaks from '@tools/github/contract-breaks';
+import * as Github from '@tools/github/github';
+import * as MajorChange from '@tools/github/major-change';
+import * as ScreensGate from '@tools/github/screens-gate';
 import type { Run } from '@tools/github/stack';
-import { bumpOf } from '@tools/release/changeset';
+import * as Changeset from '@tools/release/changeset';
 
 /**
  * The gates of a Sprig landing (tools/github/land.ts) that read the merge
@@ -34,7 +34,7 @@ type RiskFile = { path: string; tier: string; pattern?: string };
  * are the default branch's, as the merge judge reads them.
  */
 export async function landingTier(run: Run, dir: string, base: string, head: string) {
-  const out = await must(
+  const out = await Github.must(
     run,
     ['bun', 'tools/clutch.ts', 'risk', '--base', base, '--head', head, '--json'],
     { cwd: dir },
@@ -48,12 +48,12 @@ export async function landingTier(run: Run, dir: string, base: string, head: str
 
 /** The files that the diff from `base` to `head` changes, with the patch of each changeset. */
 async function changedFiles(run: Run, base: string, head: string): Promise<ChangedFile[]> {
-  const names = await must(run, ['git', 'diff', '--name-only', '--no-renames', base, head]);
+  const names = await Github.must(run, ['git', 'diff', '--name-only', '--no-renames', base, head]);
   const files: ChangedFile[] = [];
   for (const filename of names.split('\n').filter(Boolean)) {
     const changeset = filename.startsWith('.changeset/') && filename.endsWith('.md');
     const patch = changeset
-      ? await must(run, ['git', 'diff', '--no-color', base, head, '--', filename])
+      ? await Github.must(run, ['git', 'diff', '--no-color', base, head, '--', filename])
       : undefined;
     files.push({ filename, ...(patch === undefined ? {} : { patch }) });
   }
@@ -76,14 +76,14 @@ async function ownerHolds(
   const reasons = weaker.map((reason) => `A journey gets weaker: ${reason}`);
   if (changed.some((file) => file.filename === 'contract.json')) {
     const shown = await run(['git', 'show', `${facts.head}:contract.json`]);
-    const breaks = shown.ok ? breaksOf(shown.out, facts.head) : [];
+    const breaks = shown.ok ? ContractBreaks.breaksOf(shown.out, facts.head) : [];
     reasons.push(...breaks.map((name) => `The contract snapshot names the break ${name}.`));
   }
   const major = [
     ...facts.subjects
-      .filter((subject) => bumpOf(subject) === 'major')
+      .filter((subject) => Changeset.bumpOf(subject) === 'major')
       .map((subject) => `the commit "${subject}" has "!" before the colon`),
-    ...majorChangesets(changed),
+    ...MajorChange.majorChangesets(changed),
   ];
   if (major.length > 0) {
     reasons.push(`The change is major: ${major.join(', and ')}.`);
@@ -120,9 +120,9 @@ export async function gate(
       ),
     );
   }
-  const visible = visibleFiles(
+  const visible = ScreensGate.visibleFiles(
     changed.map((file) => file.filename),
-    screensConfig(facts.yaml),
+    ScreensGate.screensConfig(facts.yaml),
   );
   if (visible.length > 0) {
     throw new RefusalError(

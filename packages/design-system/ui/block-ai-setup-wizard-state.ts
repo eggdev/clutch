@@ -1,16 +1,5 @@
-import { beatSubscription } from '@repo/design-system/ui/agent-kit';
-import {
-  INITIAL_SYNCED,
-  MODELS,
-  NOT_CONNECTED,
-  SOURCES,
-  SYNCED,
-  SYNC_TICKS,
-  TONES,
-  answerFor,
-  cites,
-  connectedOf,
-} from '@repo/design-system/ui/block-ai-setup-wizard-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAiSetupWizardData from '@repo/design-system/ui/block-ai-setup-wizard-data';
 import { defaultSyncMs } from '@repo/design-system/ui/block-ai-setup-wizard-options';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
@@ -71,8 +60,13 @@ type Update = Component.Update<
 const STEP_LAST = 2;
 
 const totalOf = (m: WizardModel) =>
-  (MODELS[m.model]?.lead ?? 0) +
-  answerFor(m.asked, connectedOf(m.sync), m.tone, m.guardrails).length;
+  (BlockAiSetupWizardData.MODELS[m.model]?.lead ?? 0) +
+  BlockAiSetupWizardData.answerFor(
+    m.asked,
+    BlockAiSetupWizardData.connectedOf(m.sync),
+    m.tone,
+    m.guardrails,
+  ).length;
 
 /** Start an answer to `question`: it fills the box, and the beat starts over. */
 function ask($: Update, question: string) {
@@ -91,7 +85,9 @@ function ask($: Update, question: string) {
   });
 }
 
-const initialSync: ReadonlyArray<number> = INITIAL_SYNCED.map((s) => (s ? SYNCED : NOT_CONNECTED));
+const initialSync: ReadonlyArray<number> = BlockAiSetupWizardData.INITIAL_SYNCED.map((s) =>
+  s ? BlockAiSetupWizardData.SYNCED : BlockAiSetupWizardData.NOT_CONNECTED,
+);
 const initialGuardrails: ReadonlyArray<boolean> = [true, true, false];
 
 const state = {
@@ -113,8 +109,9 @@ const state = {
   update: definition.update({
     Go: ($, { step }) => $.evolve({ step: Math.max(0, Math.min(STEP_LAST, step)) }),
     Connect: ($, { index }) => {
-      if ($.model.sync[index] === NOT_CONNECTED) {
-        const start = $.props.reducedMotion === true ? SYNCED : $.model.syncTick;
+      if ($.model.sync[index] === BlockAiSetupWizardData.NOT_CONNECTED) {
+        const start =
+          $.props.reducedMotion === true ? BlockAiSetupWizardData.SYNCED : $.model.syncTick;
         return $.evolve({
           sync: $.model.sync.map((s, i) => (i === index ? start : s)),
           syncRun: $.model.syncRun + 1,
@@ -126,7 +123,11 @@ const state = {
       const tick = $.model.syncTick + 1;
       return $.evolve({
         syncTick: tick,
-        sync: $.model.sync.map((s) => (s >= 0 && tick - s >= SYNC_TICKS ? SYNCED : s)),
+        sync: $.model.sync.map((s) =>
+          s >= 0 && tick - s >= BlockAiSetupWizardData.SYNC_TICKS
+            ? BlockAiSetupWizardData.SYNCED
+            : s,
+        ),
       });
     },
     Picked: ($, { index }) => $.evolve({ model: index }),
@@ -153,18 +154,18 @@ const state = {
   }),
   /** Two clocks, each asked for only while it has work: the syncs, and the answer. */
   subscriptions: definition.subscriptions(({ model, props }) => [
-    beatSubscription(
+    AgentKit.beatSubscription(
       'block-ai-setup-wizard-sync',
       model.sync.some((s) => s >= 0),
       [model.syncTick, model.syncRun],
       props.syncMs ?? defaultSyncMs,
       Message.SyncBeat(),
     ),
-    beatSubscription(
+    AgentKit.beatSubscription(
       'block-ai-setup-wizard-answer',
       model.answer === 'running',
       [model.answerTick, model.answerRun],
-      props.wordMs ?? MODELS[model.model]?.ms ?? 34,
+      props.wordMs ?? BlockAiSetupWizardData.MODELS[model.model]?.ms ?? 34,
       Message.AnswerBeat(),
     ),
   ]),
@@ -218,19 +219,23 @@ export function questionKey(key: string, running: boolean) {
 
 /** What a view draws from the model. */
 export function wizardView(model: WizardModel) {
-  const connected = connectedOf(model.sync);
+  const connected = BlockAiSetupWizardData.connectedOf(model.sync);
   const ready = connected.filter(Boolean).length;
   const running = model.answer === 'running';
-  const spec = MODELS[model.model] ?? MODELS[1];
+  const spec = BlockAiSetupWizardData.MODELS[model.model] ?? BlockAiSetupWizardData.MODELS[1];
   const pieces =
-    model.answer === 'none' ? [] : answerFor(model.asked, connected, model.tone, model.guardrails);
+    model.answer === 'none'
+      ? []
+      : BlockAiSetupWizardData.answerFor(model.asked, connected, model.tone, model.guardrails);
   const shown = pieces.slice(0, Math.max(0, model.answerTick - spec.lead));
   const guardsOn = model.guardrails.filter(Boolean).length;
-  const cited = cites(pieces);
-  const tone = (TONES[model.tone] ?? TONES[0]).toLowerCase();
+  const cited = BlockAiSetupWizardData.cites(pieces);
+  const tone = (
+    BlockAiSetupWizardData.TONES[model.tone] ?? BlockAiSetupWizardData.TONES[0]
+  ).toLowerCase();
   const guards = `${guardsOn} ${guardsOn === 1 ? 'guardrail' : 'guardrails'}`;
   const footers = [
-    `${ready} of ${SOURCES.length} sources ready`,
+    `${ready} of ${BlockAiSetupWizardData.SOURCES.length} sources ready`,
     `${spec.id}, ${tone}, ${guards}`,
     finalFooter(model.published, running),
   ];

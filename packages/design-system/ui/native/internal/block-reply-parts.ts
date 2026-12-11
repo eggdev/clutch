@@ -1,9 +1,9 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { withAlpha } from '@repo/design-system/ui/block-colors';
-import { SOURCE_COLORS, SUCCESS } from '@repo/design-system/ui/block-reply-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockReplyData from '@repo/design-system/ui/block-reply-data';
 import type { Source } from '@repo/design-system/ui/block-reply-data';
 import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
-import { stopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
+import * as AgentKit from '@repo/design-system/ui/native/internal/agent-kit';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockReply } from '@repo/design-system/ui/native/styles/block-reply';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -90,8 +90,11 @@ export const assistantDisc = <M>(h: ThemedH<M>, icon: IconOptions['icon']) => {
   const s = blockReply(h.reads.theme);
   return h.view
     .prop('accessibilityElementsHidden', true)
-    .style({ ...s.disc.view, backgroundColor: nativeColor(withAlpha(SUCCESS, 0.15)) })
-    .children(uiIcon(h, { icon, size: 14, color: nativeColor(SUCCESS) }));
+    .style({
+      ...s.disc.view,
+      backgroundColor: nativeColor(BlockColors.withAlpha(BlockReplyData.SUCCESS, 0.15)),
+    })
+    .children(uiIcon(h, { icon, size: 14, color: nativeColor(BlockReplyData.SUCCESS) }));
 };
 
 export type SourceStripOptions<M> = {
@@ -112,7 +115,7 @@ export const sourceStrip = <M>(h: ThemedH<M>, o: SourceStripOptions<M>) => {
     .style(s.cards.view)
     .children(
       o.sources.map((src) => {
-        const colors = SOURCE_COLORS[src.tone];
+        const colors = BlockReplyData.SOURCE_COLORS[src.tone];
         return h.view
           .key(`${o.key}-card-${src.n}`)
           .prop('accessible', true)
@@ -143,7 +146,7 @@ export const sourceStrip = <M>(h: ThemedH<M>, o: SourceStripOptions<M>) => {
         h.view.key(`stack-${src.n}`).style({
           ...s.stackDisc.view,
           ...(i > 0 ? s.stackOverlap.view : {}),
-          backgroundColor: nativeColor(SOURCE_COLORS[src.tone].dot),
+          backgroundColor: nativeColor(BlockReplyData.SOURCE_COLORS[src.tone].dot),
         }),
       ),
     );
@@ -159,7 +162,7 @@ export const sourceStrip = <M>(h: ThemedH<M>, o: SourceStripOptions<M>) => {
         .prop('accessibilityState', { expanded: o.open })
         .style({ ...s.sourceToggle.view, ...(o.open ? s.sourceToggleOpen.view : {}) })
         .children(
-          uiIcon(h, { icon: Database, size: 14, color: nativeColor(SUCCESS) }),
+          uiIcon(h, { icon: Database, size: 14, color: nativeColor(BlockReplyData.SUCCESS) }),
           h.text.style(s.sourceLabel.text).children(o.label),
           stack,
           h.text.style(s.sourceCount.text).children(`${o.sources.length} sources`),
@@ -232,7 +235,7 @@ export const sendButton = <M>(h: ThemedH<M>, o: SendButtonOptions<M>) => {
   if (o.busy) {
     return iconTarget(h, { key: `${o.key}-stop`, label: 'Stop the reply', onPress: o.onStop })
       .style({ ...s.send.view, ...s.sendStop.view, ...size })
-      .children(stopGlyph(h, theme.fgMuted, 10));
+      .children(AgentKit.stopGlyph(h, theme.fgMuted, 10));
   }
   return iconTarget(h, {
     key: `${o.key}-send`,

@@ -3,7 +3,7 @@ import type {
   AnnotationHover,
   AnnotationScene,
 } from '@repo/design-system/ui/advanced-line-annotation-scene';
-import { chartGradient, chartPath } from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 type Theme = ThemedH<never>['reads']['theme'];
@@ -21,7 +21,7 @@ export const strokePath = (
   dash?: ReadonlyArray<number>,
   opacity = 1,
 ) =>
-  chartPath
+  ChartSvg.chartPath
     .key(key)
     .prop('d', d)
     .prop('fill', 'none')
@@ -32,7 +32,7 @@ export const strokePath = (
     .prop('strokeDasharray', dash ?? []);
 
 const fillPath = (key: string, d: string, color: string, opacity = 1) =>
-  chartPath.key(key).prop('d', d).prop('fill', color).prop('fillOpacity', opacity);
+  ChartSvg.chartPath.key(key).prop('d', d).prop('fill', color).prop('fillOpacity', opacity);
 
 export function renderBackdropShapes(
   scene: AnnotationScene,
@@ -123,12 +123,12 @@ export function renderBackdropShapes(
 }
 
 export function renderDataShapes(scene: AnnotationScene, hover: AnnotationHover | null, t: Theme) {
-  const defs: ReturnType<typeof chartGradient>[] = [];
+  const defs: ReturnType<typeof ChartSvg.chartGradient>[] = [];
   const shapes: ReturnType<typeof fillPath>[] = [];
   if (scene.segment) {
     const seg = scene.segment;
     defs.push(
-      chartGradient('ala-seg-to', false, [
+      ChartSvg.chartGradient('ala-seg-to', false, [
         [0, seg.color, 1],
         [1, seg.color, 0.15],
       ]),
@@ -175,7 +175,7 @@ export function renderDataShapes(scene: AnnotationScene, hover: AnnotationHover 
       shapes.push(strokePath(`${s.key}-line`, s.line, s.color, 2));
       if (s.showMarkers) {
         shapes.push(
-          chartPath
+          ChartSvg.chartPath
             .key(`${s.key}-markers`)
             .prop('d', s.points.map((pt) => circlePath(pt.x, pt.y, s.markerRadius)).join(' '))
             .prop('fill', s.markerStrokeWidth > 0 ? t.bg : s.color)
@@ -198,7 +198,7 @@ export function renderDataShapes(scene: AnnotationScene, hover: AnnotationHover 
     const gradId = `ala-${tl.key}`;
     if (tl.gradientEnd) {
       defs.push(
-        chartGradient(gradId, true, [
+        ChartSvg.chartGradient(gradId, true, [
           [0, tl.color, 1],
           [1, tl.gradientEnd, 1],
         ]),

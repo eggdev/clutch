@@ -1,14 +1,14 @@
-import { judge, trunkConfig } from '@tools/github/auto-merge';
-import { checkConclusions, ciLogin } from '@tools/github/auto-merge-checks';
-import { prFindings, unanswered } from '@tools/github/findings';
-import { defaultBranch, must } from '@tools/github/github';
+import * as AutoMerge from '@tools/github/auto-merge';
+import * as AutoMergeChecks from '@tools/github/auto-merge-checks';
+import * as Findings from '@tools/github/findings';
+import * as Github from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
-import { mainChecks, requiredChecks } from '@tools/github/main-checks';
-import { reviewRefusal, visibleChangeGates } from '@tools/github/merge-gates';
-import { waitForChecks } from '@tools/github/pr-wait';
-import { reviewGateOf } from '@tools/github/review-gate';
-import { trunkSprig } from '@tools/github/sprig-config';
-import { mergeAtHead, ontoTrunk } from '@tools/github/stack';
+import * as MainChecks from '@tools/github/main-checks';
+import * as MergeGates from '@tools/github/merge-gates';
+import * as PrWait from '@tools/github/pr-wait';
+import * as ReviewGate from '@tools/github/review-gate';
+import * as SprigConfig from '@tools/github/sprig-config';
+import * as Stack from '@tools/github/stack';
 import type { Run } from '@tools/github/stack';
 import type { Released } from '@tools/release/publish';
 
@@ -56,8 +56,8 @@ async function mergeAsOwner(
   number: string,
   pr: { trunk: string; head: string; branch: string },
 ) {
-  await mergeAtHead(run, { repo: '{owner}/{repo}', number, ...pr }, console.log);
-  return must(run, [
+  await Stack.mergeAtHead(run, { repo: '{owner}/{repo}', number, ...pr }, console.log);
+  return Github.must(run, [
     'gh',
     'pr',
     'view',
@@ -77,7 +77,7 @@ async function mergeCommit(
 ) {
   const end = timing.clock.now() + timing.timeout;
   for (;;) {
-    const sha = await must(run, [
+    const sha = await Github.must(run, [
       'gh',
       'pr',
       'view',
@@ -103,7 +103,7 @@ async function mergeCommit(
  * the judge reads them.
  */
 async function trustedGreen(run: Run, number: string, trunk: string, head: string) {
-  const repo = await must(run, [
+  const repo = await Github.must(run, [
     'gh',
     'repo',
     'view',
@@ -112,8 +112,14 @@ async function trustedGreen(run: Run, number: string, trunk: string, head: strin
     '--jq',
     '.nameWithOwner',
   ]);
-  const names = await requiredChecks(run, repo, trunk);
-  const checks = await checkConclusions(run, repo, head, names, await ciLogin(run));
+  const names = await MainChecks.requiredChecks(run, repo, trunk);
+  const checks = await AutoMergeChecks.checkConclusions(
+    run,
+    repo,
+    head,
+    names,
+    await AutoMergeChecks.ciLogin(run),
+  );
   const red = Object.entries(checks).filter(([, conclusion]) => conclusion !== 'success');
   if (red.length > 0) {
     throw new Error(
@@ -131,10 +137,10 @@ const notCode = /^\.clutch\/friction\.jsonl$/u;
  * code, not the PR's.
  */
 async function onTrunk(run: Run, trunk: string) {
-  await must(run, ['git', 'fetch', '--quiet', 'origin', trunk]);
-  const head = await must(run, ['git', 'rev-parse', 'HEAD']);
-  const tip = await must(run, ['git', 'rev-parse', `origin/${trunk}`]);
-  const porcelain = await must(run, ['git', 'status', '--porcelain']);
+  await Github.must(run, ['git', 'fetch', '--quiet', 'origin', trunk]);
+  const head = await Github.must(run, ['git', 'rev-parse', 'HEAD']);
+  const tip = await Github.must(run, ['git', 'rev-parse', `origin/${trunk}`]);
+  const porcelain = await Github.must(run, ['git', 'status', '--porcelain']);
   const changed = porcelain
     .split('\n')
     .map((line) => line.trim().replace(/^\S+\s+/u, ''))
@@ -177,22 +183,22 @@ async function mergeOpen(
     throw new Error(problem);
   }
   // Each finding of every head has a fix or a reason while agent_review.gate is enforce.
-  if ((await reviewGateOf(run, baseRefName)) !== 'off') {
-    const open = unanswered(await prFindings(run, number));
+  if ((await ReviewGate.reviewGateOf(run, baseRefName)) !== 'off') {
+    const open = Findings.unanswered(await Findings.prFindings(run, number));
     if (open.length > 0) {
       throw new Error(
         `#${number} has ${open.length} agent review finding(s) with no disposition: ${open.map((finding) => `${finding.level} ${finding.path}`).join(', ')}. Run \`bun run pr findings ${number}\`, fix each one or say why not in a "## Review disposition" comment, then merge.`,
       );
     }
   }
-  const trunk = await defaultBranch(run);
+  const trunk = await Github.defaultBranch(run);
   if (baseRefName !== trunk) {
-    await ontoTrunk(run, { number, base: baseRefName, trunk }, { clock, ...timing });
+    await Stack.ontoTrunk(run, { number, base: baseRefName, trunk }, { clock, ...timing });
   }
   // The owner's word skips the judge, never the checks.
-  const { status, code } = await waitForChecks(run, number, clock, timing);
+  const { status, code } = await PrWait.waitForChecks(run, number, clock, timing);
   // The review of the head is required, so its own message comes before the general ones.
-  const review = reviewRefusal(number, status);
+  const review = MergeGates.reviewRefusal(number, status);
   if (review) {
     throw new Error(review);
   }
@@ -204,7 +210,7 @@ async function mergeOpen(
       `#${number} has ${status.counts.fail} failed check(s). Babysit it to green first: bun run pr failures ${number}`,
     );
   }
-  visibleChangeGates(status);
+  MergeGates.visibleChangeGates(status);
   // The owner's holds are the judge's to report, and the owner's word lifts them.
   if (!status.readyBeforeOwner) {
     throw new Error(`#${number} is not ready to merge. Read \`bun run pr status ${number}\`.`);
@@ -214,10 +220,10 @@ async function mergeOpen(
     return mergeAsOwner(run, number, { trunk, head: pr.headRefOid, branch: pr.headRefName });
   }
   // The judge reads its settings from the default branch, so this PR cannot change them.
-  const merged = await judge(
+  const merged = await AutoMerge.judge(
     run,
     { pr: number, head: pr.headRefOid },
-    await trunkConfig(run, trunk),
+    await AutoMerge.trunkConfig(run, trunk),
   );
   if (!merged) {
     console.log(
@@ -235,9 +241,21 @@ async function mergeOpen(
  */
 async function reportMain(run: Run, repo: string, trunk: string, extra: ReadonlyArray<string>) {
   try {
-    const sha = await must(run, ['gh', 'api', `repos/${repo}/commits/${trunk}`, '--jq', '.sha']);
-    const names = await mainChecks(run, repo, trunk, extra);
-    const checks = await checkConclusions(run, repo, sha, names, await ciLogin(run));
+    const sha = await Github.must(run, [
+      'gh',
+      'api',
+      `repos/${repo}/commits/${trunk}`,
+      '--jq',
+      '.sha',
+    ]);
+    const names = await MainChecks.mainChecks(run, repo, trunk, extra);
+    const checks = await AutoMergeChecks.checkConclusions(
+      run,
+      repo,
+      sha,
+      names,
+      await AutoMergeChecks.ciLogin(run),
+    );
     const line = Object.entries(checks)
       .map(([name, conclusion]) => `${name} ${conclusion}`)
       .join(', ');
@@ -288,8 +306,8 @@ async function ship(run: Run, after: AfterMerge, trunk: string) {
     code = 1;
   }
   try {
-    await must(run, ['git', 'fetch', '--quiet', 'origin', trunk]);
-    const tip = await must(run, ['git', 'rev-parse', `origin/${trunk}`]);
+    await Github.must(run, ['git', 'fetch', '--quiet', 'origin', trunk]);
+    const tip = await Github.must(run, ['git', 'rev-parse', `origin/${trunk}`]);
     if ((await after.deploy(tip)) !== 0) {
       code = 1;
     }
@@ -335,7 +353,7 @@ export async function merge(
   timing: { timeout: number; interval: number },
   options: { owner?: boolean; after: AfterMerge },
 ) {
-  const out = await must(run, [
+  const out = await Github.must(run, [
     'gh',
     'pr',
     'view',
@@ -348,15 +366,15 @@ export async function merge(
     console.log(`#${number} is already merged. ${publishByHand}`);
     return 1;
   }
-  await onTrunk(run, await defaultBranch(run));
+  await onTrunk(run, await Github.defaultBranch(run));
   // Read before the merge, so the PR cannot change how its own merge ships.
-  const sprig = await trunkSprig(run, await defaultBranch(run));
+  const sprig = await SprigConfig.trunkSprig(run, await Github.defaultBranch(run));
   const sha = await mergeOpen(run, number, pr, clock, timing, options);
   if (sha === heldCode) {
     return heldCode;
   }
-  const trunk = await defaultBranch(run);
-  await must(run, ['git', 'fetch', '--prune', 'origin']);
+  const trunk = await Github.defaultBranch(run);
+  await Github.must(run, ['git', 'fetch', '--prune', 'origin']);
   console.log(`Merged #${number} as ${sha.slice(0, 7)}.`);
   let shipped = 0;
   if (sprig.land === 'off') {
@@ -366,7 +384,7 @@ export async function merge(
       `Sprig is on: the promoter verifies ${trunk}, moves \`${sprig.verified}\` to it, then releases and deploys it. This merge does not release or deploy.`,
     );
   }
-  const repo = await must(run, [
+  const repo = await Github.must(run, [
     'gh',
     'repo',
     'view',

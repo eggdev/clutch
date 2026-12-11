@@ -1,19 +1,14 @@
-import { upsertChange } from '@repo/sync/contract/change';
+import * as ContractChange from '@repo/sync/contract/change';
 import type { GroupScope } from '@repo/sync/contract/groups';
 import type { Model } from '@repo/sync/contract/record';
 import type { WorkflowDeclaration } from '@repo/sync/contract/workflow';
-import {
-  findWorkflowEvent,
-  findWorkflowState,
-  insertWorkflowEvent,
-  upsertWorkflowState,
-} from '@repo/sync/repo/workflows';
+import * as Workflows from '@repo/sync/repo/workflows';
 import { Database } from '@repo/sync/service/database';
 import type { SqlDatabase } from '@repo/sync/service/database';
-import { EventLog } from '@repo/sync/service/event-log';
-import { Outbox } from '@repo/sync/service/jobs';
+import * as ServiceEventLog from '@repo/sync/service/event-log';
+import * as Jobs from '@repo/sync/service/jobs';
 import type { Job } from '@repo/sync/service/jobs';
-import { workflowEffectJobId, workflowTransactionId } from '@repo/sync/service/workflow-effects';
+import * as WorkflowEffects from '@repo/sync/service/workflow-effects';
 import type {
   WorkflowEffectPayload,
   WorkflowSnapshot,
@@ -151,13 +146,24 @@ export function stepWorkflowInTransaction<
   db: SqlDatabase,
   binding: WorkflowBinding<Name, State, Event, EffectName, Row, R>,
   input: ApplyWorkflowEventInput<Event>,
-): Effect.Effect<WorkflowStepResult<Name, State, EffectName>, unknown, Outbox> {
+): Effect.Effect<WorkflowStepResult<Name, State, EffectName>, unknown, Jobs.Outbox> {
   const { workflow, stateRecord, effectJob, toRecord } = binding;
   const { organizationId, instanceId, eventId, event, data, scope } = input;
   return Effect.gen(function* () {
-    const outbox = yield* Outbox;
-    const seen = yield* findWorkflowEvent(db, organizationId, workflow.name, instanceId, eventId);
-    const existing = yield* findWorkflowState(db, organizationId, workflow.name, instanceId);
+    const outbox = yield* Jobs.Outbox;
+    const seen = yield* Workflows.findWorkflowEvent(
+      db,
+      organizationId,
+      workflow.name,
+      instanceId,
+      eventId,
+    );
+    const existing = yield* Workflows.findWorkflowState(
+      db,
+      organizationId,
+      workflow.name,
+      instanceId,
+    );
     if (seen) {
       if (!existing) {
         return yield* Effect.fail(
@@ -201,7 +207,7 @@ export function stepWorkflowInTransaction<
       ? { ...currentData, ...data }
       : currentData;
 
-    const inserted = yield* insertWorkflowEvent(db, {
+    const inserted = yield* Workflows.insertWorkflowEvent(db, {
       organizationId,
       workflowName: workflow.name,
       instanceId,
@@ -213,7 +219,12 @@ export function stepWorkflowInTransaction<
       createdAt: now,
     });
     if (!inserted) {
-      const stored = yield* findWorkflowState(db, organizationId, workflow.name, instanceId);
+      const stored = yield* Workflows.findWorkflowState(
+        db,
+        organizationId,
+        workflow.name,
+        instanceId,
+      );
       if (!stored) {
         return yield* Effect.fail(
           new WorkflowStateCorrupt({
@@ -228,7 +239,7 @@ export function stepWorkflowInTransaction<
       return { status: 'duplicate', snapshot, effects: [], changes: [] };
     }
 
-    const saved = yield* upsertWorkflowState(db, {
+    const saved = yield* Workflows.upsertWorkflowState(db, {
       organizationId,
       workflowName: workflow.name,
       instanceId,
@@ -264,7 +275,13 @@ export function stepWorkflowInTransaction<
             data: nextData,
           },
           {
-            id: workflowEffectJobId(workflow.name, instanceId, eventId, index, effect),
+            id: WorkflowEffects.workflowEffectJobId(
+              workflow.name,
+              instanceId,
+              eventId,
+              index,
+              effect,
+            ),
             organizationId,
           },
         );
@@ -272,7 +289,7 @@ export function stepWorkflowInTransaction<
     }
 
     const row = toRecord(snapshot);
-    const change = upsertChange(stateRecord, row, scope ?? { organizationId });
+    const change = ContractChange.upsertChange(stateRecord, row, scope ?? { organizationId });
     return {
       status: 'applied',
       previousState: currentState,
@@ -302,14 +319,14 @@ export function applyWorkflowEvent<
 ): Effect.Effect<
   WorkflowApplyResult<Name, State, EffectName>,
   unknown,
-  Database | EventLog | Outbox
+  Database | ServiceEventLog.EventLog | Jobs.Outbox
 > {
   const { workflow } = binding;
   const { organizationId, instanceId, eventId } = input;
-  const txId = workflowTransactionId(workflow.name, instanceId, eventId);
+  const txId = WorkflowEffects.workflowTransactionId(workflow.name, instanceId, eventId);
   return Effect.gen(function* () {
     const db = yield* Database;
-    const log = yield* EventLog;
+    const log = yield* ServiceEventLog.EventLog;
     let outcome: WorkflowStepResult<Name, State, EffectName> | undefined;
     const syncId = yield* log.commit(organizationId, txId, (tx) =>
       stepWorkflowInTransaction(tx, binding, input).pipe(
@@ -336,7 +353,12 @@ export function applyWorkflowEvent<
         effects: [],
       };
     }
-    const stored = yield* findWorkflowState(db, organizationId, workflow.name, instanceId);
+    const stored = yield* Workflows.findWorkflowState(
+      db,
+      organizationId,
+      workflow.name,
+      instanceId,
+    );
     if (!stored) {
       return yield* Effect.fail(
         new WorkflowStateCorrupt({
@@ -370,7 +392,12 @@ export function readWorkflowState<
 ): Effect.Effect<WorkflowSnapshot<Name, State> | null, unknown, Database> {
   return Effect.gen(function* () {
     const db = yield* Database;
-    const stored = yield* findWorkflowState(db, organizationId, declared.name, instanceId);
+    const stored = yield* Workflows.findWorkflowState(
+      db,
+      organizationId,
+      declared.name,
+      instanceId,
+    );
     if (!stored) {
       return null;
     }

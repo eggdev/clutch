@@ -3,7 +3,7 @@ import type { CalendarEvent } from '@repo/design-system/ui/event-calendar-option
 import type { GanttTask } from '@repo/design-system/ui/gantt-chart-options';
 import { eventCalendar } from '@repo/design-system/ui/native/event-calendar';
 import { ganttChart } from '@repo/design-system/ui/native/gantt-chart';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -114,7 +114,7 @@ const CalendarMessage = UiSchema.TaggedEnum({ Created: { event: EventSchema } })
 /** The caller side of the calendar: it keeps each event the New event button proposes. */
 const CalendarDemo = Native.component({
   name: 'GalleryEventCalendar',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ events: Schema.Array(EventSchema) }),
   message: CalendarMessage,
 }).make({

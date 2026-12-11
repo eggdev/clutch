@@ -1,11 +1,5 @@
 import type { LivelinePoint } from '@repo/design-system/ui/liveline-options';
-import {
-  HELIX_VARIANTS,
-  LATTICE_VARIANTS,
-  LENS_VARIANTS,
-  MORPH_VARIANTS,
-  RING_VARIANTS,
-} from '@repo/design-system/ui/orbs-options';
+import * as OrbsOptions from '@repo/design-system/ui/orbs-options';
 import {
   color,
   font,
@@ -18,7 +12,7 @@ import {
 import { button } from '@repo/design-system/ui/web/button';
 import { cursor } from '@repo/design-system/ui/web/cursor';
 import { liveline } from '@repo/design-system/ui/web/liveline';
-import { orb } from '@repo/design-system/ui/web/orbs';
+import * as Orbs from '@repo/design-system/ui/web/orbs';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -73,11 +67,11 @@ const layout = stylex.create({
 });
 
 const FAMILIES = [
-  ['Lattice', LATTICE_VARIANTS],
-  ['Lens', LENS_VARIANTS],
-  ['Ring', RING_VARIANTS],
-  ['Helix', HELIX_VARIANTS],
-  ['Morph', MORPH_VARIANTS],
+  ['Lattice', OrbsOptions.LATTICE_VARIANTS],
+  ['Lens', OrbsOptions.LENS_VARIANTS],
+  ['Ring', OrbsOptions.RING_VARIANTS],
+  ['Helix', OrbsOptions.HELIX_VARIANTS],
+  ['Morph', OrbsOptions.MORPH_VARIANTS],
 ] as const;
 
 const PICK_VARIANTS = ['S4', 'B2', 'C3', 'G3', 'M5'] as const;
@@ -117,7 +111,7 @@ const OrbsDemo = Html.component({
             .key(`pick-${variant}`)
             .attr('aria-pressed', model.active === variant ? 'true' : 'false'),
         ),
-        orb(h, {
+        Orbs.orb(h, {
           key: 'active-preview',
           variant: model.active,
           label: model.active === 'B2' ? 'Searching the web…' : undefined,
@@ -130,7 +124,7 @@ const OrbsDemo = Html.component({
           .class(stylex.props(layout.row).className)
           .children(
             h.span.class(stylex.props(layout.familyLabel).className).children(name),
-            variants.map((variant) => orb(h, { key: variant, variant, size: 28 })),
+            variants.map((variant) => Orbs.orb(h, { key: variant, variant, size: 28 })),
           ),
       ),
       h.div
@@ -138,18 +132,18 @@ const OrbsDemo = Html.component({
         .class(stylex.props(layout.row).className)
         .children(
           h.span.class(stylex.props(layout.familyLabel).className).children('Sizes'),
-          orb(h, { key: 'sz-s4', variant: 'S4' }),
-          orb(h, { key: 'sz-b4', variant: 'B4', size: 40 }),
-          orb(h, { key: 'sz-c3', variant: 'C3', size: 56 }),
+          Orbs.orb(h, { key: 'sz-s4', variant: 'S4' }),
+          Orbs.orb(h, { key: 'sz-b4', variant: 'B4', size: 40 }),
+          Orbs.orb(h, { key: 'sz-c3', variant: 'C3', size: 56 }),
         ),
       h.div
         .key('pills')
         .class(stylex.props(layout.row).className)
         .children(
           h.span.class(stylex.props(layout.familyLabel).className).children('Pills'),
-          orb(h, { key: 'pill-b2', variant: 'B2', label: 'Searching the web…', pill: true }),
-          orb(h, { key: 'pill-g3', variant: 'G3', pill: true }),
-          orb(h, { key: 'pill-m5', variant: 'M5', pill: true }),
+          Orbs.orb(h, { key: 'pill-b2', variant: 'B2', label: 'Searching the web…', pill: true }),
+          Orbs.orb(h, { key: 'pill-g3', variant: 'G3', pill: true }),
+          Orbs.orb(h, { key: 'pill-m5', variant: 'M5', pill: true }),
         ),
     ),
 });

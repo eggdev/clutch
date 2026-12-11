@@ -1,14 +1,14 @@
-import { hueColors } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import { Schema } from 'effect';
 
 export type BoardTone = 'blue' | 'green' | 'orange' | 'violet' | 'pink';
 
 export const TONE_COLOR: Readonly<globalThis.Record<BoardTone, string>> = {
-  blue: hueColors.sky.fill,
-  green: hueColors.green.fill,
-  orange: hueColors.orange.fill,
-  violet: hueColors.violet.fill,
-  pink: hueColors.pink.fill,
+  blue: BlockColors.hueColors.sky.fill,
+  green: BlockColors.hueColors.green.fill,
+  orange: BlockColors.hueColors.orange.fill,
+  violet: BlockColors.hueColors.violet.fill,
+  pink: BlockColors.hueColors.pink.fill,
 };
 
 export type BoardPerson = {

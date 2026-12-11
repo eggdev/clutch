@@ -1,21 +1,21 @@
 import { Pressable } from '@effect/ui-native/kit';
 import type { BlockKpiDrilldownLabels } from '@repo/design-system/ui/block-kpi-drilldown-options';
-import { BlockKpiDrilldownMessage as Message } from '@repo/design-system/ui/block-kpi-drilldown-state';
+import * as BlockKpiDrilldownState from '@repo/design-system/ui/block-kpi-drilldown-state';
 import type {
   Delta,
   blockKpiDrilldownView,
 } from '@repo/design-system/ui/block-kpi-drilldown-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 import { icon } from '@repo/design-system/ui/native/icon';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowDown, ArrowUp, X } from 'lucide';
 
 export function kpiNativeDeltaBadge(
-  h: ThemedH<typeof Message.Type>,
+  h: ThemedH<typeof BlockKpiDrilldownState.BlockKpiDrilldownMessage.Type>,
   theme: NativePalette,
   d: Delta,
 ) {
@@ -40,7 +40,7 @@ export function kpiNativeDeltaBadge(
       comparable && icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12, color: fg }),
       h.text
         .style({
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: 12,
           fontWeight: '500',
           color: fg,
@@ -52,7 +52,7 @@ export function kpiNativeDeltaBadge(
 type Detail = NonNullable<ReturnType<typeof blockKpiDrilldownView>['detail']>;
 
 export function kpiNativeDetailView(
-  h: ThemedH<typeof Message.Type>,
+  h: ThemedH<typeof BlockKpiDrilldownState.BlockKpiDrilldownMessage.Type>,
   theme: NativePalette,
   d: Detail,
   labels: BlockKpiDrilldownLabels,
@@ -81,7 +81,7 @@ export function kpiNativeDetailView(
           .children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 14,
                 fontWeight: total ? '600' : '400',
                 color: theme.fg,
@@ -90,7 +90,7 @@ export function kpiNativeDetailView(
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 10 }).children(
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 14,
                   fontWeight: total ? '600' : '400',
                   color: theme.fg,
@@ -98,7 +98,7 @@ export function kpiNativeDetailView(
                 .children(now),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 13,
                   color: theme.fgMuted,
                 })
@@ -126,7 +126,7 @@ export function kpiNativeDetailView(
               ),
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 12,
                 color: theme.fgMuted,
                 width: 44,
@@ -150,7 +150,7 @@ export function kpiNativeDetailView(
           h.view.style({ gap: 4 }).children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 14,
                 color: theme.fgMuted,
               })
@@ -160,7 +160,7 @@ export function kpiNativeDetailView(
               kpiNativeDeltaBadge(h, theme, d.delta),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 12,
                   color: theme.fgMuted,
                 })
@@ -168,7 +168,7 @@ export function kpiNativeDetailView(
             ),
           ),
           Pressable(h, {
-            onPress: Message.Closed(),
+            onPress: BlockKpiDrilldownState.BlockKpiDrilldownMessage.Closed(),
             props: { pressedStyle: { opacity: 0.85 } },
           })
             .key('close-detail')
@@ -184,9 +184,13 @@ export function kpiNativeDetailView(
             ),
         ),
       h.text
-        .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.fgMuted })
+        .style({
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
+          fontSize: 13,
+          color: theme.fgMuted,
+        })
         .children(d.peakText),
-      chartSurface
+      ChartSvg.chartSurface
         .style({ width: '100%', height: 150 })
         .prop('vbWidth', 100)
         .prop('vbHeight', 100)
@@ -194,17 +198,17 @@ export function kpiNativeDetailView(
         .prop('bbHeight', 150)
         .children(
           d.beforePath !== '' &&
-            chartPath
+            ChartSvg.chartPath
               .prop('d', d.beforePath)
               .prop('fill', 'none')
               .prop('stroke', theme.fgMuted)
               .prop('strokeWidth', 1.25),
-          chartPath
+          ChartSvg.chartPath
             .prop('d', d.areaPath)
             .prop('fill', blue)
             .prop('fillOpacity', 0.12)
             .prop('stroke', 'none'),
-          chartPath
+          ChartSvg.chartPath
             .prop('d', d.currentPath)
             .prop('fill', 'none')
             .prop('stroke', line)
@@ -213,7 +217,7 @@ export function kpiNativeDetailView(
       h.view.style({ gap: 4 }).children(
         h.text
           .style({
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: 14,
             fontWeight: '500',
             color: theme.fg,

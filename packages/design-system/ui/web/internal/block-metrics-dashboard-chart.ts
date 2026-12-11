@@ -1,5 +1,5 @@
-import { linePath } from '@repo/design-system/ui/block-metrics-dashboard-data';
-import { BlockMetricsDashboardMessage as Message } from '@repo/design-system/ui/block-metrics-dashboard-state';
+import * as BlockMetricsDashboardData from '@repo/design-system/ui/block-metrics-dashboard-data';
+import * as BlockMetricsDashboardState from '@repo/design-system/ui/block-metrics-dashboard-state';
 import type { DashboardView } from '@repo/design-system/ui/block-metrics-dashboard-state';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockMetricsDashboardWeb as web } from '@repo/design-system/ui/web/internal/block-metrics-dashboard.stylex';
@@ -14,33 +14,44 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 
 const CHART_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End']);
 
-type H = Html.H<typeof Message.Type>;
+type H = Html.H<typeof BlockMetricsDashboardState.BlockMetricsDashboardMessage.Type>;
 
 const chartPointerTrack = Mount.makeStream('MetricsDashboardChartTrack', {}, (node: unknown) =>
-  Stream.callback<typeof Message.Type>((queue: Queue.Queue<typeof Message.Type, Cause.Done>) =>
-    Effect.gen(function* () {
-      if (!(node instanceof HTMLElement)) {
-        return;
-      }
-      const onMove = (e: PointerEvent) => {
-        const rect = node.getBoundingClientRect();
-        const count = Number(node.dataset['count'] ?? '30');
-        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
-        Queue.offerUnsafe(
-          queue,
-          Message.ChartHovered({ index: Math.round(ratio * Math.max(1, count - 1)) }),
+  Stream.callback<typeof BlockMetricsDashboardState.BlockMetricsDashboardMessage.Type>(
+    (
+      queue: Queue.Queue<
+        typeof BlockMetricsDashboardState.BlockMetricsDashboardMessage.Type,
+        Cause.Done
+      >,
+    ) =>
+      Effect.gen(function* () {
+        if (!(node instanceof HTMLElement)) {
+          return;
+        }
+        const onMove = (e: PointerEvent) => {
+          const rect = node.getBoundingClientRect();
+          const count = Number(node.dataset['count'] ?? '30');
+          const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+          Queue.offerUnsafe(
+            queue,
+            BlockMetricsDashboardState.BlockMetricsDashboardMessage.ChartHovered({
+              index: Math.round(ratio * Math.max(1, count - 1)),
+            }),
+          );
+        };
+        node.addEventListener('pointermove', onMove);
+        node.addEventListener('pointerleave', () => {
+          Queue.offerUnsafe(
+            queue,
+            BlockMetricsDashboardState.BlockMetricsDashboardMessage.ChartHovered({ index: -1 }),
+          );
+        });
+        yield* Effect.addFinalizer(() =>
+          Effect.sync(() => {
+            node.removeEventListener('pointermove', onMove);
+          }),
         );
-      };
-      node.addEventListener('pointermove', onMove);
-      node.addEventListener('pointerleave', () => {
-        Queue.offerUnsafe(queue, Message.ChartHovered({ index: -1 }));
-      });
-      yield* Effect.addFinalizer(() =>
-        Effect.sync(() => {
-          node.removeEventListener('pointermove', onMove);
-        }),
-      );
-    }),
+      }),
   ),
 );
 
@@ -51,7 +62,7 @@ export function renderDashboardSparkline<M>(
 ) {
   const lo = Math.min(...series);
   const hi = Math.max(...series);
-  const { stroke } = linePath(series, lo, hi, 80, 32);
+  const { stroke } = BlockMetricsDashboardData.linePath(series, lo, hi, 80, 32);
   return h.svg
     .attrs({ viewBox: '0 0 80 32', preserveAspectRatio: 'none', 'aria-hidden': 'true' })
     .style({ width: '80px', height: '32px', display: 'block', overflow: 'visible' })
@@ -67,8 +78,10 @@ export function renderDashboardSparkline<M>(
 
 export function renderDashboardTrendChart(h: H, v: DashboardView, compare: boolean) {
   const { w, domainLow, domainHigh, ticks, money, chartAt, activeCurrent, activeText } = v;
-  const cur = linePath(w.current, domainLow, domainHigh, 100, 100);
-  const bef = compare ? linePath(w.before, domainLow, domainHigh, 100, 100) : undefined;
+  const cur = BlockMetricsDashboardData.linePath(w.current, domainLow, domainHigh, 100, 100);
+  const bef = compare
+    ? BlockMetricsDashboardData.linePath(w.before, domainLow, domainHigh, 100, 100)
+    : undefined;
   const firstDate = w.dates[0];
   const midDate = w.dates[Math.floor((w.dates.length - 1) / 2)];
   const lastDate = w.dates.at(-1);
@@ -89,14 +102,16 @@ export function renderDashboardTrendChart(h: H, v: DashboardView, compare: boole
           })
           .class(css(web.plotBox))
           .onMount(chartPointerTrack({}))
-          .on('focus', Message.ChartFocused())
-          .on('blur', Message.ChartBlurred())
+          .on('focus', BlockMetricsDashboardState.BlockMetricsDashboardMessage.ChartFocused())
+          .on('blur', BlockMetricsDashboardState.BlockMetricsDashboardMessage.ChartBlurred())
           .on(
             'keydown',
             ({ key }) => {
-              let msg: typeof Message.Type | undefined;
+              let msg:
+                | typeof BlockMetricsDashboardState.BlockMetricsDashboardMessage.Type
+                | undefined;
               if (CHART_KEYS.has(key)) {
-                msg = Message.ChartKey({ key });
+                msg = BlockMetricsDashboardState.BlockMetricsDashboardMessage.ChartKey({ key });
               }
               return msg;
             },

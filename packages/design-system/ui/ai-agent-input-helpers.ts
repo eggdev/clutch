@@ -2,7 +2,7 @@ import type {
   AiAgentInputEnhancer,
   AiAgentInputSkillOption,
 } from '@repo/design-system/ui/ai-agent-input-options';
-import { defaultEnhancedPrompt } from '@repo/design-system/ui/ai-agent-input-options';
+import * as AiAgentInputOptions from '@repo/design-system/ui/ai-agent-input-options';
 
 /** Registry of custom `onEnhance` callbacks keyed by component instance id. */
 const enhancers = new Map<string, AiAgentInputEnhancer>();
@@ -30,7 +30,7 @@ const mockEnhance =
         if (signal?.aborted) {
           reject(new Error('Aborted'));
         } else {
-          resolve(defaultEnhancedPrompt);
+          resolve(AiAgentInputOptions.defaultEnhancedPrompt);
         }
       }, delayMs);
       signal?.addEventListener(

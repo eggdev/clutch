@@ -1,8 +1,8 @@
-import { BlockActivityTerrainMessage as Message } from '@repo/design-system/ui/block-activity-terrain-state';
-import { cellKey, pickCell, terrainScene } from '@repo/design-system/ui/block-terrain-scene';
+import * as BlockActivityTerrainState from '@repo/design-system/ui/block-activity-terrain-state';
+import * as BlockTerrainScene from '@repo/design-system/ui/block-terrain-scene';
 import type { Hit } from '@repo/design-system/ui/block-terrain-scene';
 import { terrainKeyMessage } from '@repo/design-system/ui/web/internal/block-terrain-keys';
-import { cssColor, paintTerrain } from '@repo/design-system/ui/web/internal/block-terrain-paint';
+import * as BlockTerrainPaint from '@repo/design-system/ui/web/internal/block-terrain-paint';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
@@ -42,8 +42,9 @@ export const terrainCanvas = Mount.makeStream(
     },
   },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) => {
-      const send = (message: typeof Message.Type) => Queue.offerUnsafe(queue, message);
+    Stream.callback<typeof BlockActivityTerrainState.BlockActivityTerrainMessage.Type>((queue) => {
+      const send = (message: typeof BlockActivityTerrainState.BlockActivityTerrainMessage.Type) =>
+        Queue.offerUnsafe(queue, message);
       return Effect.gen(function* () {
         const g = node instanceof HTMLCanvasElement ? node.getContext('2d') : null;
         if (!(node instanceof HTMLCanvasElement) || g === null) {
@@ -57,13 +58,15 @@ export const terrainCanvas = Mount.makeStream(
         const listen = { signal: abort.signal };
 
         const draw = () => {
-          const scene = terrainScene({
+          const scene = BlockTerrainScene.terrainScene({
             counts: cur.counts,
             max: cur.max,
             open: cur.open,
             paint: {
-              stops: [1, 2, 3, 4, 5].map((n) => cssColor(node, `var(--data-scale-${n})`)),
-              dimTo: cssColor(node, 'var(--surface)'),
+              stops: [1, 2, 3, 4, 5].map((n) =>
+                BlockTerrainPaint.cssColor(node, `var(--data-scale-${n})`),
+              ),
+              dimTo: BlockTerrainPaint.cssColor(node, 'var(--surface)'),
               days: cur.days,
               hour: (hour) => cur.hours[hour] ?? '',
             },
@@ -78,9 +81,9 @@ export const terrainCanvas = Mount.makeStream(
           const { dpr, width, height } = size;
           g.setTransform(dpr, 0, 0, dpr, 0, 0);
           g.clearRect(0, 0, width, height);
-          paintTerrain(g, scene, {
-            fg: cssColor(node, 'var(--fg)'),
-            muted: cssColor(node, 'var(--fg-muted)'),
+          BlockTerrainPaint.paintTerrain(g, scene, {
+            fg: BlockTerrainPaint.cssColor(node, 'var(--fg)'),
+            muted: BlockTerrainPaint.cssColor(node, 'var(--fg-muted)'),
             font: `400 14px ${getComputedStyle(node).fontFamily}`,
             dim: cur.flown && cur.mode === 'terrain',
           });
@@ -139,11 +142,13 @@ export const terrainCanvas = Mount.makeStream(
             const p = local(event);
             const prev = pointers.get(event.pointerId);
             if (prev === undefined) {
-              const hit = pickCell(hits, p.x, p.y);
-              const key = hit === null ? '' : cellKey(hit.day, hit.hour);
+              const hit = BlockTerrainScene.pickCell(hits, p.x, p.y);
+              const key = hit === null ? '' : BlockTerrainScene.cellKey(hit.day, hit.hour);
               if (key !== hover) {
                 hover = key;
-                send(Message.Highlight({ cell: key }));
+                send(
+                  BlockActivityTerrainState.BlockActivityTerrainMessage.Highlight({ cell: key }),
+                );
               }
               return;
             }
@@ -151,7 +156,11 @@ export const terrainCanvas = Mount.makeStream(
             if (pointers.size >= 2) {
               const d = spread();
               if (pinch > 0 && d > 0) {
-                send(Message.Pinch({ factor: d / pinch }));
+                send(
+                  BlockActivityTerrainState.BlockActivityTerrainMessage.Pinch({
+                    factor: d / pinch,
+                  }),
+                );
               }
               pinch = d;
               return;
@@ -164,7 +173,12 @@ export const terrainCanvas = Mount.makeStream(
               dragging = canRotate();
             }
             if (press.moved && dragging) {
-              send(Message.Turn({ dx: p.x - prev.x, dy: p.y - prev.y }));
+              send(
+                BlockActivityTerrainState.BlockActivityTerrainMessage.Turn({
+                  dx: p.x - prev.x,
+                  dy: p.y - prev.y,
+                }),
+              );
             }
           },
           listen,
@@ -179,15 +193,17 @@ export const terrainCanvas = Mount.makeStream(
             if (dragging) {
               dragging = false;
             } else if (was !== null && !was.moved && !cancelled) {
-              const hit = pickCell(hits, was.x, was.y);
+              const hit = BlockTerrainScene.pickCell(hits, was.x, was.y);
               if (hit === null) {
                 if (cur.flown) {
-                  send(Message.Reset());
+                  send(BlockActivityTerrainState.BlockActivityTerrainMessage.Reset());
                 }
               } else {
-                const cell = cellKey(hit.day, hit.hour);
+                const cell = BlockTerrainScene.cellKey(hit.day, hit.hour);
                 send(
-                  cur.mode === 'heatmap' ? Message.Highlight({ cell }) : Message.FlyIn({ cell }),
+                  cur.mode === 'heatmap'
+                    ? BlockActivityTerrainState.BlockActivityTerrainMessage.Highlight({ cell })
+                    : BlockActivityTerrainState.BlockActivityTerrainMessage.FlyIn({ cell }),
                 );
               }
             }
@@ -201,7 +217,7 @@ export const terrainCanvas = Mount.makeStream(
           (event) => {
             if (!pointers.has(event.pointerId) && hover !== '') {
               hover = '';
-              send(Message.Highlight({ cell: '' }));
+              send(BlockActivityTerrainState.BlockActivityTerrainMessage.Highlight({ cell: '' }));
             }
           },
           listen,
@@ -215,7 +231,7 @@ export const terrainCanvas = Mount.makeStream(
             }
             event.preventDefault();
             send(
-              Message.ZoomBy({
+              BlockActivityTerrainState.BlockActivityTerrainMessage.ZoomBy({
                 factor: Math.exp(-event.deltaY * (event.ctrlKey ? 0.01 : 0.0016)),
               }),
             );

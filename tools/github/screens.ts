@@ -2,10 +2,10 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { must, setBody } from '@tools/github/github';
-import { captureScreens } from '@tools/github/screens-capture';
+import * as Github from '@tools/github/github';
+import * as ScreensCapture from '@tools/github/screens-capture';
 import type { Camera } from '@tools/github/screens-capture';
-import { answered, readScreens, replaceScreens, screensBlock } from '@tools/github/screens-gate';
+import * as ScreensGate from '@tools/github/screens-gate';
 import type { Run } from '@tools/github/stack';
 
 /**
@@ -26,7 +26,7 @@ const rerun = (repo: string, number: number) =>
  * its pushed head, since the screens name that head. Returns the exit code.
  */
 export async function shots(run: Run, root: string, number: string, camera: Camera) {
-  const branch = await must(run, ['git', 'branch', '--show-current']);
+  const branch = await Github.must(run, ['git', 'branch', '--show-current']);
   const view = await run([
     'gh',
     'pr',
@@ -50,14 +50,18 @@ export async function shots(run: Run, root: string, number: string, camera: Came
       `Switch to ${pr.headRefName}, the branch of #${pr.number}, to capture its screens.`,
     );
   }
-  const head = await must(run, ['git', 'rev-parse', 'HEAD']);
+  const head = await Github.must(run, ['git', 'rev-parse', 'HEAD']);
   if (head !== pr.headRefOid) {
     throw new Error(
       `This checkout is at ${head.slice(0, 7)}, and #${pr.number} is at ${pr.headRefOid.slice(0, 7)}. The screens name the PR's head: push with \`bun run pr open\`, which captures them, or pull the branch.`,
     );
   }
-  await must(run, ['git', 'fetch', '--quiet', 'origin', pr.baseRefName]);
-  const captured = await captureScreens(run, root, { base: pr.baseRefName, branch, camera });
+  await Github.must(run, ['git', 'fetch', '--quiet', 'origin', pr.baseRefName]);
+  const captured = await ScreensCapture.captureScreens(run, root, {
+    base: pr.baseRefName,
+    branch,
+    camera,
+  });
   if ('skipped' in captured) {
     console.log(captured.skipped);
     return 0;
@@ -69,12 +73,12 @@ export async function shots(run: Run, root: string, number: string, camera: Came
   const dir = await mkdtemp(path.join(tmpdir(), 'clutch-body-'));
   try {
     const file = path.join(dir, 'body.md');
-    await writeFile(file, replaceScreens(pr.body ?? '', captured.section));
-    await setBody(run, String(pr.number), file);
+    await writeFile(file, ScreensGate.replaceScreens(pr.body ?? '', captured.section));
+    await Github.setBody(run, String(pr.number), file);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
-  const repo = await must(run, [
+  const repo = await Github.must(run, [
     'gh',
     'repo',
     'view',
@@ -102,12 +106,12 @@ export async function screensOnOpen(
   options: { base: string; branch: string; bodyFile: string; camera: Camera },
 ) {
   const file = Bun.file(path.resolve(root, options.bodyFile));
-  if (!(await file.exists()) || readScreens(await file.text()).none !== undefined) {
+  if (!(await file.exists()) || ScreensGate.readScreens(await file.text()).none !== undefined) {
     return;
   }
-  const captured = await captureScreens(run, root, options);
+  const captured = await ScreensCapture.captureScreens(run, root, options);
   if ('section' in captured) {
-    await Bun.write(file, replaceScreens(await file.text(), captured.section));
+    await Bun.write(file, ScreensGate.replaceScreens(await file.text(), captured.section));
     console.log('Wrote the screens of the head into the body.');
   } else if ('failed' in captured) {
     console.log(
@@ -124,12 +128,12 @@ export async function screensOnOpen(
  */
 export async function keepScreens(run: Run, number: string, bodyFile: string) {
   const file = Bun.file(bodyFile);
-  if (!(await file.exists()) || answered(await file.text())) {
+  if (!(await file.exists()) || ScreensGate.answered(await file.text())) {
     return;
   }
   const live = await run(['gh', 'pr', 'view', number, '--json', 'body', '--jq', '.body']);
-  const block = live.ok ? screensBlock(live.out) : undefined;
-  if (block !== undefined && answered(block)) {
-    await Bun.write(file, replaceScreens(await file.text(), block));
+  const block = live.ok ? ScreensGate.screensBlock(live.out) : undefined;
+  if (block !== undefined && ScreensGate.answered(block)) {
+    await Bun.write(file, ScreensGate.replaceScreens(await file.text(), block));
   }
 }

@@ -1,11 +1,5 @@
 import type { IxCommandPaletteOptions } from '@repo/design-system/ui/ix-command-palette-options';
-import {
-  ixCommandPaletteMessage,
-  ixCommandPaletteSpec,
-  ixCommandPaletteState,
-  rankCommandItems,
-  resolveActiveCommandId,
-} from '@repo/design-system/ui/ix-command-palette-state';
+import * as IxCommandPaletteState from '@repo/design-system/ui/ix-command-palette-state';
 import { ixCommandPalette as styles } from '@repo/design-system/ui/styles/ix-command-palette';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixNavOverlaysWeb as web } from '@repo/design-system/ui/web/internal/ix-nav-overlays.stylex';
@@ -61,7 +55,7 @@ const CommandPaletteEffects = Mount.makeStream(
   'IxCommandPaletteEffects',
   { args: paletteEffectArgs },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof ixCommandPaletteMessage.Type>((queue) =>
+    Stream.callback<typeof IxCommandPaletteState.ixCommandPaletteMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -75,7 +69,8 @@ const CommandPaletteEffects = Mount.makeStream(
             trapFocus(
               node,
               event,
-              () => Queue.offerUnsafe(queue, ixCommandPaletteMessage.Dismissed()),
+              () =>
+                Queue.offerUnsafe(queue, IxCommandPaletteState.ixCommandPaletteMessage.Dismissed()),
               node.querySelector<HTMLInputElement>('input[role="combobox"]'),
             );
           node.addEventListener('keydown', onKeyDown);
@@ -96,7 +91,7 @@ const CommandPaletteEffects = Mount.makeStream(
             focusInput();
           }
           if (closed) {
-            Queue.offerUnsafe(queue, ixCommandPaletteMessage.Reset());
+            Queue.offerUnsafe(queue, IxCommandPaletteState.ixCommandPaletteMessage.Reset());
           }
         };
 
@@ -115,11 +110,11 @@ const CommandPaletteEffects = Mount.makeStream(
     ),
 );
 
-const Control = Html.component(ixCommandPaletteSpec).make({
-  ...ixCommandPaletteState,
+const Control = Html.component(IxCommandPaletteState.ixCommandPaletteSpec).make({
+  ...IxCommandPaletteState.ixCommandPaletteState,
   parts: (p, model) => {
-    const results = rankCommandItems(p.props.items, model.query);
-    const activeId = resolveActiveCommandId(results, model.pinnedId);
+    const results = IxCommandPaletteState.rankCommandItems(p.props.items, model.query);
+    const activeId = IxCommandPaletteState.resolveActiveCommandId(results, model.pinnedId);
     return {
       open: p.props.open,
       query: model.query,
@@ -132,27 +127,33 @@ const Control = Html.component(ixCommandPaletteSpec).make({
       ),
       input: p.part('input', (input) =>
         input
-          .on('input', ({ value }) => ixCommandPaletteMessage.QueryChanged({ value }))
+          .on('input', ({ value }) =>
+            IxCommandPaletteState.ixCommandPaletteMessage.QueryChanged({ value }),
+          )
           .on(
             'keydown',
-            ({ key }): typeof ixCommandPaletteMessage.Type | undefined => {
+            ({ key }): typeof IxCommandPaletteState.ixCommandPaletteMessage.Type | undefined => {
               if (key === 'ArrowDown' || key === 'ArrowUp' || key === 'Home' || key === 'End') {
-                return ixCommandPaletteMessage.Moved({ key });
+                return IxCommandPaletteState.ixCommandPaletteMessage.Moved({ key });
               }
               if (key === 'Enter') {
-                return ixCommandPaletteMessage.ConfirmActive();
+                return IxCommandPaletteState.ixCommandPaletteMessage.ConfirmActive();
               }
-              return key === 'Escape' ? ixCommandPaletteMessage.Dismissed() : undefined;
+              return key === 'Escape'
+                ? IxCommandPaletteState.ixCommandPaletteMessage.Dismissed()
+                : undefined;
             },
             { preventDefault: true },
           ),
       ),
       option: p.part('li', (li, id: string) =>
         li
-          .on('pointermove', ixCommandPaletteMessage.Pinned({ id }))
-          .on('click', ixCommandPaletteMessage.Selected({ id })),
+          .on('pointermove', IxCommandPaletteState.ixCommandPaletteMessage.Pinned({ id }))
+          .on('click', IxCommandPaletteState.ixCommandPaletteMessage.Selected({ id })),
       ),
-      backdrop: p.part('div', (div) => div.on('click', ixCommandPaletteMessage.Dismissed())),
+      backdrop: p.part('div', (div) =>
+        div.on('click', IxCommandPaletteState.ixCommandPaletteMessage.Dismissed()),
+      ),
     };
   },
 });

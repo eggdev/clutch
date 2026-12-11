@@ -1,32 +1,13 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import {
-  DAY_END,
-  DAY_START,
-  PEOPLE,
-  PERSON_COLOR,
-  PLACEHOLDER,
-  WORK_TICKS,
-  busyOn,
-  dayLabel,
-  peopleLabel,
-  reasonOf,
-  slotLabel,
-} from '@repo/design-system/ui/block-smart-scheduler-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockSmartSchedulerData from '@repo/design-system/ui/block-smart-scheduler-data';
 import type { Guest, Parsed, Suggestion } from '@repo/design-system/ui/block-smart-scheduler-data';
 import type { BlockSmartSchedulerOptions } from '@repo/design-system/ui/block-smart-scheduler-options';
-import {
-  BlockSmartSchedulerMessage as Message,
-  blockSmartSchedulerSpec,
-  blockSmartSchedulerState,
-} from '@repo/design-system/ui/block-smart-scheduler-state';
+import * as BlockSmartSchedulerState from '@repo/design-system/ui/block-smart-scheduler-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  copyText,
-  focusMover,
-} from '@repo/design-system/ui/web/internal/block-smart-scheduler-mount';
+import * as BlockSmartSchedulerMount from '@repo/design-system/ui/web/internal/block-smart-scheduler-mount';
 import { blockSmartSchedulerWeb as web } from '@repo/design-system/ui/web/internal/block-smart-scheduler.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -35,10 +16,11 @@ import { CircleCheck, Copy, Sparkles, TriangleAlert, Video } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const pct = (min: number) => `${((min - DAY_START) / (DAY_END - DAY_START)) * 100}%`;
+const pct = (min: number) =>
+  `${((min - BlockSmartSchedulerData.DAY_START) / (BlockSmartSchedulerData.DAY_END - BlockSmartSchedulerData.DAY_START)) * 100}%`;
 
-const Control = Html.component(blockSmartSchedulerSpec).make({
-  ...blockSmartSchedulerState,
+const Control = Html.component(BlockSmartSchedulerState.blockSmartSchedulerSpec).make({
+  ...BlockSmartSchedulerState.blockSmartSchedulerState,
   view: (h, model) => {
     const { parsed } = model;
     const working = model.phase === 'working';
@@ -68,12 +50,12 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
     );
 
     const personChip = (g: Guest, overlap = false) => {
-      const tone = PERSON_COLOR[g.color] ?? hueColors.sky;
+      const tone = BlockSmartSchedulerData.PERSON_COLOR[g.color] ?? BlockColors.hueColors.sky;
       return h.span
         .key(`chip-${g.id}`)
         .attrs({ 'aria-hidden': 'true', title: g.name })
         .class(css(web.chipAvatar, overlap && web.chipAvatarOverlap))
-        .style({ borderColor: tone.fill, backgroundColor: withAlpha(tone.fill, 0.2) })
+        .style({ borderColor: tone.fill, backgroundColor: BlockColors.withAlpha(tone.fill, 0.2) })
         .children(g.initials);
     };
 
@@ -82,7 +64,7 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
         ? []
         : [
             { text: `${parsed.minutes} minutes`, icon: true },
-            { text: peopleLabel(parsed.guests), icon: false },
+            { text: BlockSmartSchedulerData.peopleLabel(parsed.guests), icon: false },
             { text: parsed.rangeLabel, icon: false },
             { text: parsed.windowLabel, icon: false },
           ];
@@ -98,16 +80,19 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
               : 'No times fit. Try a longer window.',
           );
       }
-      const inesFirst = PEOPLE['ines']?.first ?? 'Ines';
+      const inesFirst = BlockSmartSchedulerData.PEOPLE['ines']?.first ?? 'Ines';
       return h.div.class(css(web.body)).children(
         h.figure
-          .attr('aria-label', `Who is busy on ${dayLabel(picked.day)}`)
+          .attr('aria-label', `Who is busy on ${BlockSmartSchedulerData.dayLabel(picked.day)}`)
           .class(css(web.figure))
           .children(
-            h.figcaption.class(css(web.figcaption)).children(dayLabel(picked.day)),
+            h.figcaption
+              .class(css(web.figcaption))
+              .children(BlockSmartSchedulerData.dayLabel(picked.day)),
             h.div.class(css(web.lanesWrap)).children(
               parsed.guests.map((g) => {
-                const tone = PERSON_COLOR[g.color] ?? hueColors.sky;
+                const tone =
+                  BlockSmartSchedulerData.PERSON_COLOR[g.color] ?? BlockColors.hueColors.sky;
                 return h.div
                   .key(`row-${g.id}`)
                   .class(css(web.laneRow))
@@ -123,14 +108,14 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
                     h.div.class(css(web.laneTrack)).children(
                       h.span.attr('aria-hidden', 'true').class(css(web.laneBg)),
                       g.linked
-                        ? busyOn(g.id, picked.day).map((b, i) =>
+                        ? BlockSmartSchedulerData.busyOn(g.id, picked.day).map((b, i) =>
                             h.span
                               .key(`busy-${g.id}-${i}`)
                               .attr('title', b.title)
                               .class(css(web.busyBar))
                               .style({
                                 left: pct(b.from),
-                                width: `${((b.to - b.from) / (DAY_END - DAY_START)) * 100}%`,
+                                width: `${((b.to - b.from) / (BlockSmartSchedulerData.DAY_END - BlockSmartSchedulerData.DAY_START)) * 100}%`,
                                 backgroundColor: tone.fill,
                               })
                               .children(
@@ -151,7 +136,7 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
                 .children(
                   h.span.class(css(web.windowBox)).style({
                     left: pct(picked.start),
-                    width: `${(parsed.minutes / (DAY_END - DAY_START)) * 100}%`,
+                    width: `${(parsed.minutes / (BlockSmartSchedulerData.DAY_END - BlockSmartSchedulerData.DAY_START)) * 100}%`,
                   }),
                 ),
             ),
@@ -183,18 +168,25 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
                   tabindex: on ? '0' : '-1',
                 })
                 .class(css(web.slot, on && web.slotOn))
-                .on('click', Message.Picked({ index: i }))
+                .on(
+                  'click',
+                  BlockSmartSchedulerState.BlockSmartSchedulerMessage.Picked({ index: i }),
+                )
                 .on(
                   'keydown',
                   ({ key }: { readonly key: string }) => {
                     if (key === 'ArrowDown' || key === 'ArrowRight') {
-                      return Message.Stepped({ delta: 1 });
+                      return BlockSmartSchedulerState.BlockSmartSchedulerMessage.Stepped({
+                        delta: 1,
+                      });
                     }
                     if (key === 'ArrowUp' || key === 'ArrowLeft') {
-                      return Message.Stepped({ delta: -1 });
+                      return BlockSmartSchedulerState.BlockSmartSchedulerMessage.Stepped({
+                        delta: -1,
+                      });
                     }
                     return key === ' ' || key === 'Enter'
-                      ? Message.Picked({ index: i })
+                      ? BlockSmartSchedulerState.BlockSmartSchedulerMessage.Picked({ index: i })
                       : undefined;
                   },
                   { preventDefault: true },
@@ -203,10 +195,12 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
                   h.span
                     .class(css(web.slotTitle))
                     .children(
-                      slotLabel(s, parsed.minutes),
+                      BlockSmartSchedulerData.slotLabel(s, parsed.minutes),
                       s.kind === 'best' && h.span.class(css(web.bestPill)).children('Best'),
                     ),
-                  h.span.class(css(web.slotReason)).children(reasonOf(s, parsed.noun)),
+                  h.span
+                    .class(css(web.slotReason))
+                    .children(BlockSmartSchedulerData.reasonOf(s, parsed.noun)),
                   ...s.conflicts.map((c) =>
                     h.span
                       .key(`hit-${c}`)
@@ -222,7 +216,7 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
             h.button
               .attr('type', 'button')
               .class(primaryBtn)
-              .on('click', Message.Drafted())
+              .on('click', BlockSmartSchedulerState.BlockSmartSchedulerMessage.Drafted())
               .children('Draft invite'),
           ),
       );
@@ -231,7 +225,7 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
     const invite = (s: Suggestion, p: Parsed) => {
       const sent = model.invite === 'sent';
       const link = `meet.fernhill.example/rota-${s.day}${Math.round(s.start / 15)}`;
-      const inesName = PEOPLE['ines']?.name ?? 'Ines Varga';
+      const inesName = BlockSmartSchedulerData.PEOPLE['ines']?.name ?? 'Ines Varga';
       return h.div
         .attrs({ role: 'group', 'aria-label': 'Draft invite' })
         .class(css(web.inviteCard))
@@ -242,9 +236,11 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
               .attrs({ 'data-focus': 'title', autocomplete: 'off' })
               .class(css(web.titleInput))
               .value(model.title)
-              .on('input', ({ value }: { readonly value: string }) => Message.Edited2({ value })),
+              .on('input', ({ value }: { readonly value: string }) =>
+                BlockSmartSchedulerState.BlockSmartSchedulerMessage.Edited2({ value }),
+              ),
           ),
-          h.p.class(css(web.inviteSlot)).children(slotLabel(s, p.minutes)),
+          h.p.class(css(web.inviteSlot)).children(BlockSmartSchedulerData.slotLabel(s, p.minutes)),
           h.div.class(css(web.guestsRow)).children(
             h.span
               .attrs({
@@ -263,8 +259,8 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
             h.button
               .attr('type', 'button')
               .class(ghostBtn)
-              .onMount(copyText({ seq: model.copySeq, text: link }))
-              .on('click', Message.Copied())
+              .onMount(BlockSmartSchedulerMount.copyText({ seq: model.copySeq, text: link }))
+              .on('click', BlockSmartSchedulerState.BlockSmartSchedulerMessage.Copied())
               .children(
                 icon(h, { icon: model.copied ? CircleCheck : Copy, size: 16 }),
                 model.copied ? 'Copied' : 'Copy link',
@@ -282,7 +278,7 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
               ? h.button
                   .attr('type', 'button')
                   .class(secondaryBtn)
-                  .on('click', Message.Restarted())
+                  .on('click', BlockSmartSchedulerState.BlockSmartSchedulerMessage.Restarted())
                   .children('Find another time')
               : h.div
                   .class(css(web.inviteButtons))
@@ -290,12 +286,12 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
                     h.button
                       .attr('type', 'button')
                       .class(ghostBtn)
-                      .on('click', Message.WentBack())
+                      .on('click', BlockSmartSchedulerState.BlockSmartSchedulerMessage.WentBack())
                       .children('Back'),
                     h.button
                       .attr('type', 'button')
                       .class(primaryBtn)
-                      .on('click', Message.Sent())
+                      .on('click', BlockSmartSchedulerState.BlockSmartSchedulerMessage.Sent())
                       .children('Send invite'),
                   ),
           ),
@@ -321,11 +317,15 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
     return h.section
       .attr('aria-labelledby', 'smart-scheduler-title')
       .class(css(blockChrome.card, web.shell), h.props.className)
-      .onMount(focusMover({ seq: model.focusSeq, target: model.focusTarget }))
+      .onMount(
+        BlockSmartSchedulerMount.focusMover({ seq: model.focusSeq, target: model.focusTarget }),
+      )
       .children(
         h.form
           .class(css(web.form))
-          .on('submit', Message.Submitted(), { preventDefault: true })
+          .on('submit', BlockSmartSchedulerState.BlockSmartSchedulerMessage.Submitted(), {
+            preventDefault: true,
+          })
           .children(
             h.h2
               .attr('id', 'smart-scheduler-title')
@@ -339,12 +339,14 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
               input(h, {})
                 .attrs({
                   id: 'smart-scheduler-input',
-                  placeholder: PLACEHOLDER,
+                  placeholder: BlockSmartSchedulerData.PLACEHOLDER,
                   autocomplete: 'off',
                 })
                 .class(css(web.queryInput))
                 .value(model.text)
-                .on('input', ({ value }: { readonly value: string }) => Message.Edited({ value })),
+                .on('input', ({ value }: { readonly value: string }) =>
+                  BlockSmartSchedulerState.BlockSmartSchedulerMessage.Edited({ value }),
+                ),
               h.button
                 .attr('type', 'submit')
                 .disabled(working)
@@ -372,7 +374,7 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
                         web.chip,
                         working &&
                           i === chips.length - 1 &&
-                          model.tick < WORK_TICKS - 1 &&
+                          model.tick < BlockSmartSchedulerData.WORK_TICKS - 1 &&
                           web.chipDim,
                       ),
                     )

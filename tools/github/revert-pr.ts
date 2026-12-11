@@ -1,5 +1,5 @@
-import { must } from '@tools/github/github';
-import { runRevert, targetOf } from '@tools/github/revert';
+import * as Github from '@tools/github/github';
+import * as Revert from '@tools/github/revert';
 import type { Run } from '@tools/github/stack';
 
 /**
@@ -11,7 +11,7 @@ import type { Run } from '@tools/github/stack';
 
 /** Whether `pr` already carries the `revert` label, so its revert already started. */
 async function revertStarted(run: Run, repo: string, pr: string) {
-  const labels = await must(run, [
+  const labels = await Github.must(run, [
     'gh',
     'api',
     `repos/${repo}/issues/${pr}/labels`,
@@ -54,7 +54,7 @@ export async function startRevert(
     ]);
     // The REST issues endpoint adds a label to a PR. `gh pr edit` fails on
     // Projects (classic), which GitHub is retiring, so it does not add labels.
-    await must(run, [
+    await Github.must(run, [
       'gh',
       'api',
       '--method',
@@ -63,9 +63,11 @@ export async function startRevert(
       '-f',
       'labels[]=revert',
     ]);
-    await must(run, ['gh', 'pr', 'comment', pr, '--repo', repo, '--body', comment]);
+    await Github.must(run, ['gh', 'pr', 'comment', pr, '--repo', repo, '--body', comment]);
   }
-  const { code, url } = await runRevert(run, repo, await targetOf(run, repo, pr), { log });
+  const { code, url } = await Revert.runRevert(run, repo, await Revert.targetOf(run, repo, pr), {
+    log,
+  });
   if (code !== 0) {
     throw new Error(`The revert of #${pr} did not open a PR. Read the lines above.`);
   }
@@ -78,7 +80,7 @@ export async function startRevert(
  * merge like any other. An open revert PR is reported, and no second one opens.
  */
 export async function revert(run: Run, number: string) {
-  const repo = await must(run, [
+  const repo = await Github.must(run, [
     'gh',
     'repo',
     'view',
@@ -89,7 +91,7 @@ export async function revert(run: Run, number: string) {
   ]);
   const branch = `revert/${number}`;
   const listed = JSON.parse(
-    (await must(run, [
+    (await Github.must(run, [
       'gh',
       'pr',
       'list',

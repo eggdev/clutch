@@ -1,13 +1,8 @@
-import {
-  loadingSampleMessage,
-  loadingSampleSeconds,
-  loadingSampleSpec,
-  loadingSampleState,
-} from '@repo/application/ui/gallery-loading-state';
+import * as GalleryLoadingState from '@repo/application/ui/gallery-loading-state';
 import { color, space } from '@repo/design-system/ui/tokens.stylex';
 import { button } from '@repo/design-system/ui/web/button';
 import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
-import { item, itemList } from '@repo/design-system/ui/web/item';
+import * as Item from '@repo/design-system/ui/web/item';
 import { loadingState } from '@repo/design-system/ui/web/loading-state';
 import { toggleGroup } from '@repo/design-system/ui/web/toggle-group';
 import * as stylex from '@stylexjs/stylex';
@@ -52,21 +47,21 @@ const layout = stylex.create({
 function itemDemo<M>(h: Html.H<M>) {
   const glyph = (icon: typeof Pencil) => uiIcon(h, { icon, size: 16 });
   return h.div.class(stylex.props(layout.items).className).children(
-    itemList(h, { divided: true }).children(
-      item(h, {
+    Item.itemList(h, { divided: true }).children(
+      Item.item(h, {
         title: 'Profile',
         subtitle: 'Name, photo and contact details',
         leading: glyph(Pencil),
         trailing: glyph(ChevronRight),
       }).key('profile'),
-      item(h, {
+      Item.item(h, {
         title: 'Files',
         subtitle: 'Uploads and exports',
         leading: glyph(Upload),
         trailing: glyph(ChevronRight),
       }).key('files'),
-      item(h, { title: 'Search history', leading: glyph(Search) }).key('search'),
-      item(h, {
+      Item.item(h, { title: 'Search history', leading: glyph(Search) }).key('search'),
+      Item.item(h, {
         title: 'Gallery',
         subtitle: 'Recent images',
         leading: glyph(Gallery),
@@ -74,31 +69,33 @@ function itemDemo<M>(h: Html.H<M>) {
         disabled: true,
       }).key('gallery'),
     ),
-    itemList(h).children(
-      item(h, {
+    Item.itemList(h).children(
+      Item.item(h, {
         title: 'Docs',
         subtitle: 'Read the guide',
         element: h.a.attr('href', '#docs'),
         trailing: glyph(ChevronRight),
         content: h.span.class(stylex.props(layout.note).className).children('Opened in this tab'),
       }).key('docs'),
-      item(h, { title: 'Not interactive', interactive: false, subtitle: 'No hover state' }).key(
-        'static',
-      ),
+      Item.item(h, {
+        title: 'Not interactive',
+        interactive: false,
+        subtitle: 'No hover state',
+      }).key('static'),
     ),
   );
 }
 
 // The loaders mount on a click; the gallery's clock then passes the seconds to the first one.
-const LoadingDemo = Html.component(loadingSampleSpec).make({
-  ...loadingSampleState,
+const LoadingDemo = Html.component(GalleryLoadingState.loadingSampleSpec).make({
+  ...GalleryLoadingState.loadingSampleState,
   view: (h, model) =>
     model.started
       ? h.div.class(stylex.props(layout.loaders).className).children(
           loadingState(h, {
             key: 'churning',
             label: 'Churning',
-            elapsed: loadingSampleSeconds(model),
+            elapsed: GalleryLoadingState.loadingSampleSeconds(model),
           }),
           loadingState(h, { key: 'reading', label: 'Reading files', variant: 'Dots' }),
           loadingState(h, { key: 'indexing', label: 'Indexing', variant: 'Orbit' }),
@@ -107,7 +104,7 @@ const LoadingDemo = Html.component(loadingSampleSpec).make({
           variant: 'outline',
           size: 'sm',
           label: 'Start',
-          onPress: loadingSampleMessage.Started(),
+          onPress: GalleryLoadingState.loadingSampleMessage.Started(),
         }),
 });
 

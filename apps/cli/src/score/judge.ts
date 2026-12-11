@@ -1,4 +1,4 @@
-import { answerFormat } from '@/score/prompt';
+import * as Prompt from '@/score/prompt';
 import type { Message } from '@/score/prompt';
 import type { Label } from '@/score/scorer';
 
@@ -136,7 +136,7 @@ export async function askJudge(options: JudgeOptions) {
     ({ problem } = parsed);
     messages.push(
       { role: 'assistant', content },
-      { role: 'user', content: `That reply is not valid. ${problem} ${answerFormat}` },
+      { role: 'user', content: `That reply is not valid. ${problem} ${Prompt.answerFormat}` },
     );
   }
   throw new Error(`${options.model} gave no valid verdict in ${attempts} calls. ${problem}`);

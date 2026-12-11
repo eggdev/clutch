@@ -1,6 +1,6 @@
-import { emptyLog, logMarker, parseLog } from '@tools/github/babysit-log';
+import * as GithubBabysitLog from '@tools/github/babysit-log';
 import type { BabysitLog } from '@tools/github/babysit-log';
-import { must } from '@tools/github/github';
+import * as Github from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 
 /**
@@ -156,7 +156,7 @@ export async function readPr(
   owner: string,
 ): Promise<PrState> {
   const [ownerName, name] = repo.split('/');
-  const out = await must(run, [
+  const out = await Github.must(run, [
     'gh',
     'api',
     'graphql',
@@ -188,7 +188,7 @@ export async function readPr(
   const issueComments: Comment[] = [...pr.oldest.nodes, ...pr.comments.nodes]
     .filter((node) => !seen.has(node.databaseId) && seen.add(node.databaseId))
     .map(comment);
-  const logComment = issueComments.findLast((c) => c.body.includes(logMarker));
+  const logComment = issueComments.findLast((c) => c.body.includes(GithubBabysitLog.logMarker));
   // A review's own body is a comment too. An approval with no words asks for nothing.
   const reviewBodies: Comment[] = pr.reviews.nodes
     .filter((r) => r.body.trim())
@@ -237,7 +237,7 @@ export async function readPr(
       })),
     comments: [...issueComments, ...reviewBodies],
     approved: ownerReview?.state === 'APPROVED' && ownerReview.commit?.oid === pr.headRefOid,
-    log: logComment ? parseLog(logComment.body) : emptyLog(),
+    log: logComment ? GithubBabysitLog.parseLog(logComment.body) : GithubBabysitLog.emptyLog(),
     logId: logComment?.id ?? null,
     ...(data.viewer?.login === undefined ? {} : { viewer: data.viewer.login }),
   };

@@ -1,5 +1,5 @@
 import type { DataGridColumn, DataGridRow } from '@repo/design-system/ui/data-grid-options';
-import { sampleFilterFields } from '@repo/design-system/ui/filter-builder-options';
+import * as FilterBuilderOptions from '@repo/design-system/ui/filter-builder-options';
 import { dataGrid } from '@repo/design-system/ui/native/data-grid';
 import { filterBuilder } from '@repo/design-system/ui/native/filter-builder';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -49,7 +49,7 @@ export function galleryWorkspaceViews<M>(h: ThemedH<M>) {
     'filter-builder': () =>
       filterBuilder(h, {
         key: 'workspace-filter-builder',
-        fields: sampleFilterFields,
+        fields: FilterBuilderOptions.sampleFilterFields,
         defaultRules: [
           { field: 'status', operator: 'any_of', values: ['in-progress', 'in-review'] },
           { field: 'priority', operator: 'any_of', values: ['urgent'] },

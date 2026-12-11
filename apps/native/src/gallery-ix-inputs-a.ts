@@ -2,7 +2,7 @@ import * as Native from '@effect/ui-native/Native';
 import { ixExpandingSearch } from '@repo/design-system/ui/native/ix-expanding-search';
 import { ixFloatingLabel } from '@repo/design-system/ui/native/ix-floating-label';
 import { ixInlineValidation } from '@repo/design-system/ui/native/ix-inline-validation';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -26,7 +26,7 @@ const ValidationDemoMessage = UiSchema.TaggedEnum({
 
 const InlineValidationDemo = Native.component({
   name: 'GalleryIxInlineValidation',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ email: Schema.String, username: Schema.String }),
   message: ValidationDemoMessage,
 }).make({

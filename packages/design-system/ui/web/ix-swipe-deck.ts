@@ -1,26 +1,16 @@
 import type { IxSwipeDeckOptions } from '@repo/design-system/ui/ix-swipe-deck-options';
-import {
-  initialIxSwipeDeckModel,
-  ixSwipeDeckEvents,
-  ixSwipeDeckMessage,
-  ixSwipeDeckScene,
-  ixSwipeDeckSpec,
-  resolveIxSwipeRelease,
-} from '@repo/design-system/ui/ix-swipe-deck-state';
+import * as IxSwipeDeckState from '@repo/design-system/ui/ix-swipe-deck-state';
 import { ixSwipeDeck as ixSwipeDeckStyles } from '@repo/design-system/ui/styles/ix-swipe-deck';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixCardsWeb } from '@repo/design-system/ui/web/internal/ix-cards.stylex';
-import {
-  swipeCardDrag,
-  swipeDeckKeys,
-} from '@repo/design-system/ui/web/internal/ix-swipe-deck-mounts';
+import * as IxSwipeDeckMounts from '@repo/design-system/ui/web/internal/ix-swipe-deck-mounts';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { Check, RotateCcw, X } from 'lucide';
 
-const IxSwipeDeckControl = Html.component(ixSwipeDeckSpec).make({
-  init: () => initialIxSwipeDeckModel(),
+const IxSwipeDeckControl = Html.component(IxSwipeDeckState.ixSwipeDeckSpec).make({
+  init: () => IxSwipeDeckState.initialIxSwipeDeckModel(),
   update: {
     Decide: ($, { choice }) => {
       const at = $.model.decisions.length;
@@ -31,7 +21,7 @@ const IxSwipeDeckControl = Html.component(ixSwipeDeckSpec).make({
         decisions: [...$.model.decisions, choice],
         dragX: 0,
         dragging: false,
-      }).emit(ixSwipeDeckEvents.Decided({ index: at, choice }));
+      }).emit(IxSwipeDeckState.ixSwipeDeckEvents.Decided({ index: at, choice }));
     },
     Undo: ($) => {
       if ($.model.decisions.length === 0) {
@@ -42,15 +32,17 @@ const IxSwipeDeckControl = Html.component(ixSwipeDeckSpec).make({
         decisions: $.model.decisions.slice(0, nextIndex),
         dragX: 0,
         dragging: false,
-      }).emit(ixSwipeDeckEvents.Undone({ index: nextIndex }));
+      }).emit(IxSwipeDeckState.ixSwipeDeckEvents.Undone({ index: nextIndex }));
     },
     Reset: ($) =>
       $.model.decisions.length === 0
         ? $.model
-        : $.evolve({ decisions: [], dragX: 0, dragging: false }).emit(ixSwipeDeckEvents.Reset()),
+        : $.evolve({ decisions: [], dragX: 0, dragging: false }).emit(
+            IxSwipeDeckState.ixSwipeDeckEvents.Reset(),
+          ),
     DragMoved: ($, { dx }) => $.evolve({ dragX: dx, dragging: true }),
     DragReleased: ($, { dx, vx }) => {
-      const choice = resolveIxSwipeRelease($.props, dx, vx);
+      const choice = IxSwipeDeckState.resolveIxSwipeRelease($.props, dx, vx);
       const at = $.model.decisions.length;
       if (choice === undefined || at >= Math.max(0, Math.floor($.props.count))) {
         return $.evolve({ dragX: 0, dragging: false });
@@ -59,26 +51,34 @@ const IxSwipeDeckControl = Html.component(ixSwipeDeckSpec).make({
         decisions: [...$.model.decisions, choice],
         dragX: 0,
         dragging: false,
-      }).emit(ixSwipeDeckEvents.Decided({ index: at, choice }));
+      }).emit(IxSwipeDeckState.ixSwipeDeckEvents.Decided({ index: at, choice }));
     },
     Clear: ($) =>
       $.model.dragX === 0 && !$.model.dragging ? $.model : $.evolve({ dragX: 0, dragging: false }),
   },
   parts: (p, model) => {
-    const scene = ixSwipeDeckScene(p.props, model);
+    const scene = IxSwipeDeckState.ixSwipeDeckScene(p.props, model);
     return {
       scene,
       hintId: p.id('hint'),
-      stage: p.part('div', (element) => element.onMount(swipeDeckKeys({ done: scene.done }))),
-      card: p.part('div', (element, active: boolean) => element.onMount(swipeCardDrag({ active }))),
+      stage: p.part('div', (element) =>
+        element.onMount(IxSwipeDeckMounts.swipeDeckKeys({ done: scene.done })),
+      ),
+      card: p.part('div', (element, active: boolean) =>
+        element.onMount(IxSwipeDeckMounts.swipeCardDrag({ active })),
+      ),
       skip: p.part('button', (button) =>
-        button.on('click', ixSwipeDeckMessage.Decide({ choice: 'left' })),
+        button.on('click', IxSwipeDeckState.ixSwipeDeckMessage.Decide({ choice: 'left' })),
       ),
       keep: p.part('button', (button) =>
-        button.on('click', ixSwipeDeckMessage.Decide({ choice: 'right' })),
+        button.on('click', IxSwipeDeckState.ixSwipeDeckMessage.Decide({ choice: 'right' })),
       ),
-      undo: p.part('button', (button) => button.on('click', ixSwipeDeckMessage.Undo())),
-      reset: p.part('button', (button) => button.on('click', ixSwipeDeckMessage.Reset())),
+      undo: p.part('button', (button) =>
+        button.on('click', IxSwipeDeckState.ixSwipeDeckMessage.Undo()),
+      ),
+      reset: p.part('button', (button) =>
+        button.on('click', IxSwipeDeckState.ixSwipeDeckMessage.Reset()),
+      ),
     };
   },
 });

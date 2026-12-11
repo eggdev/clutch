@@ -1,13 +1,5 @@
 import type { IxPaginationOptions } from '@repo/design-system/ui/ix-pagination-options';
-import {
-  clampIxPage,
-  deriveIxPagination,
-  ixPaginationEvents,
-  ixPaginationGap,
-  ixPaginationMessage,
-  ixPaginationSlotWidth,
-  ixPaginationSpec,
-} from '@repo/design-system/ui/ix-pagination-state';
+import * as IxPaginationState from '@repo/design-system/ui/ix-pagination-state';
 import { ixPagination as ixPaginationStyles } from '@repo/design-system/ui/styles/ix-pagination';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { ixNavStepsWeb } from '@repo/design-system/ui/web/internal/ix-nav-steps.stylex';
@@ -16,41 +8,48 @@ import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ChevronLeft, ChevronRight } from 'lucide';
 
-const IxPaginationView = Html.component(ixPaginationSpec).make({
+const IxPaginationView = Html.component(IxPaginationState.ixPaginationSpec).make({
   init: ($) => ({
-    internal: clampIxPage($.props.defaultPage ?? 1, $.props.count),
+    internal: IxPaginationState.clampIxPage($.props.defaultPage ?? 1, $.props.count),
     spoken: '',
   }),
   update: {
     Went: ($, { page }) => {
-      const current = clampIxPage($.props.page ?? $.model.internal, $.props.count);
-      const next = clampIxPage(page, $.props.count);
+      const current = IxPaginationState.clampIxPage(
+        $.props.page ?? $.model.internal,
+        $.props.count,
+      );
+      const next = IxPaginationState.clampIxPage(page, $.props.count);
       if (next === current) {
         return $.model;
       }
       const spoken = `Page ${next} of ${Math.max(1, Math.trunc($.props.count))}`;
       const updated =
         $.props.page === undefined ? $.evolve({ internal: next, spoken }) : $.evolve({ spoken });
-      return updated.emit(ixPaginationEvents.ChangedPage({ page: next }));
+      return updated.emit(IxPaginationState.ixPaginationEvents.ChangedPage({ page: next }));
     },
   },
   parts: (p, model) => {
-    const state = deriveIxPagination(p.props, model);
+    const state = IxPaginationState.deriveIxPagination(p.props, model);
     return {
       ...state,
       spoken: model.spoken,
       prev: p.part('button', (button) =>
         button.on('click', () =>
-          state.canPrev ? ixPaginationMessage.Went({ page: state.page - 1 }) : undefined,
+          state.canPrev
+            ? IxPaginationState.ixPaginationMessage.Went({ page: state.page - 1 })
+            : undefined,
         ),
       ),
       next: p.part('button', (button) =>
         button.on('click', () =>
-          state.canNext ? ixPaginationMessage.Went({ page: state.page + 1 }) : undefined,
+          state.canNext
+            ? IxPaginationState.ixPaginationMessage.Went({ page: state.page + 1 })
+            : undefined,
         ),
       ),
       pageButton: p.part('button', (button, pageNumber: number) =>
-        button.on('click', ixPaginationMessage.Went({ page: pageNumber })),
+        button.on('click', IxPaginationState.ixPaginationMessage.Went({ page: pageNumber })),
       ),
     };
   },
@@ -60,7 +59,7 @@ export function ixPagination<M>(h: Html.H<M>, options: IxPaginationOptions<M>) {
   const siblings = options.siblings ?? 1;
   const boundaries = options.boundaries ?? 1;
   const label = options.label ?? 'Pagination';
-  const slot = ixPaginationSlotWidth(options.count);
+  const slot = IxPaginationState.ixPaginationSlotWidth(options.count);
 
   return IxPaginationView(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
@@ -106,7 +105,7 @@ export function ixPagination<M>(h: Html.H<M>, options: IxPaginationOptions<M>) {
                 )
                 .style({
                   width: `${slot}px`,
-                  transform: `translateX(${parts.thumbIndex * (slot + ixPaginationGap)}px)`,
+                  transform: `translateX(${parts.thumbIndex * (slot + IxPaginationState.ixPaginationGap)}px)`,
                 }),
               h.ol
                 .class(

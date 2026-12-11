@@ -1,4 +1,4 @@
-import { ixBannerStateSchema } from '@repo/design-system/ui/ix-collapsible-banner-state';
+import * as IxCollapsibleBannerState from '@repo/design-system/ui/ix-collapsible-banner-state';
 import { color, space, text } from '@repo/design-system/ui/tokens.stylex';
 import { button } from '@repo/design-system/ui/web/button';
 import { ixAccordion } from '@repo/design-system/ui/web/ix-accordion';
@@ -97,12 +97,12 @@ const specs = [
 
 const BannerDemoMessage = UiSchema.TaggedEnum({
   Restored: {},
-  StateChanged: { state: ixBannerStateSchema },
+  StateChanged: { state: IxCollapsibleBannerState.ixBannerStateSchema },
 });
 
 const BannerDemo = Html.component({
   name: 'GalleryIxCollapsibleBannerDemo',
-  model: Schema.Struct({ state: ixBannerStateSchema }),
+  model: Schema.Struct({ state: IxCollapsibleBannerState.ixBannerStateSchema }),
   message: BannerDemoMessage,
 }).make({
   init: () => ({ state: 'open' as const }),

@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import type { Gh } from '@/doctor/remote';
 import { defined } from '@/testing/defined';
-import { gitRepo } from '@/testing/git-repo';
+import * as GitRepo from '@/testing/git-repo';
 
 /** The head commit of pull request 7 in the fake. */
 export const head = 'a'.repeat(40);
@@ -215,7 +215,7 @@ export function fakeGitHub() {
 
 /** Writes each file next to a new empty Git repository, which it returns with the paths. */
 export async function shots(names: globalThis.Record<string, Buffer>) {
-  const repo = await gitRepo({});
+  const repo = await GitRepo.gitRepo({});
   const files = [];
   for (const [name, bytes] of Object.entries(names)) {
     const file = path.join(repo.parent, name);

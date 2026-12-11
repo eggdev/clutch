@@ -1,8 +1,8 @@
-import { statCardLabels, statCardValue } from '@repo/design-system/ui/stat-card-options';
+import * as UiStatCardOptions from '@repo/design-system/ui/stat-card-options';
 import type { StatCardOptions } from '@repo/design-system/ui/stat-card-options';
 import { statCard as statCardStyles } from '@repo/design-system/ui/styles/stat-card';
 import { icon } from '@repo/design-system/ui/web/icon';
-import { dataError } from '@repo/design-system/ui/web/internal/data-state';
+import * as DataState from '@repo/design-system/ui/web/internal/data-state';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import { skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
@@ -18,7 +18,7 @@ const trendIcons = { up: ArrowUpRight, down: ArrowDownRight, neutral: Minus } as
  * and `error` says why the value is missing, with Retry when `onRetry` is passed.
  */
 export function statCard<M>(h: Html.H<M>, options: StatCardOptions<M>) {
-  const labels = { ...statCardLabels, ...options.labels };
+  const labels = { ...UiStatCardOptions.statCardLabels, ...options.labels };
   const loading = options.status === 'loading';
   const failed = options.status === 'error';
   const value = () => {
@@ -29,14 +29,14 @@ export function statCard<M>(h: Html.H<M>, options: StatCardOptions<M>) {
       );
     }
     return failed
-      ? dataError(h, {
+      ? DataState.dataError(h, {
           message: options.errorMessage ?? labels.error,
           retryLabel: labels.retry,
           onRetry: options.onRetry?.(),
         })
       : h.span
           .class(stylex.props(statCardStyles.value).className)
-          .children(statCardValue(options.value, options.locale));
+          .children(UiStatCardOptions.statCardValue(options.value, options.locale));
   };
   return h.div
     .attr('aria-busy', loading ? 'true' : undefined)
@@ -78,7 +78,7 @@ export function statCard<M>(h: Html.H<M>, options: StatCardOptions<M>) {
                       h.span
                         .class(stylex.props(a11y.hidden).className)
                         .children(`${labels[options.change.trend]} `),
-                      statCardValue(options.change.value, options.locale),
+                      UiStatCardOptions.statCardValue(options.change.value, options.locale),
                     ),
                 options.description &&
                   h.span

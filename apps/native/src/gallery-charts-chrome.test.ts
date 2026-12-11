@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
@@ -15,7 +15,7 @@ const Samples = (name: Name) =>
     name: `ChartsChrome-${name}`,
     model: Schema.Null,
     message: Schema.Never,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
   }).make({ init: () => null, update: {}, view: (h) => galleryChartsChrome(h)[name]() });
 const Root = (name: Name) =>
   Native.component({
@@ -25,7 +25,7 @@ const Root = (name: Name) =>
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Samples(name)(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Samples(name)(h, {}) }),
   });
 
 const mount = (name: Name) => Play.make(Root(name), {});

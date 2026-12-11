@@ -1,27 +1,24 @@
 import * as Native from '@effect/ui-native/Native';
-import { SignaturePadStrokesSchema } from '@repo/design-system/ui/ix-signature-pad-state';
+import * as IxSignaturePadState from '@repo/design-system/ui/ix-signature-pad-state';
 import { ixLikeBurst } from '@repo/design-system/ui/native/ix-like-burst';
 import { ixLoadingButton } from '@repo/design-system/ui/native/ix-loading-button';
-import {
-  ixSignaturePad,
-  ixSignaturePadPreview,
-} from '@repo/design-system/ui/native/ix-signature-pad';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as IxSignaturePad from '@repo/design-system/ui/native/ix-signature-pad';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
 const SignatureDemoMessage = UiSchema.TaggedEnum({
   ValueChanged: { count: Schema.Number },
-  Saved: { strokes: SignaturePadStrokesSchema },
+  Saved: { strokes: IxSignaturePadState.SignaturePadStrokesSchema },
 });
 
 const SignaturePadDemo = Native.component({
   name: 'GalleryIxSignaturePadDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
     count: Schema.Number,
-    saved: SignaturePadStrokesSchema,
+    saved: IxSignaturePadState.SignaturePadStrokesSchema,
   }),
   message: SignatureDemoMessage,
 }).make({
@@ -33,7 +30,7 @@ const SignaturePadDemo = Native.component({
   view: (h, model) => {
     const { fgMuted, line, surface } = h.reads.theme;
     return h.view.style({ width: 420, maxWidth: '100%', gap: 12 }).children(
-      ixSignaturePad(h, {
+      IxSignaturePad.ixSignaturePad(h, {
         key: 'main',
         onValueChange: (value) => SignatureDemoMessage.ValueChanged({ count: value.length }),
         onSave: (strokes) => SignatureDemoMessage.Saved({ strokes }),
@@ -56,7 +53,7 @@ const SignaturePadDemo = Native.component({
             ? h.text
                 .style({ color: fgMuted, fontSize: 12, lineHeight: 16 })
                 .children('No saved signature')
-            : ixSignaturePadPreview(h, { strokes: model.saved, height: 40 }),
+            : IxSignaturePad.ixSignaturePadPreview(h, { strokes: model.saved, height: 40 }),
         ),
     );
   },
@@ -79,7 +76,7 @@ const LoadingDemoMessage = UiSchema.TaggedEnum({
 
 const LoadingButtonDemo = Native.component({
   name: 'GalleryIxLoadingButtonDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ successes: Schema.Number, errors: Schema.Number }),
   message: LoadingDemoMessage,
 }).make({
@@ -130,7 +127,7 @@ const LikeDemoMessage = UiSchema.TaggedEnum({
 
 const LikeBurstDemo = Native.component({
   name: 'GalleryIxLikeBurstDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ toggles: Schema.Number }),
   message: LikeDemoMessage,
 }).make({

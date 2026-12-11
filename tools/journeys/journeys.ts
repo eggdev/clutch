@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
-import { journeyKinds } from '@repo/journeys/types/catalog';
+import * as Catalog from '@repo/journeys/types/catalog';
 import type { coreJourneys } from '@repo/journeys/types/catalog';
 import ts from 'typescript';
 import { parse } from 'yaml';
@@ -134,7 +134,7 @@ export function journeys(root: string): Journey[] {
       return [];
     }
     return readdirSync(folder).flatMap((name) => {
-      const kind = journeyKinds.find(([suffix]) => name.endsWith(suffix));
+      const kind = Catalog.journeyKinds.find(([suffix]) => name.endsWith(suffix));
       if (kind === undefined) {
         return [];
       }

@@ -1,26 +1,20 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxNewItemsPillOptions } from '@repo/design-system/ui/ix-new-items-pill-options';
-import {
-  formatNewItemsPhrase,
-  isNewItemsAnchorBottom,
-  ixNewItemsArrowIcon,
-  ixNewItemsPillEvents,
-  ixNewItemsPillMessage,
-  ixNewItemsPillSpec,
-} from '@repo/design-system/ui/ix-new-items-pill-state';
+import * as IxNewItemsPillState from '@repo/design-system/ui/ix-new-items-pill-state';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { ixNewItemsPill as ixNewItemsPillStyles } from '@repo/design-system/ui/native/styles/ix-new-items-pill';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const IxNewItemsPillControl = Native.component(ixNewItemsPillSpec).make({
+const IxNewItemsPillControl = Native.component(IxNewItemsPillState.ixNewItemsPillSpec).make({
   init: () => null,
   update: {
-    Pressed: ($) => $.emit(ixNewItemsPillEvents.Flushed({ count: $.props.count })),
+    Pressed: ($) =>
+      $.emit(IxNewItemsPillState.ixNewItemsPillEvents.Flushed({ count: $.props.count })),
   },
   parts: (p) => ({
     button: p.part('view', (view, label: string) =>
-      Pressable({ view }, { onPress: ixNewItemsPillMessage.Pressed() })
+      Pressable({ view }, { onPress: IxNewItemsPillState.ixNewItemsPillMessage.Pressed() })
         .prop('accessible', true)
         .prop('accessibilityRole', 'button')
         .prop('accessibilityLabel', label),
@@ -32,8 +26,8 @@ export function ixNewItemsPill<M>(h: ThemedH<M>, options: IxNewItemsPillOptions<
   const anchor = options.anchor ?? 'top';
   const max = options.max ?? 99;
   const present = options.count > 0;
-  const phrase = formatNewItemsPhrase(options.count, max, options.label);
-  const bottom = isNewItemsAnchorBottom(anchor);
+  const phrase = IxNewItemsPillState.formatNewItemsPhrase(options.count, max, options.label);
+  const bottom = IxNewItemsPillState.isNewItemsAnchorBottom(anchor);
   const styles = ixNewItemsPillStyles(h.reads.theme);
 
   return IxNewItemsPillControl(h, {
@@ -63,7 +57,7 @@ export function ixNewItemsPill<M>(h: ThemedH<M>, options: IxNewItemsPillOptions<
                   })
                   .children(
                     icon(h, {
-                      icon: ixNewItemsArrowIcon,
+                      icon: IxNewItemsPillState.ixNewItemsArrowIcon,
                       size: 14,
                       strokeWidth: 2,
                       color: h.reads.theme.fg,

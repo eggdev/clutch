@@ -1,11 +1,8 @@
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { icon } from '@repo/design-system/ui/native/icon';
-import {
-  chartPath as path,
-  chartText as textAt,
-} from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { radarTooltipSize, radarTooltipSpot } from '@repo/design-system/ui/radar-chart';
+import * as RadarChart from '@repo/design-system/ui/radar-chart';
 import type { RadarChartGeometry, radarTooltip } from '@repo/design-system/ui/radar-chart';
 import { ArrowDownFromLine, ArrowUpFromLine } from 'lucide';
 
@@ -23,7 +20,7 @@ export function radarShapes(scene: RadarChartGeometry, t: Theme, tip: Tip) {
   const opacity = variant.gridFill ? 0.2 : 1;
   return [
     ...scene.radialLines.map((edge, i) =>
-      path
+      ChartSvg.chartPath
         .key(`spoke-${i}`)
         .prop('d', `M ${scene.cx},${scene.cy} L ${edge.x},${edge.y}`)
         .prop('fill', 'none')
@@ -33,7 +30,7 @@ export function radarShapes(scene: RadarChartGeometry, t: Theme, tip: Tip) {
     ...scene.grids
       .filter((ring) => ring.radius > 0)
       .map((ring, i) =>
-        path
+        ChartSvg.chartPath
           .key(`ring-${i}`)
           .prop('d', ring.circle ? circle(scene.cx, scene.cy, ring.radius) : ring.path)
           .prop('fill', fill)
@@ -44,7 +41,7 @@ export function radarShapes(scene: RadarChartGeometry, t: Theme, tip: Tip) {
     ...scene.axes.flatMap((axis) =>
       variant.axis === 'values'
         ? [
-            textAt(
+            ChartSvg.chartText(
               axis.x,
               axis.y + (axis.index === 0 ? -10 : 0),
               axis.valueText,
@@ -53,7 +50,7 @@ export function radarShapes(scene: RadarChartGeometry, t: Theme, tip: Tip) {
               13,
               '500',
             ).key(`axis-${axis.index}`),
-            textAt(
+            ChartSvg.chartText(
               axis.x,
               axis.y + (axis.index === 0 ? -10 : 0) + 16,
               axis.label,
@@ -61,10 +58,14 @@ export function radarShapes(scene: RadarChartGeometry, t: Theme, tip: Tip) {
               axis.anchor,
             ).key(`axis-name-${axis.index}`),
           ]
-        : [textAt(axis.x, axis.y, axis.label, t.fgMuted, axis.anchor).key(`axis-${axis.index}`)],
+        : [
+            ChartSvg.chartText(axis.x, axis.y, axis.label, t.fgMuted, axis.anchor).key(
+              `axis-${axis.index}`,
+            ),
+          ],
     ),
     ...scene.polygons.flatMap((polygon) => [
-      path
+      ChartSvg.chartPath
         .key(polygon.key)
         .prop('d', polygon.path)
         .prop('fill', polygon.color)
@@ -72,7 +73,7 @@ export function radarShapes(scene: RadarChartGeometry, t: Theme, tip: Tip) {
         .prop('stroke', polygon.stroke ?? 'none')
         .prop('strokeWidth', polygon.strokeWidth ?? 0),
       ...(polygon.dots ? polygon.points : []).map((spot, i) =>
-        path
+        ChartSvg.chartPath
           .key(`dot-${polygon.key}-${i}`)
           .prop('d', circle(spot.x, spot.y, 4))
           .prop('fill', polygon.color),
@@ -80,19 +81,21 @@ export function radarShapes(scene: RadarChartGeometry, t: Theme, tip: Tip) {
       ...(tip?.dots ?? [])
         .filter((dot) => dot.key === polygon.key)
         .map((dot) =>
-          path
+          ChartSvg.chartPath
             .key(`active-${polygon.key}`)
             .prop('d', circle(dot.x, dot.y, 4))
             .prop('fill', dot.color),
         ),
     ]),
     ...scene.radiusAxis.map((tick) =>
-      textAt(tick.x, tick.y, String(tick.value), t.fg, 'middle').key(`radius-${tick.value}`),
+      ChartSvg.chartText(tick.x, tick.y, String(tick.value), t.fg, 'middle').key(
+        `radius-${tick.value}`,
+      ),
     ),
   ];
 }
 
-const label = { fontFamily: nativeMetrics.fontFamily, fontSize: 12 } as const;
+const label = { fontFamily: NativeTokens.nativeMetrics.fontFamily, fontSize: 12 } as const;
 
 /** The legend under the plot: the series icons, or a color square per series. */
 export function radarLegendView<M>(h: ThemedH<M>, scene: RadarChartGeometry) {
@@ -143,7 +146,7 @@ export function radarTooltipView<M>(
   pointer: { readonly x: number; readonly y: number },
 ) {
   const t = h.reads.theme;
-  const spot = radarTooltipSpot(scene, pointer, radarTooltipSize(tip));
+  const spot = RadarChart.radarTooltipSpot(scene, pointer, RadarChart.radarTooltipSize(tip));
   return h.view
     .style({
       position: 'absolute',

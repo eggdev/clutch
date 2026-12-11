@@ -3,10 +3,10 @@ import type { RatingOptions } from '@repo/design-system/ui/choice-options';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { range } from '@repo/design-system/ui/native/styles/range';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { ratingProps, starIcon } from '@repo/design-system/ui/rating';
+import * as Rating from '@repo/design-system/ui/rating';
 
 export function rating<M>(h: ThemedH<M>, o: RatingOptions<M> = {}) {
-  const { props } = ratingProps(o);
+  const { props } = Rating.ratingProps(o);
   const styles = range(h.reads.theme);
   return h.view
     .prop('accessibilityRole', 'radiogroup')
@@ -29,7 +29,7 @@ export function rating<M>(h: ThemedH<M>, o: RatingOptions<M> = {}) {
           .children(
             icon(h, {
               size: props.size,
-              icon: starIcon(filled),
+              icon: Rating.starIcon(filled),
               color: filled ? h.reads.theme.ratingStar : h.reads.theme.line,
             }),
           );

@@ -2,29 +2,29 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { babysit } from '@tools/github/babysit-session';
-import { ready, sync } from '@tools/github/branch';
-import { runCommand } from '@tools/github/command';
-import { failures, renderFailures } from '@tools/github/failures';
-import { prFindings, renderFindings, unanswered } from '@tools/github/findings';
-import { duration, must, realClock, setBody } from '@tools/github/github';
+import * as Branch from '@tools/github/branch';
+import * as GithubCommand from '@tools/github/command';
+import * as Failures from '@tools/github/failures';
+import * as Findings from '@tools/github/findings';
+import * as Github from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
-import { land } from '@tools/github/land';
+import * as Land from '@tools/github/land';
 import { merge } from '@tools/github/merge';
 import type { AfterMerge } from '@tools/github/merge';
-import { ask } from '@tools/github/needs-owner';
+import * as NeedsOwner from '@tools/github/needs-owner';
 import { open } from '@tools/github/open-pr';
 import type { Write } from '@tools/github/open-pr';
 import { prDoctor } from '@tools/github/pr-doctor';
-import { waitForChecks } from '@tools/github/pr-wait';
-import { revert } from '@tools/github/revert-pr';
-import { keepScreens, noCamera, shots } from '@tools/github/screens';
-import { journeyCamera } from '@tools/github/screens-capture';
+import * as PrWait from '@tools/github/pr-wait';
+import * as RevertPr from '@tools/github/revert-pr';
+import * as Screens from '@tools/github/screens';
+import * as ScreensCapture from '@tools/github/screens-capture';
 import type { Camera } from '@tools/github/screens-capture';
 import type { Run } from '@tools/github/stack';
-import { prStatus, renderStatus } from '@tools/github/status';
+import * as Status from '@tools/github/status';
 import type { PrStatus } from '@tools/github/status';
-import { recordBody } from '@tools/github/verification-record';
-import { release } from '@tools/release/publish';
+import * as VerificationRecord from '@tools/github/verification-record';
+import * as Publish from '@tools/release/publish';
 import { Option } from 'effect';
 
 /**
@@ -59,7 +59,7 @@ const root = path.resolve(import.meta.dir, '../..');
  * the tip. It loads only when a merge reaches it.
  */
 const shipFrom = (dir: string): AfterMerge => ({
-  release: () => release({ root: dir }),
+  release: () => Publish.release({ root: dir }),
   deploy: async (sha) => {
     const { deploy, spawnRun } = await import('@tools/deploy');
     return deploy(dir, spawnRun, sha, console.log);
@@ -86,9 +86,9 @@ export async function runPr(
   args: string[],
   run: Run,
   write: Write = writeInRepo,
-  clock: Clock = realClock,
+  clock: Clock = Github.realClock,
   after: AfterMerge = noShip,
-  camera: Camera = noCamera,
+  camera: Camera = Screens.noCamera,
 ): Promise<number> {
   const { values, positionals } = parseArgs({
     args,
@@ -116,10 +116,10 @@ export async function runPr(
     console.log(usage);
     return 0;
   }
-  const timeout = (fallback: string) => duration(values.timeout ?? fallback);
+  const timeout = (fallback: string) => Github.duration(values.timeout ?? fallback);
   const waits = (fallback: string) => ({ timeout: timeout(fallback), interval: 15_000 });
   const print = (status: object) =>
-    console.log(values.json ? JSON.stringify(status) : renderStatus(status as PrStatus));
+    console.log(values.json ? JSON.stringify(status) : Status.renderStatus(status as PrStatus));
   /** Each command, with the count of arguments it takes. */
   const commands: Record<string, [number, (rest: string[]) => Promise<number>]> = {
     doctor: [0, () => prDoctor(run, root)],
@@ -129,22 +129,22 @@ export async function runPr(
       async (commandArgs) => {
         const number = argument(commandArgs, 0);
         const file = argument(commandArgs, 1);
-        await recordBody(run, root, {
+        await VerificationRecord.recordBody(run, root, {
           number,
           bodyFile: file,
           ...(values.unverified === undefined ? {} : { reason: values.unverified }),
         });
-        await keepScreens(run, number, path.resolve(root, file));
-        await setBody(run, number, file);
+        await Screens.keepScreens(run, number, path.resolve(root, file));
+        await Github.setBody(run, number, file);
         return 0;
       },
     ],
-    shots: [1, (commandArgs) => shots(run, root, argument(commandArgs, 0), camera)],
+    shots: [1, (commandArgs) => Screens.shots(run, root, argument(commandArgs, 0), camera)],
     status: [
       1,
       async (commandArgs) => {
         const number = argument(commandArgs, 0);
-        print(await prStatus(run, number));
+        print(await Status.prStatus(run, number));
         return 0;
       },
     ],
@@ -161,7 +161,7 @@ export async function runPr(
             ? { branch: branch.out.trim(), sha: sha.out.trim() }
             : undefined;
         const options = { timeout: timeout('30m'), ...(local === undefined ? {} : { local }) };
-        const { status, code } = await waitForChecks(run, number, clock, options);
+        const { status, code } = await PrWait.waitForChecks(run, number, clock, options);
         print({ ...status, timedOut: code === 2 });
         if (code === 2) {
           console.log('Timed out with checks still pending.');
@@ -173,8 +173,8 @@ export async function runPr(
       1,
       async (commandArgs) => {
         const number = argument(commandArgs, 0);
-        const status = await prStatus(run, number);
-        const repo = await must(run, [
+        const status = await Status.prStatus(run, number);
+        const repo = await Github.must(run, [
           'gh',
           'repo',
           'view',
@@ -183,7 +183,11 @@ export async function runPr(
           '--jq',
           '.nameWithOwner',
         ]);
-        console.log(renderFailures(await failures(status.checks, { repo, sha: status.head, run })));
+        console.log(
+          Failures.renderFailures(
+            await Failures.failures(status.checks, { repo, sha: status.head, run }),
+          ),
+        );
         return 0;
       },
     ],
@@ -191,9 +195,9 @@ export async function runPr(
       1,
       async (commandArgs) => {
         const number = argument(commandArgs, 0);
-        const found = await prFindings(run, number);
-        console.log(renderFindings(found));
-        return values.check === true && unanswered(found).length > 0 ? 1 : 0;
+        const found = await Findings.prFindings(run, number);
+        console.log(Findings.renderFindings(found));
+        return values.check === true && Findings.unanswered(found).length > 0 ? 1 : 0;
       },
     ],
     babysit: [
@@ -207,13 +211,13 @@ export async function runPr(
     sync: [
       1,
       (commandArgs) =>
-        sync(run, root, argument(commandArgs, 0), (options) =>
+        Branch.sync(run, root, argument(commandArgs, 0), (options) =>
           open(run, root, options, { write, camera, usage }),
         ),
     ],
     ready: [
       2,
-      (commandArgs) => ready(run, root, argument(commandArgs, 0), argument(commandArgs, 1)),
+      (commandArgs) => Branch.ready(run, root, argument(commandArgs, 0), argument(commandArgs, 1)),
     ],
     merge: [
       1,
@@ -226,13 +230,13 @@ export async function runPr(
     land: [
       0,
       () =>
-        land(run, {
+        Land.land(run, {
           dryRun: values['dry-run'] === true,
           ...(values.issue === undefined ? {} : { issue: values.issue }),
         }),
     ],
-    revert: [1, (commandArgs) => revert(run, argument(commandArgs, 0))],
-    ask: [0, () => ask(run, values.title, values['body-file'])],
+    revert: [1, (commandArgs) => RevertPr.revert(run, argument(commandArgs, 0))],
+    ask: [0, () => NeedsOwner.ask(run, values.title, values['body-file'])],
   };
   const [command = '', ...rest] = positionals;
   const entry = Object.hasOwn(commands, command) ? commands[command] : undefined;
@@ -247,11 +251,11 @@ if (import.meta.main) {
     process.exit(
       await runPr(
         process.argv.slice(2),
-        runCommand,
+        GithubCommand.runCommand,
         writeInRepo,
-        realClock,
+        Github.realClock,
         shipFrom(root),
-        journeyCamera,
+        ScreensCapture.journeyCamera,
       ),
     );
   } catch (error) {

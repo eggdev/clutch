@@ -1,12 +1,5 @@
 import type { IxStreamingTextOptions } from '@repo/design-system/ui/ix-streaming-text-options';
-import {
-  ixStreamingDerived,
-  ixStreamingEvents,
-  ixStreamingInitial,
-  ixStreamingMessage,
-  ixStreamingSpec,
-  ixStreamingSubscriptions,
-} from '@repo/design-system/ui/ix-streaming-text-state';
+import * as IxStreamingTextState from '@repo/design-system/ui/ix-streaming-text-state';
 import { ixStreamingText as ixStreamingTextStyles } from '@repo/design-system/ui/styles/ix-streaming-text';
 import { ixTextWeb } from '@repo/design-system/ui/web/internal/ix-text.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -15,8 +8,8 @@ import { Html } from 'effect/ui/html';
 const prefersReducedMotion = () =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const IxStreamingTextControl = Html.component(ixStreamingSpec).make({
-  init: ($) => ixStreamingInitial($.props),
+const IxStreamingTextControl = Html.component(IxStreamingTextState.ixStreamingSpec).make({
+  init: ($) => IxStreamingTextState.ixStreamingInitial($.props),
   update: {
     Advance: ($, { by }) => {
       if ($.model.status !== 'streaming') {
@@ -27,7 +20,9 @@ const IxStreamingTextControl = Html.component(ixStreamingSpec).make({
       if (next < total) {
         return next === $.model.index ? $.model : $.evolve({ index: next });
       }
-      return $.evolve({ index: total, status: 'done' }).emit(ixStreamingEvents.Done());
+      return $.evolve({ index: total, status: 'done' }).emit(
+        IxStreamingTextState.ixStreamingEvents.Done(),
+      );
     },
     Start: ($) =>
       $.model.status === 'idle' || $.model.status === 'paused'
@@ -37,18 +32,22 @@ const IxStreamingTextControl = Html.component(ixStreamingSpec).make({
     Skip: ($) => {
       const total = $.props.text.length;
       const done = $.evolve({ index: total, status: 'done' });
-      return $.model.status === 'done' ? done : done.emit(ixStreamingEvents.Done());
+      return $.model.status === 'done'
+        ? done
+        : done.emit(IxStreamingTextState.ixStreamingEvents.Done());
     },
-    Reset: ($) => $.evolve(ixStreamingInitial($.props)),
+    Reset: ($) => $.evolve(IxStreamingTextState.ixStreamingInitial($.props)),
     Replay: ($) =>
       $.props.reducedMotion
-        ? $.evolve({ index: $.props.text.length, status: 'done' }).emit(ixStreamingEvents.Done())
+        ? $.evolve({ index: $.props.text.length, status: 'done' }).emit(
+            IxStreamingTextState.ixStreamingEvents.Done(),
+          )
         : $.evolve({ index: 0, status: 'streaming' }),
   },
-  subscriptions: ({ model, props }) => ixStreamingSubscriptions(model, props),
+  subscriptions: ({ model, props }) => IxStreamingTextState.ixStreamingSubscriptions(model, props),
   view: (h, model) => {
     const { props } = h;
-    const { visible, status, done } = ixStreamingDerived(model, props);
+    const { visible, status, done } = IxStreamingTextState.ixStreamingDerived(model, props);
     const blink = !props.reducedMotion && (status === 'idle' || status === 'paused');
 
     return h.div
@@ -110,7 +109,12 @@ const IxStreamingTextControl = Html.component(ixStreamingSpec).make({
                     ixTextWeb.streamAction,
                   ).className,
                 )
-                .on('click', done ? ixStreamingMessage.Replay() : ixStreamingMessage.Skip())
+                .on(
+                  'click',
+                  done
+                    ? IxStreamingTextState.ixStreamingMessage.Replay()
+                    : IxStreamingTextState.ixStreamingMessage.Skip(),
+                )
                 .children(done ? 'Replay' : 'Skip'),
             ),
       );

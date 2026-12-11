@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { defaultScreens, screensConfig, visibleFiles } from '@tools/github/screens-gate';
+import * as ScreensGate from '@tools/github/screens-gate';
 
 /**
  * The screens input of an agent review. For a PR that changes a file a user
@@ -106,13 +106,13 @@ export async function prepareScreens(options: {
 }): Promise<ScreensInput | null> {
   const { mirror, base, head, work } = options;
   const yaml = await text(['--git-dir', mirror, 'show', `${base}:clutch.yaml`]);
-  let config = defaultScreens;
+  let config = ScreensGate.defaultScreens;
   try {
-    config = screensConfig(yaml ?? '');
+    config = ScreensGate.screensConfig(yaml ?? '');
   } catch {
     // A bad value at the base must not stop the review; pr merge reports it.
   }
-  const visible = visibleFiles(options.files, config);
+  const visible = ScreensGate.visibleFiles(options.files, config);
   if (config.gate === 'off' || visible.length === 0) {
     return null;
   }

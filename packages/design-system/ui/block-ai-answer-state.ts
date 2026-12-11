@@ -1,8 +1,8 @@
-import { beatSubscription } from '@repo/design-system/ui/agent-kit';
-import { LEAD, MAIN, topicFor, unitsOfAnswer } from '@repo/design-system/ui/block-ai-answer-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAiAnswerData from '@repo/design-system/ui/block-ai-answer-data';
 import { defaultAnswerWordMs } from '@repo/design-system/ui/block-ai-answer-options';
-import { COPIED_MS, makeReplyCopy } from '@repo/design-system/ui/block-reply-copy';
-import { ClipboardWriter } from '@repo/design-system/ui/copy-state';
+import * as BlockReplyCopy from '@repo/design-system/ui/block-reply-copy';
+import * as CopyState from '@repo/design-system/ui/copy-state';
 import { Effect, Match, Schema, Stream } from 'effect';
 import { Subscription, UiSchema } from 'effect/ui';
 import type { Component } from 'effect/ui';
@@ -31,7 +31,7 @@ export const answerSpec = {
   props: Schema.Struct({
     className: Schema.optional(Schema.String),
     wordMs: Schema.optional(Schema.Number),
-    writeText: Schema.optional(ClipboardWriter),
+    writeText: Schema.optional(CopyState.ClipboardWriter),
   }),
   model: Schema.Struct({
     /** -1: no thread yet. 0: the main answer. 1 to 3: a related question. 4: a typed follow-up. */
@@ -64,7 +64,9 @@ type Update = Component.Update<
   typeof answerSpec.props.Type
 >;
 
-const copyAnswer = makeReplyCopy('BlockAiAnswerCopy', (id) => AnswerMessage.Copied({ id }));
+const copyAnswer = BlockReplyCopy.makeReplyCopy('BlockAiAnswerCopy', (id) =>
+  AnswerMessage.Copied({ id }),
+);
 
 /** What a fresh answer starts from: nothing shown, nothing opened or rated. */
 const fresh = {
@@ -109,7 +111,7 @@ const thread = ($: Update, message: ThreadMsg) => {
       Asked: ({ topic, question }) => ask($, topic, question),
       Submitted: () => {
         const text = m.draft.trim();
-        return text === '' || m.live ? m : ask($, topicFor(text), text);
+        return text === '' || m.live ? m : ask($, BlockAiAnswerData.topicFor(text), text);
       },
       Regenerated: ({ variant }) => {
         if (m.live || m.topic < 0) {
@@ -118,12 +120,19 @@ const thread = ($: Update, message: ThreadMsg) => {
         return $.evolve({ variant, run: m.run + 1, ...fresh });
       },
       Stopped: () =>
-        m.live ? $.evolve({ live: false, stopped: true, shown: Math.max(0, m.tick - LEAD) }) : m,
+        m.live
+          ? $.evolve({
+              live: false,
+              stopped: true,
+              shown: Math.max(0, m.tick - BlockAiAnswerData.LEAD),
+            })
+          : m,
       Tick: () => {
         if (!m.live) {
           return m;
         }
-        const total = LEAD + unitsOfAnswer(m.topic, m.question, m.variant);
+        const total =
+          BlockAiAnswerData.LEAD + BlockAiAnswerData.unitsOfAnswer(m.topic, m.question, m.variant);
         const tick = m.tick + 1;
         return tick >= total
           ? $.evolve({ live: false, shown: -1, tick: total })
@@ -169,7 +178,7 @@ const parts = ($: Update, message: PartsMsg) => {
 export const answerState = {
   init: (): AnswerModel => ({
     topic: 0,
-    question: MAIN.question,
+    question: BlockAiAnswerData.MAIN.question,
     variant: 'full',
     draft: '',
     live: false,
@@ -209,7 +218,7 @@ export const answerState = {
     readonly model: AnswerModel;
     readonly props: { readonly wordMs?: number | undefined };
   }) => [
-    beatSubscription(
+    AgentKit.beatSubscription(
       'block-ai-answer-word',
       model.live,
       [model.run, model.tick],
@@ -218,7 +227,7 @@ export const answerState = {
     ),
     model.copied !== '' &&
       Subscription.make('block-ai-answer-copied', model.copyGeneration, (generation) =>
-        Stream.fromEffect(Effect.sleep(COPIED_MS)).pipe(
+        Stream.fromEffect(Effect.sleep(BlockReplyCopy.COPIED_MS)).pipe(
           Stream.as(AnswerMessage.CopyReset({ generation })),
         ),
       ),
@@ -228,11 +237,13 @@ export const answerState = {
 /** What a view draws from the model. */
 export const answerView = (model: AnswerModel) => {
   const has = model.topic >= 0;
-  const units = has ? unitsOfAnswer(model.topic, model.question, model.variant) : 0;
-  const thinking = model.live && model.tick <= LEAD;
+  const units = has
+    ? BlockAiAnswerData.unitsOfAnswer(model.topic, model.question, model.variant)
+    : 0;
+  const thinking = model.live && model.tick <= BlockAiAnswerData.LEAD;
   let count = units;
   if (model.live) {
-    count = Math.max(0, model.tick - LEAD);
+    count = Math.max(0, model.tick - BlockAiAnswerData.LEAD);
   } else if (model.shown >= 0) {
     count = model.shown;
   }

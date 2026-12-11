@@ -4,7 +4,7 @@ import type {
   ThinkingStepSourcesOptions,
   ThinkingStepsOptions,
 } from '@repo/design-system/ui/thinking-steps-options';
-import { showsDescription, statusLabel } from '@repo/design-system/ui/thinking-steps-state';
+import * as ThinkingStepsState from '@repo/design-system/ui/thinking-steps-state';
 import { icon } from '@repo/design-system/ui/web/icon';
 import {
   chipDelays,
@@ -60,7 +60,7 @@ export function thinkingStep<M, R = never>(
       role: 'listitem',
       'data-status': status,
       'aria-current': status === 'active' ? 'step' : undefined,
-      'aria-label': `${options.title}, ${statusLabel(status)}`,
+      'aria-label': `${options.title}, ${ThinkingStepsState.statusLabel(status)}`,
     })
     .children(
       h.div
@@ -88,7 +88,10 @@ export function thinkingStep<M, R = never>(
               ).className,
             )
             .children(options.title),
-          !(options.description === undefined || !showsDescription(status, options.description)) &&
+          !(
+            options.description === undefined ||
+            !ThinkingStepsState.showsDescription(status, options.description)
+          ) &&
             h.div
               .class(stylex.props(thinkingStepsStyles.description).className)
               .children(options.description),

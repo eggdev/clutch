@@ -1,9 +1,4 @@
-import {
-  DEFAULT_TEXT,
-  PLACEHOLDER,
-  WORK_TICKS,
-  suggestTimes,
-} from '@repo/design-system/ui/block-smart-scheduler-data';
+import * as BlockSmartSchedulerData from '@repo/design-system/ui/block-smart-scheduler-data';
 import { parseSentence } from '@repo/design-system/ui/block-smart-scheduler-parse';
 import { Effect, Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
@@ -76,7 +71,7 @@ const Message = BlockSmartSchedulerMessage;
 
 const state = {
   init: definition.init(() => ({
-    text: DEFAULT_TEXT,
+    text: BlockSmartSchedulerData.DEFAULT_TEXT,
     phase: 'idle' as const,
     tick: 0,
     parsed: null,
@@ -96,12 +91,14 @@ const state = {
       if ($.model.phase === 'working') {
         return $.model;
       }
-      const parsed = parseSentence($.model.text.trim() === '' ? PLACEHOLDER : $.model.text);
+      const parsed = parseSentence(
+        $.model.text.trim() === '' ? BlockSmartSchedulerData.PLACEHOLDER : $.model.text,
+      );
       return $.evolve({
         phase: 'working',
         tick: 0,
         parsed,
-        suggestions: suggestTimes(parsed),
+        suggestions: BlockSmartSchedulerData.suggestTimes(parsed),
         chosen: 0,
         invite: 'none',
         copied: false,
@@ -110,7 +107,9 @@ const state = {
     Tick: ($) => {
       if ($.model.phase === 'working') {
         const tick = $.model.tick + 1;
-        return $.evolve(tick >= WORK_TICKS ? { tick, phase: 'done' } : { tick });
+        return $.evolve(
+          tick >= BlockSmartSchedulerData.WORK_TICKS ? { tick, phase: 'done' } : { tick },
+        );
       }
       return $.model.copied ? $.evolve({ copied: false }) : $.model;
     },

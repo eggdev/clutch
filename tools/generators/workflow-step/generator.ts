@@ -1,15 +1,7 @@
 import path from 'node:path';
 
 import type { Tree } from '@nx/devkit';
-import {
-  afterWorkflowWrite,
-  assertKebab,
-  ensureInProofManifest,
-  parseWorkflowConfigSource,
-  extendWorkflowSource,
-  runnableBinding,
-  workflowFactoryRoot,
-} from '@tools/generators/workflow/render.ts';
+import * as RenderTs from '@tools/generators/workflow/render.ts';
 import type { WorkflowStepInput } from '@tools/generators/workflow/render.ts';
 
 export type WorkflowStepOptions = {
@@ -31,10 +23,10 @@ export type WorkflowStepOptions = {
 export function addWorkflowStep(tree: Tree, options: WorkflowStepOptions): string {
   const workflowName = options.workflow.trim();
   const stepId = options.step.trim();
-  assertKebab(workflowName, 'Workflow name');
-  assertKebab(stepId, 'Step name');
+  RenderTs.assertKebab(workflowName, 'Workflow name');
+  RenderTs.assertKebab(stepId, 'Step name');
 
-  const root = workflowFactoryRoot(tree);
+  const root = RenderTs.workflowFactoryRoot(tree);
   const machinePath = path.posix.join(root, 'workflows', `${workflowName}.machine.ts`);
   const source = tree.read(machinePath, 'utf-8');
   if (source === null) {
@@ -42,7 +34,7 @@ export function addWorkflowStep(tree: Tree, options: WorkflowStepOptions): strin
       `${machinePath} does not exist. Run \`nx g @tools/generators:workflow ${workflowName}\` first.`,
     );
   }
-  const config = parseWorkflowConfigSource(source, machinePath);
+  const config = RenderTs.parseWorkflowConfigSource(source, machinePath);
   const existingIds = new Set(config.steps.map((s) => s.id));
   if (existingIds.has(stepId)) {
     throw new Error(`Workflow "${workflowName}" already declares step "${stepId}".`);
@@ -56,7 +48,7 @@ export function addWorkflowStep(tree: Tree, options: WorkflowStepOptions): strin
     ),
   ];
   for (const dep of dependsOn) {
-    assertKebab(dep, 'Prerequisite step');
+    RenderTs.assertKebab(dep, 'Prerequisite step');
     if (dep === stepId) {
       throw new Error(`Step "${stepId}" cannot depend on itself.`);
     }
@@ -66,10 +58,10 @@ export function addWorkflowStep(tree: Tree, options: WorkflowStepOptions): strin
       );
     }
   }
-  const binding = runnableBinding(tree, root, options.agent, options.command);
+  const binding = RenderTs.runnableBinding(tree, root, options.agent, options.command);
   const skill = options.skill?.trim();
   if (skill) {
-    assertKebab(skill, 'Skill name');
+    RenderTs.assertKebab(skill, 'Skill name');
   }
   const prompt = options.prompt?.trim();
   const newStep: WorkflowStepInput = {
@@ -85,8 +77,8 @@ export function addWorkflowStep(tree: Tree, options: WorkflowStepOptions): strin
         }),
   };
 
-  const updated = extendWorkflowSource(source, machinePath, newStep);
-  ensureInProofManifest(tree, machinePath);
+  const updated = RenderTs.extendWorkflowSource(source, machinePath, newStep);
+  RenderTs.ensureInProofManifest(tree, machinePath);
   tree.write(machinePath, updated);
   return machinePath;
 }
@@ -94,5 +86,5 @@ export function addWorkflowStep(tree: Tree, options: WorkflowStepOptions): strin
 /** Interactively adds a step to a verified factory workflow and regenerates its Dafny proofs. */
 export function workflowStepGenerator(tree: Tree, options: WorkflowStepOptions) {
   const machinePath = addWorkflowStep(tree, options);
-  return afterWorkflowWrite(tree, machinePath);
+  return RenderTs.afterWorkflowWrite(tree, machinePath);
 }

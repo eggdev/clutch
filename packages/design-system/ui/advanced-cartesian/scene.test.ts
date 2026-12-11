@@ -1,31 +1,26 @@
 import { describe, expect, it } from 'bun:test';
 
-import { advancedSeriesDemos } from '@repo/design-system/ui/advanced-cartesian/advanced-series-options';
-import {
-  axisValue,
-  groupedInteger,
-  weekdayDate,
-} from '@repo/design-system/ui/advanced-cartesian/format';
-import { seriesSegments, seriesSpanPath } from '@repo/design-system/ui/advanced-cartesian/geometry';
-import { linearTicks, niceDomain } from '@repo/design-system/ui/advanced-cartesian/scales';
-import {
-  advancedSeriesHover,
-  advancedSeriesIndexAt,
-  advancedSeriesOpacity,
-  advancedSeriesScene,
-} from '@repo/design-system/ui/advanced-cartesian/scene';
+import * as AdvancedSeriesOptions from '@repo/design-system/ui/advanced-cartesian/advanced-series-options';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Geometry from '@repo/design-system/ui/advanced-cartesian/geometry';
+import * as Scales from '@repo/design-system/ui/advanced-cartesian/scales';
+import * as Scene from '@repo/design-system/ui/advanced-cartesian/scene';
 import { selectEvenlySpacedIndices } from '@repo/design-system/ui/advanced-cartesian/x-ticks';
-import { advancedSeriesProps } from '@repo/design-system/ui/advanced-series-state';
+import * as AdvancedSeriesState from '@repo/design-system/ui/advanced-series-state';
 
-const area = advancedSeriesScene(advancedSeriesProps(advancedSeriesDemos['charts-area']), 0, 0);
+const area = Scene.advancedSeriesScene(
+  AdvancedSeriesState.advancedSeriesProps(AdvancedSeriesOptions.advancedSeriesDemos['charts-area']),
+  0,
+  0,
+);
 
 describe('advanced series scales', () => {
   it('matches d3 ticks and nice bounds', () => {
-    expect(niceDomain([0, 1573])).toEqual([0, 1600]);
-    expect(linearTicks([0, 1600], 5)).toEqual([0, 500, 1000, 1500]);
-    expect(linearTicks([0, 1], 5)).toEqual([0, 0.2, 0.4, 0.6, 0.8, 1]);
-    expect(niceDomain([0.13, 0.87], 10)).toEqual([0.1, 0.9]);
-    expect(linearTicks([5, 5], 5)).toEqual([5]);
+    expect(Scales.niceDomain([0, 1573])).toEqual([0, 1600]);
+    expect(Scales.linearTicks([0, 1600], 5)).toEqual([0, 500, 1000, 1500]);
+    expect(Scales.linearTicks([0, 1], 5)).toEqual([0, 0.2, 0.4, 0.6, 0.8, 1]);
+    expect(Scales.niceDomain([0.13, 0.87], 10)).toEqual([0.1, 0.9]);
+    expect(Scales.linearTicks([5, 5], 5)).toEqual([5]);
   });
 
   it('labels rows the way the source x-axis does', () => {
@@ -35,12 +30,12 @@ describe('advanced series scales', () => {
   });
 
   it('formats like the source en-US formatters', () => {
-    expect(axisValue(1500)).toBe('1.5k');
-    expect(axisValue(1000)).toBe('1k');
-    expect(axisValue(500)).toBe('500');
-    expect(groupedInteger(1284)).toBe('1,284');
-    expect(groupedInteger(-1_234_567)).toBe('-1,234,567');
-    expect(weekdayDate(new Date(2025, 0, 15))).toBe('Wed, Jan 15');
+    expect(Format.axisValue(1500)).toBe('1.5k');
+    expect(Format.axisValue(1000)).toBe('1k');
+    expect(Format.axisValue(500)).toBe('500');
+    expect(Format.groupedInteger(1284)).toBe('1,284');
+    expect(Format.groupedInteger(-1_234_567)).toBe('-1,234,567');
+    expect(Format.weekdayDate(new Date(2025, 0, 15))).toBe('Wed, Jan 15');
   });
 });
 
@@ -61,47 +56,52 @@ describe('advanced series scene', () => {
 
   it('finds the nearest row, ties going to the earlier one, and nothing outside the plot', () => {
     const step = 880 / 23;
-    expect(advancedSeriesIndexAt(area, 0, 10)).toBe(0);
-    expect(advancedSeriesIndexAt(area, step * 0.5, 10)).toBe(0);
-    expect(advancedSeriesIndexAt(area, step * 0.51, 10)).toBe(1);
-    expect(advancedSeriesIndexAt(area, 880, 400)).toBe(23);
-    expect(advancedSeriesIndexAt(area, -1, 10)).toBe(-1);
-    expect(advancedSeriesIndexAt(area, 10, 401)).toBe(-1);
+    expect(Scene.advancedSeriesIndexAt(area, 0, 10)).toBe(0);
+    expect(Scene.advancedSeriesIndexAt(area, step * 0.5, 10)).toBe(0);
+    expect(Scene.advancedSeriesIndexAt(area, step * 0.51, 10)).toBe(1);
+    expect(Scene.advancedSeriesIndexAt(area, 880, 400)).toBe(23);
+    expect(Scene.advancedSeriesIndexAt(area, -1, 10)).toBe(-1);
+    expect(Scene.advancedSeriesIndexAt(area, 10, 401)).toBe(-1);
   });
 
   it('places the tooltip right of the crosshair and flips it near the edge', () => {
-    const middle = advancedSeriesHover(area, 14, 160);
+    const middle = Scene.advancedSeriesHover(area, 14, 160);
     expect(middle?.title).toBe('Wed, Jan 15');
     expect(middle?.rows.map((row) => row.value)).toEqual(['1,284', '636']);
     expect(middle?.box).toEqual({ flipped: false, top: 40, left: (880 / 23) * 14 + 56 });
     expect(middle?.day).toBe(14);
-    const edge = advancedSeriesHover(area, 22, 163);
+    const edge = Scene.advancedSeriesHover(area, 22, 163);
     expect(edge?.box).toEqual({ flipped: true, top: 40, left: (880 / 23) * 22 + 40 - 16 - 163 });
-    expect(advancedSeriesHover(area, 22, 0)?.box).toEqual({
+    expect(Scene.advancedSeriesHover(area, 22, 0)?.box).toEqual({
       flipped: true,
       top: 40,
       right: 960 - ((880 / 23) * 22 + 40) + 16,
     });
-    expect(advancedSeriesHover(area, 24, 0)).toBeNull();
+    expect(Scene.advancedSeriesHover(area, 24, 0)).toBeNull();
   });
 
   it('hides axis labels under the date pill and fades the ones beside it', () => {
-    expect(advancedSeriesHover(area, 0, 0)?.tickOpacity).toEqual([0, 1, 1, 1]);
-    expect(advancedSeriesHover(area, 7, 0)?.tickOpacity).toEqual([1, 0, 1, 1]);
-    const narrow = advancedSeriesScene(
-      advancedSeriesProps(advancedSeriesDemos['charts-area']),
+    expect(Scene.advancedSeriesHover(area, 0, 0)?.tickOpacity).toEqual([0, 1, 1, 1]);
+    expect(Scene.advancedSeriesHover(area, 7, 0)?.tickOpacity).toEqual([1, 0, 1, 1]);
+    const narrow = Scene.advancedSeriesScene(
+      AdvancedSeriesState.advancedSeriesProps(
+        AdvancedSeriesOptions.advancedSeriesDemos['charts-area'],
+      ),
       400,
       200,
     );
     const distance = (320 / 23) * 4;
-    expect(advancedSeriesHover(narrow, 4, 0)?.tickOpacity[0]).toBeCloseTo((distance - 50) / 20, 6);
+    expect(Scene.advancedSeriesHover(narrow, 4, 0)?.tickOpacity[0]).toBeCloseTo(
+      (distance - 50) / 20,
+      6,
+    );
   });
 
   it('dims series while inspecting or while another legend row is hovered', () => {
-    expect(advancedSeriesOpacity(area, 0, -1, null)).toBe(1);
-    expect(advancedSeriesOpacity(area, 0, 3, null)).toBe(0.6);
-    expect(advancedSeriesOpacity(area, 0, -1, 1)).toBe(0.6);
-    expect(advancedSeriesOpacity(area, 1, -1, 1)).toBe(1);
+    expect(Scene.advancedSeriesOpacity(area, 0, -1, null)).toBe(1);
+    expect(Scene.advancedSeriesOpacity(area, 0, 3, null)).toBe(0.6);
+    expect(Scene.advancedSeriesOpacity(area, 0, -1, 1)).toBe(0.6);
+    expect(Scene.advancedSeriesOpacity(area, 1, -1, 1)).toBe(1);
   });
 
   it('draws the span around a row from the series curve', () => {
@@ -110,9 +110,9 @@ describe('advanced series scene', () => {
       { x: 10, y: 5 },
       { x: 20, y: 8 },
     ];
-    const segments = seriesSegments('line', points);
+    const segments = Geometry.seriesSegments('line', points);
     expect(segments).toHaveLength(2);
-    expect(seriesSpanPath(points, segments, 0, 1)).toBe(`M0,10${segments[0]}`);
-    expect(seriesSpanPath(points, segments, 1, 1)).toBe('');
+    expect(Geometry.seriesSpanPath(points, segments, 0, 1)).toBe(`M0,10${segments[0]}`);
+    expect(Geometry.seriesSpanPath(points, segments, 1, 1)).toBe('');
   });
 });

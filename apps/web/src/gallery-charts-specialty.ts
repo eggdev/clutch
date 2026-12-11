@@ -1,11 +1,8 @@
-import {
-  advancedRadarData,
-  advancedRadarShuffleData,
-} from '@repo/design-system/ui/advanced-radar-chart-options';
-import { choroplethDataset } from '@repo/design-system/ui/choropleth-chart-options';
-import { ringData, ringShuffleData } from '@repo/design-system/ui/ring-chart-options';
-import { sankeyData, sankeyShuffleData } from '@repo/design-system/ui/sankey-chart-options';
-import { sunburstData, sunburstShuffleData } from '@repo/design-system/ui/sunburst-chart-options';
+import * as AdvancedRadarChartOptions from '@repo/design-system/ui/advanced-radar-chart-options';
+import * as ChoroplethChartOptions from '@repo/design-system/ui/choropleth-chart-options';
+import * as RingChartOptions from '@repo/design-system/ui/ring-chart-options';
+import * as SankeyChartOptions from '@repo/design-system/ui/sankey-chart-options';
+import * as SunburstChartOptions from '@repo/design-system/ui/sunburst-chart-options';
 import { advancedPieLegend } from '@repo/design-system/ui/web/advanced-pie-legend';
 import { advancedRadarChart } from '@repo/design-system/ui/web/advanced-radar-chart';
 import { button } from '@repo/design-system/ui/web/button';
@@ -60,7 +57,10 @@ const Radar = Html.component({
     Hovered: ($, { index }) => $.evolve({ hovered: index }),
   },
   view: (h, model) => {
-    const data = model.key === 'base' ? advancedRadarData : advancedRadarShuffleData;
+    const data =
+      model.key === 'base'
+        ? AdvancedRadarChartOptions.advancedRadarData
+        : AdvancedRadarChartOptions.advancedRadarShuffleData;
     return h.div.class(stylex.props(styles.root).className).children(
       datasetActions(h, (key) => RadarMessage.Selected({ key })),
       h.div.class(stylex.props(styles.row).className).children(
@@ -114,7 +114,8 @@ const Ring = Html.component({
     Hovered: ($, { index }) => $.evolve({ hovered: index }),
   },
   view: (h, model) => {
-    const data = model.key === 'base' ? ringData : ringShuffleData;
+    const data =
+      model.key === 'base' ? RingChartOptions.ringData : RingChartOptions.ringShuffleData;
     const active = model.hovered === null ? undefined : data[model.hovered];
     const total = data.reduce((sum, item) => sum + item.value, 0);
     const shared = { data, hoveredIndex: model.hovered, onHoverChange: hoverRing };
@@ -187,7 +188,10 @@ const Sankey = Html.component({
     h.div.class(stylex.props(styles.root).className).children(
       datasetActions(h, (key) => SankeyMessage.Selected({ key })),
       sankeyChart(h, {
-        data: model.key === 'base' ? sankeyData : sankeyShuffleData,
+        data:
+          model.key === 'base'
+            ? SankeyChartOptions.sankeyData
+            : SankeyChartOptions.sankeyShuffleData,
         highlight: model.highlight,
         onHighlightChange: (highlight) => SankeyMessage.Highlighted({ highlight }),
         ariaLabel: 'Visitor flow from sources to outcomes',
@@ -213,7 +217,10 @@ const Sunburst = Html.component({
   },
   view: (h, model) => {
     const shared = {
-      data: model.key === 'base' ? sunburstData : sunburstShuffleData,
+      data:
+        model.key === 'base'
+          ? SunburstChartOptions.sunburstData
+          : SunburstChartOptions.sunburstShuffleData,
       focusId: model.focusId,
       hoveredIndex: model.hovered,
       onHoverChange: (index: number | null) => SunburstMessage.Hovered({ index }),
@@ -266,7 +273,7 @@ const Choropleth = Html.component({
         { label: 'Reset zoom', onPress: ChoroplethMessage.Reset() },
       ]),
       choroplethChart(h, {
-        data: choroplethDataset(model.set),
+        data: ChoroplethChartOptions.choroplethDataset(model.set),
         width: 880,
         valueLabel: 'Value',
         hoveredIndex: model.hovered,

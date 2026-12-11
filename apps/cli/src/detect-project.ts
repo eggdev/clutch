@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { git, gitOrThrow } from '@/git';
+import * as Git from '@/git';
 
 export type Detection =
   | { kind: 'existing'; root: string; name: string; defaultBranch: string }
@@ -8,22 +8,22 @@ export type Detection =
 
 /** The remote's HEAD when there is one, then `main` or `master`, then the current branch. */
 async function findDefaultBranch(root: string) {
-  const remote = await git(root, 'symbolic-ref', '--short', 'refs/remotes/origin/HEAD');
+  const remote = await Git.git(root, 'symbolic-ref', '--short', 'refs/remotes/origin/HEAD');
   if (remote.ok) {
     return remote.out.replace(/^origin\//u, '');
   }
   for (const name of ['main', 'master']) {
-    const local = await git(root, 'rev-parse', '--verify', '--quiet', `refs/heads/${name}`);
+    const local = await Git.git(root, 'rev-parse', '--verify', '--quiet', `refs/heads/${name}`);
     if (local.ok) {
       return name;
     }
   }
-  return gitOrThrow(root, 'branch', '--show-current');
+  return Git.gitOrThrow(root, 'branch', '--show-current');
 }
 
 /** Decides if `dir` is a project that the template can install into. */
 export async function detectProject(dir: string): Promise<Detection> {
-  const top = await git(dir, 'rev-parse', '--show-toplevel');
+  const top = await Git.git(dir, 'rev-parse', '--show-toplevel');
   if (!top.ok) {
     return {
       kind: 'refused',
@@ -31,14 +31,14 @@ export async function detectProject(dir: string): Promise<Detection> {
     };
   }
   const root = top.out;
-  const status = await gitOrThrow(root, 'status', '--porcelain');
+  const status = await Git.gitOrThrow(root, 'status', '--porcelain');
   if (status) {
     return {
       kind: 'refused',
       reason: `${root} has uncommitted changes. Commit or stash them, then run this again:\n${status}`,
     };
   }
-  const manifests = await git(root, 'ls-files', '--', 'package.json', '**/package.json');
+  const manifests = await Git.git(root, 'ls-files', '--', 'package.json', '**/package.json');
   if (!manifests.out) {
     return {
       kind: 'refused',

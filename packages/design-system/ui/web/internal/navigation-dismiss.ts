@@ -1,9 +1,5 @@
-import {
-  closest,
-  removeFromTabOrder,
-  tabbables,
-} from '@repo/design-system/ui/web/internal/navigation-dom';
-import { ROOT_CONTENT_DISMISS } from '@repo/design-system/ui/web/internal/navigation-scope';
+import * as NavigationDom from '@repo/design-system/ui/web/internal/navigation-dom';
+import * as NavigationScope from '@repo/design-system/ui/web/internal/navigation-scope';
 import type { NavScope } from '@repo/design-system/ui/web/internal/navigation-scope';
 
 /**
@@ -24,17 +20,17 @@ export function installDismiss(scope: NavScope) {
     if (content === null) {
       return;
     }
-    const candidates = tabbables(content);
+    const candidates = NavigationDom.tabbables(content);
     if (candidates.length > 0) {
-      scope.restores.set(value, removeFromTabOrder(candidates));
+      scope.restores.set(value, NavigationDom.removeFromTabOrder(candidates));
     }
   };
 
   if (scope.args().isRoot) {
     node.addEventListener(
-      ROOT_CONTENT_DISMISS,
+      NavigationScope.ROOT_CONTENT_DISMISS,
       (event) => {
-        let content: HTMLElement | null = closest(event.target, '[data-nm-content]');
+        let content: HTMLElement | null = NavigationDom.closest(event.target, '[data-nm-content]');
         while (content !== null && content.closest('[data-nm-menu]') !== node) {
           content = content.parentElement?.closest<HTMLElement>('[data-nm-content]') ?? null;
         }
@@ -78,11 +74,11 @@ export function installDismiss(scope: NavScope) {
         if (layer.contains(target) || !scope.args().isRoot) {
           continue;
         }
-        const trigger = closest(target, '[data-nm-trigger]');
+        const trigger = NavigationDom.closest(target, '[data-nm-trigger]');
         if (trigger !== null && own(trigger)) {
           continue;
         }
-        if (own(closest(target, '[data-nm-viewport]'))) {
+        if (own(NavigationDom.closest(target, '[data-nm-viewport]'))) {
           continue;
         }
         scope.dismissEvent(layer);

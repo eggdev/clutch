@@ -1,11 +1,6 @@
-import {
-  actionsApp,
-  newest,
-  runConclusion,
-  statusConclusion,
-} from '@tools/github/auto-merge-checks';
+import * as AutoMergeChecks from '@tools/github/auto-merge-checks';
 import type { Conclusion } from '@tools/github/auto-merge-checks';
-import { gh } from '@tools/github/github';
+import * as Github from '@tools/github/github';
 import type { Run as Runner } from '@tools/github/stack';
 
 /**
@@ -91,14 +86,14 @@ function checkOf(nodes: (Context | Run)[], name: string, login: string): Check {
     (node): node is Run =>
       node.__typename === 'CheckRun' &&
       node.name === name &&
-      node.checkSuite?.app?.slug === actionsApp,
+      node.checkSuite?.app?.slug === AutoMergeChecks.actionsApp,
   );
-  const proof = newest([
+  const proof = AutoMergeChecks.newest([
     ...(status && status.creator?.login === login
-      ? [{ conclusion: statusConclusion(status.state), at: status.createdAt }]
+      ? [{ conclusion: AutoMergeChecks.statusConclusion(status.state), at: status.createdAt }]
       : []),
     ...runs.map((check) => ({
-      conclusion: runConclusion(check.status, check.conclusion),
+      conclusion: AutoMergeChecks.runConclusion(check.status, check.conclusion),
       at: check.completedAt ?? check.startedAt ?? '',
     })),
   ]);
@@ -122,7 +117,7 @@ export async function readChecks(
   const found = new Map<string, Checks>();
   for (let start = 0; start < shas.length; start += batch) {
     const part = shas.slice(start, start + batch);
-    const out = await gh(run, 'api', 'graphql', '-f', `query=${query(repo, part)}`);
+    const out = await Github.gh(run, 'api', 'graphql', '-f', `query=${query(repo, part)}`);
     const { data } = JSON.parse(out) as {
       data: {
         repository: Record<

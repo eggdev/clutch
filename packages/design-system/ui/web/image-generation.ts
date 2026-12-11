@@ -1,11 +1,5 @@
 import type { ImageGenerationOptions } from '@repo/design-system/ui/image-generation-options';
-import {
-  ImageGenerationMessage,
-  imageGenerationProps,
-  imageGenerationSpec,
-  imageGenerationState,
-  stageLabel,
-} from '@repo/design-system/ui/image-generation-state';
+import * as ImageGenerationState from '@repo/design-system/ui/image-generation-state';
 import { imageGeneration as styles } from '@repo/design-system/ui/styles/image-generation';
 import { imageGenerationWeb as web } from '@repo/design-system/ui/web/internal/image-generation.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -15,18 +9,21 @@ const css = (...parts: ReadonlyArray<stylex.StyleXStyles | false | null | undefi
   stylex.props(...parts).className ?? '';
 
 const stageAction = {
-  shimmer: { label: 'Render', message: ImageGenerationMessage.Progressed() },
-  progress: { label: 'Reveal', message: ImageGenerationMessage.Revealed() },
-  revealed: { label: 'Regenerate', message: ImageGenerationMessage.Regenerated() },
+  shimmer: { label: 'Render', message: ImageGenerationState.ImageGenerationMessage.Progressed() },
+  progress: { label: 'Reveal', message: ImageGenerationState.ImageGenerationMessage.Revealed() },
+  revealed: {
+    label: 'Regenerate',
+    message: ImageGenerationState.ImageGenerationMessage.Regenerated(),
+  },
 } as const;
 
-const Control = Html.component(imageGenerationSpec).make({
-  ...imageGenerationState,
+const Control = Html.component(ImageGenerationState.imageGenerationSpec).make({
+  ...ImageGenerationState.imageGenerationState,
   view: (h, model) => {
     const { prompt, resolution, className } = h.props;
     const { stage, progress } = model;
     const revealed = stage === 'revealed';
-    const status = stageLabel(stage, progress);
+    const status = ImageGenerationState.stageLabel(stage, progress);
     const { label: actionLabel, message: actionMessage } = stageAction[stage];
     return h.div.class(css(styles.root), className).children(
       h.div
@@ -92,6 +89,6 @@ const Control = Html.component(imageGenerationSpec).make({
 export function imageGeneration<M>(h: Html.H<M>, options: ImageGenerationOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: imageGenerationProps(options),
+    props: ImageGenerationState.imageGenerationProps(options),
   });
 }

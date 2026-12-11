@@ -1,9 +1,5 @@
 import type { InlineEditOptions } from '@repo/design-system/ui/inline-edit-options';
-import {
-  EditMessage,
-  inlineEditSpec,
-  inlineEditState,
-} from '@repo/design-system/ui/inline-edit-state';
+import * as InlineEditState from '@repo/design-system/ui/inline-edit-state';
 import { inlineEdit as inlineEditStyles } from '@repo/design-system/ui/styles/inline-edit';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { FocusOnMount } from '@repo/design-system/ui/web/internal/inline-edit-focus';
@@ -23,8 +19,8 @@ type Host = Html.H<never>;
 const shown = (render: unknown, h: unknown, value: string): Content =>
   typeof render === 'function' ? render(h, value) : value;
 
-const Control = Html.component(inlineEditSpec).make({
-  ...inlineEditState,
+const Control = Html.component(InlineEditState.inlineEditSpec).make({
+  ...InlineEditState.inlineEditState,
   view: (h, model) => {
     const { value, placeholder, disabled, className, inputClassName, renderValue } = h.props;
     if (model.editing) {
@@ -34,18 +30,18 @@ const Control = Html.component(inlineEditSpec).make({
           .attr('placeholder', placeholder)
           .attr('aria-label', placeholder)
           .class(stylex.props(inlineEditStyles.input).className, inputClassName)
-          .on('input', ({ value: next }) => EditMessage.Typed({ value: next }))
+          .on('input', ({ value: next }) => InlineEditState.EditMessage.Typed({ value: next }))
           .on('keydown', ({ key }) => {
             if (key === 'Enter') {
-              return EditMessage.Confirmed();
+              return InlineEditState.EditMessage.Confirmed();
             }
-            return key === 'Escape' ? EditMessage.Cancelled() : undefined;
+            return key === 'Escape' ? InlineEditState.EditMessage.Cancelled() : undefined;
           })
           .onMount(FocusOnMount({})),
         h.button
           .attr('type', 'button')
           .class(stylex.props(inlineEditStyles.action, inlineEditStyles.confirm).className)
-          .on('click', EditMessage.Confirmed())
+          .on('click', InlineEditState.EditMessage.Confirmed())
           .children(
             icon(h, { icon: Check, size: 14 }),
             h.span.class(stylex.props(a11y.hidden).className).children(h.props.confirmLabel),
@@ -53,7 +49,7 @@ const Control = Html.component(inlineEditSpec).make({
         h.button
           .attr('type', 'button')
           .class(stylex.props(inlineEditStyles.action, inlineEditStyles.cancel).className)
-          .on('click', EditMessage.Cancelled())
+          .on('click', InlineEditState.EditMessage.Cancelled())
           .children(
             icon(h, { icon: X, size: 14 }),
             h.span.class(stylex.props(a11y.hidden).className).children(h.props.cancelLabel),
@@ -72,7 +68,7 @@ const Control = Html.component(inlineEditSpec).make({
         ).className,
         className,
       )
-      .on('click', EditMessage.Edited())
+      .on('click', InlineEditState.EditMessage.Edited())
       .children(
         h.span
           .class(stylex.props(inlineEditStyles.value, inlineEditWeb.value).className)

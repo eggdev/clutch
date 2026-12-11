@@ -1,5 +1,5 @@
 import type { SqlDatabase } from '@repo/sync/service/database';
-import { EventLog } from '@repo/sync/service/event-log';
+import * as ServiceEventLog from '@repo/sync/service/event-log';
 import type { Change } from '@repo/sync/types/protocol';
 import { Effect } from 'effect';
 
@@ -14,5 +14,7 @@ export function commitAsSystem<E, R>(
   key: string,
   write: (db: SqlDatabase) => Effect.Effect<ReadonlyArray<Change>, E, R>,
 ) {
-  return EventLog.pipe(Effect.flatMap((log) => log.commit(organizationId, `system:${key}`, write)));
+  return ServiceEventLog.EventLog.pipe(
+    Effect.flatMap((log) => log.commit(organizationId, `system:${key}`, write)),
+  );
 }

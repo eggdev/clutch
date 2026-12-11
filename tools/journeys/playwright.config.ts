@@ -3,10 +3,10 @@ import path from 'node:path';
 
 import { defineConfig, devices } from '@playwright/test';
 import type { Project } from '@playwright/test';
-import { appearanceModes } from '@tools/journeys/appearance';
-import { webDevices } from '@tools/journeys/journeys';
+import * as Appearance from '@tools/journeys/appearance';
+import * as Journeys from '@tools/journeys/journeys';
 
-type Device = (typeof webDevices)[number];
+type Device = (typeof Journeys.webDevices)[number];
 
 /**
  * The browser settings of each device, at the viewport that `webDevices` names
@@ -50,12 +50,12 @@ function workerCount(): number {
   if (availableParallelism() < 4 || totalGiB < 12) {
     return 1;
   }
-  return totalGiB < 20 ? Math.min(2, webDevices.length) : webDevices.length;
+  return totalGiB < 20 ? Math.min(2, Journeys.webDevices.length) : Journeys.webDevices.length;
 }
 
 const baseURL = process.env['JOURNEY_BASE_URL'];
 /** The appearance modes that `snap` captures, from the product's theme or `screens.modes`. */
-const schemes = appearanceModes(path.resolve(import.meta.dirname, '../..'));
+const schemes = Appearance.appearanceModes(path.resolve(import.meta.dirname, '../..'));
 const localDevTls =
   !!baseURL &&
   URL.canParse(baseURL) &&
@@ -89,7 +89,7 @@ export default defineConfig({
     locale: 'en-US',
     timezoneId: 'UTC',
   },
-  projects: webDevices.map((device) => ({
+  projects: Journeys.webDevices.map((device) => ({
     name: device.name,
     use: use(device),
     metadata: { width: device.width, schemes },

@@ -1,4 +1,4 @@
-import { must } from '@tools/github/github';
+import * as Github from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 
 /**
@@ -67,7 +67,7 @@ export function parseSprig(text: string | undefined): SprigConfig {
  * fetch, so a branch cannot change the settings that judge it.
  */
 export async function trunkSprig(run: Run, trunk: string) {
-  await must(run, ['git', 'fetch', '--quiet', 'origin', trunk]);
+  await Github.must(run, ['git', 'fetch', '--quiet', 'origin', trunk]);
   const shown = await run(['git', 'show', `origin/${trunk}:clutch.yaml`]);
   return parseSprig(shown.ok ? shown.out : undefined);
 }

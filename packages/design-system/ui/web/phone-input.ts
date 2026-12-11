@@ -1,11 +1,5 @@
 import type { PhoneInputOptions } from '@repo/design-system/ui/phone-input-options';
-import {
-  PhoneMessage,
-  countries,
-  countryOf,
-  phoneInputSpec,
-  phoneInputState,
-} from '@repo/design-system/ui/phone-input-state';
+import * as PhoneInputState from '@repo/design-system/ui/phone-input-state';
 import { phoneInput as phoneInputStyles } from '@repo/design-system/ui/styles/phone-input';
 import { icon } from '@repo/design-system/ui/web/icon';
 import { OutsidePress } from '@repo/design-system/ui/web/internal/phone-input-outside';
@@ -14,11 +8,11 @@ import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ChevronDown } from 'lucide';
 
-const Control = Html.component(phoneInputSpec).make({
-  ...phoneInputState,
+const Control = Html.component(PhoneInputState.phoneInputSpec).make({
+  ...PhoneInputState.phoneInputState,
   view: (h, model) => {
     const { value, placeholder, label, disabled, className } = h.props;
-    const country = countryOf(model.country);
+    const country = PhoneInputState.countryOf(model.country);
     const listId = h.id('countries');
     return h.div
       .class(stylex.props(phoneInputStyles.root).className, className)
@@ -36,7 +30,7 @@ const Control = Html.component(phoneInputSpec).make({
             stylex.props(phoneInputStyles.selector, disabled && phoneInputStyles.disabled)
               .className,
           )
-          .on('click', PhoneMessage.Toggled())
+          .on('click', PhoneInputState.PhoneMessage.Toggled())
           .children(
             h.span.children(country.dial),
             h.span
@@ -55,13 +49,13 @@ const Control = Html.component(phoneInputSpec).make({
           .class(
             stylex.props(phoneInputStyles.field, disabled && phoneInputStyles.disabled).className,
           )
-          .on('input', ({ value: next }) => PhoneMessage.Typed({ value: next })),
+          .on('input', ({ value: next }) => PhoneInputState.PhoneMessage.Typed({ value: next })),
         model.open &&
           h.div
             .attr('id', listId)
             .class(stylex.props(phoneInputStyles.list, phoneInputWeb.list).className)
             .children(
-              countries.map((c) =>
+              PhoneInputState.countries.map((c) =>
                 h.button
                   .key(c.code)
                   .attr('type', 'button')
@@ -71,7 +65,7 @@ const Control = Html.component(phoneInputSpec).make({
                       country.code === c.code && phoneInputStyles.selected,
                     ).className,
                   )
-                  .on('click', PhoneMessage.Selected({ code: c.code }))
+                  .on('click', PhoneInputState.PhoneMessage.Selected({ code: c.code }))
                   .children(
                     h.span.class(stylex.props(phoneInputStyles.dial).className).children(c.dial),
                     h.span

@@ -1,21 +1,17 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  choiceGallerySpec,
-  choiceGalleryState,
-  GalleryChoiceMessage,
-  densityChoices,
-  planChoices,
-  demoToggles,
-} from '@repo/application/ui/gallery-choice-groups';
+import * as GalleryChoiceGroups from '@repo/application/ui/gallery-choice-groups';
 import { radioGroup } from '@repo/design-system/ui/native/radio-group';
 import { checks } from '@repo/design-system/ui/native/styles/checkbox';
 import { choice } from '@repo/design-system/ui/native/styles/choice-group';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { toggleGroup } from '@repo/design-system/ui/native/toggle-group';
 
-const Demo = Native.component({ ...choiceGallerySpec, reads: nativeThemeReads }).make({
-  ...choiceGalleryState,
+const Demo = Native.component({
+  ...GalleryChoiceGroups.choiceGallerySpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...GalleryChoiceGroups.choiceGalleryState,
   view: (h, model) => {
     const styles = choice(h.reads.theme);
     const summary = checks(h.reads.theme).summary.text;
@@ -32,7 +28,8 @@ const Demo = Native.component({ ...choiceGallerySpec, reads: nativeThemeReads })
             ...(plan
               ? {
                   value: model.plan,
-                  onValueChange: (value: string) => GalleryChoiceMessage.Plan({ value }),
+                  onValueChange: (value: string) =>
+                    GalleryChoiceGroups.GalleryChoiceMessage.Plan({ value }),
                 }
               : { defaultValue: 'comfortable' }),
             label: plan ? 'Plan' : 'Density',
@@ -41,8 +38,9 @@ const Demo = Native.component({ ...choiceGallerySpec, reads: nativeThemeReads })
                 .root()
                 .style(plan ? styles.plans.view : {})
                 .children(
-                  (plan ? planChoices : densityChoices).map(([value, id, label]) =>
-                    g.item(value, { id, label, disabled: value === 'compact' }),
+                  (plan ? GalleryChoiceGroups.planChoices : GalleryChoiceGroups.densityChoices).map(
+                    ([value, id, label]) =>
+                      g.item(value, { id, label, disabled: value === 'compact' }),
                   ),
                 ),
           });
@@ -51,7 +49,7 @@ const Demo = Native.component({ ...choiceGallerySpec, reads: nativeThemeReads })
       );
     }
     return root.children(
-      ...demoToggles(model.range).map(({ labels, ...props }) =>
+      ...GalleryChoiceGroups.demoToggles(model.range).map(({ labels, ...props }) =>
         toggleGroup(h, {
           ...props,
           view: (g) =>

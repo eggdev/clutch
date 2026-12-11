@@ -1,4 +1,4 @@
-import { BlockHelpCenterMessage as Message } from '@repo/design-system/ui/block-help-center-state';
+import * as BlockHelpCenterState from '@repo/design-system/ui/block-help-center-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
 
@@ -72,7 +72,7 @@ export const helpCenterSpy = Mount.makeStream(
   'BlockHelpCenterSpy',
   { args: { ids: Schema.String, jumpSeq: Schema.Number, jumpId: Schema.String } },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) =>
+    Stream.callback<typeof BlockHelpCenterState.BlockHelpCenterMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -89,7 +89,7 @@ export const helpCenterSpy = Mount.makeStream(
             return;
           }
           last = id;
-          Queue.offerUnsafe(queue, Message.Spied({ id }));
+          Queue.offerUnsafe(queue, BlockHelpCenterState.BlockHelpCenterMessage.Spied({ id }));
         };
 
         const pick = () => {

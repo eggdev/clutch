@@ -1,21 +1,14 @@
 import { Pressable } from '@effect/ui-native/kit';
-import {
-  ENVS,
-  SAMPLE_ENV_TEXT,
-  envDiffers,
-  envPrintsOrder,
-  envProblemNote,
-  parseEnv,
-} from '@repo/design-system/ui/block-env-variables-data';
+import * as BlockEnvVariablesData from '@repo/design-system/ui/block-env-variables-data';
 import type { EnvVariable } from '@repo/design-system/ui/block-env-variables-data';
-import { BlockEnvVariablesMessage as Message } from '@repo/design-system/ui/block-env-variables-state';
+import * as BlockEnvVariablesState from '@repo/design-system/ui/block-env-variables-state';
 import type { BlockEnvVariablesModel } from '@repo/design-system/ui/block-env-variables-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
-import { checkbox } from '@repo/design-system/ui/native/checkbox';
+import * as NativeCheckbox from '@repo/design-system/ui/native/checkbox';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { input } from '@repo/design-system/ui/native/input';
-import { pillTabs } from '@repo/design-system/ui/native/internal/agent-kit';
+import * as AgentKit from '@repo/design-system/ui/native/internal/agent-kit';
 import { textArea } from '@repo/design-system/ui/native/text-area';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, CircleCheck, TriangleAlert } from 'lucide';
@@ -27,18 +20,18 @@ const CHIP_TONES = [
 ] as const;
 
 export function renderNativeEnvAddForm(
-  h: ThemedH<typeof Message.Type>,
+  h: ThemedH<typeof BlockEnvVariablesState.BlockEnvVariablesMessage.Type>,
   model: BlockEnvVariablesModel,
 ) {
   const { theme } = h.reads;
   const bodyText = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 14,
     lineHeight: 20,
     color: theme.fg,
   };
   const smallMuted = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 12,
     lineHeight: 16,
     color: theme.fgMuted,
@@ -60,35 +53,44 @@ export function renderNativeEnvAddForm(
         .prop('placeholder', 'CLINIC_TIMEZONE')
         .prop('autoCapitalize', 'characters')
         .prop('value', model.addKey)
-        .on('input', ({ value }: { readonly value: string }) => Message.TypedAddKey({ value })),
+        .on('input', ({ value }: { readonly value: string }) =>
+          BlockEnvVariablesState.BlockEnvVariablesMessage.TypedAddKey({ value }),
+        ),
       h.text.style({ ...bodyText, fontWeight: '500' }).children('Value'),
       input(h, {})
         .prop('accessibilityLabel', 'Value')
         .prop('placeholder', 'Europe/Dublin')
         .prop('secureTextEntry', model.addSensitive)
         .prop('value', model.addValue)
-        .on('input', ({ value }: { readonly value: string }) => Message.TypedAddValue({ value })),
+        .on('input', ({ value }: { readonly value: string }) =>
+          BlockEnvVariablesState.BlockEnvVariablesMessage.TypedAddValue({ value }),
+        ),
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-        checkbox(h, {
+        NativeCheckbox.checkbox(h, {
           key: 'env-vars-add-sensitive',
           checked: model.addSensitive,
           attrs: { 'aria-label': 'Sensitive, write-only after saving' },
-          onCheckedChange: (on) => Message.SetAddSensitive({ on }),
+          onCheckedChange: (on) =>
+            BlockEnvVariablesState.BlockEnvVariablesMessage.SetAddSensitive({ on }),
         }),
         h.text.style(bodyText).children('Sensitive, write-only after saving'),
       ),
       h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }).children(
-        ENVS.map((e) => {
+        BlockEnvVariablesData.ENVS.map((e) => {
           const on = model.addEnvs.includes(e.id);
           return h.view
             .key(`add-${e.id}`)
             .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
             .children(
-              checkbox(h, {
+              NativeCheckbox.checkbox(h, {
                 key: `env-vars-add-${e.id}`,
                 checked: on,
                 attrs: { 'aria-label': `Include in ${e.label}` },
-                onCheckedChange: (next) => Message.SetAddEnv({ env: e.id, on: next }),
+                onCheckedChange: (next) =>
+                  BlockEnvVariablesState.BlockEnvVariablesMessage.SetAddEnv({
+                    env: e.id,
+                    on: next,
+                  }),
               }),
               h.text
                 .style({ ...smallMuted, color: on ? theme.fg : theme.fgMuted })
@@ -101,25 +103,30 @@ export function renderNativeEnvAddForm(
           .prop('accessibilityLiveRegion', 'assertive')
           .style({ ...smallMuted, color: theme.errorFg })
           .children(model.addError),
-      h.view
-        .style({ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 })
-        .children(
-          button(h, { variant: 'ghost', label: 'Cancel', onPress: Message.ClosedAdd() }),
-          button(h, { label: 'Add variable', onPress: Message.SubmittedAdd() }),
-        ),
+      h.view.style({ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }).children(
+        button(h, {
+          variant: 'ghost',
+          label: 'Cancel',
+          onPress: BlockEnvVariablesState.BlockEnvVariablesMessage.ClosedAdd(),
+        }),
+        button(h, {
+          label: 'Add variable',
+          onPress: BlockEnvVariablesState.BlockEnvVariablesMessage.SubmittedAdd(),
+        }),
+      ),
     );
 }
 
 export function renderNativeEnvImportForm(
-  h: ThemedH<typeof Message.Type>,
+  h: ThemedH<typeof BlockEnvVariablesState.BlockEnvVariablesMessage.Type>,
   model: BlockEnvVariablesModel,
 ) {
   const { theme } = h.reads;
-  const parsed = parseEnv(model.importText);
+  const parsed = BlockEnvVariablesData.parseEnv(model.importText);
   const ready = parsed.filter((e) => e.problem === null);
-  const envLabel = ENVS.find((e) => e.id === model.importEnv)?.label ?? '';
+  const envLabel = BlockEnvVariablesData.ENVS.find((e) => e.id === model.importEnv)?.label ?? '';
   const smallMuted = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 12,
     lineHeight: 16,
     color: theme.fgMuted,
@@ -140,14 +147,16 @@ export function renderNativeEnvImportForm(
         placeholder: 'KEY=value',
         rows: 6,
         value: model.importText,
-        onUpdate: (value) => Message.TypedImport({ value }),
+        onUpdate: (value) => BlockEnvVariablesState.BlockEnvVariablesMessage.TypedImport({ value }),
       }),
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 12 }).children(
         button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Use an example',
-          onPress: Message.TypedImport({ value: SAMPLE_ENV_TEXT }),
+          onPress: BlockEnvVariablesState.BlockEnvVariablesMessage.TypedImport({
+            value: BlockEnvVariablesData.SAMPLE_ENV_TEXT,
+          }),
         }),
         h.text
           .style(smallMuted)
@@ -159,7 +168,7 @@ export function renderNativeEnvImportForm(
       ),
       ...parsed.map((e) => {
         const exists = model.vars.some((v) => v.key === e.key);
-        const note = envProblemNote(e, exists && e.problem === null);
+        const note = BlockEnvVariablesData.envProblemNote(e, exists && e.problem === null);
         let entryIcon = TriangleAlert;
         if (e.problem === null) {
           entryIcon = exists ? Check : CircleCheck;
@@ -176,7 +185,7 @@ export function renderNativeEnvImportForm(
             h.view.style({ flex: 1 }).children(
               h.text
                 .style({
-                  fontFamily: nativeMetrics.monoFamily,
+                  fontFamily: NativeTokens.nativeMetrics.monoFamily,
                   fontSize: 12,
                   color: theme.fg,
                   textDecorationLine: e.problem === null ? 'none' : 'line-through',
@@ -186,39 +195,44 @@ export function renderNativeEnvImportForm(
             ),
           );
       }),
-      pillTabs(h, {
+      AgentKit.pillTabs(h, {
         key: 'env-vars-import-env',
         label: 'Import into',
         value: model.importEnv,
-        tabs: ENVS.map((e) => ({ value: e.id, label: e.label })),
-        onChange: (value) => Message.PickedImportEnv({ value }),
+        tabs: BlockEnvVariablesData.ENVS.map((e) => ({ value: e.id, label: e.label })),
+        onChange: (value) =>
+          BlockEnvVariablesState.BlockEnvVariablesMessage.PickedImportEnv({ value }),
       }),
       h.view.style({ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }).children(
-        button(h, { variant: 'ghost', label: 'Cancel', onPress: Message.ClosedImport() }),
+        button(h, {
+          variant: 'ghost',
+          label: 'Cancel',
+          onPress: BlockEnvVariablesState.BlockEnvVariablesMessage.ClosedImport(),
+        }),
         button(h, {
           disabled: ready.length === 0,
           label: `Import ${ready.length} ${ready.length === 1 ? 'key' : 'keys'}`,
           accessibleName: `Import ${ready.length} ${ready.length === 1 ? 'key' : 'keys'} into ${envLabel}`,
-          onPress: Message.Imported(),
+          onPress: BlockEnvVariablesState.BlockEnvVariablesMessage.Imported(),
         }),
       ),
     );
 }
 
 export function renderNativeEnvCompare(
-  h: ThemedH<typeof Message.Type>,
+  h: ThemedH<typeof BlockEnvVariablesState.BlockEnvVariablesMessage.Type>,
   model: BlockEnvVariablesModel,
   shown: ReadonlyArray<EnvVariable>,
 ) {
   const { theme } = h.reads;
   const smallMuted = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 12,
     lineHeight: 16,
     color: theme.fgMuted,
   };
   const monoText = {
-    fontFamily: nativeMetrics.monoFamily,
+    fontFamily: NativeTokens.nativeMetrics.monoFamily,
     fontSize: 12,
     lineHeight: 16,
     color: theme.fg,
@@ -226,8 +240,8 @@ export function renderNativeEnvCompare(
 
   return h.view.style({ paddingHorizontal: 20, paddingBottom: 12 }).children(
     shown.map((v, idx) => {
-      const order = envPrintsOrder(v);
-      const diff = envDiffers(v);
+      const order = BlockEnvVariablesData.envPrintsOrder(v);
+      const diff = BlockEnvVariablesData.envDiffers(v);
       const open = model.compareOpen === v.key;
       const headerRow = h.view.style({ gap: 8, paddingVertical: 10 }).children(
         h.view
@@ -243,7 +257,7 @@ export function renderNativeEnvCompare(
                 ),
           ),
         h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
-          ENVS.map((e) => {
+          BlockEnvVariablesData.ENVS.map((e) => {
             const value = v.values[e.id];
             const tone = value === undefined ? undefined : CHIP_TONES[order.indexOf(value) % 3];
             return h.view
@@ -283,7 +297,9 @@ export function renderNativeEnvCompare(
         .children(
           diff
             ? Pressable(h, {
-                onPress: Message.ToggledCompare({ key: v.key }),
+                onPress: BlockEnvVariablesState.BlockEnvVariablesMessage.ToggledCompare({
+                  key: v.key,
+                }),
                 props: { pressedStyle: { opacity: 0.8 } },
               })
                 .prop('accessible', true)

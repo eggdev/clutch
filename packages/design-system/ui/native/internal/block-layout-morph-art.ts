@@ -1,10 +1,10 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import { morphPriceLine } from '@repo/design-system/ui/block-layout-morph-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockLayoutMorphData from '@repo/design-system/ui/block-layout-morph-data';
 import type { MorphRoom } from '@repo/design-system/ui/block-layout-morph-data';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Match } from 'effect';
 
@@ -19,21 +19,21 @@ export function morphNativePicture(
   width = 160,
   height = 96,
 ) {
-  const fill = nativeColor(hueColors[room.hue].fill);
-  const bg = nativeColor(withAlpha(hueColors[room.hue].fill, 0.22));
-  const mid = nativeColor(withAlpha(hueColors[room.hue].fill, 0.55));
+  const fill = nativeColor(BlockColors.hueColors[room.hue].fill);
+  const bg = nativeColor(BlockColors.withAlpha(BlockColors.hueColors[room.hue].fill, 0.22));
+  const mid = nativeColor(BlockColors.withAlpha(BlockColors.hueColors[room.hue].fill, 0.55));
 
   const shapes = Match.value(room.art).pipe(
     Match.when('bed', () => [
-      chartPath
+      ChartSvg.chartPath
         .key('a')
         .prop('d', rectPath(14, 48, 56, 10))
         .prop('fill', fill),
-      chartPath
+      ChartSvg.chartPath
         .key('b')
         .prop('d', rectPath(14, 42, 16, 8))
         .prop('fill', mid),
-      chartPath
+      ChartSvg.chartPath
         .key('c')
         .prop('d', 'M20 58v12M64 58v12')
         .prop('fill', 'none')
@@ -41,37 +41,37 @@ export function morphNativePicture(
         .prop('strokeWidth', 2.5),
     ]),
     Match.when('studio', () => [
-      chartPath
+      ChartSvg.chartPath
         .key('a')
         .prop('d', rectPath(10, 66, 32, 7))
         .prop('fill', fill),
-      chartPath
+      ChartSvg.chartPath
         .key('b')
         .prop('d', rectPath(48, 66, 32, 7))
         .prop('fill', mid),
-      chartPath
+      ChartSvg.chartPath
         .key('c')
         .prop('d', circlePath(98, 62, 10))
         .prop('fill', fill),
-      chartPath
+      ChartSvg.chartPath
         .key('d')
         .prop('d', rectPath(10, 14, 4, 46))
         .prop('fill', mid),
     ]),
     Match.when('pair', () => [
-      chartPath
+      ChartSvg.chartPath
         .key('a')
         .prop('d', rectPath(16, 40, 18, 22))
         .prop('fill', fill),
-      chartPath
+      ChartSvg.chartPath
         .key('b')
         .prop('d', rectPath(52, 40, 18, 22))
         .prop('fill', fill),
-      chartPath
+      ChartSvg.chartPath
         .key('c')
         .prop('d', rectPath(36, 56, 14, 4))
         .prop('fill', mid),
-      chartPath
+      ChartSvg.chartPath
         .key('d')
         .prop('d', 'M38 60v10M48 60v10')
         .prop('fill', 'none')
@@ -79,49 +79,49 @@ export function morphNativePicture(
         .prop('strokeWidth', 1.5),
     ]),
     Match.orElse(() => [
-      chartPath
+      ChartSvg.chartPath
         .key('a')
         .prop('d', rectPath(10, 50, 62, 9))
         .prop('fill', fill),
-      chartPath
+      ChartSvg.chartPath
         .key('b')
         .prop('d', 'M16 59v11M66 59v11')
         .prop('fill', 'none')
         .prop('stroke', fill)
         .prop('strokeWidth', 2.5),
-      chartPath
+      ChartSvg.chartPath
         .key('c')
         .prop('d', rectPath(88, 56, 12, 14))
         .prop('fill', mid),
-      chartPath
+      ChartSvg.chartPath
         .key('d')
         .prop('d', circlePath(94, 48, 9))
         .prop('fill', fill),
     ]),
   );
 
-  return chartSurface
+  return ChartSvg.chartSurface
     .style({ width: '100%', height: '100%' })
     .prop('vbWidth', 120)
     .prop('vbHeight', 90)
     .prop('bbWidth', width)
     .prop('bbHeight', height)
     .children(
-      chartPath
+      ChartSvg.chartPath
         .key('sky')
         .prop('d', rectPath(0, 0, 120, 90))
         .prop('fill', bg),
-      chartPath
+      ChartSvg.chartPath
         .key('floor')
         .prop('d', rectPath(0, 62, 120, 28))
         .prop('fill', mid)
         .prop('opacity', 0.45),
-      chartPath
+      ChartSvg.chartPath
         .key('window')
         .prop('d', rectPath(78, 12, 28, 26))
         .prop('fill', theme.surface)
         .prop('opacity', 0.8),
-      chartPath
+      ChartSvg.chartPath
         .key('frame')
         .prop('d', 'M92 12v26M78 25h28')
         .prop('fill', 'none')
@@ -138,8 +138,8 @@ export function morphNativeCardFace<M>(
   theme: NativePalette,
   list: boolean,
 ) {
-  const hue = hueColors[room.hue];
-  const tileBg = nativeColor(withAlpha(hue.fill, 0.15));
+  const hue = BlockColors.hueColors[room.hue];
+  const tileBg = nativeColor(BlockColors.withAlpha(hue.fill, 0.15));
   const ink = nativeColor(hue.ink);
 
   if (list) {
@@ -165,7 +165,7 @@ export function morphNativeCardFace<M>(
           h.text
             .prop('numberOfLines', 1)
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 14,
               fontWeight: '500',
               color: theme.fg,
@@ -173,17 +173,21 @@ export function morphNativeCardFace<M>(
             .children(room.name),
           h.text
             .prop('numberOfLines', 1)
-            .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color: theme.fgMuted })
+            .style({
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
+              fontSize: 12,
+              color: theme.fgMuted,
+            })
             .children(room.building),
         ),
         h.text
           .style({
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: 13,
             fontWeight: '600',
             color: theme.fg,
           })
-          .children(morphPriceLine(room)),
+          .children(BlockLayoutMorphData.morphPriceLine(room)),
       );
   }
 
@@ -194,7 +198,7 @@ export function morphNativeCardFace<M>(
           .children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 24,
                 fontWeight: '600',
                 color: ink,
@@ -206,7 +210,7 @@ export function morphNativeCardFace<M>(
       h.text
         .prop('numberOfLines', 1)
         .style({
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: 13,
           fontWeight: '500',
           color: theme.fg,
@@ -214,11 +218,15 @@ export function morphNativeCardFace<M>(
         .children(room.name),
       h.text
         .prop('numberOfLines', 1)
-        .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 11, color: theme.fgMuted })
+        .style({
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
+          fontSize: 11,
+          color: theme.fgMuted,
+        })
         .children(
           room.art === 'price'
             ? `an hour, ${room.building}`
-            : `${morphPriceLine(room)}, ${room.building}`,
+            : `${BlockLayoutMorphData.morphPriceLine(room)}, ${room.building}`,
         ),
     ),
   );

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { findSlots } from '@tools/check-kickoff-slots';
+import * as CheckKickoffSlots from '@tools/check-kickoff-slots';
 
 /**
  * The shape of the product-first guidance, which check-structure holds:
@@ -105,7 +105,7 @@ export function uxProblems(text: string | undefined, kickoffPending: boolean): s
   }
   if (!kickoffPending) {
     problems.push(
-      ...findSlots(uxFile, text).map(
+      ...CheckKickoffSlots.findSlots(uxFile, text).map(
         (slot) =>
           `${uxFile}:${slot.line}: a kickoff slot after kickoff. Write the product's own content, because each visible change is built against this page.`,
       ),

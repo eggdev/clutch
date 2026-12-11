@@ -1,29 +1,16 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  DEADLINE_DAY,
-  PEOPLE,
-  PERSON_COLOR,
-  TEAM,
-  plural,
-  wordsOf,
-  workingDay,
-} from '@repo/design-system/ui/block-task-breakdown-data';
+import * as BlockTaskBreakdownData from '@repo/design-system/ui/block-task-breakdown-data';
 import type { BlockTaskBreakdownOptions } from '@repo/design-system/ui/block-task-breakdown-options';
-import {
-  BlockTaskBreakdownMessage as Message,
-  blockTaskBreakdownSpec,
-  blockTaskBreakdownState,
-  blockTaskBreakdownView,
-} from '@repo/design-system/ui/block-task-breakdown-state';
+import * as BlockTaskBreakdownState from '@repo/design-system/ui/block-task-breakdown-state';
 import type { BreakdownTask } from '@repo/design-system/ui/block-task-breakdown-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import { icon } from '@repo/design-system/ui/native/icon';
 import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import {
   ArrowDown,
@@ -35,24 +22,27 @@ import {
   Sparkles,
 } from 'lucide';
 
-const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeThemeReads }).make({
-  ...blockTaskBreakdownState,
+const Control = Native.component({
+  ...BlockTaskBreakdownState.blockTaskBreakdownSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockTaskBreakdownState.blockTaskBreakdownState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const sp = nativeMetrics.spacing;
+    const sp = NativeTokens.nativeMetrics.spacing;
     const { streaming, busy, written, effort, workDays, spare, scale, late, sentAll, hasPlan } =
-      blockTaskBreakdownView(model);
+      BlockTaskBreakdownState.blockTaskBreakdownView(model);
 
-    let spareCopy = `, ${plural(spare, 'working day', 'working days')} to spare`;
+    let spareCopy = `, ${BlockTaskBreakdownData.plural(spare, 'working day', 'working days')} to spare`;
     if (late) {
-      spareCopy = `, ${plural(-spare, 'working day', 'working days')} after the deadline`;
+      spareCopy = `, ${BlockTaskBreakdownData.plural(-spare, 'working day', 'working days')} after the deadline`;
     } else if (spare === 0) {
       spareCopy = ', right on the deadline';
     }
 
     const metaText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: sp * 3,
       color: theme.fgMuted,
     };
@@ -76,7 +66,7 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
     };
 
     const rowMeta = (task: BreakdownTask, index: number) => {
-      const owner = PEOPLE[task.owner];
+      const owner = BlockTaskBreakdownData.PEOPLE[task.owner];
       const depIndex = task.after === null ? -1 : model.tasks.findIndex((t) => t.id === task.after);
       const later = depIndex > index;
       return h.view
@@ -99,7 +89,7 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
           h.text
             .key('days')
             .style(metaText)
-            .children(plural(task.days, 'day', 'days')),
+            .children(BlockTaskBreakdownData.plural(task.days, 'day', 'days')),
           owner !== undefined &&
             h.view
               .key('owner')
@@ -110,9 +100,9 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
                   .style({
                     width: sp * 5,
                     height: sp * 5,
-                    borderRadius: nativeMetrics.radiusPill,
+                    borderRadius: NativeTokens.nativeMetrics.radiusPill,
                     borderWidth: 2,
-                    borderColor: nativeColor(PERSON_COLOR[owner.color]),
+                    borderColor: nativeColor(BlockTaskBreakdownData.PERSON_COLOR[owner.color]),
                     alignItems: 'center',
                     justifyContent: 'center',
                   })
@@ -129,25 +119,39 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
 
     const rowActions = (task: BreakdownTask, index: number) =>
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp }).children(
-        Pressable(h, { onPress: Message.Stepped({ id: task.id, delta: -1 }) })
+        Pressable(h, {
+          onPress: BlockTaskBreakdownState.BlockTaskBreakdownMessage.Stepped({
+            id: task.id,
+            delta: -1,
+          }),
+        })
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
           .prop('accessibilityLabel', `Move task ${index + 1} up`)
           .style({ padding: sp })
           .children(icon(h, { icon: ArrowUp, size: 14, color: theme.fgMuted })),
-        Pressable(h, { onPress: Message.Stepped({ id: task.id, delta: 1 }) })
+        Pressable(h, {
+          onPress: BlockTaskBreakdownState.BlockTaskBreakdownMessage.Stepped({
+            id: task.id,
+            delta: 1,
+          }),
+        })
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
           .prop('accessibilityLabel', `Move task ${index + 1} down`)
           .style({ padding: sp })
           .children(icon(h, { icon: ArrowDown, size: 14, color: theme.fgMuted })),
-        Pressable(h, { onPress: Message.EditStarted({ id: task.id }) })
+        Pressable(h, {
+          onPress: BlockTaskBreakdownState.BlockTaskBreakdownMessage.EditStarted({ id: task.id }),
+        })
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
           .prop('accessibilityLabel', `Edit task ${index + 1}, ${task.title}`)
           .style({ padding: sp })
           .children(icon(h, { icon: Pencil, size: 14, color: theme.fg })),
-        Pressable(h, { onPress: Message.Redrafted({ id: task.id }) })
+        Pressable(h, {
+          onPress: BlockTaskBreakdownState.BlockTaskBreakdownMessage.Redrafted({ id: task.id }),
+        })
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
           .prop('accessibilityLabel', `Draft task ${index + 1} again`)
@@ -160,11 +164,13 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
       index: number,
     ) => {
       const { task } = entry;
-      const words = wordsOf(task.title);
+      const words = BlockTaskBreakdownData.wordsOf(task.title);
       const typing = model.redraft !== null && model.redraft.id === task.id;
       const shownWords =
         typing && model.redraft !== null
-          ? wordsOf(model.redraft.title).slice(0, model.redraft.words).join(' ')
+          ? BlockTaskBreakdownData.wordsOf(model.redraft.title)
+              .slice(0, model.redraft.words)
+              .join(' ')
           : words.slice(0, entry.words).join(' ');
       const complete = !typing && entry.words === words.length;
       const editing = model.editing !== null && model.editing.id === task.id;
@@ -176,7 +182,7 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
           flexDirection: 'row',
           alignItems: 'flex-start',
           gap: sp * 2,
-          borderRadius: nativeMetrics.radiusSurface,
+          borderRadius: NativeTokens.nativeMetrics.radiusSurface,
           borderWidth: 1,
           borderColor: theme.line,
           backgroundColor: theme.surface,
@@ -193,22 +199,26 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
                     .prop('accessibilityLabel', `Task ${index + 1} title`)
                     .value(model.editing.draft)
                     .on('input', ({ value }: { readonly value: string }) =>
-                      Message.EditTyped({ value }),
+                      BlockTaskBreakdownState.BlockTaskBreakdownMessage.EditTyped({ value }),
                     )
-                    .on('blur', Message.EditCommitted()),
+                    .on('blur', BlockTaskBreakdownState.BlockTaskBreakdownMessage.EditCommitted()),
                   h.view.style({ flexDirection: 'row', gap: sp * 2 }).children(
-                    button(h, { size: 'sm', label: 'Save', onPress: Message.EditCommitted() }),
+                    button(h, {
+                      size: 'sm',
+                      label: 'Save',
+                      onPress: BlockTaskBreakdownState.BlockTaskBreakdownMessage.EditCommitted(),
+                    }),
                     button(h, {
                       variant: 'outline',
                       size: 'sm',
                       label: 'Cancel',
-                      onPress: Message.EditCancelled(),
+                      onPress: BlockTaskBreakdownState.BlockTaskBreakdownMessage.EditCancelled(),
                     }),
                   ),
                 )
               : h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: sp * 3.5,
                     fontWeight: '500',
                     color: theme.fg,
@@ -241,12 +251,19 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
                   .prop('accessibilityLabel', 'Goal')
                   .value(model.goal)
                   .on('input', ({ value }: { readonly value: string }) =>
-                    Message.GoalEdited({ value }),
+                    BlockTaskBreakdownState.BlockTaskBreakdownMessage.GoalEdited({ value }),
                   ),
               ),
               streaming
-                ? button(h, { variant: 'outline', label: 'Stop', onPress: Message.Stopped() })
-                : button(h, { label: 'Break it down', onPress: Message.Submitted() }),
+                ? button(h, {
+                    variant: 'outline',
+                    label: 'Stop',
+                    onPress: BlockTaskBreakdownState.BlockTaskBreakdownMessage.Stopped(),
+                  })
+                : button(h, {
+                    label: 'Break it down',
+                    onPress: BlockTaskBreakdownState.BlockTaskBreakdownMessage.Submitted(),
+                  }),
             ),
           ),
         hasPlan
@@ -262,14 +279,14 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
                   h.view.style({ flex: 1 }).children(
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: sp * 3,
                         color: theme.fgMuted,
                       })
                       .children('Tasks'),
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: sp * 4.5,
                         fontWeight: '600',
                         color: theme.fg,
@@ -279,38 +296,40 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
                   h.view.style({ flex: 1 }).children(
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: sp * 3,
                         color: theme.fgMuted,
                       })
                       .children('Effort'),
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: sp * 4.5,
                         fontWeight: '600',
                         color: theme.fg,
                       })
-                      .children(`${plural(effort, 'day', 'days')} across ${TEAM} people`),
+                      .children(
+                        `${BlockTaskBreakdownData.plural(effort, 'day', 'days')} across ${BlockTaskBreakdownData.TEAM} people`,
+                      ),
                   ),
                 ),
                 h.view.style({ gap: sp * 2 }).children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: sp * 3.5,
                       color: late ? theme.warningFg : theme.successFg,
                     })
                     .children(
                       workDays === 0
                         ? 'Drafting the plan'
-                        : `Ships ${workingDay(workDays)}${spareCopy}`,
+                        : `Ships ${BlockTaskBreakdownData.workingDay(workDays)}${spareCopy}`,
                     ),
                   h.view
                     .prop('accessible', false)
                     .style({
                       height: sp * 2,
-                      borderRadius: nativeMetrics.radiusPill,
+                      borderRadius: NativeTokens.nativeMetrics.radiusPill,
                       backgroundColor: theme.press,
                       overflow: 'hidden',
                     })
@@ -318,17 +337,19 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
                       h.view.style({
                         height: '100%',
                         width: `${Math.min(100, (workDays / scale) * 100)}%`,
-                        borderRadius: nativeMetrics.radiusPill,
+                        borderRadius: NativeTokens.nativeMetrics.radiusPill,
                         backgroundColor: late ? theme.warningFill : theme.successFill,
                       }),
                     ),
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: sp * 3,
                       color: theme.fgMuted,
                     })
-                    .children(`${workingDay(1)} · Deadline ${workingDay(DEADLINE_DAY)}`),
+                    .children(
+                      `${BlockTaskBreakdownData.workingDay(1)} · Deadline ${BlockTaskBreakdownData.workingDay(BlockTaskBreakdownData.DEADLINE_DAY)}`,
+                    ),
                 ),
                 h.view.style({ flexDirection: 'column', gap: sp * 2 }).children(written.map(row)),
                 h.view
@@ -348,7 +369,7 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
                         icon(h, { icon: Sparkles, size: 14, color: theme.fgMuted }),
                         h.text
                           .style({
-                            fontFamily: nativeMetrics.fontFamily,
+                            fontFamily: NativeTokens.nativeMetrics.fontFamily,
                             fontSize: sp * 3,
                             color: theme.fgMuted,
                           })
@@ -358,7 +379,7 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
                       variant: 'outline',
                       label: 'Send to tracker',
                       disabled: busy || sentAll || model.tasks.length === 0,
-                      onPress: Message.Sent(),
+                      onPress: BlockTaskBreakdownState.BlockTaskBreakdownMessage.Sent(),
                     }),
                   ),
               )
@@ -367,7 +388,7 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
                 paddingHorizontal: sp * 5,
                 paddingVertical: sp * 6,
                 textAlign: 'center',
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: sp * 3.5,
                 color: theme.fgMuted,
               })
