@@ -26,6 +26,12 @@ mise exec -- node "$trial" evaluate "$run" extension
 
 Each phase gets one output directory. A failed check exits nonzero and keeps the evidence. Preserve failures, including incomplete kickoffs. Use a fresh run for another attempt. Review the committed diff and project decisions alongside the generated design notes. Check whether the new behavior uses the existing data model and surfaces, whether unrelated code changed, and whether the original journeys still pass. Change size is evidence for review, never a quality score.
 
+## Test a design hypothesis
+
+The optional [interaction candidate](candidates/interaction.md) tests whether guidance about direct actions improves phone navigation, row editing, record detail and agent conversations. Keep it out of the builder brief. For a candidate run, insert the passage before Components in the prepared project’s DESIGN.md and commit only that change before dispatch. Record the extra commit in the run sheet. For a control use the same revision and suite without that passage. Never use an earlier suite as a control after changing the journey.
+
+Inspect whether the phone can enter and leave search without losing the current list. On desktop, try a property, right click and keyboard access. Open a detail and compare what it adds to the row. Ask a follow-up, open a result, return and recover from a refusal. Record which tasks were possible and what felt awkward. The owner judges each surface separately.
+
 ## Owner review
 
 Show each phase's review.html, phone and desktop captures and design choices before revealing model names, timings or recommendations. The assistant and identities are simulated. Ask whether the owner would ship unchanged and what first made them hesitate. Rate looks (visual hierarchy and distinctiveness) and feel (speed, clarity and control) separately from 1 to 5. A 1 gets in the way, 3 is usable but ordinary and 5 is the owner's target. Only record ratings the owner supplied.
@@ -36,6 +42,15 @@ mise exec -- node "$trial" report "$run"
 ```
 
 Use ship, revise or reject. Repeat for extension. Ratings are write-once and tied to the artifact hash. Pass additional run directories to report for JSON rows across attempts. An unrated output remains unrated. Compare like suite hashes, builder settings and machines. A technical pass cannot override rejection.
+
+When the owner rates one platform or screen, use a lowercase scope such as `mobile` or `desktop-list`. Record the score from 1 to 5 in half steps and quote their exact words.
+
+```sh
+mise exec -- node "$trial" feedback "$run" base mobile 2.5 "$mobile_words"
+mise exec -- node "$trial" feedback "$run" base desktop-list 4 "$desktop_words"
+```
+
+Each scope can be recorded once per phase. The report lists these observations in `scopedFeedback`. They leave the overall verdict, looks and feel untouched.
 
 ## What the evidence covers
 

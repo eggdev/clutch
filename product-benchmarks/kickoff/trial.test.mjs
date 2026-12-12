@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
-const { rate, report } = await import(new URL('trial.mjs', import.meta.url));
+const { feedback, rate, report } = await import(new URL('trial.mjs', import.meta.url));
 const { digest, record, verify } = await import(new URL('evaluate.mjs', import.meta.url));
 
 function fixture(t) {
@@ -44,4 +45,49 @@ test('detects changes to evidence or private cases', (t) => {
   assert.throws(() => verify(run), /Suite changed/u);
   writeFileSync(path.join(run, 'base/review.html'), 'replacement');
   assert.throws(() => rate(run, 'base', 'ship', '5', '5', 'test'), /artifact changed/u);
+});
+
+test('scoped scores preserve the exact words without supplying a whole-app rating', (t) => {
+  const run = fixture(t);
+  const words = '  Search feels dated.\nTry a tab.  ';
+  execFileSync(process.execPath, [
+    path.join(import.meta.dirname, 'trial.mjs'),
+    'feedback',
+    run,
+    'base',
+    'mobile',
+    '2.5',
+    words,
+  ]);
+  const [first] = report([run]);
+  assert.equal(first.owner, 'unrated');
+  const [mobile] = first.scopedFeedback;
+  assert.equal(mobile.feedback, words);
+  assert.equal(mobile.artifact, digest(path.join(run, 'base/review.html')));
+  assert.equal(mobile.scope, 'mobile');
+  assert.equal(mobile.score, 2.5);
+  assert.ok(!('verdict' in mobile || 'look' in mobile || 'feel' in mobile));
+  rate(run, 'base', 'revise', '4', '3', 'Needs work');
+  feedback(run, 'base', 'desktop-list', '4', 'Add row menus');
+  assert.throws(() => feedback(run, 'base', 'mobile', '5', 'Again'), /EEXIST/u);
+  const [updated] = report([run]);
+  assert.equal(updated.owner.verdict, 'revise');
+  assert.equal(updated.owner.feedback, 'Needs work');
+  assert.equal(updated.scopedFeedback.length, 2);
+  assert.equal(updated.scopedFeedback[0].score, 4);
+  assert.deepEqual(updated.scopedFeedback[1], mobile);
+});
+
+test('invalid scopes, scores, missing feedback and changed artifacts are rejected', (t) => {
+  const run = fixture(t);
+  for (const scope of ['', '../owner', 'upper/dir', 'desktop list', 'a--b']) {
+    assert.throws(() => feedback(run, 'base', scope, '4', 'Good'), /Provide/u);
+  }
+  for (const score of ['0.5', '5.5', '2.75', '-1', '3/5', '1e0', '']) {
+    assert.throws(() => feedback(run, 'base', 'mobile', score, 'Good'), /Provide/u);
+  }
+  assert.throws(() => feedback(run, 'base', 'mobile', '5', '  '), /Provide/u);
+  writeFileSync(path.join(run, 'base/review.html'), 'changed');
+  assert.throws(() => feedback(run, 'base', 'mobile', '1', 'Weak'), /artifact changed/u);
+  assert.deepEqual(report([run])[0].scopedFeedback, []);
 });
