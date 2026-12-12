@@ -81,7 +81,7 @@ surfaces and triggers. Include:
 
 - Select: acceptance criterion → existing flow → smallest sufficient proof.
 - Launch/doctor: exact commands and observable readiness; say when no server exists.
-- Drive: real commands/selectors, fixture ownership and side effects.
+- Drive: real commands/selectors, fixture ownership and side effects. For changed UI, cover the applicable [interaction proof](../../../docs/design/interaction-defaults.md#proof), especially return state and canceled gestures.
 - Evidence: action, expected/observed outcome, source/build identity and durable path.
 - Cleanup: release owned resources on success and failure; explicit human holds
   have a lifetime. Preserve evidence and quarantine uncertain cleanup.

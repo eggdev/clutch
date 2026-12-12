@@ -6,14 +6,15 @@ Colors are in [color tokens](./tokens.md).
 ## Typography
 
 Fonts: **Inter** (`font-sans`) for UI, and **Geist Mono** (`font-mono`) for code, IDs and shortcuts.
-A screen's title is `h1`, or `heading(h, 1)`, from [Typography](../../packages/design-system/ui/web/typography.ts). A section title is `h2`, or `sectionHeader` when it has an action.
+Left-align the shared bar's single screen title. Use `h1` or `heading(h, 1)` from [Typography](../../packages/design-system/ui/web/typography.ts). A section title is `h2`, or `sectionHeader` when it has an action.
+For a headerless assistant, name the conversation region programmatically.
 Never write a raw `h.h1` to `h.h4` in product code. Because: a raw heading restyles itself, so two screens drift to two heading sizes.
 `features/notes/web/notes-screen.ts` still writes a raw `h.h1`. Do not copy it.
 Body copy, labels and captions take the role classes below on `h.p` or `h.span`.
 
 | Role           | Class          | Weight          | Tracking           | Use for                                |
 | -------------- | -------------- | --------------- | ------------------ | -------------------------------------- |
-| Screen heading | `text-heading` | `font-semibold` | `tracking-heading` | The one `h1` of a screen               |
+| Screen heading | `text-heading` | `font-semibold` | `tracking-heading` | The shared bar’s visible screen title  |
 | Section title  | `text-title`   | `font-semibold` | `tracking-tight`   | A panel or section `h2`                |
 | Body           | `text-body`    | `font-normal`   | none               | Long copy, and the text inside a field |
 | Control label  | `text-label`   | `font-medium`   | none               | Field labels, buttons, secondary copy  |

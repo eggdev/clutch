@@ -190,6 +190,16 @@ Apply this rubric to each diff that changes what a user sees. Read the
 rendered screen when the PR attaches one, and the code when it does not. See
 [hold the product bar](../principles/product-bar.md).
 
+- **A broken interaction.** Flag a centered screen title, duplicate bar or
+  header above an assistant conversation as a `note`. A missing touch or
+  keyboard path, lost draft, unintended write or bypassed permission is
+  `blocking`. Trace the affected entry points. Verify the return path before
+  reporting a failure. A static audit match alone is insufficient.
+
+  Trigger: files `features/**`, `apps/web/**`, `apps/native/**`, `packages/design-system/**`, `**/*.tsx`, `**/*.jsx`, `**/*.html`.
+
+  Because: [interaction defaults](../design/interaction-defaults.md).
+
 - **A dishonest state.** Flag a screen that shows an earlier state as proof of
   the next one. Flag an empty state shown when the read failed, and a change
   shown as done before a write that waits for the server returns. Flag a

@@ -17,6 +17,11 @@ Static rows with custom cells?
  └── Table parts
 ```
 
+Apply [interactive row behavior](./data-display.md#interactive-rows) to editable cells.
+Keep selection, opening a record and editing a value independent. Use table
+parts if a ready-made table cannot provide the controls. On phones, keep
+the title and frequent actions reachable and expose the rest in the sheet.
+
 Every table takes a required `label` that names it for a screen reader. `status: 'loading'` draws skeleton rows, and `status: 'error'` shows `errorMessage` with Retry when `onRetry` is passed. `labels` holds the generic words, such as the search prompt, the empty text and the pager.
 
 ## DataTable

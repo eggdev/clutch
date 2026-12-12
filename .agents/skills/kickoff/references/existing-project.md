@@ -41,6 +41,11 @@ Write verified facts and defaults that fit the project directly, and delete
 their slot comments. For an open product decision, show the draft and ask
 what is wrong with it. Delete that slot comment when the owner agrees.
 
+For product screens follow [design adoption](../../../../docs/contributing/design-adoption.md).
+Use the local audit when available. Reconcile the survey with actual route,
+component and journey evidence. Preserve existing guarantees and resolve
+conflicting layout rules in the migration branch.
+
 In `docs/design/ux.md`, draft the screen rows and state evidence from the
 project's real screens. Ask the owner for the reference product and the voice,
 unless the project's docs already name them.

@@ -69,6 +69,9 @@ test('native agent chat and image generation render accessible states', () =>
         expect(play.root.text()).toContain('Rendering \u00B7 64%');
         expect(play.root.text()).toContain('Image ready');
 
+        for (const label of ['New chat', 'History', 'More options']) {
+          expect(play.root.all(byLabel(label))).toHaveLength(0);
+        }
         const suppliers = byLabel('Suppliers');
         expect(play.root.get(suppliers).props?.['accessibilityState']).toEqual({ selected: false });
         yield* play.fire(suppliers, 'press');

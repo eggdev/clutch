@@ -131,9 +131,9 @@ line on every direction, at phone and desktop width.
 - **Destructive actions stand apart.** A destructive action is `destructive`,
   separated from the confirm action by space or a divider, and never the
   default focus. Because: a misclick next to "Save" deletes work.
-- **Tabs only for views of the same thing.** Use tabs to switch between views
-  of one object or list. Different jobs get different screens. Because: a tab
-  that changes the job hides the navigation in the content.
+- **Distinguish tabs by purpose.** Use in-page tabs for views of one object
+  or list. Use shell tabs for destinations. Switching destinations inside
+  the content hides the way back.
 - **One job per screen.** Each control serves the screen's job from the
   [UX thesis](../../../../docs/design/ux.md). A control for another job moves
   to the screen that owns it. Because: a screen with two jobs does neither

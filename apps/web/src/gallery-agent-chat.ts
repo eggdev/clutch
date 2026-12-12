@@ -23,7 +23,7 @@ export function galleryAgentChat<M>(h: Html.H<M>) {
     'agent-chat': () =>
       h.div
         .class(stylex.props(layout.chatWrap).className)
-        .children(agentChat(h, { key: 'gallery-agent-chat' })),
+        .children(agentChat(h, { key: 'gallery-agent-chat', tabs: ['Flavors', 'Suppliers'] })),
     'image-generation': () =>
       h.div.class(stylex.props(layout.imageRow).className).children(
         imageGeneration(h, { key: 'gallery-image-shimmer', initialStage: 'shimmer' }),

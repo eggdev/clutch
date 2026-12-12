@@ -19,20 +19,9 @@ export const agentChat = (t: NativePalette) =>
       },
       text: {},
     },
-    header: {
-      view: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: NativeTokens.nativeMetrics.spacing * 2,
-        borderBottomWidth: NativeTokens.nativeMetrics.hairline,
-        borderStyle: 'solid',
-        borderBottomColor: t.line,
-      },
-      text: {},
-    },
     tabs: {
       view: {
+        paddingHorizontal: NativeTokens.nativeMetrics.spacing * 2,
         flexDirection: 'row',
         alignItems: 'center',
         gap: NativeTokens.nativeMetrics.spacing * 1,
@@ -59,27 +48,6 @@ export const agentChat = (t: NativePalette) =>
       },
     },
     tabActive: { view: { backgroundColor: t.surfaceRaised }, text: { color: t.fg } },
-    actions: {
-      view: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: NativeTokens.nativeMetrics.spacing * 1,
-      },
-      text: {},
-    },
-    actionButton: {
-      view: {
-        alignItems: 'center',
-        justifyContent: 'center',
-        width: NativeTokens.nativeMetrics.spacing * 7,
-        height: NativeTokens.nativeMetrics.spacing * 7,
-        borderWidth: 0,
-        borderRadius: NativeTokens.nativeMetrics.radiusControl,
-        backgroundColor: 'transparent',
-        flexDirection: 'row',
-      },
-      text: { color: t.fgMuted },
-    },
     thread: {
       view: {
         flexDirection: 'column',

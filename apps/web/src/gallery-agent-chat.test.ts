@@ -76,6 +76,9 @@ test('web agent chat composer types and submits a custom prompt', () =>
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(FastChatRoot, {});
+      for (const name of ['Flavors', 'Suppliers', 'New chat', 'History', 'More options']) {
+        expect(play.root.all(HtmlLocator.role('button', { name }))).toHaveLength(0);
+      }
       const input = HtmlLocator.role('textbox', { name: 'Chat prompt' });
       const send = HtmlLocator.role('button', { name: 'Send' });
 

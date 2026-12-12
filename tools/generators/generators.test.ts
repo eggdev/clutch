@@ -90,9 +90,9 @@ test('a package, a command and a feature pass lint, the structure check and the 
   );
   for (const platform of ['web', 'native']) {
     expect(tree.exists(`apps/${platform}/src/routes.ts`)).toBe(false);
-    expect(tree.read(`features/billing/${platform}/billing-screen.ts`, 'utf-8')).toContain(
-      '...BillingModel.billingLogic',
-    );
+    const screen = tree.read(`features/billing/${platform}/billing-screen.ts`, 'utf-8');
+    expect(screen).toContain('...BillingModel.billingLogic');
+    expect(screen).toContain("screen(h).children(heading(h).children('Billing'))");
   }
   expect(tree.read('apps/web/src/app.ts', 'utf-8')).toContain(
     "import('@features/billing/web/billing-screen')",

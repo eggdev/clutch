@@ -4,11 +4,15 @@ Source of truth: [app.ts](../../apps/web/src/app.ts), [sidebar-options.ts](../..
 
 ## The shell
 
-`apps/web/src/app.ts` owns the shell. A feature renders its screen into it, and never builds its own header or sidebar.
+Use the [shared interaction defaults](./interaction-defaults.md). The shell
+owns navigation and one left-aligned title. Features supply the title and
+contextual actions. Avoid a second title, brand strip or breadcrumb above
+the content. The starter's account links are examples of routes.
 
-- **Desktop, `64rem` and wider:** a `240px` `sidebar` on `bg-bg` with a `border-line` hairline, beside the main canvas. A sticky `h-14` header shows the section name and the account actions.
-- **Below `64rem`:** the sidebar hides. The sticky header shows the brand and the account actions. The floating tab bar in [mobile navigation](./mobile-navigation.md) is planned, not built.
-- **Focused flows** (sign in, sign up, onboarding): no sidebar and no header. A `max-w-md` `card` sits centered under the brand mark.
+- Desktop keeps the `240px` sidebar at `64rem` and wider. Keep the main canvas quiet, with a hairline at the sidebar edge.
+- Phones use [bottom tabs](./mobile-navigation.md). Put Back before the title only inside a stack. Use Close at the root of a sheet. Keep relevant actions such as Share and More together on the trailing edge.
+- An assistant conversation has no header. Name the conversation for assistive technology, let the thread scroll and keep the composer reachable. Follow new output only while the reader is at the end.
+- Focused flows such as sign-in and onboarding can omit workspace navigation. Keep the task and its recovery visible.
 
 Only `apps/web/src/app.ts` and `apps/native/src/app.ts` read the viewport width.
 `repo-layout/no-viewport-reads` enforces it. A screen responds to its container with `@container` classes.
@@ -18,10 +22,10 @@ Only `apps/web/src/app.ts` and `apps/native/src/app.ts` read the viewport width.
 ```text
 Is it the frame of a whole screen?
  └── Yes -> Screen
-Is it a screen title, with an optional line and one action?
- ├── The screen's own title -> H1, and the action beside it
+Is it a title?
+ ├── Screen -> supply the shared bar's title and trailing actions
  └── A section inside the screen -> SectionHeader
-Is it a group: a form, a summary, a settings block?
+Is it a group needing its own boundary, such as a summary or settings block?
  └── Yes -> Card with CardHeader, CardContent, CardFooter
 Is it rows of the same kind?
  └── Yes -> List, ItemList or DataTable (data-display.md)
@@ -54,8 +58,7 @@ h.main.class('mx-auto max-w-5xl p-8').children(/* ... */);
 
 An `h2` title with an optional `description` and one `action` on the right.
 `size` is `sm` (`18px`), `md` (`20px`, the default) or `lg` (`24px`). Use `md`, and never `lg`.
-Never use `sectionHeader` as the screen's title. It renders an `h2`, so the screen would have no `h1`.
-The screen's title is `h1`, as in [type, space and motion](./type-space-motion.md#typography).
+Keep `sectionHeader` inside the screen. The [screen heading](./type-space-motion.md#typography) belongs to the shell.
 Omit `description` unless a user would misunderstand the section without it.
 
 ```ts
@@ -122,6 +125,6 @@ Before you design a full screen, read the matching `block-*` module in `packages
 - **Team and billing:** `block-team-members`, `block-roles-permissions`, `block-invite-people`, `block-billing-overview`, `block-usage-pricing`
 - **Analytics and AI:** `block-metrics-dashboard`, `block-activity-feed`, `block-ai-chat`, `block-ai-composer`, `block-agent-tasks`
 
-A converted block takes its data as props, reports each intent as an event and has a meta. Until then it holds sample data: copy its structure and components, never its private styles.
+A converted block takes its data as props, reports each intent as an event and has a meta. While it holds sample data, reuse suitable components and adapt the layout to the shared shell. Leave private styles and sample navigation behind.
 
 An AI block, such as `block-model-arena`, takes a stream from the caller. The caller grows the text on each chunk and sets its status: `thinking`, `writing` or `done`. The block runs no timer. `Stop` and `Escape` send `onStop`, and the caller marks the answer `stopped`.

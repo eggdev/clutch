@@ -4,24 +4,25 @@ import * as stylex from '@stylexjs/stylex';
 const small = 'calc(var(--spacing) * 3.5)';
 const column = 'calc(var(--spacing) * 160)';
 
-/** The assistant chat: a header with the chat and model pickers, the log, and the message form. */
+/** The conversation fills the space above the composer and its chat and model controls. */
 export const blockAiChat = stylex.create({
   section: {
     height: 'calc(var(--spacing) * 160.25)',
     backgroundColor: color.surface,
   },
-  header: {
+  composerTools: {
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     flexShrink: 0,
-    height: 'calc(var(--spacing) * 12.5)',
-    paddingInline: space[5],
-    borderWidth: 0,
-    borderBottomWidth: 1,
-    borderStyle: 'solid',
-    borderColor: color.line,
+    flexWrap: 'wrap',
+    width: column,
+    maxWidth: '100%',
+    alignSelf: 'center',
+    paddingInline: space[1],
+    paddingTop: space[2],
+    gap: space[1],
   },
   menuChats: { width: 'calc(var(--spacing) * 60)' },
   menuModels: { width: 'calc(var(--spacing) * 64)' },
@@ -31,7 +32,7 @@ export const blockAiChat = stylex.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[2],
-    marginLeft: 'calc(var(--spacing) * -2)',
+    maxWidth: '100%',
     paddingInline: space[2],
     paddingBlock: 'calc(var(--spacing) * 1.5)',
     borderRadius: radius.control,

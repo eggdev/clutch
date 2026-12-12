@@ -24,6 +24,11 @@ decision record.
 Each task lists the pages and generators to open, in order. The rules live
 on those pages; this list only points at them.
 
+### Update an existing interface
+
+[Audit and adopt interaction defaults](./design-adoption.md) before changing
+a shared shell or reconciling conflicting project guidance.
+
 ### Add a feature
 
 1. [Project intent](./project-intent.md): what the feature is for.

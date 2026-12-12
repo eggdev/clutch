@@ -56,6 +56,18 @@ Teams upgrade their projects manually. Compare the relevant Clutch changes,
 port them on a project branch, and run the project's verification before merging.
 Use setup-verification to author or maintain the project's own verification skill.
 
+### Audit a project before changing its design
+
+```sh
+clutch design audit
+clutch design audit --root /path/to/project --json
+```
+
+This read-only scan reports project declarations, candidate conflicts with
+source locations and remedies, test references and coverage gaps. Success
+means the scan completed. Review the evidence before editing or declaring
+conformance. See [design adoption](../../docs/contributing/design-adoption.md).
+
 ## Issues
 
 `clutch issues` reads the tracker in `.clutch/issues/`. Each issue is one

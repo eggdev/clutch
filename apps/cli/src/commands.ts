@@ -1,6 +1,7 @@
 import { agentCommand } from '@/agent-command';
 import { benchCommand } from '@/bench-command';
 import { checksCommand } from '@/checks-command';
+import { designCommand } from '@/design-command';
 import { doctorCommand } from '@/doctor-command';
 import * as FactoryCommand from '@/factory-command';
 import { frictionCommand } from '@/friction-command';
@@ -39,6 +40,12 @@ export const commands: globalThis.Record<string, Command> = {
     summary:
       'Run the validate targets of only the projects that the change affects, and the root checks.',
     run: checksCommand,
+  },
+  design: {
+    usage: 'clutch design audit [--root DIR] [--json]',
+    summary:
+      'Find interaction conflicts, project invariants and journey evidence without editing files.',
+    run: designCommand,
   },
   doctor: {
     usage:

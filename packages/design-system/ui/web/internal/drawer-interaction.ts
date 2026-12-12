@@ -91,6 +91,7 @@ export const drawerInteraction = Mount.makeStream(
     args: {
       direction: Schema.String,
       handleOnly: Schema.Boolean,
+      touchGripOnly: Schema.Boolean,
       uid: Schema.String,
       parent: Schema.String,
       scale: Schema.Boolean,
@@ -189,7 +190,9 @@ export const drawerInteraction = Mount.makeStream(
             ) {
               return;
             }
-            if (args.handleOnly && !e.target.closest('[data-vaul-handle]')) {
+            ignoreClick = false;
+            const onGrip = e.target.closest('[data-vaul-grip],[data-vaul-handle]');
+            if (!onGrip && (args.handleOnly || (args.touchGripOnly && e.pointerType === 'touch'))) {
               return;
             }
             press = {
@@ -200,7 +203,6 @@ export const drawerInteraction = Mount.makeStream(
               dragging: false,
               target: e.target,
             };
-            ignoreClick = false;
           },
           opts,
         );

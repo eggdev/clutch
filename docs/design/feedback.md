@@ -9,7 +9,7 @@ Ask in this order. The first yes wins.
 
 ```text
 Did a read fail?
- └── Yes -> Alert variant 'destructive': what failed, and a Retry button. Never EmptyState.
+ └── Yes -> Explain the failure and keep permitted content. Offer Retry only when safe.
 Did a write fail, or did the server refuse it?
  └── Yes -> Alert variant 'destructive' beside the thing that failed
 Is a write waiting for the server?
@@ -52,17 +52,17 @@ rejection &&
 result._tag === 'Failure' ? emptyState(h, { title: 'No notes yet' }) : list;
 ```
 
-A failed read says what failed and offers a retry: "Could not load notes." and a `secondary` "Try again" button.
+Keep authorized content during a failed refresh. When retry is safe, offer a `secondary` "Try again" button. After loss of access, remove restricted data and explain the available next step. Keep a refused conversation action and its recovery in the [same turn](./interaction-defaults.md#conversation-actions).
 
 ## EmptyState
 
-Use `emptyState` when a read worked and found nothing, or with `tone: 'error'` when a load failed and the place stays empty.
+Use `emptyState` for a successful read that found nothing. If the first load fails and no content is available, `tone: 'error'` presents a failure with recovery. Never imply the collection is empty.
 `empty` takes the same options. It stays in the system until its retirement, but product code never picks it.
 `emptyState` takes `title`, `description`, `icon`, `action`, `headingLevel` and `tone`.
 `headingLevel` makes the title a heading, for a state that stands for a section.
 `tone: 'error'` is for a load that failed. It draws the error border, an alert icon when none is given, and the error title color, and is spoken at once (`role="alert"`). Without a tone, the state is a `role="status"`.
 
-- `title` says what is empty, in the user's words.
+- `title` names the empty collection or failed task in the user's words.
 - `description` says why, or what fills it, in one sentence.
 - `action` is the one next step, as a `button`. It is `primary` only when no other primary is visible.
 

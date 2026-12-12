@@ -40,7 +40,7 @@ export const overlay = stylex.create({
     display: 'flex',
     flexDirection: 'column',
     gap: 'calc(var(--spacing) * 1.5)',
-    textAlign: { default: 'center', '@media (min-width: 640px)': 'left' },
+    textAlign: 'left',
   },
   /** Alert and sheet headers stack their parts 8px apart. */
   headerLoose: { gap: space[2] },

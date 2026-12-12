@@ -8,13 +8,7 @@ import { icon } from '@repo/design-system/ui/native/icon';
 import { agentChat as styles } from '@repo/design-system/ui/native/styles/agent-chat';
 import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { ArrowUp, Clock, Ellipsis, Plus } from 'lucide';
-
-const headerActions = [
-  { label: 'New chat', icon: Plus },
-  { label: 'History', icon: Clock },
-  { label: 'More options', icon: Ellipsis },
-] as const;
+import { ArrowUp } from 'lucide';
 
 const renderEntry = <M>(
   h: ThemedH<M>,
@@ -63,7 +57,16 @@ const Control = Native.component({
     const lastIndex = thread.length - 1;
     const root = h.view.style(s.root.view);
     return (className ? root.prop('className', className) : root).children(
-      h.view.style(s.header.view).children(
+      h.scroll
+        .prop('nestedScrollEnabled', true)
+        .prop('accessibilityLiveRegion', 'polite')
+        .style(s.thread.view)
+        .children(
+          thread.map((item, index) =>
+            renderEntry(h, s, item, index === lastIndex && phase === 'reply2'),
+          ),
+        ),
+      tabs.length > 0 &&
         h.view.style(s.tabs.view).children(
           tabs.map((label, index) => {
             const active = tab === index;
@@ -81,28 +84,6 @@ const Control = Native.component({
                 h.text.style({ ...s.tab.text, ...(active && s.tabActive.text) }).children(label),
               );
           }),
-        ),
-        h.view.style(s.actions.view).children(
-          headerActions.map((action) =>
-            Pressable(h, { props: { pressedStyle: { backgroundColor: theme.press } } })
-              .key(action.label)
-              .prop('accessible', true)
-              .prop('accessibilityRole', 'button')
-              .prop('accessibilityLabel', action.label)
-              .style(s.actionButton.view)
-              .children(
-                icon(h, { icon: action.icon, size: 15, strokeWidth: 1.75, color: theme.fgMuted }),
-              ),
-          ),
-        ),
-      ),
-      h.view
-        .prop('accessibilityLiveRegion', 'polite')
-        .style(s.thread.view)
-        .children(
-          thread.map((item, index) =>
-            renderEntry(h, s, item, index === lastIndex && phase === 'reply2'),
-          ),
         ),
       suggestions.length > 0 &&
         h.view.style(s.suggestions.view).children(
@@ -161,7 +142,7 @@ const Control = Native.component({
 });
 
 /**
- * Interactive agent chat panel with header tabs, a live message thread with
+ * Interactive agent chat panel with optional topic tabs, a live message thread with
  * tool-step replies, prompt suggestions, and a composer.
  */
 export function agentChat<M>(h: ThemedH<M>, options: AgentChatOptions<M> = {}) {

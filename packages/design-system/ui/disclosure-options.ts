@@ -112,6 +112,7 @@ export type DrawerOptions<M, Parts, Content> = OverlayOptions<M, Parts, Content>
   readonly activeSnapPoint?: DrawerSnapPoint | null;
   readonly onSnapPointChange?: (point: DrawerSnapPoint | null) => M | undefined;
   readonly closeThreshold?: number;
+  /** True requires an explicit handle. Web touch defaults to the grip. False opts into panel drags and consumes touch scrolling. */
   readonly handleOnly?: boolean;
   readonly fadeFromIndex?: number;
   readonly snapToSequentialPoint?: boolean;

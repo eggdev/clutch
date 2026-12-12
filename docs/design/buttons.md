@@ -10,7 +10,7 @@ Does pressing it go to another route?
  ├── In a breadcrumb -> BreadcrumbLink
  └── Elsewhere -> a link: h.a with href and text-accent-text. Never a Button.
 Does it open a list of more actions?
- └── Yes -> DropdownMenu (menus-and-popovers.md)
+ └── Yes -> Anchored menu or touch option sheet (menus-and-popovers.md)
 Does it copy a value to the clipboard?
  └── Yes -> CopyButton
 Does it show only an icon?
@@ -36,14 +36,14 @@ One `primary` per view is a hard limit. Because: two primaries ask the user whic
 In `apps/` and `features/`, pass `variant` on every `button`.
 `repo-components/require-button-variant` enforces it. Because: an omitted variant renders as `primary`.
 
-| Variant       | Use for                                                                  | Example                                   |
-| ------------- | ------------------------------------------------------------------------ | ----------------------------------------- |
-| `primary`     | The one main action of the view. At most one is visible.                 | "Add", "Sign in", "Go home"               |
-| `destructive` | An action that deletes, revokes or cannot be undone, in its confirm step | "Delete space" in an `alertDialog`        |
-| `secondary`   | A standard action that is not the main one                               | "Create space", "Join", "Sign out"        |
-| `outline`     | A low-emphasis action on a card or a filter bar                          | "Export" beside a table                   |
-| `ghost`       | Quiet chrome: a row action, Cancel, a header action                      | "Cancel", "Delete" in a note row, "Leave" |
-| `link`        | An action that reads as text, never a route change                       | "Sign up" under the sign-in form          |
+| Variant       | Use for                                                                  | Example                            |
+| ------------- | ------------------------------------------------------------------------ | ---------------------------------- |
+| `primary`     | The one main action of the view. At most one is visible.                 | "Add", "Sign in", "Go home"        |
+| `destructive` | An action that deletes, revokes or cannot be undone, in its confirm step | "Delete space" in an `alertDialog` |
+| `secondary`   | A standard action that is not the main one                               | "Create space", "Join", "Sign out" |
+| `outline`     | A low-emphasis action on a card or a filter bar                          | "Export" beside a table            |
+| `ghost`       | Quiet chrome: a row action, Cancel, a header action                      | "Cancel", "Edit", "Leave"          |
+| `link`        | An action that reads as text, never a route change                       | "Sign up" under the sign-in form   |
 
 ### Variant flowchart
 
@@ -52,8 +52,8 @@ Ask the safety question first, so "Delete project" never becomes `primary`.
 ```text
 Does it delete, revoke or lose work, and is this the step that confirms it?
  └── Yes -> destructive
-Does it delete, but only open a confirmation first, or sit in a list row?
- └── Yes -> ghost (the confirm step then uses destructive)
+Does it delete from a row?
+ └── Yes -> More menu, with destructive confirmation
 Is it the single main action of this view?
  └── Yes -> primary
 Is it Cancel, a row action or a header action?
@@ -95,19 +95,10 @@ button(h, {
   onPress: AuthMessage.Submitted(),
 });
 
-// Correct: from features/notes/web/note-row.ts. A repeated row action is ghost and names its row.
-button(h, {
-  label: 'Delete',
-  variant: 'ghost',
-  size: 'sm',
-  accessibleName: `Delete note ${model.saved}`,
-  onPress: NoteEditorMessage.ClickedDelete(),
-});
-
 // Incorrect: no variant renders Cancel as a second primary.
 button(h, { label: 'Cancel', onPress: SpacesMessage.CancelledNaming() });
 
-// Incorrect: 'subtle' does not exist, and a row delete is never destructive.
+// Incorrect: 'subtle' does not exist. Put row deletion in More.
 button(h, { label: 'Delete', variant: 'subtle', onPress: NoteEditorMessage.ClickedDelete() });
 ```
 
@@ -118,7 +109,7 @@ When a word fits, use `button`. Because: a label is faster to read than an icon.
 
 - Variants: `ghost` (the default), `secondary`, `outline`, `destructive`, `default`. Nothing else exists.
 - `default` is the filled accent, so it counts as the view's primary action.
-- Sizes: `xs` `28px`, `sm` `32px`, `default` `36px`, `lg` `40px`, `xl` `44px`. Use `sm` in rows and toolbars.
+- Sizes: `xs` `28px`, `sm` `32px`, `default` `36px`, `lg` `40px`, `xl` `44px`. Use `sm` for compact pointer controls and `xl` on phones.
 - `corners: 'circle'` makes it round. The default is `square`.
 - Name it with `ariaLabel`, or `.attr('aria-label', ...)`. A tooltip only repeats the name, and never replaces it.
 
@@ -136,5 +127,5 @@ iconButton(h, { onPress: Message.Closed() }).children(icon(h, { icon: X, size: 1
 
 - Label each button with its outcome, starting with a verb: "Add note", "Save changes", "Create space". Never "Submit", "OK" or "Yes".
 - Put a `destructive` button apart from the confirm action, with `gap-2` or more, and never as the default focus.
-- Give each repeated button an `accessibleName` that starts with its visible label, such as `Delete note ${title}`. Because: speech input finds the button by the words a user sees (WCAG 2.5.3).
+- Give each repeated button an `accessibleName` that starts with its visible label, such as `Edit note ${title}`. Because: speech input finds the button by the words a user sees (WCAG 2.5.3).
 - Touch targets: on a touch screen, every `button` grows an invisible `44px` tall hit area and keeps its drawn height. Keep `gap-2` between adjacent buttons. An `iconButton` alone on a phone takes `size: 'xl'` (`44px`).
