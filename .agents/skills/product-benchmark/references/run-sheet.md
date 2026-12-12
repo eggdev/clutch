@@ -4,13 +4,21 @@ Copy one sheet per comparison. Give builders only their brief and source snapsho
 Give the judge the brief, scoring key and anonymous outputs with their evidence.
 Keep the comparison details and the mapping of attempts to sides private until scoring ends.
 
+## Owner calibration
+
+- First build, device captures, interactions and simulated services
+- Ship unchanged, revise, reject or unrated
+- First hesitation in the owner’s words and the state where it happened
+- Owner-approved example or counterexample, if any
+
 ## Comparison
 
 - Run ID, date and previous run
 - Variable under test and expected improvement
 - Control and candidate source SHAs, model, effort, tools and environment
 - Attempts per side, limits, fixture and snapshot exclusions
-- Owner standard and stopping condition, or “unrated”
+- Owner standard, preference threshold and tie rule, or “unrated”
+- Round or resource limit and stopping condition
 
 ## Case
 
@@ -52,3 +60,11 @@ the owner responds.
 - Compare all scores by case. Explain misses, disagreements and exclusions.
 - Keep each rescore as a new row with its rubric version and judge.
 - Record the chosen change, evidence for it and next run ID or stopping reason.
+
+## Experiment log
+
+Append one row per round. Keep the mapping private until the owner has voted.
+
+| Round | Owner objection | Prediction and one guidance diff | Blind votes and artifacts | Hard failures and transfer result | Keep or discard and why | Retained revision |
+| --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | |

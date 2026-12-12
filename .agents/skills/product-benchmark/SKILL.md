@@ -10,6 +10,20 @@ project’s cases and results in the receiving project. This is an opt-in exerci
 Use `clutch bench` for automated implementation checks on pinned issues and
 [system review](../system-review/SKILL.md) for delivery process scores.
 
+## Calibrate with the owner
+
+When the owner wants to define the quality bar, start with one untouched build.
+Choose a representative user task with real product components and safe fixtures.
+Freeze the brief, evidence and a separate transfer task before the build.
+Show the owner a working preview and matched phone and desktop captures,
+including an awkward state such as a refused save. Identify simulated services.
+Do this before showing scores, model names or recommendations.
+
+Ask whether they would ship this unchanged and what first made them hesitate.
+Keep their exact words beside the artifact. Pending feedback means unrated.
+A single build calibrates the rubric. It cannot establish an improvement.
+If the owner wants a change, start the experiment below.
+
 ## Freeze the comparison
 
 Copy the [run sheet](references/run-sheet.md) outside the builder’s workspace.
@@ -71,7 +85,20 @@ failures and missing evidence. Keep disagreements and original scores. When
 criteria change, version the rubric and rescore the entire blind batch.
 Compare only scores from the same rubric and equivalent inputs.
 
-Fix a recurring miss at its source. Rerun both sides with fresh builders.
-Stop when the owner’s stated standard holds across cases, including transfer,
-or when the authorized budget ends or no new fix is supported by the evidence.
-Report remaining misses. Only the owner can rate an example as meeting their taste.
+## Improve the guidance
+
+1. Turn one owner objection into a testable prediction. Find the instruction
+   that led to it, including a missing example or conflicting default.
+2. Change one thing in the candidate guidance. Prefer replacing a misleading
+   rule or showing an existing example. Keep the prompt, scoring key and
+   application code fixed. Never hand-polish an attempt or expose the key.
+3. Rebuild both sides from scratch. Automate captures and objective checks
+   where possible. Present matched, randomly ordered outputs to the owner
+   before revealing which guidance produced each. Include failures.
+4. Keep the candidate only if it meets the predeclared owner preference rule,
+   preserves guarantees and does not regress on the transfer task. On a tie,
+   regression or insufficient evidence keep the control. Record losing changes
+   too. A numeric score cannot overrule an owner rejection.
+5. Repeat from the retained version within the agreed budget. Stop on owner
+   acceptance across cases, exhausted budget or no supported next hypothesis.
+   Report remaining misses. Approval of an example grants no release permission.
