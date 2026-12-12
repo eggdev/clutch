@@ -23,7 +23,8 @@ requires a missing skill, report the missing prerequisite before that pass.
 
 ## Build the chosen direction
 
-Read `DESIGN.md` and the matching guide in `docs/design/` before writing UI.
+Read `DESIGN.md` and use the [interaction defaults](../../../../docs/design/interaction-defaults.md).
+A craft skill can refine the design within those decisions.
 
 | Work in front of you | Skill to read |
 | --- | --- |

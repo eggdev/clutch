@@ -78,8 +78,10 @@ export const drawer = (t: NativePalette) =>
       text: {},
     },
     backdrop: { view: { backgroundColor: t.drawerScrim }, text: {} },
+    dragPanel: { view: {}, text: {} },
     grip: {
       view: {
+        position: 'relative',
         alignSelf: 'center',
         marginTop: NativeTokens.nativeMetrics.spacing * 3,
         width: NativeTokens.nativeMetrics.spacing * 12,
@@ -108,7 +110,7 @@ export const drawer = (t: NativePalette) =>
         gap: NativeTokens.nativeMetrics.spacing * 1.5,
         padding: NativeTokens.nativeMetrics.spacing * 6,
       },
-      text: { textAlign: 'center' },
+      text: { textAlign: 'left' },
     },
     footer: {
       view: {

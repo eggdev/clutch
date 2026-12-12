@@ -61,7 +61,11 @@ test('web chat opens on a finished answer with a thought, sources and citations'
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Demo, {});
+      expect(play.root.all(Locator.tag('header'))).toHaveLength(0);
       const text = play.root.text();
+      expect(text.indexOf('How do we cut Monday no-shows at Harbour Street?')).toBeLessThan(
+        text.indexOf('Monday no-shows, switch chat'),
+      );
       expect(text).toContain('Monday no-shows');
       expect(text).toContain('How do we cut Monday no-shows at Harbour Street?');
       expect(text).toContain('Thought for 4 s');

@@ -124,10 +124,23 @@ export function drawer<M, R = never>(
             .ref(Native.ref(p.id))
             .prop('nativeID', p.id)
             .prop('accessibilityRole', 'header')
-            .style(surface.title.text),
+            .style({ ...styles.header.text, ...surface.title.text }),
         description: () => h.text.style(surface.description.text),
         handle: (o = {}) =>
-          p.gesture(p.handle(h.view.style(styles.handle.view), !o.preventCycle), true),
+          p
+            .gesture(
+              p.handle(
+                h.view.style({
+                  alignSelf: 'center',
+                  justifyContent: 'center',
+                  width: styles.hitArea.view.width,
+                  height: styles.hitArea.view.height,
+                }),
+                !o.preventCycle,
+              ),
+              true,
+            )
+            .children(h.view.style(styles.handle.view)),
         nested: (o) => drawer(h, o),
         content: () => {
           if (!p.open) {
@@ -169,7 +182,10 @@ export function drawer<M, R = never>(
                               false,
                             )
                             .prop('accessible', false),
-                        node.children(h.view.prop('accessible', false).style(styles.grip.view)),
+                        node.children(
+                          !options.handleOnly &&
+                            h.view.prop('accessible', false).style(styles.grip.view),
+                        ),
                       ),
                   ),
               ),

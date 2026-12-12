@@ -7,7 +7,7 @@ Source of truth: [list.ts](../../packages/design-system/ui/web/list.ts), [item-o
 ```text
 Does each row compare 3 or more values in columns?
  └── Yes -> a table (see tables)
-Is each row one thing with a title, and pressing the row opens it?
+Is opening the record the only action on the row?
  └── Yes -> ItemList with Item
 Does each row hold its own controls, such as an inline editor or row buttons?
  └── Yes -> List with ListItem
@@ -20,12 +20,17 @@ Is it events in time order?
 A list that can pass 50 rows renders through `VirtualList` from `effect/ui/kit`, as `features/notes/web/notes-screen.ts` does.
 Because: the device then draws only the rows in view.
 Only the design system may import `effect/ui/kit`, so the screen's file needs its own `exceptions` entry in `docs/contributing/architecture/primitives.yaml`.
-Copy the entry of `notes-screen.ts`. Without it, the import fails lint.
+Use the existing shared wrapper when available. Document the reason for any necessary direct import under the project's primitive exception policy.
 
 ## List and ListItem
 
 A bordered, rounded `ul` on `bg-surface`, with a hairline between rows. It has no options and no states of its own.
-Give the `list` an `aria-label`. Style the row's hover and current state with classes.
+Give the `list` an `aria-label`. Show keyboard focus and selection independently of hover.
+
+Use [interactive rows](./interaction-defaults.md#from-a-row-to-a-decision) for editable properties.
+Keep each picker and the [More menu](./menus-and-popovers.md#dropdownmenu-and-contextmenu)
+outside the title link. Reuse detail writes and recovery. Test focus and the
+scroll anchor when an edit moves a filtered row.
 
 ```ts
 // Correct: from features/notes/web/notes-screen.ts. Each row is a note's inline editor.
@@ -79,7 +84,7 @@ itemList(h).children(
 
 ## Badge
 
-A badge is attached and read-only: a count, a status, a label. A tag is removable or selectable: use `tagInput` for typed tags, and a `toggleGroup` for filter chips (see [forms](./forms.md)).
+A badge displays read-only metadata. Use a named control for an editable value. A tag is removable or selectable: use `tagInput` for typed tags, and a `toggleGroup` for filter chips (see [forms](./forms.md)).
 
 Variants: `outline`, `default`, `secondary`, `success-light`, `warning-light`, `destructive-light`, `success`, `warning`, `destructive`, `primary`.
 Nothing else exists. `info` aliases `secondary`, and `error` aliases `destructive-light`. Never pass them, or the older `tone`.
@@ -102,7 +107,7 @@ Otherwise -> default
 
 Never pass `primary`. Because: accent marks only the primary action, the active item and focus.
 Sizes: `sm` (`16px` tall, `10px` uppercase text), `default` (`20px`), `lg` (`24px`). Use `default`.
-`sm` text is under the `12px` floor. Use it only for a one-word status, never for a count.
+`sm` text falls below the `12px` floor. Keep counts in caption text.
 `dot: true` adds a dot before the label.
 
 ```ts

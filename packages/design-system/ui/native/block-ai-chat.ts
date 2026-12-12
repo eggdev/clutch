@@ -29,7 +29,7 @@ const Control = Native.component({
     const v = BlockAiChatState.chatView(model);
     const { chat, busy } = v;
     const current = BlockReplyData.modelOf(model.modelId);
-    const header = h.view.style(s.header.view).children(
+    const controls = h.view.style(s.composerTools.view).children(
       dropdownMenu(h, {
         key: 'chats',
         trigger: { label: `${chat.title}, switch chat`, variant: 'ghost' },
@@ -88,7 +88,6 @@ const Control = Native.component({
       .prop('accessibilityLabel', 'Assistant chat')
       .style({ ...kit.surface.view, ...s.section.view })
       .children(
-        header,
         h.scroll
           .prop('nestedScrollEnabled', true)
           .prop('accessibilityLabel', `${chat.title}, conversation`)
@@ -102,6 +101,7 @@ const Control = Native.component({
                   : chat.turns.map((t) => turnView(h, model, t, busy)),
               ),
           ),
+        controls,
         h.view.style(s.form.view).children(
           textarea(h)
             .style({ ...s.field.view, ...s.field.text })

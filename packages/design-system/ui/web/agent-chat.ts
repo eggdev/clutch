@@ -7,16 +7,10 @@ import { icon } from '@repo/design-system/ui/web/icon';
 import { agentChatWeb as web } from '@repo/design-system/ui/web/internal/agent-chat.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
-import { ArrowUp, Clock, Ellipsis, Plus } from 'lucide';
+import { ArrowUp } from 'lucide';
 
 const css = (...parts: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...parts).className ?? '';
-
-const headerActions = [
-  { label: 'New chat', icon: Plus },
-  { label: 'History', icon: Clock },
-  { label: 'More options', icon: Ellipsis },
-] as const;
 
 const renderEntry = <M>(h: Html.H<M>, item: ChatEntry, resolving: boolean) => {
   if (item.role === 'user') {
@@ -57,29 +51,6 @@ const Control = Html.component(AgentChatState.agentChatSpec).make({
     const ready = AgentChatState.canSend(model);
     const lastIndex = thread.length - 1;
     return h.div.class(css(styles.root), className).children(
-      h.div.class(css(styles.header)).children(
-        h.div.class(css(styles.tabs)).children(
-          tabs.map((label, index) =>
-            h.button
-              .key(`${label}-${index}`)
-              .attr('type', 'button')
-              .attr('aria-pressed', tab === index ? 'true' : 'false')
-              .class(css(styles.tab, web.tab, tab === index && styles.tabActive))
-              .on('click', AgentChatState.AgentChatMessage.TabSelected({ index }))
-              .children(label),
-          ),
-        ),
-        h.div.class(css(styles.actions)).children(
-          headerActions.map((action) =>
-            h.button
-              .key(action.label)
-              .attr('type', 'button')
-              .attr('aria-label', action.label)
-              .class(css(styles.actionButton, web.actionButton))
-              .children(icon(h, { icon: action.icon, size: 15, strokeWidth: 1.75 })),
-          ),
-        ),
-      ),
       h.div
         .attrs({
           role: 'log',
@@ -91,6 +62,18 @@ const Control = Html.component(AgentChatState.agentChatSpec).make({
         .children(
           thread.map((item, index) =>
             renderEntry(h, item, index === lastIndex && phase === 'reply2'),
+          ),
+        ),
+      tabs.length > 0 &&
+        h.div.class(css(styles.tabs)).children(
+          tabs.map((label, index) =>
+            h.button
+              .key(`${label}-${index}`)
+              .attr('type', 'button')
+              .attr('aria-pressed', tab === index ? 'true' : 'false')
+              .class(css(styles.tab, web.tab, tab === index && styles.tabActive))
+              .on('click', AgentChatState.AgentChatMessage.TabSelected({ index }))
+              .children(label),
           ),
         ),
       suggestions.length > 0 &&
@@ -146,7 +129,7 @@ const Control = Html.component(AgentChatState.agentChatSpec).make({
 });
 
 /**
- * Interactive agent chat panel with header tabs, a live message thread with
+ * Interactive agent chat panel with optional topic tabs, a live message thread with
  * tool-step replies, prompt suggestions, and a keyboard-accessible composer.
  */
 export function agentChat<M>(h: Html.H<M>, options: AgentChatOptions<M> = {}) {

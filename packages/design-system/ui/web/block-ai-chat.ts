@@ -40,7 +40,7 @@ const Control = Html.component(BlockAiChatState.chatSpec).make({
     const v = BlockAiChatState.chatView(model);
     const { chat, busy } = v;
     const current = BlockReplyData.modelOf(model.modelId);
-    const header = h.header.class(AgentKit.css(styles.header)).children(
+    const controls = h.div.class(AgentKit.css(styles.composerTools)).children(
       dropdownMenu(h, {
         key: 'chats',
         align: 'start',
@@ -132,7 +132,6 @@ const Control = Html.component(BlockAiChatState.chatSpec).make({
         },
       )
       .children(
-        header,
         h.div
           .attr('role', 'log')
           .attr('aria-label', `${chat.title}, conversation`)
@@ -147,6 +146,7 @@ const Control = Html.component(BlockAiChatState.chatSpec).make({
                   : chat.turns.map((t) => turnView(h, model, t, busy)),
               ),
           ),
+        controls,
         h.form
           .class(AgentKit.css(styles.form))
           .on('submit', BlockAiChatState.ChatMessage.Submitted(), { preventDefault: true })

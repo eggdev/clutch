@@ -5311,7 +5311,12 @@
     ],
     "packages/design-system/ui/line-chart": [{ "component": "lineChart", "instead": [] }],
     "packages/design-system/ui/list": [
-      { "component": "list", "instead": ["sidebarItem, or MobileTabBar on a phone"] }
+      {
+        "component": "list",
+        "instead": [
+          "sidebarItem on desktop or platform tabs on a phone. See docs/design/mobile-navigation.md."
+        ]
+      }
     ],
     "packages/design-system/ui/loading-state": [{ "component": "loadingState", "instead": [] }],
     "packages/design-system/ui/mega-menu": [{ "component": "megaMenu", "instead": [] }],
@@ -5384,7 +5389,12 @@
       }
     ],
     "packages/design-system/ui/table": [{ "component": "table", "instead": [] }],
-    "packages/design-system/ui/tabs": [{ "component": "tabs", "instead": [] }],
+    "packages/design-system/ui/tabs": [
+      {
+        "component": "tabs",
+        "instead": ["Use platform navigation tabs and keep each destination’s place."]
+      }
+    ],
     "packages/design-system/ui/tabs-subtle": [{ "component": "tabsSubtle", "instead": [] }],
     "packages/design-system/ui/tag-input": [{ "component": "tagInput", "instead": [] }],
     "packages/design-system/ui/text": [{ "component": "text", "instead": [], "replaces": ["p"] }],
@@ -5399,7 +5409,10 @@
     "packages/design-system/ui/textarea": [{ "component": "textarea", "instead": ["textArea"] }],
     "packages/design-system/ui/theme": [
       { "component": "NativeThemeProvider", "instead": [] },
-      { "component": "header", "instead": [] }
+      {
+        "component": "header",
+        "instead": ["Respect the safe area and let the thread and composer use the height."]
+      }
     ],
     "packages/design-system/ui/time-picker": [{ "component": "timePicker", "instead": [] }],
     "packages/design-system/ui/timeline": [{ "component": "timeline", "instead": [] }],

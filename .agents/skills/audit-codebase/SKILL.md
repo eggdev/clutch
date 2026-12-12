@@ -27,6 +27,10 @@ The task's configured tracker owns findings; use
 5. Stop and tell the owner immediately when a reachable defect breaks a hard
    invariant now. Preserve evidence; do not perform an unrequested live exploit.
 
+For a design audit or UI migration, follow [design adoption](../../../docs/contributing/design-adoption.md).
+Trace each suspected conflict to the shared component and a real entry point.
+Report declared guarantees, untested assumptions and verified behavior separately.
+
 ## Record each finding
 
 Use severity by impact: critical breaks a hard invariant now; high can break it

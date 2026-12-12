@@ -55,6 +55,14 @@ test('native alert and sheet titles keep the 28px text-lg line height, a dialog 
       expect(lineHeight(play.root.get(titled('Edit profile')))).toBe(18);
       yield* play.fire(labelled('Close'), 'press');
       yield* TestHost.settle;
+      yield* play.fire(labelled('Open bottom'), 'press');
+      yield* TestHost.settle;
+      expect(play.root.get(titled('Edit profile')).props).toMatchObject({
+        lineHeight: 28,
+        textAlign: 'left',
+      });
+      yield* play.fire(labelled('Save changes'), 'press');
+      yield* TestHost.settle;
       yield* play.fire(labelled('Discard draft'), 'press');
       yield* TestHost.settle;
       expect(lineHeight(play.root.get(titled('Are you absolutely sure?')))).toBe(28);

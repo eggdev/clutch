@@ -28,7 +28,16 @@ Each phase gets one output directory. A failed check exits nonzero and keeps the
 
 ## Test a design hypothesis
 
-The optional [interaction candidate](candidates/interaction.md) tests whether guidance about direct actions improves phone navigation, row editing, record detail and agent conversations. Keep it out of the builder brief. For a candidate run, insert the passage before Components in the prepared project’s DESIGN.md and commit only that change before dispatch. Record the extra commit in the run sheet. For a control use the same revision and suite without that passage. Never use an earlier suite as a control after changing the journey.
+The [interaction defaults](../../docs/design/interaction-defaults.md) ship with the template.
+Compare pinned revisions with the same suite and brief. Keep the rubric out
+of the builder input. Do not inject a second copy of the guidance.
+
+For a fresh transfer case, inspect a different record type. Check a long
+left-aligned title, a conversation with no header, transitions between tabs
+and a sheet opened from two entry points. Drag briefly and cancel, scroll
+content, navigate one level deeper and return. Verify saved values, focus,
+query, draft and reading position. Record a missing interaction separately
+from a failed one. Keep owner ratings separate from journey results.
 
 Inspect whether the phone can enter and leave search without losing the current list. On desktop, try a property, right click and keyboard access. Open a detail and compare what it adds to the row. Ask a follow-up, open a result, return and recover from a refusal. Record which tasks were possible and what felt awkward. The owner judges each surface separately.
 

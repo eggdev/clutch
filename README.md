@@ -71,6 +71,10 @@ A generated project owns its files. There is no project synchronization command,
 update workflow or special merge exemption. Teams review upstream changes and
 apply the parts their project needs through ordinary pull requests.
 
+For a UI upgrade, run `clutch design audit` and follow the
+[design adoption guide](./docs/contributing/design-adoption.md). It helps
+locate project guarantees and conflicting guidance before a change.
+
 For an existing project, use the initial installer from a reviewed template
 revision and inspect its proposed changes. Author the project's verification
 skill with setup-verification. See [the CLI](./apps/cli/README.md) and

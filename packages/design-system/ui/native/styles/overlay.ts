@@ -48,7 +48,7 @@ export const overlay = (t: NativePalette) =>
     },
     header: {
       view: { flexDirection: 'column', gap: NativeTokens.nativeMetrics.spacing * 1.5 },
-      text: { textAlign: 'center' },
+      text: { textAlign: 'left' },
     },
     headerLoose: { view: { gap: NativeTokens.nativeMetrics.spacing * 2 }, text: {} },
     footer: {

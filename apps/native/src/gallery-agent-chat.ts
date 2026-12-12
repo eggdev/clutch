@@ -4,7 +4,7 @@ import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 export function galleryAgentChat<M>(h: ThemedH<M>) {
   return {
-    'agent-chat': () => agentChat(h, { key: 'gallery-agent-chat' }),
+    'agent-chat': () => agentChat(h, { key: 'gallery-agent-chat', tabs: ['Flavors', 'Suppliers'] }),
     'image-generation': () =>
       h.view.children(
         imageGeneration(h, { key: 'gallery-image-shimmer', initialStage: 'shimmer' }),

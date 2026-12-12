@@ -23,6 +23,7 @@ test('web drawer opens and dismisses with its close control', async () => {
       Effect.gen(function* () {
         const play = yield* HtmlPlay.make(Samples, {});
         yield* play.click(HtmlLocator.role('button', { name: 'Open Drawer' }));
+        expect(play.root.all(Locator.attr('data-vaul-grip'))).toHaveLength(1);
         yield* play.expect(Locator.text('Move Goal')).toExist();
         yield* play.click(HtmlLocator.role('button', { name: 'Cancel' }));
         expect(() => play.root.get(Locator.text('Move Goal'))).toThrow();
@@ -37,6 +38,8 @@ test('a closed snap drawer reopens at its first snap point', async () => {
       Effect.gen(function* () {
         const play = yield* HtmlPlay.make(Samples, {});
         yield* play.click(HtmlLocator.role('button', { name: 'Open snap points' }));
+        expect(play.root.all(Locator.attr('data-vaul-grip'))).toHaveLength(0);
+        expect(play.root.all(Locator.attr('data-vaul-handle'))).toHaveLength(1);
         yield* play.click(HtmlLocator.role('button', { name: 'Half' }));
         expect(play.root.text()).toContain('Snap: 0.6');
         yield* play.click(HtmlLocator.role('button', { name: 'Close' }));

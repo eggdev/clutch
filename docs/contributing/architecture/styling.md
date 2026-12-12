@@ -81,11 +81,11 @@ The [shared options](../../../packages/design-system/ui/options.ts) and
 [parity check](../../../tools/design-system/parity.ts) define the platform
 contract. Change the wrapper when a product needs a new control state.
 
-Native owns the safe areas in two places. The app root draws the themed
-`Header`, which takes the top inset. Each page renders inside `Screen`,
-which takes the bottom inset. Both fill their insets with the page
-background, so no inset shows the window in either scheme. Do not wrap the
-app root in a `SafeArea`.
+Give each native safe-area inset one owner. The themed `header` helper
+can reserve the top inset without drawing a title or controls. Keep it
+when a headerless conversation needs that inset. Let `Screen` take the
+bottom inset unless the shell already owns it. Match the page background
+in both schemes. See [navigation](../../design/interaction-defaults.md#navigation).
 
 Native lists follow the web layout. A `List` sits at the 16-point page
 gutter. Headings, notes and row text sit 16 points inside it, at 32 points.

@@ -20,15 +20,6 @@ export const agentChatWeb = stylex.create({
     transitionProperty: 'background-color, color, box-shadow',
     transitionDuration: 'var(--speed-quick)',
   },
-  actionButton: {
-    cursor: 'pointer',
-    outlineStyle: 'none',
-    backgroundColor: { default: null, ':hover': hover },
-    color: { default: null, ':hover': { default: null, '@media (hover: hover)': color.fg } },
-    boxShadow: focusRing,
-    transitionProperty: 'background-color, color, box-shadow',
-    transitionDuration: 'var(--speed-quick)',
-  },
   thread: {
     overflowY: 'auto',
     outlineStyle: 'none',

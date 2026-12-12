@@ -194,7 +194,7 @@ go in one pull request, and nothing else reaches `main` before it.
    `mise exec -- bun nx g @tools/generators:feature <name>`, and its packages
    with their [generators](../../../docs/contributing/setup/nx.md#generators).
    Build the screen inside the workspace shell against `DESIGN.md`,
-   `docs/design/ux.md`, `docs/design/layout-and-shell.md`, and
+   `docs/design/ux.md`, [interaction defaults](../../../docs/design/interaction-defaults.md), and
    `emil-design-foundations` (when installed). The owner agreed the screen's
    job in phase 1, so it needs no separate design proposal. Design and show
    each of its states. Point the home route at the new screen.

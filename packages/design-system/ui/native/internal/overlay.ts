@@ -102,7 +102,11 @@ export function renderOverlay<M, R>(
             .title(h.text)
             .prop('nativeID', p.id)
             .prop('accessibilityRole', 'header')
-            .style({ ...styles.title.text, ...(loose && styles.titleLoose.text) }),
+            .style({
+              ...styles.header.text,
+              ...styles.title.text,
+              ...(loose && styles.titleLoose.text),
+            }),
         description: () => h.text.style(styles.description.text),
         cancel: () =>
           p

@@ -10,56 +10,58 @@ Live samples are at `/gallery` in development.
 2. A module not named in this table is a specialty, chart, AI or novelty component, or template inventory. Check the inventory before you use it.
 3. If no component fits, ask for a design proposal. Never build a one-off component in a feature.
 
-| Job                                    | Product choice                              | Topic                                 |
-| -------------------------------------- | ------------------------------------------- | ------------------------------------- |
-| An action                              | `button`                                    | [buttons](./buttons.md)               |
-| An icon-only action                    | `iconButton`                                | [buttons](./buttons.md)               |
-| An action that reads as text           | `button`, `variant: 'link'`                 | [buttons](./buttons.md)               |
-| A route change                         | A link, or `sidebarItem`                    | [buttons](./buttons.md)               |
-| Copy a value                           | `copyButton`                                | [buttons](./buttons.md)               |
-| A typed value in a form                | `field` + `input` or `textArea`             | [forms](./forms.md)                   |
-| An inline title edit in a row          | `textField`                                 | [forms](./forms.md)                   |
-| One of 2 to 5 options                  | `radioGroup`                                | [forms](./forms.md)                   |
-| One of 6 or more options               | `select`                                    | [forms](./forms.md)                   |
-| On or off, applied at once             | `switchControl`                             | [forms](./forms.md)                   |
-| On or off, saved with the form         | `checkbox`                                  | [forms](./forms.md)                   |
-| Filter chips over one list             | `toggleGroup`, `variant: 'pill'`            | [forms](./forms.md)                   |
-| Rules that narrow a long list          | `filterBuilder`                             | [schedules](./schedules.md)           |
-| A day in a form                        | `datePicker`                                | [dates](./dates.md)                   |
-| A span of days                         | `dateRangePicker`                           | [dates](./dates.md)                   |
-| A time of day                          | `timePicker`                                | [dates](./dates.md)                   |
-| Confirm a delete                       | `alertDialog`                               | [overlays](./overlays.md)             |
-| A short task that needs full attention | `dialog`                                    | [overlays](./overlays.md)             |
-| Details beside the page                | `sheet`                                     | [overlays](./overlays.md)             |
-| A panel from the bottom on a phone     | `drawer`                                    | [overlays](./overlays.md)             |
-| Controls anchored to a trigger         | `popover`                                   | [menus](./menus-and-popovers.md)      |
-| A short hint on hover or focus         | `tooltip`                                   | [menus](./menus-and-popovers.md)      |
-| Actions on one thing                   | `dropdownMenu`                              | [menus](./menus-and-popovers.md)      |
-| A failed read or a refused write       | `alert`, `variant: 'destructive'`           | [feedback](./feedback.md)             |
-| A confirmation the user can miss       | `toast` from `toast-store`                  | [feedback](./feedback.md)             |
-| Nothing to show                        | `emptyState`                                | [feedback](./feedback.md)             |
-| Data on its way                        | `skeleton`                                  | [feedback](./feedback.md)             |
-| A wait inside a button                 | `button`, `loading: true`                   | [buttons](./buttons.md)               |
-| Rows that hold their own controls      | `list` + `listItem`                         | [lists and tables](./data-display.md) |
-| Rows that open on press                | `itemList` + `item`                         | [lists and tables](./data-display.md) |
-| Rows compared in columns               | `dataTable`                                 | [tables](./tables.md)                 |
-| Rows filtered by status                | `filterTable`                               | [tables](./tables.md)                 |
-| Companies with a strength filter       | `recordsTable`                              | [tables](./tables.md)                 |
-| A status label                         | `badge`                                     | [lists and tables](./data-display.md) |
-| A count beside a title                 | Caption text with `tabular-nums`            | [lists and tables](./data-display.md) |
-| A metric                               | `statCard`                                  | [lists and tables](./data-display.md) |
-| Events by day, or tasks over time      | `eventCalendar` or `ganttChart`             | [schedules](./schedules.md)           |
-| Plans compared by feature              | `comparisonTable`                           | [comparisons](./comparisons.md)       |
-| Proposed edits to rows, or to a file   | `diffTable` or `fileDiff`                   | [comparisons](./comparisons.md)       |
-| Cards moved between columns            | `kanban`                                    | [boards](./boards.md)                 |
-| A sales pipeline of leads or deals     | `pipelineBoard`                             | [boards](./boards.md)                 |
-| The frame of a screen                  | `screen`                                    | [layout](./layout-and-shell.md)       |
-| The title of a screen                  | `h1` or `heading(h, 1)`, never a raw `h.h1` | [type](./type-space-motion.md)        |
-| A section title with an action         | `sectionHeader`                             | [layout](./layout-and-shell.md)       |
-| A group: form, summary, settings block | `card`                                      | [layout](./layout-and-shell.md)       |
-| A main place in the product            | `sidebarItem` in the shell                  | [navigation](./navigation.md)         |
-| Views of the same thing                | `tabs`                                      | [navigation](./navigation.md)         |
-| Where a deep page sits                 | `breadcrumb`                                | [navigation](./navigation.md)         |
+| Job                                      | Product choice                              | Topic                                 |
+| ---------------------------------------- | ------------------------------------------- | ------------------------------------- |
+| An action                                | `button`                                    | [buttons](./buttons.md)               |
+| An icon-only action                      | `iconButton`                                | [buttons](./buttons.md)               |
+| An action that reads as text             | `button`, `variant: 'link'`                 | [buttons](./buttons.md)               |
+| A route change                           | A link, or `sidebarItem`                    | [buttons](./buttons.md)               |
+| Copy a value                             | `copyButton`                                | [buttons](./buttons.md)               |
+| A typed value in a form                  | `field` + `input` or `textArea`             | [forms](./forms.md)                   |
+| An inline title edit in a row            | `textField`                                 | [forms](./forms.md)                   |
+| One of 2 to 5 options                    | `radioGroup`                                | [forms](./forms.md)                   |
+| One of 6 or more options                 | `select`                                    | [forms](./forms.md)                   |
+| On or off, applied at once               | `switchControl`                             | [forms](./forms.md)                   |
+| On or off, saved with the form           | `checkbox`                                  | [forms](./forms.md)                   |
+| Filter chips over one list               | `toggleGroup`, `variant: 'pill'`            | [forms](./forms.md)                   |
+| Rules that narrow a long list            | `filterBuilder`                             | [schedules](./schedules.md)           |
+| A day in a form                          | `datePicker`                                | [dates](./dates.md)                   |
+| A span of days                           | `dateRangePicker`                           | [dates](./dates.md)                   |
+| A time of day                            | `timePicker`                                | [dates](./dates.md)                   |
+| Confirm a delete                         | `alertDialog`                               | [overlays](./overlays.md)             |
+| A short task that needs full attention   | `dialog`                                    | [overlays](./overlays.md)             |
+| Desktop details beside the page          | `sheet`                                     | [overlays](./overlays.md)             |
+| Inspect or edit a record on a phone      | Form sheet                                  | [overlays](./overlays.md)             |
+| A short option panel on a phone          | `drawer`                                    | [overlays](./overlays.md)             |
+| Controls anchored to a trigger           | `popover`                                   | [menus](./menus-and-popovers.md)      |
+| A short hint on hover or focus           | `tooltip`                                   | [menus](./menus-and-popovers.md)      |
+| Actions on one thing                     | `dropdownMenu`                              | [menus](./menus-and-popovers.md)      |
+| A failed read or a refused write         | `alert`, `variant: 'destructive'`           | [feedback](./feedback.md)             |
+| A confirmation the user can miss         | `toast` from `toast-store`                  | [feedback](./feedback.md)             |
+| Nothing to show                          | `emptyState`                                | [feedback](./feedback.md)             |
+| Data on its way                          | `skeleton`                                  | [feedback](./feedback.md)             |
+| A wait inside a button                   | `button`, `loading: true`                   | [buttons](./buttons.md)               |
+| Rows that hold their own controls        | `list` + `listItem`                         | [lists and tables](./data-display.md) |
+| Rows that open on press                  | `itemList` + `item`                         | [lists and tables](./data-display.md) |
+| Rows compared in columns                 | `dataTable`                                 | [tables](./tables.md)                 |
+| Rows filtered by status                  | `filterTable`                               | [tables](./tables.md)                 |
+| Companies with a strength filter         | `recordsTable`                              | [tables](./tables.md)                 |
+| An editable row property                 | Named control with a picker                 | [lists and tables](./data-display.md) |
+| A read-only status label                 | `badge`                                     | [lists and tables](./data-display.md) |
+| A count beside a title                   | Caption text with `tabular-nums`            | [lists and tables](./data-display.md) |
+| A metric                                 | `statCard`                                  | [lists and tables](./data-display.md) |
+| Events by day, or tasks over time        | `eventCalendar` or `ganttChart`             | [schedules](./schedules.md)           |
+| Plans compared by feature                | `comparisonTable`                           | [comparisons](./comparisons.md)       |
+| Proposed edits to rows, or to a file     | `diffTable` or `fileDiff`                   | [comparisons](./comparisons.md)       |
+| Cards moved between columns              | `kanban`                                    | [boards](./boards.md)                 |
+| A sales pipeline of leads or deals       | `pipelineBoard`                             | [boards](./boards.md)                 |
+| The frame of a screen                    | `screen`                                    | [layout](./layout-and-shell.md)       |
+| A visible screen title in the shared bar | `h1` or `heading(h, 1)`, never a raw `h.h1` | [type](./type-space-motion.md)        |
+| A section title with an action           | `sectionHeader`                             | [layout](./layout-and-shell.md)       |
+| A group: form, summary, settings block   | `card`                                      | [layout](./layout-and-shell.md)       |
+| A main place in the product              | Desktop `sidebarItem` or phone bottom tab   | [navigation](./navigation.md)         |
+| Views of the same thing                  | `tabs`                                      | [navigation](./navigation.md)         |
+| Parent links in hierarchical content     | `breadcrumb`                                | [navigation](./navigation.md)         |
 
 ## Rules for the whole inventory
 
@@ -103,5 +105,5 @@ Use these words in specs, issues and reviews, so near-synonyms never blur:
 
 - **Badge vs tag:** a badge is attached and read-only. A tag is removable or selectable.
 - **Tooltip vs popover:** a tooltip is read-only text on hover or focus. A popover opens on press and holds controls.
-- **Dialog vs sheet vs drawer:** a dialog sits centered and interrupts. A sheet slides from a side. A drawer is dragged from an edge, usually the bottom.
+- **Dialog vs sheet vs drawer:** a dialog sits centered and interrupts. A sheet can present a desktop side panel or a phone form. A drawer holds short options on a phone.
 - **Tokens vs variables:** a CSS variable is any `--name`. A semantic token is a role, such as `--surface` or `--accent-text`, that names a job.

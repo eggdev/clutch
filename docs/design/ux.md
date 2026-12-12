@@ -27,8 +27,8 @@ that owns that job. A new screen gets a row here before it gets code.
 
 Trace the existing action through its screen, model and journey. A shortcut
 can preselect context. It must use the same permissions, validation, save
-and recovery as the original action. A phone sheet can replace a desktop
-pane without changing what a person can do.
+and recovery as the original action. Use the [interaction defaults](./interaction-defaults.md)
+for navigation, direct actions, sheets, gestures and conversations.
 
 For example, opening an editor from search should select the same item as
 opening it from a list. On return, restore the originating screen, filters,
@@ -98,7 +98,7 @@ These rules hold in every voice:
    affected failures, retry and reopening.
 2. Inspect each affected state at phone and desktop widths in every supported
    appearance mode. Check long names, large counts and translated labels.
-   Exercise touch and keyboard navigation, including focus after dismissal.
+   Check [movement and return](./interaction-defaults.md#movement-and-return) with touch and keyboard.
    Check affected native builds on device.
 3. Fix defects and repeat the affected checks. Show the rendered screens
    on the PR and report the observed outcomes. For motion, include duration

@@ -7,20 +7,20 @@ Source of truth: [sidebar.ts](../../packages/design-system/ui/web/sidebar.ts), [
 ```text
 Does it move between the product's main places, such as Notes or Settings?
  ├── Desktop -> SidebarItem in the shell's Sidebar
- └── Phone -> the shell header today. MobileTabBar is planned (mobile-navigation.md)
+ └── Phone -> bottom tabs in the shell (mobile-navigation.md)
 Does it switch between views of the same thing, such as Details and Activity of one note?
  └── Yes -> Tabs
 Does it filter or re-sort one list in place, such as All, Open and Done?
  └── Yes -> ToggleGroup, type 'single', variant 'pill'
-Does it show where a deep page sits, 3 or more levels down?
- └── Yes -> Breadcrumb
+Does it navigate an actual hierarchy within content?
+ └── Yes -> Breadcrumb when parent links help. Avoid repeating the header.
 Does it step through an ordered flow, such as onboarding?
  └── Yes -> Steps
 Is it a site menu with panels on a marketing page?
  └── Yes -> NavigationMenu. Never inside the workspace.
 ```
 
-Tabs never change the job. Because: a tab that opens a different job hides navigation inside the content.
+In-page `tabs` switch views of one task. The shell’s bottom tabs switch destinations.
 
 ## Sidebar
 
@@ -97,6 +97,4 @@ The last item is a `breadcrumbPage`, which sets `aria-current="page"`. Collapse 
 
 ## Mobile
 
-Below `64rem`, the desktop sidebar is hidden and nothing replaces it yet.
-Until `MobileTabBar` ships, a feature that needs phone navigation adds the destination to the shell header in `apps/web/src/app.ts`.
-The planned design is in [mobile navigation](./mobile-navigation.md).
+Use [mobile navigation](./mobile-navigation.md) for destinations, search and return. A feature registers its route with the shell. Keep the header for the current task.

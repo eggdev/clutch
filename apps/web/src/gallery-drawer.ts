@@ -114,6 +114,7 @@ function renderDrawer<M>(
           }),
           WebDrawer.drawer(h, {
             key: 'snap',
+            handleOnly: true,
             snapPoints: ['200px', 0.6, 1],
             activeSnapPoint: snap,
             onSnapPointChange,

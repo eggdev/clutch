@@ -9,11 +9,11 @@ Is it a value the user types?
  ├── One line in a form -> Field + Input
  ├── A password -> Field + Input with type 'password', or PasswordInput
  ├── Several lines -> TextArea (it draws its own Field)
- ├── A search over the list on screen -> SearchInput
+ ├── A search over the list on screen -> SearchInput, opened from Search on phones
  ├── A number with steps -> NumberInput
  ├── A one-time code -> InputOTP
  └── An inline edit of a row's own title -> TextField
-Is it a choice of one?
+Is it a choice of one in a form?
  ├── 2 to 5 options, all worth seeing -> RadioGroup
  ├── 2 to 5 views or filters of one list -> ToggleGroup, type 'single'
  └── 6 or more options -> Select
@@ -32,7 +32,7 @@ Is it free tags?
 
 ## Field + Input
 
-Use `field` around every `input` in a form: settings, sign-in, a dialog, a create flow. `textArea` draws its own.
+Wrap form inputs in `field`. `textArea` draws its own. For in-row pickers see [interactive rows](./interaction-defaults.md#from-a-row-to-a-decision).
 `field` renders a persistent `<label for>`, and wires `id`, `aria-describedby`, `aria-invalid` and `aria-required` onto its child.
 An `error` replaces the description with an icon and text under the field, with `role="alert"`, and turns the border `danger`.
 `field` takes `label`, `htmlFor`, `description`, `error`, `required`, `optional`, `disabled`, `count` and `children`. It has no variant. `count`, such as `12/280`, ends the note row and is read with the note.
@@ -129,11 +129,11 @@ switchControl(h, {
 
 ## Layout and validation
 
-- Group a form in a `card` with `cardHeader`, `cardContent` and `cardFooter`, and `gap-4` between fields. Never a `list` with a divider between inputs.
+- Space fields with `gap-4`. Group related fields in a `card` when it helps separate tasks. A [form sheet](./overlays.md#sheet-and-drawer) already groups the task. Avoid an extra outer card or a repeated title.
 - Show a field's error under it through `field`'s `error`. Show a failed submit in an `alert` with `variant: 'destructive'` above the fields.
 - Validate a field on blur or on submit, never on each keystroke. Because: an error before the user finishes typing scolds them.
 - Write each error as the fix: "Use at least 8 characters for your password." Never "Invalid input".
-- The submit button is the form's one `primary`, at the bottom, with `loading` while it waits.
+- Give the form one submit action. A compact edit can use Save in the shared toolbar. Place it after the fields on a longer form. Show progress and block repeat submission while waiting.
 - Wire `autocomplete` (`email`, `name`, `current-password`, `new-password`) and `type`, so password managers work.
 - On a touch screen, `apps/web/global.css` keeps every input at `16px`, so iOS Safari never zooms on focus.
 

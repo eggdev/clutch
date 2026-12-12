@@ -46,7 +46,8 @@ write `routine: <reason>` in the PR's Intent section instead.
 
 Proposals are cheap, but the owner's attention is not. Start each direction
 from the [UX thesis](../../../docs/design/ux.md): the screen's job, what it
-never asks, and its honest states. Put the ask into the owner's next stop, as
+never asks, and its honest states. Keep the [interaction defaults](../../../docs/design/interaction-defaults.md)
+consistent across directions unless that behavior is the decision under review. Put the ask into the owner's next stop, as
 [ask the owner](../deliver/SKILL.md#ask-the-owner) says, and do other work
 while it waits.
 

@@ -1,73 +1,34 @@
-# Native and Mobile Navigation (Floating Tab Bar and Switcher)
+# Mobile navigation
 
-**Status: planned.** `MobileTabBar` and the `--glass-*` tokens are absent from the code. Never import them or write their classes.
-Until they ship, phone navigation is the shell header in `apps/web/src/app.ts`.
-How to build them is in [mobile tab bar build](./mobile-tab-bar-build.md).
+Use [interaction defaults](./interaction-defaults.md) for the shared shell.
+Desktop keeps the [sidebar](./navigation.md#sidebar) at `64rem` and wider.
+On smaller web screens and native phones the shell provides bottom tabs.
 
-This page is the design of the floating bottom tab bar and switcher, for mobile web (`< 64rem`) and native iOS or Android (`@effect/ui-native`).
+## Destinations and search
 
-Desktop viewports (`>= 64rem`) keep the persistent left `sidebar` shell documented in [layout-and-shell.md](./layout-and-shell.md).
-Once built, navigation below `64rem` and on native screens moves to a floating bottom capsule (`MobileTabBar`) with an anchored switcher popover.
+- Choose frequent destinations from the same authorized routes as the sidebar. Give each a stable icon, short visible label and selected state. Keep less frequent places reachable in a meaningful group. Avoid filling slots with sample destinations.
+- Use platform tabs on native. On mobile web, float the tab group above the bottom inset with enough contrast over scrolling content. Reserve clearance for the last row and focused controls. A menu or sheet covers the tabs.
+- Give frequent search its own magnifier beside the tab group. Pressing it focuses a field above the keyboard. Clear keeps focus. Cancel restores the prior list and focus. Returning from a result keeps the query, filter and scroll position.
+- Each tab owns its stack, draft and scroll anchor. Changing tabs restores that state. A late refresh must not move someone back to the top.
 
-## Visual anatomy
+## Headers and return
 
-```text
-State A: Collapsed floating dock (pinned above bottom safe area)
+Use one left-aligned title in the shared bar. At a tab root omit Back.
+In a stack show Back before the title. In a form sheet show Close at its
+root and Back for a related record inside it. Keep contextual actions at
+the trailing edge. An assistant conversation uses the available height
+without a header. Give its region an accessible name.
 
-  ┌──────────────────────────────────────┐    ┌────────┐
-  │  ╭──────╮                            │    │        │
-  │  │  📥  │     🎯       ★        ↕    │    │   ✎    │
-  │  ╰──────╯                            │    │        │
-  └──────────────────────────────────────┘    └────────┘
-     Pinned 1   Pinned 2  Pinned 3  Switch     Quick CTA
-     (active)                                  (detached)
+Open a record from a list, search result or conversation in the same
+[form sheet](./overlays.md#sheet-and-drawer). Dismiss the topmost layer
+first. Return to the invoking control, or the nearest remaining row if
+the record left the list.
 
-State B: Expanded switcher popover (anchored above left capsule)
+## Gestures and scroll
 
-  ┌────────────────────────────────────┐
-  │  Workspace Name ↕        ⚙     ✎   │  <- Workspace switcher + compact utilities
-  ├────────────────────────────────────┤
-  │  ╭──────────────────────────────╮  │
-  │  │  📥  Inbox                3  │  │  <- Active destination pill
-  │  ╰──────────────────────────────╯  │
-  │     📝  Notes                      │
-  │     ⭐  Favorites                  │
-  │     📁  Spaces                     │
-  │     👥  Team                       │
-  │     ⚙   Settings                   │
-  │     🔍  Search                     │
-  └────────────────────────────────────┘      ┌────────┐
-                                              │   ✎    │  <- Detached quick action
-                                              └────────┘     stays pinned bottom-right
-```
+Give each region one vertical scroll owner. Keep the system Back gesture
+available. On web a handle can own the drag. Let a swipe in a scrolled body
+move the content. A canceled drag keeps the current position and draft.
+Never rely on a swipe alone. Offer the same action by tap and keyboard.
 
-### Geometry and touch rules
-
-- **Bottom safe-area clearance**: pin the dock `12px` above `env(safe-area-inset-bottom)` on mobile web and `SafeArea.insets.bottom + 12` on native. Give scrollable screen content matching bottom padding (`pb-24` on web, `safeAreaBottom + 88` on native) so the final row clears the dock.
-- **Primary tab capsule**: use `56px` height (`h-14`), `radius.pill` (`9999px`), and `4px` inner padding. Hold 3 pinned primary tabs plus 1 switcher trigger (`ChevronsUpDown`).
-- **Detached quick-action circle**: use `56x56px` (`size-14`, `radius.pill`), separated by `12px` (`gap-3`) on the trailing edge. Hold one contextual quick action, for example New Note or Compose. Keep it pinned bottom-right while the switcher popover is open.
-- **Touch targets**: keep every icon button in the collapsed pill at least `48x44px` (`>= 44x44px`). Keep every destination row in the expanded switcher at least `44px` tall (`min-h-11`).
-- **Active pill highlight**: signal selection with a translucent pill fill (`--glass-active`) and crisp foreground (`--fg`). Keep `font-weight` constant between idle and active states so text never shifts.
-- **Expanded popover sizing**: set `width: min(304px, calc(100vw - 92px))` anchored bottom-left so it clears the `56px` trailing action button. Cap height at `min(70dvh, 460px)` with vertical scrolling when destinations exceed 8 rows.
-
-## Clutch workspace mapping
-
-| Slot or region           | Default Clutch workspace mapping                                          | Notes                                                      |
-| ------------------------ | ------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| **Pinned tab 1**         | Primary workspace feed (for example Inbox or Home)                        | Supports optional unread count badge or status dot         |
-| **Pinned tab 2**         | Primary work surface (for example Notes or Issues)                        | Mirrors the most-visited desktop sidebar item              |
-| **Pinned tab 3**         | Secondary frequent view (for example Favorites or Activity)               | Customizable per product built on Clutch                   |
-| **4th slot (`↕`)**       | **Navigation Switcher** (`ChevronsUpDown`)                                | Expands the anchored destination popover                   |
-| **Detached action CTA**  | **Contextual Compose or Quick Create** (`SquarePen`)                      | Keeps creation one thumb tap away on every screen          |
-| **Popover header left**  | **Workspace Switcher** (`<Workspace> ↕`)                                  | Switches active org, project, or space                     |
-| **Popover header right** | **Display or Filter** (`SlidersHorizontal`) and **Compose** (`SquarePen`) | Optional compact header utilities                          |
-| **Popover list**         | Full destination list (`Spaces`, `Team`, `Settings`, `Search`, `Gallery`) | Single source of truth shared with desktop `sidebar` items |
-
-## Motion, layering, and accessibility
-
-- **Compositor-only motion**: animate popover open and close strictly with `transform` (`translateY(8px) scale(0.96)` to `translateY(0) scale(1)`) and `opacity`. Use `--ease-out` (`180ms` enter, `120ms` exit) and disable scale or slide under `prefers-reduced-motion: reduce`.
-- **Layering order**: stack `Screen content`, then `MobileTabBar` (planned), then `sheet`, `drawer`, and `dialog`. Modals and detail sheets cover the dock cleanly. Pushing a deep detail route on native `Stack` hides the dock until back at root level.
-- **Accessibility**:
-  - Give every icon-only tab and quick-action button an explicit accessible name (`aria-label` or `accessibilityLabel`).
-  - Mark the active pinned tab with `aria-current="page"` on web and `accessibilityState={{ selected: true }}` on native.
-  - Expose `aria-expanded` and `aria-haspopup="menu"` on the switcher trigger, and restore focus when dismissed through `Escape` or a scrim click.
+Check the [implementation notes](./mobile-tab-bar-build.md) before choosing components.

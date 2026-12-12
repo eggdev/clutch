@@ -75,6 +75,7 @@ function renderDrawer<M, R = never>(
             host(h.div, {
               direction: side,
               handleOnly: options.handleOnly ?? false,
+              touchGripOnly: options.handleOnly !== false,
               uid,
               parent,
               scale: options.shouldScaleBackground ?? true,
@@ -90,7 +91,12 @@ function renderDrawer<M, R = never>(
           const box = kit
             .popup(
               h.div.class(
-                stylex.props(overlay.panel, drawerStyles.panel, drawerStyles[side]).className,
+                stylex.props(
+                  overlay.panel,
+                  drawerStyles.panel,
+                  drawerStyles[side],
+                  options.handleOnly === false && drawerStyles.dragPanel,
+                ).className,
                 o.className,
               ),
             )
@@ -110,7 +116,11 @@ function renderDrawer<M, R = never>(
                 (scene.vertical ? { height: '97%' } : { width: '97%' })),
             })
             .children(
-              h.div.class(stylex.props(drawerStyles.grip).className).attr('aria-hidden', 'true'),
+              !options.handleOnly &&
+                h.div
+                  .class(stylex.props(drawerStyles.grip).className)
+                  .attrs({ 'aria-hidden': 'true', 'data-vaul-grip': '' })
+                  .children(h.span.class(stylex.props(drawerStyles.hitArea).className)),
             );
           return box.forward((node) =>
             portal.children(

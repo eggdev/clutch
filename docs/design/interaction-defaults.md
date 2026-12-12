@@ -1,0 +1,75 @@
+# Interaction defaults
+
+Use these defaults for product screens. Apply the patterns the task needs.
+A product decision can narrow them. Keep the reason with the affected
+screen in the [UX thesis](./ux.md#screens). Resolve conflicting instructions
+at their source so a builder has one answer.
+
+## Navigation
+
+- Use one shared toolbar. **Left-align the title** with the content gutter
+  or just after the leading control. Let it shrink before actions collide.
+  A destination starts with its title. A sheet starts with Close. A nested
+  screen uses Back to pop one level. Keep contextual actions at the trailing
+  edge. Give a frequent action its own control and group secondary actions
+  under More. Render each title once.
+- **Assistant conversations have no header.** Name the region for assistive
+  technology. Let the thread and composer use the available space. Reserve
+  safe areas once. Keep a way to leave a pushed conversation.
+- Keep desktop navigation stable and lists dense. On phones use platform
+  tabs for frequent destinations with a clear selected state. If search is
+  frequent, provide a dedicated magnifier beside the tabs. Focus the field
+  when opened. Clear edits the query. Cancel restores the prior list.
+- Use quiet surfaces, shared type and spacing, aligned columns and restrained
+  color. Reserve the strongest contrast for the task. Details should show
+  what changed, who owns it and what can happen next, using real evidence.
+
+## From a row to a decision
+
+The title opens the record. Make editable properties work where they appear.
+Give meaningful status, priority or owner controls a name, current value and
+a direct picker. Plain labels stay visually distinct from controls. Keep
+buttons outside the row link. Share one action set across the visible menu,
+right click, keyboard and touch. Preserve permission checks on every path.
+
+Use the same detail from lists, search, links and conversations. On phones
+open inspection and short edits in a **form sheet** over the source. Push
+related items within it. On desktop use the established detail or side pane.
+Give long independent work its own route. Prefer native controls and system
+sharing on supported platforms. Offer a usable fallback when unavailable.
+Share only content the person is allowed to disclose.
+
+## Movement and return
+
+- Each tab keeps its own stack and reading position. Restore query, filters,
+  selection, draft and focus on return. Anchor on a stable item when rows
+  move. If it disappears, focus the next available item. Show saved changes.
+- Give one surface ownership of vertical scrolling. Keep the background
+  still under a sheet. Let content scroll before a downward drag dismisses.
+  Use the platform gesture where available. On web, a handle can own the
+  drag. Respect edge Back, horizontal controls and text selection.
+- A short, sideways or canceled drag settles in place. Offer visible controls
+  for every gesture. Respect reduced motion. Swiping and tapping Close must
+  protect edits and in-flight work equally. A gesture alone cannot commit
+  a destructive action.
+
+## Conversation actions
+
+Keep history readable and the composer above the keyboard. Follow new output
+only while the reader is at the end. Offer a way to catch up. Show progress,
+Stop and links to live results. A follow-up may use an unambiguous selection.
+Ask which item when more than one fits.
+
+For a proposed write, show the target and the exact change inline. Only the
+current proposal can execute. Recheck access and version, prevent duplicate
+submissions and leave an accurate receipt. Offer Undo only when reversible.
+Keep failures in the same turn and follow [recovery rules](./ux.md#honest-states).
+
+## Proof
+
+Exercise changed paths with touch and keyboard. Open the same item from the
+affected entry points, edit, cancel a swipe, follow a related item, return
+and check the original position. Try a long title, a keyboard covering the
+bottom edge and a refused write. A screenshot shows alignment. A journey
+proves behavior. For an existing project use the
+[adoption guide](../contributing/design-adoption.md).

@@ -3,8 +3,6 @@ import * as stylex from '@stylexjs/stylex';
 
 export const drawer = stylex.create({
   panel: {
-    touchAction: 'none',
-    userSelect: { default: null, '@media (hover: hover) and (pointer: fine)': 'none' },
     position: 'absolute',
     padding: 0,
     gap: 0,
@@ -66,7 +64,12 @@ export const drawer = stylex.create({
     transform: 'translate(-50%,-50%)',
   },
   backdrop: { backgroundColor: 'var(--drawer-scrim)', backdropFilter: 'blur(var(--drawer-blur))' },
+  dragPanel: { touchAction: 'pinch-zoom', userSelect: 'none' },
   grip: {
+    position: 'relative',
+    touchAction: 'none',
+    cursor: 'grab',
+    flexShrink: 0,
     alignSelf: 'center',
     marginTop: space[3],
     width: space[12],
@@ -94,7 +97,7 @@ export const drawer = stylex.create({
     flexDirection: 'column',
     gap: 'calc(var(--spacing) * 1.5)',
     padding: space[6],
-    textAlign: { default: 'center', '@media (min-width: 640px)': 'left' },
+    textAlign: 'left',
   },
   footer: {
     display: 'flex',
@@ -109,6 +112,8 @@ export const drawer = stylex.create({
 export const drawerNative = {
   backdrop: { backdropFilter: null },
   hitArea: { transform: null },
-  panel: { transitionDuration: null, touchAction: null, userSelect: null },
+  panel: { transitionDuration: null },
+  dragPanel: { touchAction: null, userSelect: null },
+  grip: { touchAction: null },
   handle: { touchAction: null },
 } as const;

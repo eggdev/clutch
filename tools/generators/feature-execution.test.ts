@@ -63,6 +63,8 @@ test('a generated feature extends its shared behavior once and executes on both 
     const file = `features/proof/${platform}/proof-screen.ts`;
     const source = tree.read(file, 'utf-8') ?? '';
     const imports = `import { Component } from 'effect/ui';\nimport { AsyncResult } from 'effect/reactivity';\nimport { ProofMessage, proofLayers } from '@features/proof/model/proof';\nimport { button } from '@repo/design-system/ui/${platform}/button';\n`;
+    const platformImports =
+      platform === 'native' ? `import { text } from '@repo/design-system/ui/native/text';\n` : '';
     const additions =
       platform === 'web'
         ? `button(h, { label: 'Increment', onPress: ProofMessage.Clicked() }), h.p.children(String(model.value)), AsyncResult.match(h.queries.info, { onInitial: () => null, onFailure: () => null, onSuccess: ({ value }) => h.p.children(value) })`
@@ -70,6 +72,7 @@ test('a generated feature extends its shared behavior once and executes on both 
     tree.write(
       file,
       imports +
+        platformImports +
         source
           .replace('view: (h) =>', 'view: (h, model) =>')
           .replace(".children('Proof'))", ".children('Proof'), " + additions + ')')

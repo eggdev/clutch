@@ -24,18 +24,8 @@ export const agentChat = stylex.create({
     borderRadius: radius.surface,
     boxShadow: shadow.card,
   },
-  header: {
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    flexShrink: 0,
-    padding: space[2],
-    borderBottomWidth: size.hairline,
-    borderStyle: 'solid',
-    borderBottomColor: color.line,
-  },
   tabs: {
+    paddingInline: space[2],
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
@@ -60,23 +50,6 @@ export const agentChat = stylex.create({
   tabActive: {
     backgroundColor: color.surfaceRaised,
     color: color.fg,
-  },
-  actions: {
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[1],
-  },
-  actionButton: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: space[7],
-    height: space[7],
-    borderWidth: 0,
-    borderRadius: radius.control,
-    backgroundColor: color.transparent,
-    color: color.fgMuted,
   },
   thread: {
     display: 'flex',

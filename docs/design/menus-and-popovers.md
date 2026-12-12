@@ -31,7 +31,8 @@ A `menuItem` takes `value`, `onSelect`, `shortcut`, `disabled` and `destructive`
 
 - Put a destructive item last, after a `menuSeparator`, with `destructive: true`.
 - The trigger is a `button` or `iconButton` in product code. A raw `h.button` fails `repo-components/design-system-only`.
-- A `contextMenu` is never the only way in. Because: a touch screen has no right click.
+- For a record, build one set of permitted actions. Open it with a visible More button, right-click or the keyboard context-menu key (including Shift+F10). Keep the same actions on touch. Use an anchored menu when it fits and a bottom option sheet when it needs more room.
+- Anchor a property picker to its value, show the current choice and keep the trigger in view. Escape cancels just the open layer and restores focus to the trigger. A picker press must never open the row underneath.
 
 ```ts
 // Correct: from packages/design-system/ui/web/block-team-members.ts, with a design-system trigger.

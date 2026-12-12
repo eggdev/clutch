@@ -2,7 +2,7 @@
 
 Source of truth: [disclosure-options.ts](../../packages/design-system/ui/disclosure-options.ts), [popover-options.ts](../../packages/design-system/ui/popover-options.ts), [menu-options.ts](../../packages/design-system/ui/menu-options.ts) and [menu-nodes.ts](../../packages/design-system/ui/menu-nodes.ts).
 Popovers, tooltips and menus are in [menus and popovers](./menus-and-popovers.md).
-Product code imports none of these yet. The blocks in `packages/design-system/ui/web/block-*.ts` are the reference call sites.
+The blocks in `packages/design-system/ui/web/block-*.ts` illustrate API calls. Choose the surface for the task and device.
 
 ## Choose the overlay
 
@@ -13,10 +13,13 @@ Does the user confirm a delete, a revoke or a loss of work?
  └── Yes -> AlertDialog
 Is it short read-only text that names or explains a control?
  └── Yes -> Tooltip
+Is it phone record inspection or a short edit from a list, search, link or conversation?
+ └── Yes -> Form sheet, with the originating screen underneath
 Is it a list of actions or choices for one thing?
+ ├── Needs room for touch or longer labels -> Bottom option sheet
  ├── Opened from a button -> DropdownMenu
  └── Opened by a right click on an area -> ContextMenu, plus a button that opens the same DropdownMenu
-Is it a search over commands or places?
+Is it a desktop search over commands or places?
  └── Yes -> CommandDialog
 Does it hold controls next to its trigger, while the page stays usable?
  └── Yes -> Popover
@@ -26,7 +29,7 @@ Is it details or a longer form, with the page still visible beside it?
  └── Yes -> Sheet
 Is it a set of options or a short task raised from the bottom on a phone?
  └── Yes -> Drawer
-Otherwise -> no overlay. Put it on the screen.
+Otherwise -> no overlay. Give long independent work its own route.
 ```
 
 A link preview on hover is `hoverCard`. Never put information only there, because a touch screen has no hover.
@@ -48,7 +51,7 @@ Product code uses the left column. An `ix-*` module on the right is template inv
 
 ## AlertDialog
 
-Use it to confirm a destructive action. Use `dialog` for anything else.
+Use it to confirm a destructive action. Keep ordinary edits on the surface that owns them.
 A click outside never dismisses it, it shows no close button, and `cancel` takes the first focus.
 Options: `open`, `onOpenChange`, `modal` (default `true`), and `view`. It has no variant.
 
@@ -81,7 +84,7 @@ alertDialogFooter(h).children(d.cancel().children('Cancel'), d.action().children
 
 ## Dialog
 
-Use `dialog` for a short task in the middle of the screen. Use `sheet` when the page must stay visible.
+Use `dialog` for a short, focused task. For record details use the [sheet guidance](#sheet-and-drawer).
 It takes two shapes:
 
 - **Props:** `open`, `title`, `description`, `onClose`, `closeLabel` (default "Close"), `confirmLabel`, `onConfirm`, `destructive`, `content`, `size`, `dismissible`, `initialFocus`, `pending` and `footer`. The confirm button is `primary`, or `destructive` when `destructive: true`. It stays open until the model sets `open: false`.
@@ -95,7 +98,7 @@ It takes two shapes:
 For a write that waits for the server, pass `pending` to the props shape. In the parts shape, render a `button` with `loading` in `dialogFooter`. Close on the server's answer.
 
 ```ts
-// Correct: from packages/design-system/ui/web/block-kanban-board.ts. The props shape shows details.
+// Desktop example of the props API from packages/design-system/ui/web/block-kanban-board.ts.
 dialog(h, {
   key: 'kanban-card-dialog',
   open: opened !== undefined,
@@ -118,9 +121,18 @@ dialog(h, {
 
 ## Sheet and Drawer
 
-- **Sheet:** a side panel. Pass the side to `content({ side })`: `right` (the default), `left`, `top` or `bottom`. Use `right`. A left or right sheet takes `content({ size })`: `sm` (20rem), `md` (24rem, the default) or `lg` (32rem), never past 75% of the screen. It shows a close button unless `showCloseButton: false`.
+A phone form sheet is an interaction pattern. Prefer the native platform
+presentation. On mobile web, start with `sheet` and `content({ side: 'bottom' })`.
+Verify the result against [mobile navigation](./mobile-navigation.md). Extend
+the shared control for missing behavior rather than simulating a sheet in
+a feature.
+
+- Keep the source mounted and inert. Give the sheet one scrollable body and a shared header. If the header provides Close, suppress the duplicate with `showCloseButton: false`.
+- Push related records within the sheet. Back steps out one level. Close, swipe, Escape and system Back follow the same rules for pending saves and unsaved drafts. Dismiss the active picker first.
+- Keep failures beside the field or action. On return, update changed values in the source and restore its position and focus.
+- **Desktop sheet:** a side panel. Use `right` by default. A left or right sheet takes `content({ size })`: `sm` (20rem), `md` (24rem, the default) or `lg` (32rem), never past 75% of the screen. It shows a close button unless `showCloseButton: false`.
 - **Every overlay** (Sheet, Dialog parts, AlertDialog and Drawer) takes `container` and `dismissible`. `container: 'parent'` draws it over the nearest positioned parent only, as a side panel of one pane. The rest of the screen stays usable. `viewport` (the default) covers the screen. `dismissible: false` leaves only its own buttons: Escape, a press outside and Android's back do not close it.
-- **Drawer:** a panel dragged from an edge, with a grip and no close button. `direction` is `bottom` (the default), `top`, `left` or `right`. Use `bottom`, on a phone only.
+- **Drawer:** a panel for short options. It has a grip and no built-in close button. Supply a visible way to cancel. `direction` is `bottom` (the default), `top`, `left` or `right`. Use `bottom`, on a phone only.
 
 ```ts
 // Correct: from packages/design-system/ui/web/internal/block-profile-page-views.ts
@@ -132,4 +144,4 @@ sheet(h, {
 });
 ```
 
-Incorrect: a `drawer` on desktop. A mouse user cannot drag it, and a bottom panel on a wide screen leaves most of it empty.
+For scrollable drawers use `handleOnly: true`, render `d.handle()` and include a visible Close control. Test a short drag, content scrolling and dismissal independently.

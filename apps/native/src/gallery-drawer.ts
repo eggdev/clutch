@@ -33,7 +33,8 @@ function renderDrawer<M>(
   const flow = (children: Native.NoTextInput<M>[]) => h.view.children(...children);
   const centered = { width: '100%' as const, maxWidth: 384, alignSelf: 'center' as const };
   const rowsView = () =>
-    h.view
+    h.scroll
+      .prop('nestedScrollEnabled', true)
       .style({
         flex: 1,
         paddingHorizontal: 24,
@@ -102,6 +103,7 @@ function renderDrawer<M>(
           }),
           NativeDrawer.drawer(h, {
             key: 'right',
+            handleOnly: true,
             direction: 'right',
             view: (d) =>
               flow([
@@ -109,6 +111,7 @@ function renderDrawer<M>(
                 d
                   .content()
                   ?.children(
+                    d.handle({ preventCycle: true }),
                     NativeDrawer.drawerHeader(h).children(
                       d.title().children('Activity'),
                       d.description().children('Everything from this week.'),
@@ -120,6 +123,7 @@ function renderDrawer<M>(
           }),
           NativeDrawer.drawer(h, {
             key: 'snap',
+            handleOnly: true,
             snapPoints: ['200px', 0.6, 1],
             activeSnapPoint: snap,
             onSnapPointChange,
