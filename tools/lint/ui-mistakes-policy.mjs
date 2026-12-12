@@ -349,7 +349,7 @@ const placeholderLabel = productRule(
   'placeholder-label',
   {
     placeholder:
-      'This field has a placeholder and no visible label. Use `Field` with a visible `label` around it, because a placeholder disappears on the first keystroke and a screen reader may not announce it. See DESIGN.md#common-ui-mistakes.',
+      'This field has a placeholder and no visible label. Use `Field` with a visible `label` around it, because a placeholder disappears on the first keystroke and a screen reader may not announce it. See DESIGN.md#load-bearing-rules.',
   },
   (context) => {
     const report = (node) => context.report({ node, messageId: 'placeholder' });

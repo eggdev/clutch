@@ -31,7 +31,7 @@ and recovery as the original action. A phone sheet can replace a desktop
 pane without changing what a person can do.
 
 For example, opening an editor from search should select the same item as
-opening it from a list. On return, restore the originating view, filters,
+opening it from a list. On return, restore the originating screen, filters,
 scroll position and focus when available.
 
 ## Honest states

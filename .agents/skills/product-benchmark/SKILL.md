@@ -48,14 +48,19 @@ destination=$(mktemp -d) &&
 
 Verify exclusions before sharing and restrict access to the snapshot. If an
 attempt sees the key, label it contaminated and replace it. Save the original
-answer or diff before critique. For builds, run the frozen checks against that
+answer or diff before critique. For builds, keep an untouched copy of each
+snapshot outside the builder’s reach. Compare it with the result using
+`git diff --no-index -- "$original" "$destination"` before running checks.
+Exit code 1 means the files differ. Run the frozen checks against that
 output and retain sanitized results, screenshots and interaction evidence.
 Record blocked runs and timeouts separately. Preserve failures and avoid
 selecting only the best attempt.
 
 ## Score and repeat
 
-Shuffle anonymous outputs and evidence. Give one fresh judge only the cases,
+When comparing models, prefer a judge from a different model family than either
+builder. Record any overlap. Shuffle anonymous outputs and evidence.
+Give one fresh judge only the cases,
 rubric and anonymized batch. Withhold repository access, revision, model,
 previous scores and the key linking attempts to sides. Require evidence per
 point. Mark absent proof and hard failures explicitly. Record visual judgment

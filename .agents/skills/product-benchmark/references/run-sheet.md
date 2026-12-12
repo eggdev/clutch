@@ -1,7 +1,8 @@
 # Product benchmark run sheet
 
-Copy one sheet per comparison. Keep the mapping and scoring key private until
-scoring ends. Give builders only the text under Builder brief for their case.
+Copy one sheet per comparison. Give builders only their brief and source snapshot.
+Give the judge the brief, scoring key and anonymous outputs with their evidence.
+Keep the comparison details and the mapping of attempts to sides private until scoring ends.
 
 ## Comparison
 
