@@ -15,7 +15,7 @@ An agent with no written picture of the product builds a generic one. The page g
 ## Adopt
 
 1. Copy `docs/design/ux.md` from the template.
-2. Run kickoff, or fill each kickoff slot by hand: the reference product, a row for each primary screen, the product's state ladder and its voice.
+2. Run kickoff or fill the slots by hand. Name the reference product, each screen’s job and the product’s voice. Give evidence for each state. Order states only when one requires another.
 3. Link the page from `AGENTS.md` above the process lines.
 4. Set `ux_thesis` to `adopted` in `clutch.yaml`.
 

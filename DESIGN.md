@@ -22,24 +22,17 @@ The experience, the honest states and the copy rules live in the [UX thesis](./d
 
 ## Common UI mistakes
 
-Agents make these mistakes most. Check each one before handoff.
+Use the [interaction rules](./docs/design/ux.md#honest-states) for loading,
+pending writes and recovery. These details matter when assembling the screen:
 
-- **A placeholder as the only label.** Use `field` with a visible label.
-- **Two primaries.** Keep one `variant: 'primary'` `button` in view. Make the others `secondary` or `ghost`.
-- **A Tailwind default class.** `text-sm`, `bg-white` and `rounded-lg` compile to nothing. Use the role classes.
-- **A raw `h.h1` to `h.h4`.** Use `h1`, `h2` or `heading`, so every screen has one heading scale.
-- **A `button` that changes the route.** Use a link or `sidebarItem`. A button has no link semantics, so a user cannot open the route in a new tab.
-- **A component restyled through `className`.** Pass a listed variant or size. Keep `className` for width, flex and grid placement.
-- **A description that restates the title, the label or the action.** Delete it. Add a description only when a user would misunderstand the screen without it.
-- **An empty state shown when the query failed.** An error is distinct from empty: it says what failed and offers a retry.
-- **Loading as plain text where the layout will shift.** Use `skeleton` in the shape of the content, and only for data the device does not have.
-- **A dialog that closes, or a screen that navigates, before the server confirms.** For a write that waits for the server, keep the dialog open with its action pending until the answer arrives.
-- **A destructive or submit action left enabled while pending.** Pass `loading: true`, so a second press sends nothing.
-- **Internal vocabulary, filler or a raw error string in UI copy.** Say what happened and the next action in the user's words. `check-copy` names the phrase and what to write instead.
-- **Information only on hover.** A touch screen has no hover. Keep each consequence, permission and cost visible.
-- **A tooltip as an icon button's accessible name.** Give the `iconButton` its own `ariaLabel`. The tooltip only repeats it.
-- **Animated keyboard navigation or pointer-following.** A list moved by arrow keys and a highlight that tracks the pointer change instantly. Motion there makes the interface feel slow.
-- **`transition-all`.** It animates layout properties by accident. Name each property, or use `transition-control` or `transition-field`.
+- Use a link or `sidebarItem` for a destination so a user can open it in a new tab.
+- Give each `iconButton` its own `ariaLabel`. A tooltip only repeats the name.
+- Preserve a visible `2px` focus ring with `2px` offset for keyboard navigation.
+- Use `skeleton` for missing content and `emptyState` for a successful empty read.
+- Use the submitting button's loading state to prevent repeat presses.
+- Keep arrow-key and pointer highlights instant. A delayed highlight trails the user.
+- Avoid `transition-all`, which can animate layout by accident. Name the properties
+  or use `transition-control` or `transition-field`.
 
 ## Components
 
@@ -79,14 +72,5 @@ Load only the file your current task needs:
 
 ## Pre-handoff UI checklist
 
-Before finishing any UI change, verify each item on the rendered screen:
-
-- At most one `variant: 'primary'` `button` is visible.
-- Every `button` in `apps/` and `features/` declares an explicit `variant`.
-- Every variant and size you passed is listed in its topic file.
-- Every form control has a visible label wired through `field` or an explicit `<label for>`.
-- Empty states use `emptyState` with a clear reason and next action.
-- Headings use `h1`, `h2`, `heading` or `sectionHeader`, never a raw `h.h1` to `h.h4`, and body prose stays near `65ch`.
-- Every numeric count or table column uses `tabular-nums`.
-- Interactive elements preserve a visible `2px` focus ring with `2px` offset.
-- No `transition-all`, no arbitrary bracket values, no Tailwind default classes, and no raw color values appear in product code.
+Use [Done for a visible change](./docs/design/ux.md#done-for-a-visible-change).
+Inspect the rendered result against the [visual rules](#load-bearing-rules).

@@ -139,6 +139,9 @@ mise exec -- bun run clutch factory --write-schemas apps/cli/schemas/factory
 
 ## Bench
 
+For a blind comparison of product decisions or rendered UI, use the
+[product benchmark skill](../../.agents/skills/product-benchmark/SKILL.md).
+
 `clutch bench <name>` runs the suite in `benchmarks/<name>/benchmark.md` of
 the factory tree. It runs each task with each config, one pair at a time, and
 prints pass or fail, time, changed lines and turns for each pair. Then it
