@@ -19,8 +19,8 @@ Live samples are at `/gallery` in development.
 | Copy a value                             | `copyButton`                                | [buttons](./buttons.md)               |
 | A typed value in a form                  | `field` + `input` or `textArea`             | [forms](./forms.md)                   |
 | An inline title edit in a row            | `textField`                                 | [forms](./forms.md)                   |
-| One of 2 to 5 options                    | `radioGroup`                                | [forms](./forms.md)                   |
-| One of 6 or more options                 | `select`                                    | [forms](./forms.md)                   |
+| Compare visible options                  | `radioGroup`                                | [forms](./forms.md)                   |
+| Occasional compact choice                | `select`                                    | [forms](./forms.md)                   |
 | On or off, applied at once               | `switchControl`                             | [forms](./forms.md)                   |
 | On or off, saved with the form           | `checkbox`                                  | [forms](./forms.md)                   |
 | Filter chips over one list               | `toggleGroup`, `variant: 'pill'`            | [forms](./forms.md)                   |

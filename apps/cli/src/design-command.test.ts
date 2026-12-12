@@ -210,3 +210,29 @@ test('locates inherited web and native chat chrome and phone alignment in shared
   ]);
   expect(report.findings.map((f) => f.line).toSorted()).toEqual([1, 1, 1, 6]);
 });
+
+test('taste leads separate static conflicts from behavioral evidence', async () => {
+  await using repo = await GitRepo.gitRepo(
+    {
+      'docs/design/forms.md':
+        '6 or more options -> Select\nFor six to about fifteen options, use `select`.\nNever choose Select by count.',
+      'apps/web/src/chat.tsx': '<Button onClick={() => {}} />\n<Button onClick={send} />',
+      'apps/native/src/row.tsx':
+        '<Status editable pointerEvents="none" />\n<Status editable={false} pointerEvents="none" />',
+      'apps/web/src/screen.tsx':
+        'function Main() {\n<AppHeader/>\n<ScreenHeader/>\n}\nfunction Other() {\n<PageHeader/>\n}',
+      'features/chat/journeys/act.pw.ts': 'await confirmProposal()',
+    },
+    { git: false },
+  );
+  const report = await designAudit(repo.root);
+  expect(report.findings.map((item) => [item.id, item.line]).toSorted()).toEqual([
+    ['chat-actions', 1],
+    ['choice-control', 1],
+    ['choice-control', 2],
+    ['header-count', 3],
+    ['row-actions', 1],
+  ]);
+  expect(report.evidence.map((item) => item.topic)).toEqual(['chat-actions']);
+  expect(report.review.join(' ')).toContain('cancel a swipe');
+});

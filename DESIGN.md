@@ -1,6 +1,7 @@
 # Design System
 
 Clutch ships a dark, near-black product aesthetic built for dense, technical software craft.
+For productivity tools, keep lists dense and actions close to the work. Let the product’s data and decisions give each detail screen its character.
 Surfaces step quietly from canvas to charcoal panel with hairline borders, crisp foreground text, and Inter plus Geist Mono typography.
 The lavender-blue accent appears only on the brand mark, focus rings, active navigation indicators, and at most one primary CTA per screen.
 
@@ -14,7 +15,7 @@ Each rule names the failure it prevents. Apply the reason to a case the rule doe
 4. **Variants are closed sets.** Each topic file lists every variant and size that exists. An unlisted one, such as `variant: 'subtle'`, is a bug. Use `className` for layout only: width, flex and grid placement. Because: an invented variant fails the type check, and the usual workaround, a `className` that restyles the component, forks the design.
 5. **One primary action per screen.** Pass an explicit `variant` on every `button` in product code. Never place two `variant: 'primary'` buttons in the same view: one primary per view is a hard limit. Ask the safety question first: a destructive action is never `primary`. Because: two primaries make the user choose which one the screen is for.
 6. **Visible labels on every form field.** Compose inputs inside `field` with a persistent `<label>`. Never use `placeholder` as the only label. Because: a placeholder disappears on the first keystroke, so the user forgets what the field asks, and a screen reader may not announce it.
-7. **Use the [shared interaction defaults](./docs/design/interaction-defaults.md).** Left-align titles in one shared toolbar. Assistant conversations have no header. Use a desktop sidebar and phone tabs. Open mobile record details in a form sheet. Keep actions direct and preserve the place a person returns to. Because: different shells for the same task lose context and make familiar controls hard to find.
+7. **Use the [shared interaction defaults](./docs/design/interaction-defaults.md).** Left-align titles in one shared toolbar. Assistant conversations have no header. Use a desktop sidebar and phone tabs. Open mobile record details in a form sheet. Make editable row icons work in place. Choose controls by task and platform. Let people act on results inside a conversation. Preserve the place a person returns to. Because: different shells for the same task lose context and make familiar controls hard to find.
 8. **Space with system.** Use parent `gap` instead of per-child margins, cap reading copy near `65ch` with `max-w-xl`, set `tabular-nums` on numeric columns and counts, and keep touch targets at least `44x44px` on touch screens. Because: margins drift apart between screens, long lines tire the eye, proportional digits make counts jitter, and a small target makes a thumb miss.
 9. **Every state is designed.** Handle default, hover, focus, pressed, disabled, loading, empty and error states. Errors always carry three signals: border color, icon and text. Because: an undesigned state is the one a user meets first when something goes wrong, and color alone fails a color-blind user.
 
