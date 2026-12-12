@@ -81,7 +81,10 @@ test('creates a stripped kickoff with only one local commit and a frozen externa
   assert.match(readFileSync(path.join(root, 'clutch.yaml'), 'utf-8'), /^project: sample-app$/mu);
   assert.ok(existsSync(path.join(root, 'KICKOFF.md')));
   assert.ok(existsSync(path.join(root, 'node_modules')));
-  execFileSync('bun', ['tools/check-docs-file-refs.ts'], { cwd: root, stdio: 'pipe' });
+  execFileSync('bun', [path.join(root, 'tools/check-docs-file-refs.ts')], {
+    cwd: root,
+    stdio: 'pipe',
+  });
   for (const file of ['factory/benchmarks', 'product-benchmarks', 'nested/key.md', 'brief.md']) {
     assert.ok(!existsSync(path.join(root, file)), file);
   }
