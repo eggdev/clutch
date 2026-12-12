@@ -1,5 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { constants, copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  constants,
+  copyFileSync,
+  existsSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import path from 'node:path';
 
 const { prepare } = await import(new URL('prepare.mjs', import.meta.url));
@@ -14,27 +21,52 @@ function phaseDir(run, phase) {
   return path.join(run, phase);
 }
 
-export function rate(run, phase, verdict, look, feel, feedback) {
+function verifiedArtifact(dir) {
+  const { artifact } = json(path.join(dir, 'result.json'));
+  if (!artifact || digest(path.join(dir, 'review.html')) !== artifact) {
+    throw new Error('Review artifact changed');
+  }
+  return artifact;
+}
+
+export function feedback(run, phase, scope, score, words) {
   const dir = phaseDir(run, phase);
-  const result = json(path.join(dir, 'result.json'));
+  if (
+    !scope ||
+    !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u.test(scope) ||
+    !/^(?:[1-4](?:[.]5)?|5)$/u.test(score) ||
+    !words?.trim()
+  ) {
+    throw new Error(
+      'Provide a lowercase scope, a score from 1 to 5 in half steps and the owner’s words.',
+    );
+  }
+  record(path.join(dir, `feedback-${scope}.json`), {
+    artifact: verifiedArtifact(dir),
+    scope,
+    score: Number(score),
+    feedback: words,
+    date: new Date().toISOString(),
+  });
+}
+
+export function rate(run, phase, verdict, look, feel, words) {
+  const dir = phaseDir(run, phase);
   if (
     !['ship', 'revise', 'reject'].includes(verdict) ||
     ![look, feel].every((value) => /^[1-5]$/u.test(value)) ||
-    !feedback?.trim()
+    !words?.trim()
   ) {
     throw new Error(
       'Provide ship|revise|reject, looks and feel (each 1–5), then the owner’s words.',
     );
   }
-  if (!result.artifact || digest(path.join(dir, 'review.html')) !== result.artifact) {
-    throw new Error('Review artifact changed');
-  }
   record(path.join(dir, 'owner.json'), {
-    artifact: result.artifact,
+    artifact: verifiedArtifact(dir),
     verdict,
     look: Number(look),
     feel: Number(feel),
-    feedback,
+    feedback: words,
     date: new Date().toISOString(),
   });
 }
@@ -62,6 +94,10 @@ export function report(runs) {
           searchMs: result.ui?.searchMs,
           levels: result.load?.levels,
           owner: existsSync(owner) ? json(owner) : 'unrated',
+          scopedFeedback: readdirSync(dir)
+            .filter((file) => file.startsWith('feedback-') && file.endsWith('.json'))
+            .toSorted()
+            .map((file) => json(path.join(dir, file))),
         },
       ];
     }),
@@ -70,7 +106,9 @@ export function report(runs) {
 
 async function main([action, dir, ...args]) {
   if (!dir) {
-    throw new Error('Use prepare, build, evaluate, reveal, rate or report with a run directory.');
+    throw new Error(
+      'Use prepare, build, evaluate, reveal, rate, feedback or report with a run directory.',
+    );
   }
   const run = path.resolve(dir);
   if (action === 'prepare') {
@@ -102,6 +140,12 @@ async function main([action, dir, ...args]) {
     digest(path.join(run, 'extension.md')) !== manifest.files['extension.md']
   ) {
     throw new Error('Extension changed');
+  }
+  if (action === 'feedback') {
+    if (options.length !== 3) {
+      throw new Error('Use feedback RUN PHASE SCOPE SCORE "owner’s words"');
+    }
+    return feedback(run, phase, ...options);
   }
   if (action === 'rate') {
     return rate(run, phase, ...options);

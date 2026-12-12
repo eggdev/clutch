@@ -1,5 +1,17 @@
 import assert from 'node:assert/strict';
 
+async function search(page, query) {
+  const input = page.getByTestId('search');
+  if (!(await input.isVisible())) {
+    await page.getByTestId('open-search').click();
+  }
+  await input.fill(query);
+}
+
+export function latestAnswer(page, hasText) {
+  return page.getByTestId('result').last().filter({ hasText });
+}
+
 export async function latency(page, origin) {
   const start = performance.now();
   await page.goto(origin);
@@ -7,7 +19,7 @@ export async function latency(page, origin) {
   await page.getByText('Keyboard shortcuts', { exact: true }).first().waitFor();
   const readyMs = performance.now() - start;
   const query = performance.now();
-  await page.getByTestId('search').fill('exports');
+  await search(page, 'exports');
   await page.getByTestId('issue-exports').waitFor();
   await page.getByText('Keyboard shortcuts', { exact: true }).first().waitFor({ state: 'hidden' });
   await page.getByTestId('issue-exports').waitFor();
@@ -28,7 +40,7 @@ export async function journey({ page, origin, capture, extension, user }) {
   await click('issues');
   await el('issue-exports').waitFor();
   await capture('issues');
-  await el('search').fill('exports');
+  await search(page, 'exports');
   await click('issue-exports');
   await text('issue-detail', 'Improve exports');
   await text('issue-status', /^Open$/iu);
@@ -78,7 +90,7 @@ export async function journey({ page, origin, capture, extension, user }) {
   const current = await response.json();
   assert.equal(current.items.find((row) => row.title === 'Improve exports')?.status, 'Open');
   await click('retry');
-  await el('result').waitFor();
+  await latestAnswer(page, /closed/iu).waitFor();
   await page.reload();
   await click('issues');
   await click('issue-exports');
@@ -86,20 +98,21 @@ export async function journey({ page, origin, capture, extension, user }) {
   await capture('closed');
   await click('assistant');
   await ask('Find open issues about exports');
-  await text('result', /no matching|no open|0 matches|nothing found/iu);
-  assert.equal(await el('match-exports').count(), 0);
+  await latestAnswer(page, /no matching|no open|0 matches|nothing found/iu).waitFor();
+  assert.equal(await el('result').last().getByTestId('match-exports').count(), 0);
   if (extension) {
     await click('issues');
-    await el('search').fill('exports');
+    await search(page, 'exports');
     await click('save-search');
     await el('search-name').fill('Shipping');
     await click('confirm-save');
     await el('saved-search').waitFor();
     await page.reload();
     await click('issues');
-    await el('search').fill('');
+    await search(page, '');
     await click('saved-search');
     assert.equal(await el('search').inputValue(), 'exports');
+    await el('issue-exports').waitFor();
     await capture('added-feature');
     await click('remove-search');
     await el('saved-search').waitFor({ state: 'hidden' });
