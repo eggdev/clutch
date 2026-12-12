@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.55.0 (2026-12-12)
+
+### Features
+
+- Share interaction defaults across kickoff, design and review. Run `clutch design audit` in an existing project to locate potential conflicts and check the evidence behind project guarantees before adopting the changes.
+
 ## 2.54.0 (2026-12-12)
 
 ### Features
