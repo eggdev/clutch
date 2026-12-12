@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.55.1 (2026-12-12)
+
+### Fixes and maintenance
+
+- Choose controls by task and platform. Check existing projects for conflicting guidance and missing interactions with `clutch design audit`.
+
 ## 2.55.0 (2026-12-12)
 
 ### Features
