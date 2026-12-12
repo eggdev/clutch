@@ -173,6 +173,7 @@ exclude:
   - docs/contributing/capabilities/registry.yaml
   # Clutch's benchmark suites pin Clutch's own commits, so they cannot run in a project.
   - factory/benchmarks/
+  - product-benchmarks/
   # Clutch's proof list names apps/cli/src/workflow/kernel.machine.ts, which a project does not
   # get. A project lists its own workflow machines. With no list and no machine under
   # factory/workflows/ or packages/, `bun run proof` and CI skip the proofs.
@@ -198,6 +199,7 @@ strip:
     # Clutch's benchmark suites pin Clutch's own commits, so strip removes them while keeping
     # factory/workflows/, factory/agents/, factory/scorers/, factory/models.yaml and runners.
     - factory/benchmarks/
+    - product-benchmarks/
     # It installs from Clutch's release tags, which a template copy does not have.
     - tools/release/fresh-project.test.ts
     # Clutch's delivery metrics for eggdev/clutch. `clutch metrics` writes the project's own.

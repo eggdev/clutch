@@ -139,6 +139,8 @@ mise exec -- bun run clutch factory --write-schemas apps/cli/schemas/factory
 
 ## Bench
 
+For fresh projects, see the [kickoff benchmark](../../product-benchmarks/kickoff/README.md) in the Clutch source tree.
+
 For a blind comparison of product decisions or rendered UI, use the
 [product benchmark skill](../../.agents/skills/product-benchmark/SKILL.md).
 
