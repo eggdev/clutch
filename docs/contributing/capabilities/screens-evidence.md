@@ -4,7 +4,7 @@ Each pull request that changes a file a user can see shows its screens at phone 
 
 ## Why
 
-"It feels right" is not something a reviewer can check, and a screenshot is. Screens of the head let the owner and the agent review judge the change as a user sees it. See [hold the product bar](../../principles/product-bar.md).
+"It feels right" is not something a reviewer can check, and a screenshot is. Screens of the head let the owner and reviewers judge the change as a user sees it. See [hold the product bar](../../principles/product-bar.md).
 
 ## Detection
 

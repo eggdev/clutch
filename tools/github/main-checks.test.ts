@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test';
 import * as FakeRun from '@tools/github/fake-run';
 import * as MainChecks from '@tools/github/main-checks';
 
-test('the required checks are the rules of the branch, and agent review is not added', async () => {
+test('the required checks are the rules of the branch', async () => {
   const bare = FakeRun.fake([
     ['gh api repos/acme/shop/rules/branches/main', { out: '["validate"]' }],
   ]);

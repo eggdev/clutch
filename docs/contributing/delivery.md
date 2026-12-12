@@ -57,8 +57,8 @@ monorepos; platform and flow are selections inside it. For signed Linear Todo
 events, follow [`deliver-linear`](../../.agents/skills/deliver-linear/SKILL.md).
 Linear holds the authoritative task, and its actual status UUIDs map to the
 execution stages. Todo authorizes build, verification and a PR. The required
-checks and [agent review](./review.md) must pass at the tested head before the
-PR is declared ready. Local CI on the owner's machine runs the checks; the
+checks must pass at the tested head, after pre-CI [review](./review.md) in the
+session, before the PR is declared ready. Local CI on the owner's machine runs the checks; the
 repository runs no GitHub Actions. `bun run pr merge` then runs the auto-merge
 judge in the session, which decides the merge by risk tier. The owner
 merges one-way-door PRs, PRs that weaken a journey, contract breaks and major
@@ -94,15 +94,11 @@ these steps in a temporary checkout of `origin/main`:
    journey, a contract break or a major change.
 4. It refuses a change that a user can see. The screens and direction gates
    stay in the PR flow.
-5. It runs the [agent review](./review.md) of local CI on the landing's diff,
-   with the host's agent, from the checkout of `main`. A blocking finding or an
-   owner finding refuses the landing. A note prints and does not block. With no
-   agent on the host, nothing lands.
-6. It runs `sprig.check` on the merged tree, by default
+5. It runs `sprig.check` on the merged tree, by default
    `mise exec -- bun run validate`.
-7. It pushes the merge to `main`. When `main` moved, it merges again on the
+6. It pushes the merge to `main`. When `main` moved, it merges again on the
    new tip, up to 5 times, with no new checks. It never force-pushes.
-8. It deletes the remote task branch, and writes a local record under
+7. It deletes the remote task branch, and writes a local record under
    `<git common dir>/sprig/landings/<sha>.json`.
 
 `--dry-run` does every step but the push. A refusal names the next step. A
@@ -117,10 +113,10 @@ Sprig is on.
 
 ## Checks
 
-A PR merges on two checks. GitHub Actions runs `validate` on what the PR
-changes, and it is the one required status check of the `main` ruleset. Local
-CI's [agent review](./agent-review.md) of the head must be finished with no
-blocking finding. `pr open` writes the verification record and captures the
+A PR merges on `validate`. GitHub Actions runs `validate` on what the PR
+changes, and it is the one required status check of the `main` ruleset. Author
+sessions run pre-CI [review](./agent-review.md) before opening or updating a PR.
+`pr open` writes the verification record and captures the
 screens of a visible change in the session, and `pr merge` refuses a head
 without them. See [decision 0016](./decisions/0016-ci-checks-run-on-github-actions.md).
 

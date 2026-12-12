@@ -1,6 +1,5 @@
 import * as Github from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
-import type { ReviewGateMode } from '@tools/github/review-gate';
 import type { Run } from '@tools/github/stack';
 import * as Status from '@tools/github/status';
 import type { PrStatus, Rollup } from '@tools/github/status';
@@ -49,12 +48,7 @@ type Light = {
 };
 
 /** The head of PR `number`, and whether a check that holds the merge is still pending on it. */
-async function lightRead(
-  run: Run,
-  number: string,
-  required: ReadonlyArray<string>,
-  reviewGate: ReviewGateMode,
-) {
+async function lightRead(run: Run, number: string, required: ReadonlyArray<string>) {
   const out = await Github.must(run, [
     'gh',
     'api',
@@ -70,7 +64,7 @@ async function lightRead(
   ]);
   const pr = (JSON.parse(out) as Light).data.repository.pullRequest;
   const rollup = pr.commits.nodes[0]?.commit.statusCheckRollup?.contexts.nodes ?? [];
-  const { gate } = Status.gateChecks(rollup.map(Status.checkOf), required, reviewGate);
+  const { gate } = Status.gateChecks(rollup.map(Status.checkOf), required);
   return {
     head: pr.headRefOid,
     headRef: pr.headRefName,
@@ -89,7 +83,7 @@ const behindOf = (
 ) => local !== undefined && seen.headRef === local.branch && seen.head !== local.sha;
 
 /**
- * Waits until no required check and no agent review of the head is pending,
+ * Waits until no required check of the head is pending,
  * then returns the status. Exit code 0 when the PR is ready, 1 when a check
  * failed or it is not ready, 2 at the timeout. A check that is not required,
  * such as one that runs on main after the merge, is never waited for.
@@ -114,7 +108,6 @@ export async function waitForChecks(
       run,
       number,
       status.required.map((check) => check.name),
-      status.agentReview.gate ?? 'enforce',
     );
     if (!light.pending && !behindOf(light, options.local)) {
       status = await Status.prStatus(run, number);

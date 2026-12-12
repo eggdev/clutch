@@ -11,8 +11,6 @@ export type Seen = {
   done: globalThis.Record<string, 'done' | 'skipped'>;
   pending?: globalThis.Record<string, { outcome: Outcome; attempts: number; retryAt: number }>;
   skippedDrafts?: globalThis.Record<string, boolean[]>;
-  /** The verdict of the commit's agent review: `blocking` holds its other PR jobs. */
-  review?: 'passed' | 'blocking';
 };
 
 type Io = {
@@ -101,9 +99,6 @@ export function createStore(stateDir: string, io: Io) {
   function remember(record: Seen, result: Outcome, job: string, draft: boolean) {
     if (result.cancelled) {
       return;
-    }
-    if (job === 'agent-review' && !result.skipped && result.state !== 'error') {
-      record.review = result.state === 'failure' ? 'blocking' : 'passed';
     }
     record.pending ??= {};
     record.pending[job] = { outcome: result, attempts: 0, retryAt: 0 };

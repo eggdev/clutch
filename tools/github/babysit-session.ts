@@ -19,7 +19,7 @@ import * as Status from '@tools/github/status';
  * built the PR. Without `--answers`, it plans the round of each PR of the
  * stack that holds the PR, from the bottom up, prints each plan and keeps it
  * in the git directory. With `--answers`, it replies, resolves,
- * reruns flaky checks, writes the disposition and the `## Babysit log`, and
+ * reruns flaky checks, writes the `## Babysit log`, and
  * says when to ask the owner in this session's thread. See
  * .agents/skills/babysit-pr/SKILL.md.
  */

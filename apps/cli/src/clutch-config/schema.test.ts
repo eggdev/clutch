@@ -205,8 +205,15 @@ test('pr_size is optional, defaults its fields and takes no fail threshold', () 
   ]);
 });
 
-test('an old agentReview key is still accepted, and ignored', () => {
-  expect(paths({ ...valid, agentReview: { missingCredential: 'fail' } })).toEqual([]);
+test('old agentReview and agent_review keys are still accepted, and ignored', () => {
+  const parsed = validateClutchConfig({
+    ...valid,
+    agentReview: { missingCredential: 'fail' },
+    agent_review: { gate: 'off' },
+  });
+  expect(parsed.errors).toEqual([]);
+  expect('agentReview' in (parsed.config ?? {})).toBe(false);
+  expect('agent_review' in (parsed.config ?? {})).toBe(false);
 });
 
 test('fleet is optional and takes a list of repo and ref', () => {

@@ -80,10 +80,9 @@ The guard starts when kickoff deletes `KICKOFF.md`.
 - In Claude Code, the guard shows the user a permission prompt.
 - Codex cannot ask from a hook. `guard-guardrails` refuses the edit, and the
   agent asks the user.
-- A shell command that writes a file does not trigger the guard. Agent review
-  is the control that reports it. A change that weakens a guardrail file gets an
-  `owner` finding. On a PR, the session must answer it. `bun run pr land`
-  refuses a landing with an `owner` finding, so that change goes through a PR.
+- A shell command that writes a file does not trigger the guard. Pre-CI review
+  is the control that catches it before pushing, and any change that weakens a
+  guardrail file requires the owner's approval.
 
 The end-of-turn hook prints nothing when the checks pass. On a failure, the
 agent continues and fixes it. A turn that the hook already continued ends,
@@ -104,9 +103,7 @@ agent hook. A loosened guardrail lets drift in, so a person reviews each
 change that loosens one.
 
 - [`tools/guardrail-files.json`](../../tools/guardrail-files.json) lists them.
-  Agent review gives a change that makes one weaker an `owner` finding, which a
-  PR answers and which stops a Sprig landing.
-  The [weekly digest](https://github.com/eggdev/clutch/blob/main/docs/contributing/capabilities/factory-observability.md#weekly-digest) lists each `owner` finding of a merged pull request. A change that makes one stronger
+  Pre-CI and human review flag a change that makes one weaker for the owner. A change that makes one stronger
   merges like any other. See
   [decision record 0002](https://github.com/eggdev/clutch/blob/main/docs/contributing/decisions/0002-merge-most-prs-with-no-human.md).
 - The list itself is not in the one-way-door tier. A change to it merges as
@@ -137,7 +134,7 @@ Each escape hatch lives in a guardrail file, so the review sees it:
 | An import exception                                                                                           | `primitives.yaml`, `exceptions`                                                                                                                                                                                                                                                                                                                                                                                                    |
 | A transaction-safe service                                                                                    | `primitives.yaml`, `transactionSafe`                                                                                                                                                                                                                                                                                                                                                                                               |
 | A dependency override                                                                                         | `tools/dependency-overrides.yaml`                                                                                                                                                                                                                                                                                                                                                                                                  |
-| Agent review of a PR that a bot opened                                                                        | `authors` of the repository in `~/.config/local-ci/config.yaml`, read in `apps/local-ci/src/plan.ts` (`distrust`): the host review runs only for listed authors                                                                                                                                                                                                                                                                    |
+| Local CI jobs on a PR that a bot opened                                                                       | `authors` of the repository in `~/.config/local-ci/config.yaml`, read in `apps/local-ci/src/plan.ts` (`distrust`): host jobs run only for listed authors                                                                                                                                                                                                                                                                           |
 | The owner's approval, which lifts the tier, a weaker journey, a contract break and major changes              | `clutch.yaml`, `automerge.owner`, read in `tools/github/auto-merge-rules.ts` (`ownerApproved`)                                                                                                                                                                                                                                                                                                                                     |
 | A kickoff slot deferred to an open issue of `.clutch/issues` after kickoff closes                             | The slot's `deferred to <id>:` text, read in `tools/check-kickoff-slots.ts` (`deferralProblem`). The UX thesis takes none: `check-structure` fails any slot in it after kickoff                                                                                                                                                                                                                                                    |
 | The starter base: the root commit of a full clone of a template copy, with KICKOFF.md and no install manifest | `tools/kickoff-strip.ts` (`isStarter`). It skips the contract check's base and each weaker-journey hold but the journey kit's. `check-migrations` passes a deleted migration. `clutch risk` (`apps/cli/src/risk-command.ts`, `starterRemovals` in `tools/kickoff-removals.ts`) gives `low` to each file the strip deletes, and ignores the `clutch.yaml` lines that `config.drop` removes. An added or edited file keeps its tier. |
@@ -148,7 +145,7 @@ Each escape hatch lives in a guardrail file, so the review sees it:
 | A zizmor finding the owner accepted                                                                           | `# zizmor: ignore[<audit>]` in the workflow                                                                                                                                                                                                                                                                                                                                                                                        |
 | A file whose old lint violations a ratchet holds                                                              | `.clutch/ratchets.json`: a ratchet that a lint rule reads, such as `no-viewport-reads`                                                                                                                                                                                                                                                                                                                                             |
 | An old design finding that the design lint or `check-design-system` lets pass                                 | `.clutch/design-baseline.json`, by file, rule and text with a count. `bun tools/check-design-system.ts --write-baseline` records every finding. See [design baseline](./setup/checks.md#design-baseline)                                                                                                                                                                                                                           |
-| Classes or style keys that callers may set on a component beyond layout                                       | `allowedClasses` and `allowedStyles` in the component's `<name>.meta.ts`. A meta is not a guardrail file, so agent review reads each widening                                                                                                                                                                                                                                                                                      |
+| Classes or style keys that callers may set on a component beyond layout                                       | `allowedClasses` and `allowedStyles` in the component's `<name>.meta.ts`. A meta is not a guardrail file, so pre-CI and human review read each widening                                                                                                                                                                                                                                                                            |
 | A design-system module that needs no metadata                                                                 | The `Outside the system:` line of the Components section of DESIGN.md, a guardrail file                                                                                                                                                                                                                                                                                                                                            |
 | A hook that only Claude Code registers                                                                        | `tools/check-agent-hooks.ts`, `claudeOnlyEvents`: `SubagentStop`                                                                                                                                                                                                                                                                                                                                                                   |
 | Screen evidence that no push check runs on: PNG files on `refs/clutch/screens/<branch>`, outside every branch | `tools/github/screens-capture.ts` (`pushEvidence`), through GitHub's Git data API. It takes only PNG files, and no branch merges the ref                                                                                                                                                                                                                                                                                           |
@@ -198,10 +195,9 @@ The checks in `tools/` catch most drift on each change. They find:
 - workflow references
 - undocumented dependency overrides
 
-[Review](./review.md) holds the rules that no check catches yet. An agent
-reviews each PR against it in `apps/local-ci/src/review.ts`. Agent
-review is the one reviewer. When a check covers a rule, delete the rule from
-`review.md`.
+[Review](./review.md) holds the rules that no check catches yet. Author
+sessions apply those rules before opening a PR. When a check covers a rule,
+delete the rule from `review.md`.
 
 Record follow-up work as an issue. Leftovers from a migration follow
 [delete what is off the common path](../principles/delete-off-the-common-path.md).
@@ -215,8 +211,7 @@ never the only record of a leftover. Report a bug with the
 
 A T3 scheduled task runs each Monday at 14:00 UTC. Skip while a gardening PR
 is open. Work on a `gardening/<date>` branch, add a changeset, run validation,
-and open one PR through the normal delivery commands. Local CI and host agent
-review check the result. Never push maintenance directly to the default branch.
+and open one PR through the normal delivery commands. Pre-CI review and GitHub Actions check the result. Never push maintenance directly to the default branch.
 `clutch metrics --verdicts` lists each auto-merge dry-run verdict that the
 owner has not graded. See
 [grade the verdicts](../../.agents/skills/deliver/references/pull-requests.md#grade-the-verdicts).

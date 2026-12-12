@@ -59,7 +59,7 @@ async function docker(probe: Probe): Promise<Prereq> {
 }
 
 async function claude(probe: Probe): Promise<Prereq> {
-  const blocks = 'agent review: local CI reviews each PR with the Claude CLI';
+  const blocks = 'Claude sessions: pre-CI review and agent tasks use the Claude CLI';
   const installed = await probe(['claude', '--version']);
   if (installed === null || installed.code !== 0) {
     return { name: 'Claude CLI', ok: false, detail: 'not installed', blocks };

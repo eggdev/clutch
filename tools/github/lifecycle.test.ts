@@ -33,7 +33,7 @@ const view = (rollup: object[]) => ({
 });
 const rules: [string, Partial<Result>] = [
   'gh api repos/{owner}/{repo}/rules/branches/main',
-  { out: '["validate","agent-review"]' },
+  { out: '["validate"]' },
 ];
 const comments = (...bodies: string[]) => FakeRun.commentsOf('7', ...bodies);
 
@@ -53,49 +53,26 @@ afterEach(async () => {
   await rm(state, { recursive: true, force: true });
 });
 
-test('status reads the checks, the latest review, the dry run and the merge state', async () => {
+test('status reads the checks, the dry run and the merge state', async () => {
   const gh = FakeRun.fake([
-    ...FakeRun.trustReview({ number: '7', head, index: 3 }),
-    ['gh pr view 7', view([check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')])],
+    ['gh pr view 7', view([check('validate', 'SUCCESS')])],
     rules,
     comments(
-      FakeRun.agentReview(head, ['- blocking `a.ts:1`: Rule: a bug.']),
       `${AutoMergeRules.marker(head)}\n**Auto-merge dry run:** this pull request would not auto-merge at abc1234.`,
-      FakeRun.agentReview(head),
     ),
   ]);
   const status = await Status.prStatus(gh.run, '7');
   expect(status).toMatchObject({
     head,
     mergeable: 'MERGEABLE',
-    required: [
-      { name: 'validate', state: 'pass' },
-      { name: 'agent-review', state: 'pass' },
-    ],
-    agentReview: { blocking: 0 },
+    required: [{ name: 'validate', state: 'pass' }],
     dryRun: 'would not',
     ready: true,
   });
 });
 
-test('a review comment without the marker line does not count', async () => {
-  const gh = FakeRun.fake([
-    ['gh pr view 7', view([check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')])],
-    rules,
-    comments(`## Agent review\nHead: ${head}\nNo findings.`),
-  ]);
-  expect(await Status.prStatus(gh.run, '7')).toMatchObject({
-    agentReview: { posted: false },
-    ready: false,
-  });
-});
-
 test('a required check that has not started is pending, so the PR is not ready', async () => {
-  const gh = FakeRun.fake([
-    ['gh pr view 7', view([check('agent-review', 'SUCCESS')])],
-    rules,
-    comments(),
-  ]);
+  const gh = FakeRun.fake([['gh pr view 7', view([])], rules, comments()]);
   const status = await Status.prStatus(gh.run, '7');
   expect(status.required[0]).toMatchObject({ name: 'validate', state: 'pending' });
   expect(status).toMatchObject({ counts: { pending: 1 }, dryRun: null, ready: false });
@@ -118,8 +95,8 @@ const light = (answer: Partial<Result>): Partial<Result> => {
 };
 
 test('wait polls until no check is pending, and stops at the timeout', async () => {
-  const pending = view([check('validate', '', 'IN_PROGRESS'), check('agent-review', 'SUCCESS')]);
-  const done = view([check('validate', 'FAILURE'), check('agent-review', 'SUCCESS')]);
+  const pending = view([check('validate', '', 'IN_PROGRESS')]);
+  const done = view([check('validate', 'FAILURE')]);
   const gh = FakeRun.fake([
     ['gh pr view 7', [pending, done]],
     ['gh api graphql', [light(pending), light(done)]],
@@ -229,7 +206,7 @@ test('the log root follows XDG_STATE_HOME, as local CI does', () => {
 
 test('pr failures reads the PR head and the repository, and prints the report', async () => {
   const gh = FakeRun.fake([
-    ['gh pr view 7', view([check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')])],
+    ['gh pr view 7', view([check('validate', 'SUCCESS')])],
     rules,
     comments(),
     ['gh repo view', { out: 'o/r\n' }],
@@ -298,17 +275,16 @@ test('ready makes no commit and no push when the issue is already done with this
 
 test('wait keeps waiting while GitHub still shows an older head than the checkout', async () => {
   const old = {
-    ...JSON.parse(view([check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')]).out),
+    ...JSON.parse(view([check('validate', 'SUCCESS')]).out),
     headRefName: 'clutch/cl-122-x',
   };
   const newer = 'ee99990000000000000000000000000000000000';
   const fresh = { ...old, headRefOid: newer };
   const gh = FakeRun.fake([
-    ...FakeRun.trustReview({ number: '7', head: newer, index: 2 }),
     ['gh pr view 7', [{ out: JSON.stringify(old) }, { out: JSON.stringify(fresh) }]],
     ['gh api graphql', light({ out: JSON.stringify(fresh) })],
     rules,
-    comments(FakeRun.agentReview(head), FakeRun.agentReview(newer)),
+    comments(),
     ['git branch --show-current', { out: 'clutch/cl-122-x\n' }],
     ['git rev-parse HEAD', { out: `${newer}\n` }],
   ]);
@@ -326,48 +302,22 @@ test('wait keeps waiting while GitHub still shows an older head than the checkou
 
 test('a required code-owner review keeps a green PR from ready', async () => {
   const blocked = {
-    ...JSON.parse(view([check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')]).out),
+    ...JSON.parse(view([check('validate', 'SUCCESS')]).out),
     reviewDecision: 'REVIEW_REQUIRED',
   };
-  const gh = FakeRun.fake([
-    ['gh pr view 7', { out: JSON.stringify(blocked) }],
-    rules,
-    comments(FakeRun.agentReview(head)),
-  ]);
+  const gh = FakeRun.fake([['gh pr view 7', { out: JSON.stringify(blocked) }], rules, comments()]);
   expect(await Status.prStatus(gh.run, '7')).toMatchObject({
     review: 'REVIEW_REQUIRED',
     ready: false,
   });
 });
 
-test('status counts the owner findings of the review list, and they hold nothing', async () => {
-  const gh = FakeRun.fake([
-    ...FakeRun.trustReview({ number: '7', head }),
-    ['gh pr view 7', view([check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')])],
-    rules,
-    comments(
-      FakeRun.agentReview(head, [
-        '- owner `a.ts:1`: Owner findings: weaker check: x.',
-        '- owner `b.ts:2`: Owner findings: hard core: y.',
-      ]),
-    ),
-  ]);
-  expect(await Status.prStatus(gh.run, '7')).toMatchObject({
-    agentReview: { blocking: 0, owner: 2 },
-    ready: true,
-  });
-});
-
 test('a merge state that a rule blocks keeps a green PR from ready', async () => {
   const blocked = {
-    ...JSON.parse(view([check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')]).out),
+    ...JSON.parse(view([check('validate', 'SUCCESS')]).out),
     mergeStateStatus: 'BLOCKED',
   };
-  const gh = FakeRun.fake([
-    ['gh pr view 7', { out: JSON.stringify(blocked) }],
-    rules,
-    comments(FakeRun.agentReview(head)),
-  ]);
+  const gh = FakeRun.fake([['gh pr view 7', { out: JSON.stringify(blocked) }], rules, comments()]);
   expect(await Status.prStatus(gh.run, '7')).toMatchObject({
     review: 'BLOCKED by a rule',
     ready: false,

@@ -73,8 +73,8 @@ allows, and the owner merges one-way-door PRs. See Review and proof for the PR b
 
 ## Review and proof
 
-The required checks and `agent-review` are the gate. Fix each blocking
-agent-review finding and re-run the affected checks. When the project runs
+The required checks are the gate. Apply pre-CI review in the session before
+pushing, and fix each failing check. When the project runs
 Bugbot, read its comments like any review comment, and never wait for it.
 
 Proof lives in checks and CI artifacts: the journeys, the preview deploy and the
@@ -96,7 +96,7 @@ Use T3's PR watcher when available; do not implement a polling agent loop.
 
 - **Todo:** work is explicitly queued. It is the entry signal, not a finish.
 - **In Progress:** a recorded execution owns build or fix work.
-- **In Review:** the PR exists; required checks, agent-review or owner review may
+- **In Review:** the PR exists; required checks or owner review may
   still be pending. State pending gates explicitly; never label this merge-ready yet.
 - **Blocked:** an exact prerequisite, failed recovery or material decision is
   preventing progress. Save the task branch and smallest unblock action.

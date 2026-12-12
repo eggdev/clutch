@@ -182,16 +182,3 @@ test('the issue id comes from the end of the title, else from the branch', () =>
   );
   expect(FactoryReader.issueIdOf('chore: tidy', 'renovate/eslint-monorepo')).toBeUndefined();
 });
-
-test('the first review is the earliest submitted review or agent review run on a commit', () => {
-  const runs = new Map([
-    ['a1', '2026-10-10T02:30:00Z'],
-    ['other', '2026-10-10T00:00:00Z'],
-  ]);
-  expect(Factory.withAgentReview(agentOnly, runs).firstReviewAt).toBe('2026-10-10T02:30:00Z');
-  expect(
-    Factory.withAgentReview({ ...agentOnly, firstReviewAt: '2026-10-10T02:10:00Z' }, runs)
-      .firstReviewAt,
-  ).toBe('2026-10-10T02:10:00Z');
-  expect(Factory.withAgentReview(noReview, new Map()).firstReviewAt).toBeUndefined();
-});

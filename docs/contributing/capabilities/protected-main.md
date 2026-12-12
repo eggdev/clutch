@@ -30,8 +30,8 @@ required check reaches each project. This repository's file is the example.
    Do not require review threads to be resolved. An open thread is advice, and the
    [babysitter](../../../.agents/skills/babysit-pr/SKILL.md) still answers each one.
 3. Require the status check that runs the canonical check command. This
-   repository requires only `validate`, which runs on what the PR changes;
-   `pr merge` also needs the agent review of the head. `journeys`, `secrets`,
+   repository requires only `validate`, which runs on what the PR changes.
+   `journeys`, `secrets`,
    `commits` and `sast` run on `main` after the merge, where the Sprig
    promoter reverts a change that breaks them (see
    [delivery](../delivery.md#checks)). GitHub Actions runs them. The file pins no app with `integration_id`, so a commit status with the owner's

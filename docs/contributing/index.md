@@ -96,8 +96,8 @@ on those pages; this list only points at them.
   turn a repeated lesson into a check, and weekly gardening
 - [Review](./review.md): the review rules that no check catches yet, and when
   a finding holds a PR for the owner
-- [Agent review](./agent-review.md): how the agent review job runs on each PR,
-  visual review, and the labels each PR carries
+- [Agent review](./agent-review.md): how pre-CI author-session review runs,
+  screens, and the labels each PR carries
 - [Testing](./testing.md) and [end-to-end testing](./end-to-end-testing.md):
   journeys first, which test type to write, console output
 - [Journeys](./setup/verification.md#journeys): add a journey, run it, and

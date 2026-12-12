@@ -355,9 +355,8 @@ them to the same hook:
 Codex has no such tools.
 
 A shell script that runs one of these commands does not trigger the hook.
-Agent review is the control that holds. A change that weakens the gate in
-`tools/native/` gets an `owner` finding, and auto-merge leaves it for the
-owner.
+Pre-CI review and owner approval hold. A change that weakens the gate in
+`tools/native/` needs the owner's approval.
 
 ## Android
 

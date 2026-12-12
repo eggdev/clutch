@@ -33,190 +33,42 @@ const view = (sha: string, rollup: object[]): Partial<Result> => ({
 
 const rules: [string, Partial<Result>] = [
   'gh api repos/{owner}/{repo}/rules/branches/main',
-  { out: '["validate","agent-review"]' },
+  { out: '["validate"]' },
 ];
 
 const comments = (...bodies: string[]) => FakeRun.commentsOf('7', ...bodies);
 
-const green = (sha = head170) =>
-  view(sha, [local('validate', 'SUCCESS'), local('agent-review', 'SUCCESS')]);
+const green = (sha = head170) => view(sha, [local('validate', 'SUCCESS')]);
 
-/** PR 7 at `head170` with `bodies` as its comments, and `trust` as the records of the review. */
-const reviewed = (bodies: string[], trust: [string, Partial<Result>][]) =>
-  FakeRun.fake([...trust, ['gh pr view 7', green()], rules, comments(...bodies)]);
-
-test('a trusted review of the head with no findings is posted, has no blocking finding and is ready', async () => {
-  const gh = reviewed(
-    [FakeRun.agentReview(head170)],
-    FakeRun.trustReview({ number: '7', head: head170 }),
-  );
+test('a green PR with passing required checks is ready', async () => {
+  const gh = FakeRun.fake([['gh pr view 7', green()], rules, comments()]);
   const status = await Status.prStatus(gh.run, '7');
   expect(status).toMatchObject({
-    agentReview: { posted: true, blocking: 0, owner: 0 },
-    counts: { pass: 2, fail: 0, pending: 0 },
+    counts: { pass: 1, fail: 0, pending: 0 },
     ready: true,
   });
-  expect(Status.renderStatus(status)).toContain('Agent review: 0 blocking.');
   expect(Status.renderStatus(status)).toContain('Ready to merge: yes');
 });
 
-test('the review counts its blocking and owner findings from the findings list', async () => {
-  const trust = FakeRun.trustReview({ number: '7', head: head170, blocking: 1 });
-  const gh = reviewed([FakeRun.agentReview(head170, FakeRun.sampleFindings)], trust);
-  const status = await Status.prStatus(gh.run, '7');
-  expect(status.agentReview).toEqual({ posted: true, blocking: 1, owner: 1 });
-  expect(Status.renderStatus(status)).toContain('Agent review: 1 blocking, 1 owner.');
-});
-
-test('only the latest review of this head counts, never an older head or an unmarked comment', async () => {
-  const quoted = `## Agent review\nHead: ${head170}\nNo findings.`;
-  const trust = FakeRun.trustReview({ number: '7', head: head170, index: 2 });
-  const old = await Status.prStatus(
-    reviewed([FakeRun.agentReview(headOld170, FakeRun.sampleFindings), quoted], trust).run,
-    '7',
-  );
-  expect(old).toMatchObject({ agentReview: { posted: false, blocking: null }, ready: false });
-  expect(Status.renderStatus(old)).toContain(
-    `Agent review: no trusted review: no review of ${head170.slice(0, 7)} from eggdev.`,
-  );
-  const latest = await Status.prStatus(
-    reviewed(
-      [FakeRun.agentReview(head170, FakeRun.sampleFindings), FakeRun.agentReview(head170)],
-      trust,
-    ).run,
-    '7',
-  );
-  expect(latest.agentReview).toEqual({ posted: true, blocking: 0, owner: 0 });
-});
-
-/** Why PR 7 is not ready, which it must not be. */
-const problemOf = async (gh: ReturnType<typeof FakeRun.fake>) => {
-  const status = await Status.prStatus(gh.run, '7');
-  expect(status.ready).toBe(false);
-  return status.agentReview.problem;
-};
-
-test('a review is not trusted unless its author and its status agree', async () => {
-  const trust = FakeRun.trustReview({ number: '7', head: head170 });
-  // Another login posted it, such as a person who pasted a review.
-  const pasted = FakeRun.fake([
-    ...trust,
-    ['gh pr view 7', green()],
-    rules,
-    [
-      'gh api --paginate repos/{owner}/{repo}/issues/7/comments',
-      {
-        out: JSON.stringify({
-          id: 1,
-          url: FakeRun.commentUrl('7', 1),
-          body: FakeRun.agentReview(head170),
-          login: 'someone',
-        }),
-      },
-    ],
-  ]);
-  expect(await problemOf(pasted)).toBe(`no review of ${head170.slice(0, 7)} from eggdev`);
-  // The status names another blocking count, or another comment.
-  const otherCount = FakeRun.trustReview({ number: '7', head: head170, blocking: 2 });
-  expect(await problemOf(reviewed([FakeRun.agentReview(head170)], otherCount))).toContain(
-    'the agent-review status says 2 blocking',
-  );
-  const otherComment = FakeRun.trustReview({ number: '7', head: head170, index: 9 });
-  expect(await problemOf(reviewed([FakeRun.agentReview(head170)], otherComment))).toContain(
-    FakeRun.commentUrl('7', 9),
-  );
-  // No status at all, or a status that is still pending.
-  const noStatus = trust.filter(([prefix]) => !prefix.includes('/statuses'));
-  expect(await problemOf(reviewed([FakeRun.agentReview(head170)], noStatus))).toBe(
-    `no finished agent-review status from eggdev on ${head170.slice(0, 7)}`,
-  );
-  const pending = trust.map(([prefix, answer]): [string, Partial<Result>] =>
-    prefix.includes('/statuses')
-      ? [prefix, { out: (answer.out ?? '').replace('"success"', '"pending"') }]
-      : [prefix, answer],
-  );
-  expect(await problemOf(reviewed([FakeRun.agentReview(head170)], pending))).toBe(
-    `agent-review is pending on ${head170.slice(0, 7)}: 0 blocking findings; ${FakeRun.commentUrl('7', 1)}`,
-  );
-});
-
-test('a review that ended in an error or still runs names its state, with or without a comment', async () => {
-  const short = head170.slice(0, 7);
-  const statusOf = (state: string, description: string): [string, Partial<Result>][] =>
-    FakeRun.trustReview({ number: '7', head: head170 }).map(([prefix, answer]) =>
-      prefix.includes('/statuses')
-        ? [
-            prefix,
-            {
-              out: JSON.stringify({
-                id: 5,
-                context: 'agent-review',
-                state,
-                description,
-                creator: 'eggdev',
-              }),
-            },
-          ]
-        : [prefix, answer],
-    );
-  // #411 and #413: the host CLI failed, so local CI posted an error and no comment.
-  const failed = statusOf('error', 'Agent review CLI failed; check host login');
-  expect(await problemOf(reviewed([], failed))).toBe(
-    `agent-review is error on ${short}: Agent review CLI failed; check host login`,
-  );
-  const running = statusOf('pending', 'Running agent review on the host');
-  expect(await problemOf(reviewed([], running))).toBe(
-    `agent-review is pending on ${short}: Running agent review on the host`,
-  );
-  // An error after an older comment of the same head is still not a finished review.
-  expect(await problemOf(reviewed([FakeRun.agentReview(head170)], failed))).toBe(
-    `agent-review is error on ${short}: Agent review CLI failed; check host login`,
-  );
-});
-
-test('a malformed review is never trusted, as with a finding that has no rule', async () => {
-  const trust = FakeRun.trustReview({ number: '7', head: head170 });
-  const broken = FakeRun.agentReview(head170, ['- blocking `a.ts:1`: Broken authorization']);
-  const status = await Status.prStatus(reviewed([broken], trust).run, '7');
-  expect(status).toMatchObject({ agentReview: { posted: false }, ready: false });
-  expect(status.agentReview.problem).toBe(
-    'its review comment is malformed: this line is not a finding: - blocking `a.ts:1`: Broken authorization',
-  );
-});
-
 test('a failed or pending local CI status counts like a check run', async () => {
-  const gh = reviewed(
-    [FakeRun.agentReview(head170)],
-    [
-      ...FakeRun.trustReview({ number: '7', head: head170 }),
-      [
-        'gh pr view 7',
-        view(head170, [local('validate', 'FAILURE'), local('agent-review', 'PENDING')]),
-      ],
-    ],
-  );
+  const gh = FakeRun.fake([
+    ['gh api repos/{owner}/{repo}/rules/branches/main', { out: '["validate","build"]' }],
+    ['gh pr view 7', view(head170, [local('validate', 'FAILURE'), local('build', 'PENDING')])],
+    comments(),
+  ]);
   const status = await Status.prStatus(gh.run, '7');
   expect(status.counts).toEqual({ pass: 0, fail: 1, pending: 1 });
   expect(status.ready).toBe(false);
 });
 
 test('a check that runs only after the merge holds nothing, and status lists it as not required', async () => {
-  const gh = reviewed(
-    [FakeRun.agentReview(head170)],
-    [
-      ...FakeRun.trustReview({ number: '7', head: head170 }),
-      [
-        'gh pr view 7',
-        view(head170, [
-          local('validate', 'SUCCESS'),
-          local('agent-review', 'SUCCESS'),
-          local('journeys', 'PENDING'),
-        ]),
-      ],
-    ],
-  );
+  const gh = FakeRun.fake([
+    ['gh pr view 7', view(head170, [local('validate', 'SUCCESS'), local('journeys', 'PENDING')])],
+    rules,
+    comments(),
+  ]);
   const status = await Status.prStatus(gh.run, '7');
-  expect(status.counts).toEqual({ pass: 2, fail: 0, pending: 0 });
+  expect(status.counts).toEqual({ pass: 1, fail: 0, pending: 0 });
   expect(status.ready).toBe(true);
   expect(Status.renderStatus(status)).toContain('Not required: journeys pending');
 });
@@ -224,13 +76,9 @@ test('a check that runs only after the merge holds nothing, and status lists it 
 /** A PR 7 whose diff changes contract.json and whose snapshot names Note.title, with the owner's reviews `reviews`. */
 const broken = (reviews: string) =>
   FakeRun.fake([
-    ...FakeRun.trustReview({ number: '7', head: head170 }),
-    [
-      'gh pr view 7',
-      view(head170, [check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')]),
-    ],
+    ['gh pr view 7', view(head170, [check('validate', 'SUCCESS')])],
     rules,
-    comments(FakeRun.agentReview(head170)),
+    comments(),
     [
       'gh api --paginate repos/{owner}/{repo}/pulls/7/files',
       { out: JSON.stringify({ filename: 'contract.json', patch: '' }) },
@@ -263,12 +111,9 @@ test("the owner's approval of the head makes a PR with a contract break ready", 
 
 test('a major change is not ready, and pr status names why', async () => {
   const gh = FakeRun.fake([
-    [
-      'gh pr view 7',
-      view(head170, [check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')]),
-    ],
+    ['gh pr view 7', view(head170, [check('validate', 'SUCCESS')])],
     rules,
-    comments(FakeRun.agentReview(head170)),
+    comments(),
     ['gh api repos/{owner}/{repo}/pulls/7 --jq .title', { out: 'feat!: drop the old flag\n' }],
     ['gh api --paginate repos/{owner}/{repo}/pulls/7/reviews', { out: '' }],
   ]);
@@ -295,12 +140,11 @@ function withBody(
     .join('\n');
   const pr = JSON.parse(green().out ?? '{}');
   return FakeRun.fake([
-    ...FakeRun.trustReview({ number: '7', head: head170 }),
     ...extra,
     ['gh api --paginate repos/{owner}/{repo}/pulls/7/files', { out: files }],
     ['gh pr view 7', { out: JSON.stringify({ ...pr, body }) }],
     rules,
-    comments(FakeRun.agentReview(head170)),
+    comments(),
   ]);
 }
 

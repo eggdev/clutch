@@ -64,7 +64,7 @@ test('a GitHub that gives no log, or a local CI check, says where to read it', a
   const [actions, local] = await Failures.failures(
     [
       { name: 'validate', state: 'fail', url: job },
-      { name: 'agent-review', state: 'fail', url: '' },
+      { name: 'sast', state: 'fail', url: '' },
     ],
     where,
   );

@@ -8,8 +8,8 @@ import * as Status from '@tools/github/status';
 import type { PrStatus } from '@tools/github/status';
 
 /**
- * The owner comes last. While a check fails or runs, agent review has a
- * blocking finding, or the branch conflicts, a head may still change, so the
+ * The owner comes last. While a check fails or runs or the branch conflicts,
+ * a head may still change, so the
  * session does not ask. When only the owner's approval is left, it asks in its
  * own thread. No step requests a review on the PR. See
  * .agents/skills/deliver/SKILL.md#ask-the-owner.
@@ -17,7 +17,7 @@ import type { PrStatus } from '@tools/github/status';
 
 /** Whether the owner's approval is all that is left. */
 export function onlyOwnerLeft(
-  status: Pick<PrStatus, 'counts' | 'agentReview' | 'mergeable' | 'mergeState' | 'ready'>,
+  status: Pick<PrStatus, 'counts' | 'mergeable' | 'mergeState' | 'ready'>,
   approved: boolean,
   /** A thread or comment still needs a round, or the last round is stuck. */
   workLeft = false,
@@ -30,7 +30,6 @@ export function onlyOwnerLeft(
     (held || waitingOwner) &&
     status.counts.fail === 0 &&
     status.counts.pending === 0 &&
-    status.agentReview.blocking === 0 &&
     status.mergeable === 'MERGEABLE' &&
     !workLeft
   );

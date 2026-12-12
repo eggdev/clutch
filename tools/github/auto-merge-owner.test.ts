@@ -26,7 +26,7 @@ test("the owner's approval of the head lifts the tier and the owner findings, an
       {
         ...held,
         ownerApproved: true,
-        checks: { validate: 'pending', 'agent-review': 'success' },
+        checks: { validate: 'pending' },
         mainRed: ['validate'],
       },
       'medium',

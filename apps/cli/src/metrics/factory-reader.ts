@@ -43,28 +43,6 @@ export const toPullCommit = (commit: ApiPullCommit): PullCommit => ({
 /** The reads that the factory numbers add for each merged pull request. */
 export function factoryReader(repo: string, get: Get, list: List) {
   return {
-    /** Earliest completed agent-review status on each PR commit. */
-    async agentReviewRuns(shas: string[]) {
-      const bySha = new Map<string, string>();
-      for (const sha of new Set(shas)) {
-        const statuses = await list<{ context: string; state: string; created_at: string }>(
-          `repos/${repo}/commits/${sha}/statuses`,
-        );
-        const first = statuses
-          .filter(
-            (status) =>
-              status.context === 'agent-review' &&
-              ['success', 'failure', 'error'].includes(status.state),
-          )
-          .map((status) => status.created_at)
-          .toSorted()[0];
-        if (first) {
-          bySha.set(sha, first);
-        }
-      }
-      return bySha;
-    },
-
     /**
      * When the issue of the pull request went `in_progress` before `before`:
      * the author date of the latest commit on the default branch that set

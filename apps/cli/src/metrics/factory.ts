@@ -33,26 +33,11 @@ export type FactoryPull = {
   mergeSha: string;
   /** The commits of the pull request, oldest first. */
   commits: PullCommit[];
-  /** The first submitted review, or the first completed agent review run. */
+  /** The first submitted review. */
   firstReviewAt?: string;
   /** When the issue of the pull request went `in_progress`, before its first commit. */
   inProgressAt?: string | null;
 };
-
-/**
- * The pull request with its first review: the earliest of a submitted review
- * and a completed agent review run on one of its commits. `runs` maps a head
- * commit to its earliest completed run.
- */
-export function withAgentReview<T extends Pick<FactoryPull, 'commits' | 'firstReviewAt'>>(
-  pull: T,
-  runs: Map<string, string>,
-): T {
-  const [first] = [pull.firstReviewAt, ...pull.commits.map((commit) => runs.get(commit.sha))]
-    .filter((at): at is string => Boolean(at))
-    .toSorted();
-  return { ...pull, ...(first === undefined ? {} : { firstReviewAt: first }) };
-}
 
 const hour = 3_600_000;
 const time = (iso: string) => Date.parse(iso);

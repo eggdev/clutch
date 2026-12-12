@@ -18,8 +18,7 @@ the PR below, its issue and the repository. You change no code.
 
 ## Read
 
-1. Read the rules in [`docs/contributing/review.md`](../../../docs/contributing/review.md). The agent-review workflow
-   uses the same page.
+1. Read the rules in [`docs/contributing/review.md`](../../../docs/contributing/review.md).
 2. Read the full diff: `gh pr diff <number>`. Read each page and each test
    that the diff touches.
 3. Read the issue below. Check the diff against its Acceptance criteria.

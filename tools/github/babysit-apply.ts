@@ -41,37 +41,6 @@ export function outcomeOf(
   };
 }
 
-/** Edits the babysitter's disposition comment, or posts it. A person's own disposition is left alone. */
-async function writeDisposition(
-  run: Run,
-  repo: string,
-  number: number,
-  comments: { id: number; body: string }[],
-  body: string | null,
-) {
-  if (!body) {
-    return;
-  }
-  const mine = comments.findLast(
-    (c) => c.body.startsWith('## Review disposition') && c.body.includes(Babysit.replyMarker),
-  );
-  const text = `${body}\n${Babysit.replyMarker}`;
-  await Github.must(
-    run,
-    mine
-      ? [
-          'gh',
-          'api',
-          '--method',
-          'PATCH',
-          `repos/${repo}/issues/comments/${mine.id}`,
-          '-f',
-          `body=${text}`,
-        ]
-      : ['gh', 'pr', 'comment', String(number), '--repo', repo, '--body', text],
-  );
-}
-
 /** Edits the PR's log comment, or posts it, with one more round. Marks or clears the stuck label. */
 export async function writeLog(
   run: Run,
@@ -98,7 +67,6 @@ export async function writeLog(
         ]
       : ['gh', 'pr', 'comment', String(number), '--repo', repo, '--body', body],
   );
-  await writeDisposition(run, repo, number, state.comments, BabysitLog.renderDisposition(log));
   const stuck = round.outcome === 'stuck';
   if (stuck !== state.labels.includes(Babysit.stuckLabel)) {
     await Github.must(run, [

@@ -1,7 +1,7 @@
 {
   "a11y_checks": "present",
-  "ai_review_blocking": "present",
-  "ai_review_bot": "present",
+  "ai_review_blocking": "missing",
+  "ai_review_bot": "missing",
   "canonical_check": "present",
   "changed_scope_check": "present",
   "ci_failure_explainer": "present",

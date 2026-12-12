@@ -113,7 +113,6 @@ test('a cancelled check is not red, and the log is found among the oldest commen
 test('the owner is asked only when nothing but the approval is left', () => {
   const status = {
     counts: { pass: 6, fail: 0, pending: 0 },
-    agentReview: { posted: true, blocking: 0, owner: 1 },
     mergeable: 'MERGEABLE',
     mergeState: 'BLOCKED',
     ready: false,
@@ -121,12 +120,6 @@ test('the owner is asked only when nothing but the approval is left', () => {
   expect(BabysitOwner.onlyOwnerLeft(status, false)).toBe(true);
   expect(
     BabysitOwner.onlyOwnerLeft({ ...status, counts: { pass: 5, fail: 0, pending: 1 } }, false),
-  ).toBe(false);
-  expect(
-    BabysitOwner.onlyOwnerLeft(
-      { ...status, agentReview: { posted: true, blocking: 1, owner: 0 } },
-      false,
-    ),
   ).toBe(false);
   expect(BabysitOwner.onlyOwnerLeft(status, true)).toBe(false);
   // An open thread or a stuck round is work left, so the session does not ask yet.

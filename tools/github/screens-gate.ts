@@ -1,7 +1,7 @@
 /**
  * The screens of a PR: which changed files a user can see, the `## Screens`
  * section that `bun run pr shots` writes into the PR body, and the gate that
- * `pr merge` applies to it. Pure, so local CI's agent review reads the same
+ * `pr merge` applies to it. Pure, so pre-CI review tools read the same
  * paths. See .agents/skills/deliver/references/pull-requests.md#screens.
  */
 

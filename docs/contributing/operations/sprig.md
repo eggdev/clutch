@@ -39,8 +39,7 @@ sprig:
 ```
 
 The promoter judges each commit on the required checks of the default branch
-and `main_checks`. A PR waits only for the required check, `validate`, and its
-agent review. The checks that run only after the merge, such as `journeys`,
+and `main_checks`. A PR waits only for the required check, `validate`. The checks that run only after the merge, such as `journeys`,
 verify `main` here. GitHub Actions runs them on each push. Local CI's
 `main.checks` must name each of them, with `push: false`, so the promoter's
 reruns and bisect steps run. While one is red on the tip, the merge judge merges

@@ -1,6 +1,6 @@
 ---
 name: babysit-pr
-description: Stay with one open pull request until it merges - sync it with its base by merge, answer every review thread and comment (agent review, people, other bots), fix what needs a fix, resolve each answered thread, rerun a flaky check once, ask the owner last, keep a `## Babysit log`, then merge it with `pr merge`. The session that opened the PR runs it. Use it after `pr open`, and when asked to babysit, watch or get a PR green.
+description: Stay with one open pull request until it merges - sync it with its base by merge, answer every review thread and comment (people and review bots), fix what needs a fix, resolve each answered thread, rerun a flaky check once, ask the owner last, keep a `## Babysit log`, then merge it with `pr merge`. The session that opened the PR runs it. Use it after `pr open`, and when asked to babysit, watch or get a PR green.
 ---
 
 # Babysit a pull request
@@ -26,10 +26,7 @@ whose plan has a round. It reports these triggers:
 | `owner-approved` | The owner approved the head, and threads wait for the owner.          |
 
 Every comment counts: a person's review and comments, Bugbot and any other
-bot. Machine status comments do not count: the `## Agent review` comment,
-auto-merge verdicts, visual review, the disposition and this log. Agent
-review lists its findings in the `## Agent review` comment, and
-`bun run pr findings <n>` reads them from there.
+bot. Machine status comments do not count: auto-merge verdicts and this log.
 
 An open review thread does not hold a merge. The session still answers each one.
 The babysitter answers every thread, and a thread that stays open holds no
@@ -63,8 +60,8 @@ Run every command through `mise exec --`.
    merged nothing. It replies in each thread, and it resolves each thread
    with a pushed fix or a `no-change` reason. It answers the other comments in
    one comment, asks local CI to rerun each flaky check once with
-   `local-ci rerun <owner>/<repo>#<n> <check>`, and edits the disposition and
-   the log. When the checks pass, agent review has no blocking finding and
+   `local-ci rerun <owner>/<repo>#<n> <check>`, and edits the log. When the
+   checks pass, no unresolved work remains, and
    the branch merges cleanly, it prints that only the owner is left, with the
    PR link and the `pr merge <n> --owner` command to run once they agree. The plan step prints it too when no round is due, such as after
    the last push. Then [ask the owner](../deliver/SKILL.md#ask-the-owner) in
@@ -133,11 +130,6 @@ merged PRs.
 A setup failure, such as a missing secret or a local CI error, is `owner`. Do
 not change code to hide it.
 
-An `owner` finding of agent review is `must-fix` when the task does not need
-the weaker check. Else it is `no-change`, with the reason. The
-[weekly digest](https://github.com/eggdev/clutch/blob/main/docs/contributing/capabilities/factory-observability.md#weekly-digest)
-lists it.
-
 ## Fix
 
 - **Fix the rule, not the line.** Name the rule in one sentence. Fix every
@@ -186,10 +178,6 @@ records its trigger, the event, the head, the sync, each item with its
 decision, its reason, what it did and whether its thread is resolved, the
 commit it pushed, and its cost. The comment's hidden JSON is the state that
 the next round reads.
-
-The babysitter also keeps a `## Review disposition` comment with a line for
-each agent review finding it answered, so `pr findings --check` and
-`pr merge` agree with the threads.
 
 ## Merge
 

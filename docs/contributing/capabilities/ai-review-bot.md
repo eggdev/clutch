@@ -8,21 +8,18 @@ Rank 18 of the researched practices. About three in five of the leading reposito
 
 ## Detection
 
-`clutch doctor` recognizes the host review implementation, its repository config
-and its scheduler dispatch. This proves that the integration exists, not that
-the machine's agent is logged in or its service is running. The live service
-journal and a marked review comment provide runtime proof. Existing Bugbot,
-CodeRabbit and Claude Action integrations remain detectable. See the
-`ai_review_bot` entry in [the registry](./registry.yaml).
+`clutch doctor` recognizes external AI review integrations: Cursor Bugbot
+(`.cursor/BUGBOT.md`), CodeRabbit (`.coderabbit.yaml`), or Claude Code Action
+(`anthropics/claude-code-action`) paired with remote bot review activity under
+`--remote`. See the `ai_review_bot` entry in [the registry](./registry.yaml).
 
 ## Adopt
 
 1. Write the review rules in one page. This repository uses [review](../review.md).
-2. Enable the host `agent-review` check in [local-ci](../../../apps/local-ci/README.md).
-3. Log in to the chosen CLI as the service user; no API token is needed.
-4. Confirm a real run and its `## Agent review` comment. See [the format](../agent-review.md#output-contract).
-5. Set `ai_review_bot` to `adopted` in `clutch.yaml`.
+2. Configure an external review bot or workflow (Bugbot, CodeRabbit, or `claude-code-action`).
+3. Confirm a real run on a pull request.
+4. Set `ai_review_bot` to `adopted` in `clutch.yaml`.
 
 ## Waive
 
-Set `ai_review_bot` to `waived` in `clutch.yaml` with a reason. A waiver is reasonable when a person reviews each pull request and no agent opens them.
+Set `ai_review_bot` to `waived` in `clutch.yaml` with a reason. A waiver fits when pre-CI session review replaces a CI bot or a person reviews each PR.

@@ -61,7 +61,7 @@ GitHub does not record each idea in Warp's definitions. Where the data does not 
 - **Opening the PR** counts as a push when a person opened it. The operator's token or the release bot opens each agent PR, so the PR author does not tell a person from an agent. A person opened the PR when its branch does not start with `pr.branchPrefix`, and its first commit has no agent trailer and no bot author. `--repo` for another repository uses the default prefix, `clutch/cl-`.
 - **An agent commit with no trailer** counts as a human push. Agent commits from before the trailer rule count this way too.
 - **The lane start** is the earlier of 2 times. One is the author date of the PR's first commit. The other is the author date of the latest commit on the default branch that set `status: in_progress` in `.clutch/issues/<id>.md`, before the first commit. The id comes from the `(ID)` at the end of the PR title, else from the branch name. A PR with no issue file uses the first commit. A rebase keeps author dates. When an agent makes its commits only at the end of its work, the lane start is late, and `toPr` is near 0.
-- **The first review** is the earliest submitted review or completed `agent-review` status on a PR commit. Status completion uses `created_at` and accepts success, failure or error. Pending statuses do not count. If statuses cannot be read, `unavailable.agentReview` records why.
+- **The first review** is the earliest submitted review on the PR.
 
 - **A revert** names its target in one of these ways:
   - The `revert/<n>` branch of `pr revert`.
@@ -73,13 +73,12 @@ GitHub does not record each idea in Warp's definitions. Where the data does not 
 
 - **Times** are in hours, rounded to 0.1. A time before the lane start, such as a PR opened before its first commit by a clock out of step, counts as 0.
 
-For the factory numbers, the report reads the commit statuses of each commit of each merged PR, one list per commit. It keeps the earliest completed `agent-review` status that local CI posted. For each PR, it also reads the commits that touched its issue file. It then reads the detail of each such commit from before the first commit of the PR. So the requests grow with the commits of the PRs in the window, not only with the PRs. The GitHub limit is 5,000 an hour for each token, so narrow `--since` when a long window nears it.
+For the factory numbers, the report reads the timeline reviews of each merged PR. For each PR, it also reads the commits that touched its issue file. It then reads the detail of each such commit from before the first commit of the PR. So the requests grow with the commits of the PRs in the window, not only with the PRs. The GitHub limit is 5,000 an hour for each token, so narrow `--since` when a long window nears it.
 
 ## Weekly digest
 
 A T3 scheduled task runs every Monday at 13:00 UTC. For each `fleet` entry,
-check out its configured ref and run doctor, metrics, visual-digest and
-owner-findings-digest with the local authenticated `gh` user. Keep a digest
+check out its configured ref and run doctor, metrics and visual-digest with the local authenticated `gh` user. Keep a digest
 artifact containing each command's output, and report inaccessible repositories
 explicitly. No fleet means there is nothing to read.
 

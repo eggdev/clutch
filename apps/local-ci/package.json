@@ -2,8 +2,7 @@
   "name": "@repo/local-ci",
   "private": true,
   "bin": {
-    "local-ci": "src/main.ts",
-    "local-ci-review": "src/review-diff.ts"
+    "local-ci": "src/main.ts"
   },
   "type": "module",
   "dependencies": {

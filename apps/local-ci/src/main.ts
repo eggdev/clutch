@@ -10,16 +10,14 @@ import { createPoller } from '@/poller';
 import * as Requests from '@/requests';
 import * as Runners from '@/runners';
 import * as Sandbox from '@/sandbox';
-import * as Slots from '@/slots';
 
 async function serve() {
   const config = Config.loadConfig();
   const { poll, initializeSlots } = createPoller();
-  const reviews = config.max_reviews ?? Slots.defaultReviews;
-  initializeSlots(config.max_jobs, reviews);
+  initializeSlots(config.max_jobs);
   await Sandbox.sweep();
   console.log(
-    `local-ci watches ${Object.keys(config.repos).join(', ')} with ${config.max_jobs} job slots and ${reviews} review slots.`,
+    `local-ci watches ${Object.keys(config.repos).join(', ')} with ${config.max_jobs} job slots.`,
   );
   for (;;) {
     try {

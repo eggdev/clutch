@@ -27,10 +27,8 @@ export const behindLimit = 20;
 
 /** Comments that machines post and that a thread or a check already carries. */
 const machine = [
-  /^\s*## Agent review/u,
-  /^\s*## Review disposition/u,
   /^\s*## Babysit log/u,
-  /<!-- (automerge-|clutch-visual-review|ci-explain|security-agent|verdict:|grader:)/u,
+  /<!-- (automerge-|ci-explain|security-agent|verdict:|grader:)/u,
   /^Opened by the release bot/u,
 ];
 

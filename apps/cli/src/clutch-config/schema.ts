@@ -106,7 +106,8 @@ const Input = Schema.Struct({
     Schema.Array(Schema.Struct({ repo, ref: string.check(Schema.isPattern(/^[\w./-]+$/u)) })),
   ),
   sast: optional(Schema.Literals(['auto', 'codeql', 'semgrep'])),
-  agent_review: optional(Schema.Struct({ gate: optional(Schema.Literals(['off', 'enforce'])) })),
+  // Legacy keys kept optional and ignored so older clutch.yaml files stay valid.
+  agent_review: optional(Schema.Unknown),
   verification: optional(Schema.Struct({ gate: Schema.Literals(['off', 'observe', 'enforce']) })),
   screens: optional(
     Schema.Struct({
@@ -176,7 +177,7 @@ const Input = Schema.Struct({
 });
 
 function normalized(input: typeof Input.Type) {
-  const { agentReview: _review, ...config } = input;
+  const { agentReview: _review, agent_review: _agentReview, ...config } = input;
   return config;
 }
 type Mutable<T> =

@@ -27,7 +27,7 @@ use GitHub Actions, and a watched repository needs no change.
 Every `poll_seconds`, the service lists the open pull requests of each watched
 repository. It runs a pull request only when the head branch is in the watched
 repository and the author is in `authors`. A fork never runs. For each new head
-commit, it runs each job in `checks`: for Clutch, `agent-review` only. GitHub
+commit, it runs each job in `checks`: for Clutch, none by default. GitHub
 Actions runs the CI checks of a PR and of each push to the default branch, and
 the service runs those jobs only for a `local-ci test` request of the Sprig
 promoter; see [Push mode](#push-mode). The job definition is the one in
@@ -61,12 +61,11 @@ systemctl --user daemon-reload && systemctl --user enable local-ci && systemctl 
 
 ```yaml
 max_jobs: 3
-max_reviews: 4
 defaults: { cpus: 4, memory: 12g, timeout_minutes: 60 }
 action_overrides: { actions/upload-artifact: ea165f8d65b6e75b540449e92b4886f43607fa02 }
 repos:
   eggdev/clutch:
-    checks: [agent-review]
+    checks: []
     main: { checks: [validate, journeys, secrets, commits, sast], push: false }
     authors: [eggdev, 'eggdev-clutch-bot[bot]']
     limits: { journeys: { cpus: 6 } }
@@ -75,7 +74,6 @@ repos:
 ```
 
 Each of the `max_jobs` slots owns an equal share of the machine's cores, and a job gets `cpus` of them.
-`agent-review` runs on the host and takes no CPU slot: up to `max_reviews` reviews (default 4) run at once.
 `timeout_minutes` is the most that a job can ask for. `action_overrides` names the commit to
 run for an action that act cannot run as pinned.
 
@@ -114,12 +112,8 @@ of the actual branch name. Omit `main` from config to disable push checks.
 A free slot goes to a waiting test-request job first, then to a main job, then
 to a pull request job. Sprig waits on the main run to verify each landing, so
 the main run never queues behind a backlog of pull requests. Among pull request
-jobs, a head whose agent review passed goes first, then a PR whose base is the
-default branch (the bottom of a stack), then the job that waited longest.
-A head whose agent review has blocking findings holds its other jobs: a waiting
-one leaves the queue and a running one stops, and each posts `error`, `Not run:
-the agent review of this head has blocking findings`. A passing rerun of the
-review lets them run.
+jobs, a PR whose base is the default branch (the bottom of a stack) goes before
+a PR stacked above it, then the job that waited longest.
 
 ### Test a default-branch commit
 
@@ -149,7 +143,7 @@ Run the installed binary with the repository name:
 ~/.local/share/local-ci/local-ci add <owner>/<repo>
 ```
 
-The command adds the host agent-review to PR checks, and validate, journeys,
+The command sets PR `checks` to `[]`, and adds `validate`, `journeys`,
 secrets, commits and sast to default-branch checks with `push: false`, so only
 test requests run them. The current `gh` user is the author allowlist. It creates empty `.env` and `.op-token` files with mode
 600 if missing, prints the block and the service-restart command, and never
@@ -160,8 +154,7 @@ execution disabled; local act reads the workflow definitions.
 
 The service user's `gh` login needs access to read the repository and post
 commit statuses. `job_token_file`, when configured, supplies the job's GitHub
-token and needs the permissions used by its jobs (including PR comments for
-agent review).
+token and needs the permissions used by its jobs.
 
 Fill `~/.config/local-ci/secrets/<owner>__<repo>.env` with
 `NAME=value` secrets referenced by the jobs. With `op_environment`, place the
@@ -169,25 +162,6 @@ repository's 1Password service account token in the neighboring `.op-token`
 file, also mode 600. Omit the environment setting if the project uses only the
 secrets file. Never commit either file. A referenced but absent secret stops
 the job before it starts; an intentionally empty alternative uses `NAME=`.
-`agent-review` is a reserved host check, executed outside act. Add it to PR
-`checks` to use the machine's logged-in agent, with no API token or secrets file.
-The default command is `claude -p` with read tools and structured output. Configure
-the Claude executable and model with `agent_review.command`, for example
-`[claude, -p, --model, sonnet]`. Other providers are rejected; fixed isolation
-arguments cannot be overridden.
-The service applies fixed isolation flags and an environment allowlist.
-`agent_review.timeout_minutes` defaults to 30. Missing CLI, login failure,
-malformed output or timeout reports an error, and the next poll tries again. A
-prompt too long for the model or a bad `agent_review.command` fails the same way
-each time, so it reports an error once and only `rerun` tries it again. The check posts its findings list
-and fails for blocking findings. Draft PRs skip it. See
-[the review format](../../docs/contributing/agent-review.md).
-
-`src/review-diff.ts` runs the same review on one diff, outside the service, with
-no PR. `bun run pr land` runs it on the merge commit of a Sprig landing. It reads
-`agent_review` of the repository from this config when the host has one, and
-prints the review as JSON. See
-[land](../../.agents/skills/deliver/references/pull-requests.md#land).
 
 After saving config, run `systemctl --user restart local-ci`. Inspect
 `journalctl --user -u local-ci` for queued PR and push checks, then the commit's

@@ -1,31 +1,31 @@
 # Review
 
-This page holds the review rules for each pull request. Agent review is the
-one reviewer, and a person who reviews reads the same list. Each rule has a
-trigger, and agent review applies only the rules that the diff triggers. A
-person tunes agent review by changing this page. The rules here are the
+This page holds the review rules applied in the author's session before a
+change is pushed, and a person who reviews reads the same list. Each rule has a
+trigger, and pre-CI review applies only the rules that the diff triggers. A
+person tunes pre-CI review by changing this page. The rules here are the
 rules that no lint rule, type or check enforces yet. When a check covers a
-rule, delete the rule from this page in the same PR. The host check posts findings in one summary comment. Its execution and comment
-format are in [agent review](./agent-review.md).
+rule, delete the rule from this page in the same PR. How author sessions run
+this pass is in [agent review](./agent-review.md).
 
 ## Finding levels
 
 Each finding has one level:
 
-| Level      | Means                                                                     |
-| ---------- | ------------------------------------------------------------------------- |
-| `blocking` | Sets `agent-review` to failure; the author fixes it and reruns the check. |
-| `owner`    | The author weighs it with the owner. It holds no merge.                   |
-| `note`     | The author reads it and decides. The change can merge as is.              |
+| Level      | Means                                                           |
+| ---------- | --------------------------------------------------------------- |
+| `blocking` | Must be fixed in the session before opening or updating the PR. |
+| `owner`    | The author weighs it with the owner. It holds no merge.         |
+| `note`     | The author reads it and decides. The change can merge as is.    |
 
 A rule below says which level it gives. When a rule does not say, the level is
 `note`.
 
 ## Owner findings
 
-An `owner` finding tells the session to weigh a concern with the owner. It does
-not fail the status by itself. A `blocking` finding sets `agent-review` to
-failure. Findings arrive in one summary comment, with their levels and paths.
+An `owner` finding tells the session to weigh a concern with the owner. It
+holds no merge gate by itself; the session resolves `blocking` defects before
+pushing and brings `owner` decisions to the owner.
 A deterministic check holds a weaker journey: see [proof gates code](../principles/proof-gates-code.md).
 The [weekly digest](./capabilities/factory-observability.md#weekly-digest) lists each `owner` finding of a merged pull request.
 An `owner` finding has two causes only. Start the finding with its level, `owner`, then name its cause,
@@ -42,7 +42,7 @@ when another rule says so.
    CODEOWNERS or auto-merge already holds such a PR, so the finding says what
    the owner should look at.
 2. **A weaker check.** The change makes a check that gates the merge catch
-   less on code that already exists. Such a check is a required status check or one of its steps, a lint rule, a budget, a ratchet or a test. Agent review itself is one too. The check is weaker when it is turned off,
+   less on code that already exists. Such a check is a required status check or one of its steps, a lint rule, a budget, a ratchet or a test. Pre-CI review rules are one too. The check is weaker when it is turned off,
    skipped, loosened or deleted, or when a budget rises. A test is weaker when
    a test or an assertion goes while the behavior it guards stays, or when it
    asserts less. A new exemption, ignore, knip entry or allow-list entry is
@@ -107,8 +107,8 @@ findings are how a weaker check reaches the owner.
   or flow works, the page that owns it must change in the same PR. The
   placement table is in
   [keep agent context lean](../principles/lean-agent-context.md#where-guidance-goes).
-  A missing page change is `blocking`. A change to how the agent review job
-  runs moves [agent review](./agent-review.md), not this page.
+  A missing page change is `blocking`. A change to how pre-CI review runs
+  moves [agent review](./agent-review.md), not this page.
 
   Trigger: files except `docs/**`, `**/*.md`, `.clutch/**`, `.changeset/**`.
 
@@ -265,7 +265,7 @@ Each finding below is `blocking`.
 
 ## Add or remove a rule
 
-Agent review is the one reviewer. A person tunes it by changing the rules on this page.
+Pre-CI session review and human reviewers share this list. A person tunes it by changing the rules on this page.
 
 - Add a rule when reviewers make the same comment twice and no cheap check can
   catch it. See

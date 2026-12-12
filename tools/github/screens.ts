@@ -17,9 +17,6 @@ import type { Run } from '@tools/github/stack';
 export const noCamera: Camera = () =>
   Promise.resolve('This run of pr has no camera, so it captured no screens.');
 
-const rerun = (repo: string, number: number) =>
-  `Local CI reviews each new head with its screens. When it reviewed this head before the screens existed, run \`local-ci rerun ${repo}#${number} agent-review\` on its host.`;
-
 /**
  * `pr shots <number>`: captures the screens of the PR's head and writes
  * them into its `## Screens` section. The checkout must be the PR's branch at
@@ -78,18 +75,7 @@ export async function shots(run: Run, root: string, number: string, camera: Came
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
-  const repo = await Github.must(run, [
-    'gh',
-    'repo',
-    'view',
-    '--json',
-    'nameWithOwner',
-    '--jq',
-    '.nameWithOwner',
-  ]);
-  console.log(
-    `Wrote the screens of ${head.slice(0, 7)} into #${pr.number}. ${rerun(repo, pr.number)}`,
-  );
+  console.log(`Wrote the screens of ${head.slice(0, 7)} into #${pr.number}.`);
   return 0;
 }
 

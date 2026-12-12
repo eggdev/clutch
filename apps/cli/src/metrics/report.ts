@@ -83,21 +83,7 @@ export async function metricsReport(options: Options) {
   const pulls = read.filter((pull) => pull.mergedAt >= since);
   const flow = Compute.flowMetrics(pulls, days);
   const branchPrefix = options.branchPrefix ?? 'clutch/cl-';
-  let reviewRuns = new Map<string, string>();
-  const [firstOpened] = pulls.map((pull) => pull.createdAt).toSorted();
-  if (firstOpened) {
-    try {
-      reviewRuns = await reader.agentReviewRuns(
-        pulls.flatMap((pull) => pull.commits.map((commit) => commit.sha)),
-      );
-    } catch (error) {
-      unavailable['agentReview'] = reason(error);
-    }
-  }
-  const factory = Factory.factoryMetrics(
-    pulls.map((pull) => Factory.withAgentReview(pull, reviewRuns)),
-    { repo, branchPrefix },
-  );
+  const factory = Factory.factoryMetrics(pulls, { repo, branchPrefix });
 
   let mainRed: { branch: string; requiredChecks: string[]; minutes: number } | null = null;
   let revertCommits: number | null = null;

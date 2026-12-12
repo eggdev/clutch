@@ -98,7 +98,7 @@ test('a thread where the babysitter spoke last, and machine comments, are not wo
         {
           id: 1,
           author: 'github-actions',
-          body: '## Agent review\n\nNo findings.',
+          body: '<!-- ci-explain:1 -->\nFailure summary.',
           at: now,
           url: '',
         },
@@ -109,7 +109,7 @@ test('a thread where the babysitter spoke last, and machine comments, are not wo
           at: now,
           url: '',
         },
-        { id: 3, author: 'eggdev', body: '## Review disposition\n', at: now, url: '' },
+        { id: 3, author: 'eggdev', body: '## Babysit log\n', at: now, url: '' },
       ],
     }),
     now,

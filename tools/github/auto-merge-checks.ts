@@ -7,7 +7,7 @@ import type { Run } from '@tools/github/stack';
  * It is split out so that auto-merge.ts stays within its line budget.
  *
  * GitHub Actions runs the CI checks and reports a check run for each. Local CI
- * (apps/local-ci) runs the agent review and the promoter's reruns on the
+ * (apps/local-ci) runs the promoter's reruns on the
  * owner's machine, and posts a commit status for each with its `gh` login. The
  * gate trusts a check run of the GitHub Actions app and a status that this
  * login created, and for one check the newer of the two. A status is weaker

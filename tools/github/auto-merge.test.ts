@@ -162,7 +162,7 @@ test('every failed condition gives its own reason, and a red main blocks everyth
       AutoMergeFake.facts(
         {
           tier: 'medium',
-          checks: { validate: 'failure', 'agent-review': 'missing' },
+          checks: { validate: 'failure', journeys: 'missing' },
           mainRed: ['validate'],
         },
         { isDraft: true, baseRefName: 'clutch/cl-122-lower' },
@@ -174,7 +174,7 @@ test('every failed condition gives its own reason, and a red main blocks everyth
     'The base is clutch/cl-122-lower, not main. A stacked PR waits.',
     'The risk tier is medium, not low.',
     'The required check validate is failure.',
-    'The required check agent-review is missing.',
+    'The required check journeys is missing.',
     'The check validate is red on main. Nothing merges until it is green.',
   ]);
 });
@@ -200,14 +200,14 @@ test('no verdict while a required check runs or for a draft or a non-agent branc
   // A finished check, even a failed or skipped one, is no reason to wait.
   expect(
     AutoMergeRules.noVerdictYet(
-      AutoMergeFake.facts({ checks: { validate: 'failure', 'agent-review': 'skipped' } }),
+      AutoMergeFake.facts({ checks: { validate: 'failure', journeys: 'skipped' } }),
     ),
   ).toBeUndefined();
   expect(
     AutoMergeRules.noVerdictYet(
-      AutoMergeFake.facts({ checks: { validate: 'pending', 'agent-review': 'missing' } }),
+      AutoMergeFake.facts({ checks: { validate: 'pending', journeys: 'missing' } }),
     ),
-  ).toBe('Waiting for validate, agent-review to finish.');
+  ).toBe('Waiting for validate, journeys to finish.');
   expect(AutoMergeRules.noVerdictYet(AutoMergeFake.facts({}, { isDraft: true }))).toBe(
     'The pull request is not an open, ready agent PR.',
   );
@@ -311,7 +311,7 @@ test('on at the step low queues a low-risk agent PR, and medium takes a medium o
   ]);
 });
 
-test('a deleted journey holds a green PR, and a model finding does not', async () => {
+test('a deleted journey holds a green PR, and a review comment does not', async () => {
   const held = AutoMergeFake.fake([
     ['git merge-base', { out: 'b4se\n' }],
     ['git diff --name-status', { out: 'D\tfeatures/a/journeys/b.pw.ts\n' }],
@@ -326,7 +326,7 @@ test('a deleted journey holds a green PR, and a model finding does not', async (
         out: JSON.stringify({
           id: 9,
           url: 'https://github.com/eggdev/clutch/pull/7#issuecomment-9',
-          body: `## Agent review\n<!-- clutch-agent-review -->\nHead: ${AutoMergeFake.head}\n- owner \`tools/file-size-budgets.json:3\`: Owner findings: weaker check: It lowers a budget.`,
+          body: 'Review note: It lowers a budget.',
         }),
       },
     ],
@@ -410,12 +410,6 @@ test('a same-named status from another login is no proof, so local CI decides', 
             creator: 'eggdev',
           },
           { id: 9, context: 'validate', state: 'success', creator: 'someone-else' },
-          {
-            id: 3,
-            context: 'agent-review',
-            state: 'success',
-            creator: 'eggdev',
-          },
         ]
           .map((line) => JSON.stringify(line))
           .join('\n'),

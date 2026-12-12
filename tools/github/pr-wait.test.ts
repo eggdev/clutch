@@ -40,17 +40,16 @@ const light = (rollup: object[], sha = head): Partial<Result> => ({
   }),
 });
 
-const pending = [local('validate', 'PENDING'), local('agent-review', 'SUCCESS')];
-const green = [local('validate', 'SUCCESS'), local('agent-review', 'SUCCESS')];
+const pending = [local('validate', 'PENDING')];
+const green = [local('validate', 'SUCCESS')];
 
 /** PR 7, whose full reads give `views` in turn and whose GraphQL reads give `lights` in turn. */
 const pr = (views: Partial<Result>[], lights: Partial<Result>[] = []) =>
   FakeRun.fake([
-    ...FakeRun.trustReview({ number: '7', head }),
     ['gh pr view 7', views],
     ['gh api repos/{owner}/{repo}/rules/branches/main', { out: '["validate"]' }],
     ['gh api graphql', lights],
-    FakeRun.commentsOf('7', FakeRun.agentReview(head)),
+    FakeRun.commentsOf('7'),
   ]);
 
 const reads = (calls: string[]) => ({
@@ -85,7 +84,7 @@ test('a check that is not required, such as journeys after the merge, is never w
   const { status, code } = await PrWait.waitForChecks(gh.run, '7', clock, { timeout: 1_800_000 });
   expect(code).toBe(0);
   expect(clock.slept).toBe(0);
-  expect(status.counts).toEqual({ pass: 2, fail: 0, pending: 0 });
+  expect(status.counts).toEqual({ pass: 1, fail: 0, pending: 0 });
   expect(status.others.map((check) => `${check.name} ${check.state}`)).toEqual([
     'journeys pending',
     'sast fail',

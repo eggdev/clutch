@@ -9,8 +9,6 @@ import * as Plan from '@/plan';
 /** `timeout_minutes` is the default for a job with no timeout, and the most that a job can ask for. */
 export type Limits = { cpus: number; memory: string; timeout_minutes: number };
 
-export type AgentReviewConfig = { command?: string[]; timeout_minutes?: number };
-
 /**
  * Sticky NVMe cache mode for local-ci jobs:
  * - `read-write`: share per-repo host caches across runs (fastest; safe for trusted allowlisted authors).
@@ -20,7 +18,6 @@ export type AgentReviewConfig = { command?: string[]; timeout_minutes?: number }
 export type CacheMode = 'read-write' | 'read-only-pr' | 'off';
 
 export type RepoConfig = {
-  agent_review?: AgentReviewConfig;
   /** The job names to run. Each one is the `context` of its commit status. */
   checks: string[];
   authors: string[];
@@ -40,8 +37,6 @@ export type Config = {
   poll_seconds: number;
   /** The CPU slots: jobs that run in containers at once. */
   max_jobs: number;
-  /** The agent reviews that run on the host at once. They take no CPU slot. */
-  max_reviews?: number;
   log_days: number;
   image: string;
   cache_mode?: CacheMode;

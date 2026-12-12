@@ -6,10 +6,10 @@ import { parseDocument, stringify } from 'yaml';
 import * as Config from '@/config';
 
 /**
- * A PR runs agent review on the host. GitHub Actions runs the CI checks, so the
- * default-branch checks serve only the promoter's `local-ci test` requests.
+ * GitHub Actions runs the CI checks on PRs and pushes, so PR `checks` stay
+ * empty and `main.checks` serve only the promoter's `local-ci test` requests.
  */
-const checks = ['agent-review'];
+const checks: string[] = [];
 const mainChecks = ['validate', 'journeys', 'secrets', 'commits', 'sast'];
 
 function githubLogin() {
