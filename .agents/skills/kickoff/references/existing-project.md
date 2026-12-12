@@ -41,7 +41,7 @@ Write verified facts and defaults that fit the project directly, and delete
 their slot comments. For an open product decision, show the draft and ask
 what is wrong with it. Delete that slot comment when the owner agrees.
 
-In `docs/design/ux.md`, draft the screen rows and the state ladder from the
+In `docs/design/ux.md`, draft the screen rows and state evidence from the
 project's real screens. Ask the owner for the reference product and the voice,
 unless the project's docs already name them.
 

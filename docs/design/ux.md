@@ -2,18 +2,16 @@
 
 <!-- kickoff: One or two sentences: what using the product should feel like, and the one quality that every screen protects. -->
 
-This page says how the product feels to use. Read it after
-[project intent](../contributing/project-intent.md) and before any change that
-a user can see. [DESIGN.md](../../DESIGN.md) holds the visual rules and the
-components. This page holds the experience, the states and the copy. When a
-screen disagrees with this page, the page states the intent. To change the
-intent, ask the owner and change this page in the same PR.
+[Project intent](../contributing/project-intent.md) sets the goals and guarantees.
+This page describes the intended experience. [DESIGN.md](../../DESIGN.md)
+owns visual choices. Ask the owner before changing product intent and update
+this page in the same PR.
 
 ## Reference product
 
-A named reference gives every agent the same picture of the finished product.
-When a screen meets a case that no rule here covers, do what the reference
-does. Break from it only where this page says so.
+Use the reference for open design questions. When an existing workflow
+already serves the task, extend that workflow. A familiar reference cannot
+override the product's guarantees.
 
 <!-- kickoff: The reference product or products, and the share of the experience that follows each. Name what is taken from each one and what differs, with the reason. For example: "Three quarters follows Linear: dense lists, keyboard first, quiet chrome. Our capture flow is new, because no reference has one." -->
 
@@ -25,24 +23,36 @@ that owns that job. A new screen gets a row here before it gets code.
 
 <!-- kickoff: A table with one row for each primary screen: Screen, Job, Never asks. Write one or two sentences in each cell. For example: "Home | Shows what needs the user today. | Never asks for a setting, a model or a technical choice." -->
 
+### One task, multiple entry points
+
+Trace the existing action through its screen, model and journey. A shortcut
+can preselect context. It must use the same permissions, validation, save
+and recovery as the original action. A phone sheet can replace a desktop
+pane without changing what a person can do.
+
+For example, opening an editor from search should select the same item as
+opening it from a list. On return, restore the originating view, filters,
+scroll position and focus when available.
+
 ## Honest states
 
-Each status is a separate fact. A screen never shows an earlier state as proof
-of the next one. Installed is not configured, configured is not connected, and
-sent is not delivered. A screen shows the state it can prove, and the next step
-toward the state after it.
+Show only what the product can prove. A sent invitation can remain unanswered.
+Keep delivery, identity and consent separate when they can change independently.
 
-- Show a state only when the product holds proof of it. A check in progress
-  says so, such as "Checking connection".
-- A change saved on this device is not yet confirmed by the server. A write
-  that waits for the server shows its pending state until the server answers.
-  See [local first](../principles/local-first.md#writes).
-- An error is not an empty list. When a read fails, the screen says it failed
-  and offers a retry. An empty state means the read worked and found nothing.
-- A rejected write tells the user what did not happen. The screen never keeps
-  showing the change as if it stayed.
+- Show available authorized content immediately. Reserve its shape while
+  missing data loads. A successful read with zero results gets an empty
+  state with a reason and a next action.
+- If refresh fails, keep content the person can still access. Explain the
+  failure and offer retry when safe. Never show a failed read as empty.
+- Mark [local writes](../principles/local-first.md#writes) pending until confirmed.
+  For a write that waits for the server, keep the editor open and disable
+  repeat submission while leaving other actions usable.
+- On refusal, restore confirmed values. Preserve permitted input separately
+  and explain how to recover. Stop offering retry if access was revoked.
+- Protect unfinished work on dismissal. Keep a draft or ask before discarding
+  it. Canceling a destructive confirmation leaves the item unchanged.
 
-<!-- kickoff: The product's own state ladder. A numbered list of the states that a core object passes through, in order, with the proof of each one. For example: "1. Invited: the invite email was sent. 2. Joined: the person signed in once." -->
+<!-- kickoff: List the states of the core object and the evidence for each. Show ordering only where required. Keep independent facts separate. For example, an invitation can be accepted without proof of email delivery. -->
 
 ## What users never see
 
@@ -82,17 +92,17 @@ These rules hold in every voice:
 
 ## Done for a visible change
 
-A feature is not done when it only works. Each state below is designed and
-shown on screen at phone and desktop widths before handoff:
+1. Exercise each changed entry point against the established path with the
+   same data. Compare allowed and denied users, submitted values, saved
+   results and destination. Extend the nearest test or journey for the
+   affected failures, retry and reopening.
+2. Inspect each affected state at phone and desktop widths in every supported
+   appearance mode. Check long names, large counts and translated labels.
+   Exercise touch and keyboard navigation, including focus after dismissal.
+   Check affected native builds on device.
+3. Fix defects and repeat the affected checks. Show the rendered screens
+   on the PR and report the observed outcomes. For motion, include duration
+   and easing. Identify missing evidence explicitly.
 
-- Loading, for data the device does not have yet, in the shape of the content,
-  so the layout does not shift.
-- Empty, with the reason and the one next action.
-- Error, distinct from empty, with what happened and the next action.
-- Pending and disabled while a write that waits for the server is in flight.
-- Long text and overflow: a long name, a large count, a translated label.
-- Each appearance mode the product supports.
-- Phone and desktop widths.
-
-The visual checklist is in [DESIGN.md](../../DESIGN.md#pre-handoff-ui-checklist).
-The doctrine behind this page is the [product bar](../principles/product-bar.md).
+See [visual rules](../../DESIGN.md#load-bearing-rules) and
+[the product bar](../principles/product-bar.md).

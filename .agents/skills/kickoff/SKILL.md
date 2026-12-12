@@ -148,7 +148,7 @@ Output:
   page when the owner's answer covers them. Otherwise defer them at close.
 - In `docs/design/ux.md`: the reference product and the share of the
   experience that follows it, one row for each primary screen with its job and
-  what it never asks, the voice, and the state ladder of the core object.
+  what it never asks, the voice, and the core object’s states and evidence for each one.
   Draft each from the owner's answer, and ask what is wrong with the draft.
   The rest of the page is doctrine. Keep it as written.
 - In `clutch.yaml`: `coreJourneys:`, `budgets:` and `deploy:`. Read the

@@ -84,6 +84,7 @@ on those pages; this list only points at them.
 
 ## Setup and workflow
 
+- [Product benchmark](../../.agents/skills/product-benchmark/SKILL.md) compares first attempts against a fixed rubric when requested.
 - [Agent workflow](./agent-workflow.md): lifecycle phases, exit conditions and
   readiness for bounded, parallel and triggered work
 - [Stage agents](./stage-agents.md): the hand-off contract of the `triage`,
