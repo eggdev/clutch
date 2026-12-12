@@ -6,8 +6,6 @@ import path from 'node:path';
 import * as FakeRun from '@tools/github/fake-run';
 import * as Land from '@tools/github/land';
 import type { LandDeps } from '@tools/github/land';
-import * as LandGates from '@tools/github/land-gates';
-import type { LandReview, ReviewInput } from '@tools/github/land-gates';
 import * as Pr from '@tools/github/pr';
 import type { Result } from '@tools/github/stack';
 
@@ -52,38 +50,24 @@ function repo(answers: Answers = []) {
   ]);
 }
 
-const clean: LandReview = { summary: 'Looks right.', findings: [] };
-
-/** Runs land with `review`, and keeps what it printed and what it asked the reviewer. */
+/** Runs land with fake logging and clock, keeping what it printed. */
 async function landing(
   run: ReturnType<typeof repo>['run'],
   options: Parameters<typeof Land.land>[1] = {},
-  review: LandReview = clean,
-  onReview: () => void = () => {},
 ) {
   const printed: string[] = [];
-  const asked: ReviewInput[] = [];
   const deps: LandDeps = {
     log: (line) => printed.push(line),
     now: () => 1_000_000,
-    reviewer: (input) => {
-      asked.push(input);
-      onReview();
-      return Promise.resolve(review);
-    },
   };
   const code = await Land.land(run, options, deps);
-  return { code, printed, asked, text: printed.join('\n') };
+  return { code, printed, text: printed.join('\n') };
 }
 
-test('land merges, checks, reviews, pushes the merge to main, deletes the branch and writes its record', async () => {
+test('land merges, checks, pushes the merge to main, deletes the branch and writes its record', async () => {
   const git = repo();
-  // The review runs from main's checkout, before the checkout moves to the merge.
-  const moved = () => git.calls.some((call) => call.startsWith('git checkout --quiet --detach'));
-  let movedAtReview = true;
-  const { code, text, asked } = await landing(git.run, {}, clean, () => (movedAtReview = moved()));
+  const { code, text } = await landing(git.run);
   expect(code).toBe(0);
-  expect(movedAtReview).toBe(false);
   const message = [
     'Land clutch/cl-123-docs: docs: fix a typo',
     '',
@@ -106,14 +90,6 @@ test('land merges, checks, reviews, pushes the merge to main, deletes the branch
   ].map((prefix) => git.calls.findIndex((call) => call.startsWith(prefix)));
   expect(order.every((at) => at >= 0)).toBe(true);
   expect(order.toSorted((a, b) => a - b)).toEqual(order);
-  expect(asked).toHaveLength(1);
-  expect(asked[0]).toMatchObject({
-    gitDir: commonDir,
-    base: 'base000',
-    head: 'merged0',
-    repo: 'eggdev/clutch',
-    branch: 'clutch/cl-123-docs',
-  });
   expect(git.calls.some((call) => call.includes('--force') && call.includes('push'))).toBe(false);
   const record = path.join(commonDir, 'sprig', 'landings', 'merged0.json');
   expect(JSON.parse(await readFile(record, 'utf-8'))).toEqual({
@@ -122,7 +98,6 @@ test('land merges, checks, reviews, pushes the merge to main, deletes the branch
     branch: 'clutch/cl-123-docs',
     issue: 'CL-123',
     tier: 'low',
-    review: { summary: 'Looks right.', notes: 0 },
     checkSeconds: 0,
     landedAt: new Date(1_000_000).toISOString(),
   });
@@ -303,75 +278,6 @@ for (const [name, answers, says] of refusals) {
     );
   });
 }
-
-test('a blocking or owner finding stops the landing, and a note prints without blocking', async () => {
-  const note = {
-    level: 'note' as const,
-    path: 'docs/a.md',
-    line: 3,
-    rule: 'Plain words',
-    message: 'Shorter.',
-  };
-  const blocking = { ...note, level: 'blocking' as const, message: 'The link is broken.' };
-  const owner = { ...note, level: 'owner' as const, message: 'hard core: changes a guardrail.' };
-  const stopped = await landing(
-    repo().run,
-    {},
-    { summary: 'Two problems.', findings: [note, blocking, owner] },
-  );
-  expect(stopped.code).toBe(1);
-  expect(stopped.text).toContain('- note `docs/a.md:3`: Plain words: Shorter.');
-  expect(stopped.text).toContain(
-    'Not landed. The agent review has 2 finding(s) that stop the landing.',
-  );
-  expect(stopped.text).toContain('- blocking `docs/a.md:3`: Plain words: The link is broken.');
-  expect(stopped.text).toContain(
-    '- owner `docs/a.md:3`: Plain words: hard core: changes a guardrail.',
-  );
-  const git = repo();
-  const passed = await landing(git.run, {}, { summary: 'One note.', findings: [note] });
-  expect(passed.code).toBe(0);
-  expect(passed.text).toContain('- note `docs/a.md:3`: Plain words: Shorter.');
-  expect(git.calls.some((call) => call.startsWith(`${push} --no-follow-tags`))).toBe(true);
-});
-
-test('the local CI reviewer refuses when the checkout has no review, or the agent cannot review', async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), 'land-review-'));
-  const input: ReviewInput = {
-    dir,
-    gitDir: commonDir,
-    base: 'base000',
-    head: 'merged0',
-    subject: 'the landing',
-    repo: 'eggdev/clutch',
-    branch: 'clutch/cl-123-docs',
-  };
-  try {
-    await expect(LandGates.localCiReviewer(FakeRun.fake([]).run)(input)).rejects.toThrow(
-      'This checkout has no apps/local-ci/src/review-diff.ts, so no agent can review the landing.',
-    );
-    await Bun.write(path.join(dir, 'apps/local-ci/src/review-diff.ts'), '');
-    const missing = FakeRun.fake([
-      [
-        'bun apps/local-ci/src/review-diff.ts',
-        { ok: false, err: 'Agent review CLI is missing; install it and check host login' },
-      ],
-    ]);
-    await expect(LandGates.localCiReviewer(missing.run)(input)).rejects.toThrow(
-      'The agent review did not finish, so nothing lands unreviewed: Agent review CLI is missing',
-    );
-    const reviewed = FakeRun.fake([
-      ['bun apps/local-ci/src/review-diff.ts', { out: JSON.stringify(clean) }],
-    ]);
-    expect(await LandGates.localCiReviewer(reviewed.run)(input)).toEqual(clean);
-    expect(reviewed.calls[0]).toBe(
-      'bun apps/local-ci/src/review-diff.ts --git-dir ' +
-        `${commonDir} --base base000 --head merged0 --subject the landing --repo eggdev/clutch --branch clutch/cl-123-docs`,
-    );
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-});
 
 test('the issue comes from the branch name, and the message carries the trailers', () => {
   expect(Land.issueOf('clutch/cl-123-docs')).toBe('CL-123');

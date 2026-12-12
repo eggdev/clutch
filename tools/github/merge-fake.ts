@@ -5,20 +5,9 @@ import type { Result } from '@tools/github/stack';
 /** The head of PR 17 in the merge tests. */
 export const headSha = 'a3ad000000000000000000000000000000000000';
 
-/** The local CI login's statuses on `sha`: `validate` in `state`, and the agent review of comment 1 of PR `number`. */
-export const statusesOf = (state: string, number: string) =>
-  [
-    { id: 1, context: 'validate', state, creator: 'eggdev' },
-    {
-      id: 2,
-      context: 'agent-review',
-      state: 'success',
-      description: `0 blocking findings; ${FakeRun.commentUrl(number, 1)}`,
-      creator: 'eggdev',
-    },
-  ]
-    .map((status) => JSON.stringify(status))
-    .join('\n');
+/** The local CI login's statuses on `sha`: `validate` in `state`. */
+export const statusesOf = (state: string) =>
+  JSON.stringify({ id: 1, context: 'validate', state, creator: 'eggdev' });
 
 /** PR `number` as every `gh pr view` reads it: open, mergeable, at `sha`. */
 export const openPr = (
@@ -46,13 +35,13 @@ export const openPr = (
   },
 ];
 
-/** The local CI login's statuses on `sha`, and the trusted agent review of PR 17, as merge reads them. */
+/** The local CI login's statuses on `sha` for PR 17, as merge reads them. */
 export const trusted = (sha: string, state = 'success'): [string, Partial<Result>][] => [
   ['gh repo view --json nameWithOwner', { out: 'acme/shop\n' }],
   ['gh api user', { out: 'eggdev\n' }],
   ['gh api repos/acme/shop/rules/branches/main', { out: '["validate"]' }],
-  [`gh api --paginate repos/acme/shop/commits/${sha}/statuses`, { out: statusesOf(state, '17') }],
-  FakeRun.commentsOf('17', FakeRun.agentReview(sha)),
+  [`gh api --paginate repos/acme/shop/commits/${sha}/statuses`, { out: statusesOf(state) }],
+  FakeRun.commentsOf('17'),
 ];
 
 /** A merge of PR 17 at `headSha`, and the reviews that the owner has left. */

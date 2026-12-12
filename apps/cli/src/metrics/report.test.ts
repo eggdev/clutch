@@ -103,7 +103,6 @@ test('another repository has no issues count, and an unreadable section names it
   const {
     [`repos/${MetricsRoutes.repo}/issues`]: _issues,
     [`repos/${MetricsRoutes.repo}/issues/comments`]: _comments,
-    [`repos/${MetricsRoutes.repo}/commits/c1/statuses`]: _reviews,
     ...rest
   } = MetricsRoutes.routes;
   const { gh } = MetricsRoutes.fakeGh(rest);
@@ -119,8 +118,6 @@ test('another repository has no issues count, and an unreadable section names it
   for (const field of ['dryRunAgreement', 'tighten']) {
     expect(report.unavailable[field]).toContain('HTTP 404');
   }
-  // With no agent review workflow, only submitted reviews count as a first review.
-  expect(report.unavailable['agentReview']).toContain('HTTP 404');
   expect(report.factory.cycleTimeHours.toFirstReview.count).toBe(0);
   expect(report.unavailable['issuesDone']).toContain('.clutch/issues');
 });
@@ -245,7 +242,7 @@ test('with no owner, no reaction is a grade, and the report says why', async () 
   expect(report.unavailable['verdictOwner']).toContain('no reaction counts as a grade');
 });
 
-test('the factory numbers lead the report, from reviews, agent review and the in_progress commit', async () => {
+test('the factory numbers lead the report, from reviews and the in_progress commit', async () => {
   const issueCommits = `repos/${MetricsRoutes.repo}/commits?path=${encodeURIComponent('.clutch/issues/CL-001.md')}&until=${encodeURIComponent('2026-10-09T22:00:00Z')}`;
   const { gh } = MetricsRoutes.fakeGh({
     ...MetricsRoutes.routes,
@@ -266,7 +263,7 @@ test('the factory numbers lead the report, from reviews, agent review and the in
         { filename: '.clutch/issues/CL-001.md', patch: '-status: todo\n+status: in_progress' },
       ],
     },
-    // A person reviewed PR 2 ten minutes before agent review finished.
+    // A person reviewed PR 2.
     [`repos/${MetricsRoutes.repo}/issues/2/timeline`]: [
       {
         event: 'reviewed',
@@ -290,13 +287,13 @@ test('the factory numbers lead the report, from reviews, agent review and the in
     autonomy: { autonomous: 2, merged: 2, share: 1, humanPushed: [] },
     cycleTimeHours: {
       toPr: { p50: 7, p90: 11, count: 2 },
-      toFirstReview: { count: 2 },
+      toFirstReview: { count: 1 },
       toMerge: { p50: 8.5, p90: 12.1, count: 2 },
     },
     // PR 2 is `Revert "feat: add x"`, so it reverts PR 1.
     reverts: { reverted: 1, merged: 2, rate: 0.5, overBrake: true, pulls: [1] },
   });
-  expect(report.factory.cycleTimeHours.toFirstReview.p90).toBe(11.3);
+  expect(report.factory.cycleTimeHours.toFirstReview.p90).toBe(2.2);
   const text = Report.renderMetrics(report);
   expect(text.indexOf('Autonomy')).toBeLessThan(text.indexOf('Merged PRs'));
   expect(text).toContain('100% (2 of 2 PRs with no human code push)');

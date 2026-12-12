@@ -50,7 +50,7 @@ test('without a ruleset file, pull requests and the validate check protect main'
   expect(await outcomeOf(probe, 'protected_main')).toBe('pass');
   expect(await outcomeOf(probe, 'merge_queue')).toBe('pass');
   expect(await outcomeOf(probe, 'required_check:validate')).toBe('pass');
-  expect(await outcomeOf(probe, 'required_check:agent-review')).toBe('fail');
+  expect(await outcomeOf(probe, 'required_check:journeys')).toBe('fail');
   expect(calls.filter((args) => args[1] === `repos/${repo}`)).toHaveLength(1);
 });
 

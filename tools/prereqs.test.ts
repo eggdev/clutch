@@ -76,7 +76,7 @@ test('each missing tool says what it blocks, and nothing it reads is printed', a
     const screen = Prereqs.render(found);
     expect(screen).toContain('missing  Docker       29.2.1, daemon down. Blocks local CI');
     expect(screen).toContain('missing  act          not installed. Blocks running a CI workflow');
-    expect(screen).toContain('missing  Claude CLI   2.1.0, not logged in. Blocks agent review');
+    expect(screen).toContain('missing  Claude CLI   2.1.0, not logged in. Blocks Claude sessions');
     expect(screen).toContain('missing  Tailscale    not connected. Blocks sharing dev servers');
     expect(screen).toContain('missing  gh           2.63.0, not logged in. Blocks pull requests');
     expect(screen).toContain('missing  Device pool  0 of 1 reachable. Blocks native journeys');

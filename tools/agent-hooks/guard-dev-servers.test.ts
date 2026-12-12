@@ -193,7 +193,7 @@ test('a direct merge of a pull request is refused, so every merge passes the gat
     const decided = answer({ tool_input: { command: line } });
     expect(decided.permissionDecision).toBe('deny');
     expect(decided.permissionDecisionReason).toContain('mise exec -- bun run pr merge <number>');
-    expect(decided.permissionDecisionReason).toContain('no finished agent review of its head');
+    expect(decided.permissionDecisionReason).toContain('no screens of a visible change');
   }
   // Reads, the pr command itself and quoted text run.
   for (const line of [

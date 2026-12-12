@@ -86,30 +86,11 @@ export function fakeShip(
 }
 export const trunk: [string, Partial<Result>] = ['gh repo view', { out: 'main\n' }];
 
-/**
- * An agent review comment, as the local agent review posts it. See
- * docs/contributing/agent-review.md. With no findings it says `No findings.`
- */
-export const agentReview = (head: string, findings: string[] = []) =>
-  [
-    '## Agent review',
-    '<!-- clutch-agent-review -->',
-    `Head: ${head}`,
-    ...(findings.length > 0 ? findings : ['No findings.']),
-  ].join('\n');
-
-/** A sample review: one finding at each level, in the exact format. */
-export const sampleFindings = [
-  '- blocking `tools/github/merge.ts:42`: Docs move with the behavior: the merge page still names the workflow.',
-  '- owner `tools/file-size-budgets.json:7`: Owner findings: weaker check: the budget of merge.ts rises.',
-  '- note `tools/github/status.ts:3`: One door for each decision: the owner login is read twice.',
-];
-
-/** The login that local CI, and so agent review, posts with in these tests. */
+/** The login that local CI posts with in these tests. */
 const ciUser = 'eggdev';
 
 /** The link of comment `index` of PR `number`, as `commentsOf` lists it. */
-export const commentUrl = (number: string, index: number) =>
+const commentUrl = (number: string, index: number) =>
   `https://github.com/acme/shop/pull/${number}#issuecomment-${index}`;
 
 /** The comments of PR `number` with `bodies`, as the issues comments API lists them. */
@@ -123,31 +104,6 @@ export const commentsOf = (number: string, ...bodies: string[]): [string, Partia
       .join('\n'),
   },
 ];
-
-/**
- * The records that make comment `index` of PR `number` the trusted review of
- * `head`: the `agent-review` status from the local CI login.
- */
-export function trustReview(review: {
-  number: string;
-  head: string;
-  index?: number;
-  blocking?: number;
-}): [string, Partial<Result>][] {
-  const { number, head, index = 1, blocking = 0 } = review;
-  const status = {
-    id: 1,
-    context: 'agent-review',
-    state: blocking > 0 ? 'failure' : 'success',
-    description: `${blocking} blocking findings; ${commentUrl(number, index)}`,
-    creator: ciUser,
-  };
-  return [
-    ['gh repo view --json nameWithOwner', { out: 'acme/shop\n' }],
-    ['gh api user', { out: `${ciUser}\n` }],
-    [`gh api --paginate repos/acme/shop/commits/${head}/statuses`, { out: JSON.stringify(status) }],
-  ];
-}
 
 /** A review as `merge` and `status` read it from the pulls reviews API. */
 export type Reviewed = { login: string; state: string; commit: string };

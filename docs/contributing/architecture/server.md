@@ -30,7 +30,7 @@ rollback undoes all of its work.
   of its package in
   [`primitives.yaml`](./primitives.yaml). `check-transaction-safe` rejects a
   marked service that the registry does not list. A grant is a new escape
-  hatch, so agent review gives it an `owner` finding.
+  hatch, so pre-CI review flags it for the owner.
 - `serverChange` accepts only marked services. A vendor service has no
   mark, so a server change that uses one fails the typecheck.
   `packages/sync/commands/server-change.server.test.ts` proves it.

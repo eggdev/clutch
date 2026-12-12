@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -12,9 +11,9 @@ import * as Changeset from '@tools/release/changeset';
 
 /**
  * The gates of a Sprig landing (tools/github/land.ts) that read the merge
- * commit: the risk tier, the owner's holds, the visible-change gate and the
- * agent review. Each one reuses the rule that the PR flow reads, so a change
- * lands only where a PR of it would merge with no person.
+ * commit: the risk tier, the owner's holds and the visible-change gate. Each
+ * one reuses the rule that the PR flow reads, so a change lands only where a PR
+ * of it would merge with no person.
  */
 
 /** Advice for a change that a landing refuses: the PR flow, which has the owner's gates. */
@@ -134,98 +133,6 @@ export async function gate(
   }
 }
 
-/** One finding of the agent review, as apps/local-ci/src/review-format.ts checks it. */
-export type Finding = {
-  level: 'blocking' | 'owner' | 'note';
-  path: string;
-  line: number;
-  rule: string;
-  message: string;
-};
-export type LandReview = { summary: string; findings: Finding[] };
-
-/** What the agent review of a landing reads. */
-export type ReviewInput = {
-  /** The checkout of the merge commit. */
-  dir: string;
-  gitDir: string;
-  base: string;
-  head: string;
-  subject: string;
-  repo: string;
-  branch: string;
-};
-
-export type Reviewer = (input: ReviewInput) => Promise<LandReview>;
-
-/** The review command of local CI, in the checkout of the merge commit. */
-const reviewScript = 'apps/local-ci/src/review-diff.ts';
-
-/**
- * The agent review of local CI (apps/local-ci/src/review-diff.ts), on the
- * diff of the landing, with the host's logged-in agent. It refuses when the
- * checkout has no local CI, or the agent cannot review, so nothing lands
- * unreviewed.
- */
-export function localCiReviewer(run: Run): Reviewer {
-  return async (input) => {
-    if (!existsSync(path.join(input.dir, reviewScript))) {
-      throw new RefusalError(
-        `This checkout has no ${reviewScript}, so no agent can review the landing. ${usePr}`,
-      );
-    }
-    const result = await run(
-      [
-        'bun',
-        reviewScript,
-        '--git-dir',
-        input.gitDir,
-        '--base',
-        input.base,
-        '--head',
-        input.head,
-        '--subject',
-        input.subject,
-        '--repo',
-        input.repo,
-        '--branch',
-        input.branch,
-      ],
-      { cwd: input.dir },
-    );
-    if (!result.ok) {
-      throw new RefusalError(
-        `The agent review did not finish, so nothing lands unreviewed: ${(result.err || result.out).trim()}\nCheck that the host's agent CLI is installed and logged in, then run land again.`,
-      );
-    }
-    return JSON.parse(result.out) as LandReview;
-  };
-}
-
-const findingLine = (finding: Finding) =>
-  `- ${finding.level} \`${finding.path}:${finding.line}\`: ${finding.rule}: ${finding.message}`;
-
-/**
- * Prints the review, and refuses the landing when a finding blocks it or
- * needs the owner. A note prints and does not block.
- */
-export function judgeReview(review: LandReview, log: (line: string) => void) {
-  log(`Agent review: ${review.summary || 'no summary'}`);
-  const notes = review.findings.filter((finding) => finding.level === 'note');
-  for (const note of notes) {
-    log(findingLine(note));
-  }
-  const stops = review.findings.filter((finding) => finding.level !== 'note');
-  if (stops.length > 0) {
-    throw new RefusalError(
-      [
-        `The agent review has ${stops.length} finding(s) that stop the landing. Fix each blocking one on the branch and run land again. An owner finding needs the owner: ${usePr}`,
-        ...stops.map(findingLine),
-      ].join('\n'),
-    );
-  }
-}
-
 /** The local evidence of one landing. */
 export type LandRecord = {
   sha: string;
@@ -233,7 +140,6 @@ export type LandRecord = {
   branch: string;
   issue?: string;
   tier: string;
-  review: { summary: string; notes: number };
   checkSeconds: number;
   landedAt: string;
 };

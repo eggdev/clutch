@@ -103,17 +103,14 @@ and the design notes.
 A lane merges its own PR with `mise exec -- bun run pr merge <number>` when all
 of these hold:
 
-- Every required check passed, and agent review passed with 0 blocking
-  findings.
+- Every required check passed.
 - The PR head marks the issue `done`.
 - The owner approved it, when the ruleset requires a code owner review. The
   coordinator asks once for the whole stack. See
   [one approval round per batch](../deliver/references/pull-requests.md#one-approval-round-per-batch).
 - The coordinator has not put the PR on hold.
 
-Agent review often blocks on docs that did not move with the behavior. The lane
-fixes the docs it names and pushes again. A note is not a block. The lane
-answers a note it disagrees with in the thread.
+Pre-CI review checks whether docs moved with the behavior before the push.
 
 ## 5. Merge in a train
 

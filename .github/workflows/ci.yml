@@ -1,7 +1,7 @@
 name: CI
 
-# GitHub Actions runs this workflow. A PR runs validate on what it changes, and
-# local CI runs agent review beside it. Those two are the checks before a merge.
+# GitHub Actions runs this workflow. A PR runs validate on what it changes as the
+# required check before a merge.
 # journeys, secrets and commits run on each push to main, after the merge, where
 # the Sprig promoter verifies main and reverts a change that breaks it. See
 # docs/contributing/delivery.md#checks and decision record 0016.

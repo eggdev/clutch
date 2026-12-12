@@ -28,9 +28,4 @@ test('verification, screens and proposals are optional and take off, observe or 
     'proposals.gate',
     'proposals.paths',
   ]);
-  expect(validateClutchConfig(valid).config?.agent_review).toBeUndefined();
-  expect(
-    validateClutchConfig({ ...valid, agent_review: { gate: 'off' } }).config?.agent_review,
-  ).toEqual({ gate: 'off' });
-  expect(paths({ ...valid, agent_review: { gate: 'observe' } })).toEqual(['agent_review.gate']);
 });

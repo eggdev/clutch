@@ -9,8 +9,8 @@ import * as Pr from '@tools/github/pr';
 import type { Result } from '@tools/github/stack';
 
 /**
- * The gates that `pr merge` names on their own: a finished agent review of
- * the head, and the screens and the direction of a change that a user can see.
+ * The gates that `pr merge` names on their own: the screens and the direction
+ * of a change that a user can see.
  */
 
 /** An empty local CI state folder, so no test reads this machine's job logs. */
@@ -27,125 +27,6 @@ afterEach(async () => {
     process.env['XDG_STATE_HOME'] = saved;
   }
   await rm(stateDir, { recursive: true, force: true });
-});
-
-test('merge refuses a PR whose head has no trusted agent review, with or without --owner', async () => {
-  // Astra's case: a trusted validate only, no agent-review context or comment.
-  const bare: [string, Partial<Result>][] = [
-    [
-      `gh api --paginate repos/acme/shop/commits/${MergeFake.headSha}/statuses`,
-      { out: JSON.stringify({ id: 1, context: 'validate', state: 'success', creator: 'eggdev' }) },
-    ],
-    FakeRun.commentsOf('17'),
-  ];
-  for (const args of [
-    ['merge', '17'],
-    ['merge', '17', '--owner'],
-  ]) {
-    const gh = MergeFake.mergingWithFinding([], bare);
-    await expect(
-      Pr.runPr(args, gh.run, FakeRun.noWrite, FakeRun.fakeClock(), FakeRun.fakeShip().after),
-    ).rejects.toThrow(
-      '#17 has no finished agent review of a3ad000: no review of a3ad000 from eggdev. Run `local-ci rerun acme/shop#17 agent-review` on the local CI host.',
-    );
-    expect(gh.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
-  }
-  // The rerun names the repository on any GitHub host.
-  const enterprise = MergeFake.mergingWithFinding(
-    [],
-    [
-      ...bare,
-      MergeFake.openPr('17', MergeFake.headSha, {
-        url: 'https://github.example.com/acme/shop/pull/17',
-      }),
-    ],
-  );
-  await expect(
-    Pr.runPr(
-      ['merge', '17'],
-      enterprise.run,
-      FakeRun.noWrite,
-      FakeRun.fakeClock(),
-      FakeRun.fakeShip().after,
-    ),
-  ).rejects.toThrow('Run `local-ci rerun acme/shop#17 agent-review` on the local CI host.');
-});
-
-test('merge refuses a head whose agent review ended in an error, as #411 and #413 did, even on the owner word', async () => {
-  // Local CI posted an error status and no comment, because the host CLI was logged out.
-  const errored: [string, Partial<Result>][] = [
-    [
-      `gh api --paginate repos/acme/shop/commits/${MergeFake.headSha}/statuses`,
-      {
-        out: [
-          { id: 1, context: 'validate', state: 'success', creator: 'eggdev' },
-          {
-            id: 2,
-            context: 'agent-review',
-            state: 'error',
-            description: 'Agent review CLI failed; check host login',
-            creator: 'eggdev',
-          },
-        ]
-          .map((status) => JSON.stringify(status))
-          .join('\n'),
-      },
-    ],
-    FakeRun.commentsOf('17'),
-  ];
-  for (const args of [
-    ['merge', '17'],
-    ['merge', '17', '--owner'],
-  ]) {
-    const gh = MergeFake.mergingWithFinding([], errored);
-    await expect(
-      Pr.runPr(args, gh.run, FakeRun.noWrite, FakeRun.fakeClock(), FakeRun.fakeShip().after),
-    ).rejects.toThrow(
-      '#17 has no finished agent review of a3ad000: agent-review is error on a3ad000: Agent review CLI failed; check host login. Run `local-ci rerun acme/shop#17 agent-review` on the local CI host.',
-    );
-    expect(gh.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
-  }
-});
-
-test('merge refuses a head whose agent review has a blocking finding', async () => {
-  const blocked: [string, Partial<Result>][] = [
-    [
-      `gh api --paginate repos/acme/shop/commits/${MergeFake.headSha}/statuses`,
-      {
-        out: [
-          { id: 1, context: 'validate', state: 'success', creator: 'eggdev' },
-          {
-            id: 2,
-            context: 'agent-review',
-            state: 'failure',
-            description: `1 blocking findings; ${FakeRun.commentUrl('17', 1)}`,
-            creator: 'eggdev',
-          },
-        ]
-          .map((status) => JSON.stringify(status))
-          .join('\n'),
-      },
-    ],
-    // The disposition says fixed, but the review of this head still finds it.
-    FakeRun.commentsOf(
-      '17',
-      FakeRun.agentReview(MergeFake.headSha, [FakeRun.sampleFindings[0] ?? '']),
-      '## Review disposition\n\n- blocking `tools/github/merge.ts`: fixed in abc1234',
-    ),
-  ];
-  const gh = MergeFake.mergingWithFinding([], blocked);
-  await expect(
-    Pr.runPr(
-      ['merge', '17', '--owner'],
-      gh.run,
-      FakeRun.noWrite,
-      FakeRun.fakeClock(),
-      FakeRun.fakeShip().after,
-    ),
-  ).rejects.toThrow(
-    'The agent review of a3ad000 has 1 blocking finding(s). Fix each one and push, and local CI reviews the new head.',
-  );
-  expect(gh.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
 });
 
 /** The files of PR 17: one that a user sees, under a feature's web folder. */

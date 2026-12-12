@@ -76,8 +76,7 @@ Never skip a hook with `--no-verify`. When `pre-commit` or `pre-push` fails,
 fix what it found. When a hook is wrong, fix the hook in its own change.
 
 Local sessions run the Git hooks when committing and pushing. GitHub Actions
-runs `ci.yml` and `sast.yml`. Local CI runs the agent review of each PR. It
-also runs, through act, the jobs that the Sprig promoter asks to rerun, and
+runs `ci.yml` and `sast.yml`. Local CI runs, through act, the jobs that the Sprig promoter asks to rerun, and
 posts commit statuses. T3 scheduled
 tasks own maintenance; `pr merge` owns release and deploy.
 
@@ -177,8 +176,8 @@ the warning is an annotation on the run. An observed check never changes the
 exit code of `validate`.
 
 A pull request that moves a blocking check back to `observedTargets` makes
-that check weaker. `check-scope` does not stop it. Agent review gives it an
-`owner` finding, as for each weaker check. The
+that check weaker. `check-scope` does not stop it. Pre-CI review flags it for
+the owner, as for each weaker check. The
 [escape hatch table](../harness-engineering.md#guardrail-files) lists the
 observed list.
 
@@ -249,8 +248,7 @@ more copy of the same text still fails.
   above what is left, so a fix cannot leave its entry behind. The lint fails on
   a new lint finding.
 - `--write-baseline` records every finding at once. Run it when a project
-  adopts the checks. The file is a guardrail, so agent review flags a baseline
-  that grows.
+  adopts the checks. The file is a guardrail; never raise an existing count.
 - `REPO_LINT_ALL=1` turns the baseline off for the lint, as the check runs it.
 
 ### Findings
@@ -448,14 +446,13 @@ mise exec -- bun run format   # write formatting
 
 ## CI
 
-A PR gets two checks: the `validate` job on GitHub Actions and the agent review on local CI.
+A PR runs the `validate` job on GitHub Actions.
 On a PR, `validate` runs `bun run validate --changed` against the PR's target
 branch, so it checks only what the PR affects. See
 [only what changed](#only-what-changed). A PR whose base is all zeros runs the
 full `validate`. A branch head that no pull request event checked, such as a
 PR opened while Actions was off, runs the full `validate` with
-`gh workflow run ci.yml --ref <branch>`. `validate` is the one required check of the `main` ruleset,
-and `pr merge` also needs an agent review of the head with no blocking finding.
+`gh workflow run ci.yml --ref <branch>`. `validate` is the one required check of the `main` ruleset.
 See [delivery](../delivery.md#checks).
 
 Each push to `main` runs the full `validate` and four checks that run only

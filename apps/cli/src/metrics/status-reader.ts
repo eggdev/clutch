@@ -51,9 +51,6 @@ export function statusReader(repo: string, list: List, limit: Limit) {
           const pending = new Map<string, string>();
           const runs: WorkflowRun[] = [];
           for (const status of statuses.toSorted((a, b) => a.id - b.id)) {
-            if (status.context === 'agent-review') {
-              continue;
-            }
             if (status.state === 'pending') {
               pending.set(status.context, status.created_at);
             } else {

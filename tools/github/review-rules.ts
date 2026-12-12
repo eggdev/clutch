@@ -6,10 +6,10 @@
  * It prints the parts of the page that define the finding levels, then each
  * rule whose `Trigger:` line matches the diff. A trigger that it cannot read
  * applies always, so a parse problem never hides a rule. The grammar is in the
- * "Add or remove a rule" section of the page. The agent-review job runs the
- * base branch's copy of this file outside the checkout, so a PR cannot change
- * the code that selects its rules. So the file imports nothing from the
- * repository and runs with no install. The root resolves `files listed in`.
+ * "Add or remove a rule" section of the page. Author sessions run this tool
+ * before opening a PR to select triggered rules from the diff. The file
+ * imports nothing from the repository and runs with no install. The root
+ * resolves `files listed in`.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';

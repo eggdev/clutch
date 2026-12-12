@@ -1,12 +1,10 @@
 import * as AutoMerge from '@tools/github/auto-merge';
 import * as AutoMergeChecks from '@tools/github/auto-merge-checks';
-import * as Findings from '@tools/github/findings';
 import * as Github from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
 import * as MainChecks from '@tools/github/main-checks';
 import * as MergeGates from '@tools/github/merge-gates';
 import * as PrWait from '@tools/github/pr-wait';
-import * as ReviewGate from '@tools/github/review-gate';
 import * as SprigConfig from '@tools/github/sprig-config';
 import * as Stack from '@tools/github/stack';
 import type { Run } from '@tools/github/stack';
@@ -182,26 +180,12 @@ async function mergeOpen(
   if (problem) {
     throw new Error(problem);
   }
-  // Each finding of every head has a fix or a reason while agent_review.gate is enforce.
-  if ((await ReviewGate.reviewGateOf(run, baseRefName)) !== 'off') {
-    const open = Findings.unanswered(await Findings.prFindings(run, number));
-    if (open.length > 0) {
-      throw new Error(
-        `#${number} has ${open.length} agent review finding(s) with no disposition: ${open.map((finding) => `${finding.level} ${finding.path}`).join(', ')}. Run \`bun run pr findings ${number}\`, fix each one or say why not in a "## Review disposition" comment, then merge.`,
-      );
-    }
-  }
   const trunk = await Github.defaultBranch(run);
   if (baseRefName !== trunk) {
     await Stack.ontoTrunk(run, { number, base: baseRefName, trunk }, { clock, ...timing });
   }
   // The owner's word skips the judge, never the checks.
   const { status, code } = await PrWait.waitForChecks(run, number, clock, timing);
-  // The review of the head is required, so its own message comes before the general ones.
-  const review = MergeGates.reviewRefusal(number, status);
-  if (review) {
-    throw new Error(review);
-  }
   if (code === 2) {
     throw new Error(`#${number} still has pending checks after the timeout.`);
   }
@@ -341,8 +325,7 @@ async function ship(run: Run, after: AfterMerge, trunk: string) {
  * hand, so `merge` never releases or deploys outside its own merge. It runs
  * only from a clean checkout of the default
  * branch, and refuses a PR that is not ready, that GitHub says needs a
- * review, that has a failed check, that has an agent review finding with no
- * disposition, that has no finished agent review of its head, or whose
+ * review, that has a failed check, or whose
  * user-visible change shows no screens of its head, or of an earlier head with
  * no visible change since, or names no direction.
  */

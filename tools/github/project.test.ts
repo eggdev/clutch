@@ -221,17 +221,6 @@ test('the pr commands run in a project made by clutch init', async () => {
 
     // GitHub reports the commit that ready pushed, so pr wait sees its own head.
     const pushed = git(dir, 'rev-parse', 'HEAD').out.trim();
-    // Local CI's records of a finished agent review of that head: its log, its status and its comment.
-    const reviewLog = path.join(parent, 'state/local-ci/logs/o__r', pushed, 'agent-review.log');
-    await mkdir(path.dirname(reviewLog), { recursive: true });
-    await writeFile(reviewLog, 'Agent review CLI completed\n');
-    const reviewUrl = 'https://github.com/o/r/pull/7#issuecomment-1';
-    const review = {
-      id: 1,
-      url: reviewUrl,
-      login: 'ci-bot',
-      body: `## Agent review\n<!-- clutch-agent-review -->\nHead: ${pushed}\n\nNo findings.`,
-    };
     await writeFile(
       env.FAKE_GH,
       JSON.stringify({
@@ -261,20 +250,9 @@ test('the pr commands run in a project made by clutch init', async () => {
         'api user': { out: 'ci-bot\n' },
         'api repos/o/r/rules': { out: '["validate"]' },
         'api --paginate repos/o/r/commits/': {
-          out: [
-            { id: 1, context: 'validate', state: 'success', creator: 'ci-bot' },
-            {
-              id: 2,
-              context: 'agent-review',
-              state: 'success',
-              description: `0 blocking findings; ${reviewUrl}`,
-              creator: 'ci-bot',
-            },
-          ]
-            .map((status) => JSON.stringify(status))
-            .join('\n'),
+          out: JSON.stringify({ id: 1, context: 'validate', state: 'success', creator: 'ci-bot' }),
         },
-        'api --paginate repos/{owner}/{repo}/issues/7/comments': { out: JSON.stringify(review) },
+        'api --paginate repos/{owner}/{repo}/issues/7/comments': { out: '' },
       }),
     );
     await appendFile(env.FAKE_GH_LOG, '-- github\n');

@@ -22,7 +22,7 @@ export const facts = (fields: Partial<Facts> = {}, pr: Partial<Facts['pr']> = {}
   },
   defaultBranch: 'main',
   tier: 'low',
-  checks: { validate: 'success', 'agent-review': 'success' },
+  checks: { validate: 'success' },
   native: {},
   weakerJourneys: [],
   breaks: [],
@@ -44,7 +44,6 @@ const statuses = (state: string, creator = ciUser) =>
   [
     { id: 1, context: 'validate', state: 'failure', creator },
     { id: 2, context: 'validate', state, creator },
-    { id: 3, context: 'agent-review', state: 'success', creator },
   ]
     .map((line) => JSON.stringify(line))
     .join('\n');

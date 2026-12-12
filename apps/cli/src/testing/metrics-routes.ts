@@ -149,20 +149,6 @@ export const routes: globalThis.Record<string, unknown> = {
     { id: 1, context: 'validate', state: 'success', created_at: '2026-10-10T02:15:00Z' },
   ],
   user: { login: 'local-runner' },
-  ...Object.fromEntries(
-    [1, 2].map((n) => [
-      `repos/${repo}/commits/c${n}/statuses`,
-      [
-        {
-          id: 2,
-          context: 'agent-review',
-          state: n === 1 ? 'success' : 'failure',
-          created_at: '2026-10-10T00:20:00Z',
-        },
-        { id: 1, context: 'agent-review', state: 'pending', created_at: '2026-10-10T00:05:00Z' },
-      ],
-    ]),
-  ),
   [`repos/${repo}`]: { default_branch: 'main' },
   // The open risk-tighten issues. A pull request with the label is not one.
   [`repos/${repo}/issues`]: [

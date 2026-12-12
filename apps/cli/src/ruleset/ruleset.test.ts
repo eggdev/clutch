@@ -196,7 +196,7 @@ test('the main ruleset lets only the admin role bypass, requires only validate, 
   ]);
   const checks = defined(main.rules.find((rule) => rule.type === 'required_status_checks'));
   expect(checks.parameters?.strict_required_status_checks_policy).toBe(false);
-  // A PR waits for validate and its agent review. The other checks run on main, after the merge.
+  // A PR waits for validate. The other checks run on main, after the merge.
   expect(checks.parameters?.required_status_checks).toEqual([{ context: 'validate' }]);
   expect(main.rules.map((rule) => rule.type)).toEqual([
     'deletion',

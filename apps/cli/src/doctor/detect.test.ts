@@ -89,20 +89,19 @@ test('detection on the template tree gives one result for each capability', asyn
   ).toEqual([]);
 });
 
-test('host review detection needs the configured dispatch and blocking status implementation', async () => {
+test('AI review detection recognizes external review workflows and blocking rules', async () => {
   const registry = await Registry.loadRegistry(path.resolve(import.meta.dir, '../../../..'));
   const entries = (registry.capabilities ?? []).filter((item) =>
     ['ai_review_bot', 'ai_review_blocking'].includes(item.id),
   );
   expect(entries).toHaveLength(2);
   await using repo = await GitRepo.gitRepo({
-    'apps/local-ci/src/review.ts': "state: blocking ? 'failure' : 'success'",
-    'apps/local-ci/src/config.ts': 'agent_review?: AgentReviewConfig;',
-    'apps/local-ci/src/execute.ts': 'await io.runReview(request);',
+    '.github/workflows/review.yml':
+      'on: pull_request\njobs:\n  review:\n    steps:\n      - uses: anthropics/claude-code-action@v1\n      - run: echo findings.blocking\n',
   });
-  const configured = await Detect.detect(repo.root, entries);
-  expect(configured.map((item) => item.status)).toEqual(['present', 'present']);
-  await Bun.write(path.join(repo.root, 'apps/local-ci/src/execute.ts'), 'no host dispatch');
+  const detected = await Detect.detect(repo.root, entries);
+  expect(detected.map((item) => item.status)).toEqual(['unknown', 'present']);
+  await Bun.write(path.join(repo.root, '.github/workflows/review.yml'), 'on: push\n');
   const missing = await Detect.detect(repo.root, entries);
   expect(missing.every((item) => item.status !== 'present')).toBe(true);
 });

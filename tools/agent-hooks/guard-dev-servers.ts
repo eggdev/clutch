@@ -17,8 +17,7 @@ type Kind = 'server' | 'device' | 'build' | 'merge';
  * - A native build: `mise exec -- bun run native:build` makes a build only
  *   when no build of the native fingerprint exists.
  * - A merge: `mise exec -- bun run pr merge` merges only a PR that passed its
- *   gates. A direct merge skips them, as #407 to #413 did when their agent
- *   review failed to run.
+ *   gates. A direct merge skips them.
  */
 const direct: ReadonlyArray<[kind: Kind, label: string, pattern: RegExp]> = [
   ['server', 'a Vite dev server', /^vite(?:\s+(?:dev|serve|preview)\b|\s+--|\s*$)/u],
@@ -103,7 +102,7 @@ const fixes: Record<Kind, string> = {
   build:
     'Run `mise exec -- bun run native:build` instead. It makes a build only when no build of the native fingerprint exists. See docs/contributing/setup/native.md.',
   merge:
-    "Run `mise exec -- bun run pr merge <number>` from a clean checkout of the default branch instead. It refuses a PR with no finished agent review of its head, no screens of a visible change, or a failed check. On the owner's word, add `--owner`. See .agents/skills/deliver/references/pull-requests.md#merge.",
+    "Run `mise exec -- bun run pr merge <number>` from a clean checkout of the default branch instead. It refuses a PR with a failed check, no screens of a visible change, or no direction. On the owner's word, add `--owner`. See .agents/skills/deliver/references/pull-requests.md#merge.",
 };
 
 const deny = (reason: string): Outcome => ({

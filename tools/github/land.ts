@@ -4,7 +4,6 @@ import path from 'node:path';
 
 import * as Github from '@tools/github/github';
 import * as LandGates from '@tools/github/land-gates';
-import type { Reviewer } from '@tools/github/land-gates';
 import * as SprigConfig from '@tools/github/sprig-config';
 import type { Run } from '@tools/github/stack';
 import * as Publish from '@tools/release/publish';
@@ -22,8 +21,7 @@ import * as Publish from '@tools/release/publish';
  * checkout of `origin/<default>`, so the agent's checkout stays as it is. A
  * change above the reach of `sprig.land`, one the owner decides on, or one a
  * user can see goes through a PR (tools/github/land-gates.ts). Then the check
- * (`sprig.check`, by default `validate`) runs on the merged tree, and the
- * agent review of local CI reads the landing's diff. When the default branch
+ * (`sprig.check`, by default `validate`) runs on the merged tree. When the default branch
  * moves before the push, it merges again on the new tip, with no new checks.
  * See docs/contributing/delivery.md#land.
  */
@@ -86,7 +84,6 @@ async function mergeCommit(run: Run, base: string, branch: string, message: stri
 export type LandOptions = { issue?: string; dryRun?: boolean };
 
 export type LandDeps = {
-  reviewer?: Reviewer;
   log?: (line: string) => void;
   now?: () => number;
 };
@@ -204,7 +201,6 @@ async function deleteRemote(run: Run, branch: string, log: (line: string) => voi
 export async function land(run: Run, options: LandOptions = {}, deps: LandDeps = {}) {
   const log = deps.log ?? console.log;
   const now = deps.now ?? Date.now;
-  const reviewer = deps.reviewer ?? LandGates.localCiReviewer(run);
   try {
     const facts = await readBranch(run, options);
     const { branch, trunk } = facts;
@@ -245,29 +241,6 @@ export async function land(run: Run, options: LandOptions = {}, deps: LandDeps =
         ...(facts.issue ? { issue: facts.issue } : {}),
       });
       const merged = await mergeCommit(run, base, branch, message);
-      const repo = await Github.must(run, [
-        'gh',
-        'repo',
-        'view',
-        '--json',
-        'nameWithOwner',
-        '--jq',
-        '.nameWithOwner',
-      ]);
-      // The review script runs from the default branch's checkout, before the
-      // checkout moves to the merge, so a landing never judges itself with its
-      // own edit of the review.
-      log('Running the agent review of the landing.');
-      const review = await reviewer({
-        dir,
-        gitDir: commonDir,
-        base,
-        head: merged,
-        subject: `the landing of ${branch} on ${repo} ${trunk}`,
-        repo,
-        branch,
-      });
-      LandGates.judgeReview(review, log);
       await Github.must(run, ['git', 'checkout', '--quiet', '--detach', merged], { cwd: dir });
       await Github.must(run, install, { cwd: dir });
       const checkSeconds = await check(run, dir, sprig.check, now, log);
@@ -285,10 +258,6 @@ export async function land(run: Run, options: LandOptions = {}, deps: LandDeps =
         branch,
         ...(facts.issue ? { issue: facts.issue } : {}),
         tier: risk.tier,
-        review: {
-          summary: review.summary,
-          notes: review.findings.filter((finding) => finding.level === 'note').length,
-        },
         checkSeconds,
         landedAt: new Date(now()).toISOString(),
       });

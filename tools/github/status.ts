@@ -1,13 +1,10 @@
 import path from 'node:path';
 
-import * as AgentReview from '@tools/github/agent-review';
 import * as AutoMerge from '@tools/github/auto-merge';
 import * as AutoMergeRules from '@tools/github/auto-merge-rules';
 import * as ContractBreaks from '@tools/github/contract-breaks';
 import * as Github from '@tools/github/github';
 import * as MajorChange from '@tools/github/major-change';
-import * as ReviewGate from '@tools/github/review-gate';
-import type { ReviewGateMode } from '@tools/github/review-gate';
 import type { Run } from '@tools/github/stack';
 import { visibleChange } from '@tools/github/visible-change';
 
@@ -53,29 +50,17 @@ export function checkOf(item: Rollup): Check {
 
 const root = path.resolve(import.meta.dir, '../..');
 
-/** The status that local CI posts for the agent review of a head. */
-const reviewContext = 'agent-review';
-
 /**
  * The checks that hold a merge, of `checks`: each required check of the base
- * branch, pending until it starts, and the agent review. Any other check,
- * such as one that runs on main after the merge, shows in `pr status` and
- * holds nothing.
+ * branch, pending until it starts. Any other check, such as one that runs on
+ * main after the merge, shows in `pr status` and holds nothing.
  */
-export function gateChecks(
-  checks: ReadonlyArray<Check>,
-  required: ReadonlyArray<string>,
-  reviewGate: ReviewGateMode = 'enforce',
-) {
+export function gateChecks(checks: ReadonlyArray<Check>, required: ReadonlyArray<string>) {
   const listed = required.map(
     (name) =>
       checks.find((check) => check.name === name) ?? { name, state: 'pending' as State, url: '' },
   );
-  const review =
-    reviewGate === 'off'
-      ? []
-      : checks.filter((check) => check.name === reviewContext && !required.includes(check.name));
-  return { required: listed, gate: [...listed, ...review] };
+  return { required: listed, gate: listed };
 }
 
 /** The default owner in CODEOWNERS: the owner of the `*` rule, else the login that the file names most. */
@@ -101,7 +86,7 @@ function codeownersDefault(text: string) {
 }
 
 /**
- * The owner whose approval answers agent review's owner findings: `automerge.owner`
+ * The owner whose approval lifts holds: `automerge.owner`
  * in clutch.yaml, else the default owner in .github/CODEOWNERS. Tools may not
  * import from apps, so this reads only those two places.
  */
@@ -134,56 +119,22 @@ async function requiredChecks(run: Run, branch: string) {
 /** The verdict of a dry-run comment. */
 const verdict = (body: string) => (/would not auto-merge/u.test(body) ? 'would not' : 'would');
 
-/**
- * The PR's comments, and its agent review of `head` that local CI's records
- * agree on, with its blocking and owner counts. The review and the dry run
- * post with the owner's login, so their markers select them.
- */
-type AgentReviewStatus = {
-  gate?: ReviewGateMode;
-  posted: boolean;
-  blocking: number | null;
-  owner: number;
-  problem?: string;
-};
+type IssueComment = { id: number; url: string; body: string; login: string };
 
-async function readReview(
-  run: Run,
-  number: string,
-  head: string,
-  gate: ReviewGateMode,
-): Promise<{
-  posted: Awaited<ReturnType<typeof AgentReview.issueComments>>;
-  agentReview: AgentReviewStatus;
-}> {
-  const posted = await AgentReview.issueComments(run, number);
-  if (gate === 'off') {
-    return {
-      posted,
-      agentReview: { gate, posted: false, blocking: 0, owner: 0 },
-    };
-  }
-  const repo = await Github.must(run, [
+/** The comments on PR `number`, oldest first. */
+async function issueComments(run: Run, number: string): Promise<IssueComment[]> {
+  const out = await Github.must(run, [
     'gh',
-    'repo',
-    'view',
-    '--json',
-    'nameWithOwner',
+    'api',
+    '--paginate',
+    `repos/{owner}/{repo}/issues/${number}/comments?per_page=100`,
     '--jq',
-    '.nameWithOwner',
+    '.[] | {id, url: .html_url, body, login: .user.login}',
   ]);
-  const trusted = await AgentReview.trustedReview(run, { repo, head, comments: posted });
-  const levelCount = (level: string) =>
-    trusted.review?.findings.filter((finding) => finding.level === level).length ?? 0;
-  return {
-    posted,
-    agentReview: {
-      posted: trusted.review !== undefined,
-      blocking: trusted.review === undefined ? null : levelCount('blocking'),
-      owner: levelCount('owner'),
-      ...(trusted.problem === undefined ? {} : { problem: trusted.problem }),
-    },
-  };
+  return out
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as IssueComment);
 }
 
 /** Everything a person or an agent asks before a merge, in one read. */
@@ -212,17 +163,14 @@ export async function prStatus(run: Run, number: string) {
   };
   const checks = (pr.statusCheckRollup ?? []).map(checkOf);
   const names = await requiredChecks(run, pr.baseRefName);
-  const reviewGate = await ReviewGate.reviewGateOf(run, pr.baseRefName);
   // A required check that has not started yet is pending.
-  const { required, gate } = gateChecks(checks, names, reviewGate);
+  const { required, gate } = gateChecks(checks, names);
   const all = [...checks, ...required.filter((check) => !checks.includes(check))];
-  const { posted, agentReview } = await readReview(run, number, pr.headRefOid, reviewGate);
+  const posted = await issueComments(run, number);
   const dryRun = posted.findLast((note) =>
     note.body.includes(AutoMergeRules.marker(pr.headRefOid)),
   );
   const count = (state: State) => gate.filter((check) => check.state === state).length;
-  // The trusted review is required while agent_review.gate is enforce.
-  const reviewed = reviewGate === 'off' || agentReview.posted;
   // A rule such as a code-owner review can still hold the merge after every check passes.
   // A ruleset's code-owner review leaves reviewDecision empty, but GitHub
   // still reports the merge state as BLOCKED.
@@ -250,7 +198,6 @@ export async function prStatus(run: Run, number: string) {
     count('fail') === 0 &&
     count('pending') === 0 &&
     required.every((check) => check.state === 'pass' || check.state === 'skipped') &&
-    reviewed &&
     approved &&
     screens.refuse === undefined &&
     proposals.refuse === undefined;
@@ -266,11 +213,10 @@ export async function prStatus(run: Run, number: string) {
     mergeState: pr.mergeStateStatus,
     required,
     checks: all,
-    /** The required checks and the agent review: what `pr wait` waits for and `pr merge` needs green. */
+    /** The required checks: what `pr wait` waits for and `pr merge` needs green. */
     counts: { pass: count('pass'), fail: count('fail'), pending: count('pending') },
     /** The checks that hold nothing, such as the checks that run on main after the merge. */
     others: all.filter((check) => !gate.includes(check)),
-    agentReview,
     review: review || 'none required',
     contractBreaks: breaks,
     major,
@@ -284,23 +230,6 @@ export async function prStatus(run: Run, number: string) {
 }
 
 export type PrStatus = Awaited<ReturnType<typeof prStatus>>;
-
-function reviewLine(review: {
-  gate?: ReviewGateMode;
-  posted: boolean;
-  blocking: number | null;
-  owner: number;
-  problem?: string;
-}) {
-  if (review.gate === 'off') {
-    return 'off (gate off)';
-  }
-  if (!review.posted) {
-    return `no trusted review: ${review.problem ?? 'none yet'}`;
-  }
-  const blocking = `${review.blocking ?? 0} blocking`;
-  return review.owner > 0 ? `${blocking}, ${review.owner} owner` : blocking;
-}
 
 function screensLine(screens: PrStatus['screens']) {
   if (screens.visible === 0) {
@@ -346,7 +275,7 @@ export function renderStatus(status: PrStatus) {
     ...(status.others.length > 0
       ? [`Not required: ${status.others.map((check) => `${check.name} ${check.state}`).join(', ')}`]
       : []),
-    `Agent review: ${reviewLine(status.agentReview)}. Review decision: ${status.review}.`,
+    `Review decision: ${status.review}.`,
     `Screens: ${screensLine(status.screens)}`,
     `Direction: ${directionLine(status.proposals, status.screens)}`,
     ...(status.contractBreaks.length > 0

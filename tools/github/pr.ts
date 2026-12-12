@@ -5,7 +5,6 @@ import { babysit } from '@tools/github/babysit-session';
 import * as Branch from '@tools/github/branch';
 import * as GithubCommand from '@tools/github/command';
 import * as Failures from '@tools/github/failures';
-import * as Findings from '@tools/github/findings';
 import * as Github from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
 import * as Land from '@tools/github/land';
@@ -41,7 +40,6 @@ export const usage = [
   '       bun run pr status <number> [--json]',
   '       bun run pr wait <number> [--timeout 30m] [--json]',
   '       bun run pr failures <number>',
-  '       bun run pr findings <number> [--check]',
   '       bun run pr babysit <number> [--answers FILE [--pushed SHA] [--sync merge] | --stuck TEXT]',
   '       bun run pr sync <number | branch | issue or ticket id>',
   '       bun run pr ready <CL-id> <number>',
@@ -101,7 +99,6 @@ export async function runPr(
       json: { type: 'boolean' },
       timeout: { type: 'string' },
       help: { type: 'boolean' },
-      check: { type: 'boolean' },
       owner: { type: 'boolean' },
       answers: { type: 'string' },
       pushed: { type: 'string' },
@@ -189,15 +186,6 @@ export async function runPr(
           ),
         );
         return 0;
-      },
-    ],
-    findings: [
-      1,
-      async (commandArgs) => {
-        const number = argument(commandArgs, 0);
-        const found = await Findings.prFindings(run, number);
-        console.log(Findings.renderFindings(found));
-        return values.check === true && Findings.unanswered(found).length > 0 ? 1 : 0;
       },
     ],
     babysit: [

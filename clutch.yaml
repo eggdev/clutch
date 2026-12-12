@@ -42,8 +42,10 @@ capabilities:
   worktree_parallel: adopted
   cloud_agent_vm: adopted
   mcp_config: adopted
-  ai_review_bot: adopted
-  ai_review_blocking: adopted
+  ai_review_bot:
+    { status: waived, reason: 'Pre-CI author-session review replaces host CI agent-review.' }
+  ai_review_blocking:
+    { status: waived, reason: 'Pre-CI author-session review replaces host CI agent-review.' }
   ci_failure_explainer: adopted
   flaky_quarantine: adopted
   a11y_checks: adopted
@@ -56,7 +58,7 @@ capabilities:
   merge_queue:
     {
       status: waived,
-      reason: 'GitHub Actions retired; pr merge judges and merges in the session on validate and agent review, and the Sprig promoter verifies main after each merge and reverts a break.',
+      reason: 'GitHub Actions retired; pr merge judges and merges in the session on validate, and the Sprig promoter verifies main after each merge and reverts a break.',
     }
   risk_tier_automerge: adopted
   gardener_bots:
@@ -89,18 +91,15 @@ sprig:
   land: medium
   # The branch on origin that the promoter moves to the newest verified commit of main.
   verified: verified
-  # The checks that verify a commit of main. A PR waits only for the required check,
-  # validate, and its agent review; local CI runs these on each push to main, and the
-  # promoter reverts the change that turns one red.
+  # The checks that verify a commit of main. A PR waits only for the required check
+  # (validate); local CI runs these on each push to main, and the promoter reverts the
+  # change that turns one red.
   main_checks: [validate, journeys, secrets, commits, sast]
 # The static analysis engine that .github/workflows/sast.yml runs. auto runs CodeQL where
 # code scanning takes results and Semgrep elsewhere. This repository runs Semgrep: its checks
 # run on local CI, and CodeQL's upload needs a GitHub Actions run. Kickoff asks each project.
 # See docs/contributing/capabilities/codeql-sast.md.
 sast: semgrep
-# Whether pr status, pr wait and pr merge require a finished agent review of the head: off or enforce.
-agent_review:
-  gate: off
 # What bun run pr open does with a change that has no passing verify receipt for a flow
 # that the feature map asks for: off, observe or enforce. enforce refuses it, and
 # --unverified "<reason>" opens it with the reason in its record. See docs/contributing/delivery.md.

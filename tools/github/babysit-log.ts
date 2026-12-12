@@ -28,11 +28,11 @@ export type Item = {
   /** What it did: `fixed in <sha>`, `replied`, `reran as flaky`, or `left for the owner`. */
   action: string;
   resolved: boolean;
-  /** For a thread: its first comment's id, which `pr findings` matches. */
+  /** For a thread: its first comment's id. */
   commentId?: number;
   /** For a thread: the file it is on. */
   path?: string;
-  /** For a thread: the first line of its first comment, which names an agent review finding's level. */
+  /** For a thread: the first line of its first comment. */
   finding?: string;
   /** For a check: the failing test, when the answer names one. A `flaky` item with it records the rerun. */
   test?: string;
@@ -167,36 +167,4 @@ export function renderLog(log: BabysitLog) {
     // `>` is escaped, so no text in the JSON can close the HTML comment.
     `${logMarker}${JSON.stringify(fitted(log)).replaceAll('>', '\\u003e')}-->`,
   ].join('\n');
-}
-
-/** The level an agent review finding starts with. */
-const levelOf = (reason: string) =>
-  /^[^A-Za-z0-9]*(blocking|owner|note)\b/iu.exec(reason)?.[1]?.toLowerCase();
-
-/**
- * The `## Review disposition` comment that `pr findings` and `pr merge` read,
- * built from every thread the log answered. The latest answer of each thread
- * wins. See .agents/skills/deliver/references/pull-requests.md#answer-each-finding.
- */
-export function renderDisposition(log: BabysitLog) {
-  const latest = new Map<number, Item>();
-  for (const item of log.rounds.flatMap((round) => round.items)) {
-    if (item.kind === 'thread' && item.commentId) {
-      latest.set(item.commentId, item);
-    }
-  }
-  const lines = [...latest.entries()].flatMap(([id, item]) => {
-    const level = levelOf(item.finding ?? '');
-    if (!level) {
-      return [];
-    }
-    let answer = `not fixed: ${item.reason || item.action}`;
-    if (item.action.startsWith('fixed in')) {
-      answer = item.action;
-    } else if (item.decision === 'owner') {
-      answer = `waits for the owner: ${item.reason}`;
-    }
-    return [`- ${level} \`${item.path ?? ''}\` (${id}): ${answer.replaceAll('\n', ' ')}`];
-  });
-  return lines.length > 0 ? ['## Review disposition', '', ...lines, ''].join('\n') : null;
 }

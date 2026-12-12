@@ -263,12 +263,11 @@ PR, and each change to its checks or reviews starts the next round. Elsewhere,
 
 | Command                                 | When to use it                                                                                                              |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `bun run pr status <number> [--json]`   | Before each decision. It shows the required checks, the agent review's blocking count, the dry-run verdict, the review decision and the mergeable state at the head commit. A PR that a rule still blocks, such as one waiting on a code-owner review, is not ready. A check that is not required, such as one that runs on `main` after the merge, shows under `Not required` and holds nothing. |
-| `bun run pr wait <number> [--timeout 30m]` | After a push. It waits until no required check and no agent review is pending and GitHub shows the commit that the checkout has, then prints the status. It reads the full status at the start and at the end, and one GraphQL query in between: first after a minute, then twice as long each time, up to 5 minutes. It exits 0 when the PR is ready, 1 when it is not, and 2 at the timeout. |
+| `bun run pr status <number> [--json]`   | Before each decision. It shows the required checks, the dry-run verdict, the review decision and the mergeable state at the head commit. A PR that a rule still blocks, such as one waiting on a code-owner review, is not ready. A check that is not required, such as one that runs on `main` after the merge, shows under `Not required` and holds nothing. |
+| `bun run pr wait <number> [--timeout 30m]` | After a push. It waits until no required check is pending and GitHub shows the commit that the checkout has, then prints the status. It reads the full status at the start and at the end, and one GraphQL query in between: first after a minute, then twice as long each time, up to 5 minutes. It exits 0 when the PR is ready, 1 when it is not, and 2 at the timeout. |
 | `bun run pr failures <number>`          | When a check failed. For a GitHub Actions job, it reads the failed steps with `gh run view --log-failed`. Otherwise it reads the check's local CI log, `~/.local/state/local-ci/logs/<owner>__<repo>/<sha>/<check>.log`, and prints the failed step and the output of every failed Nx task, without ANSI codes. It marks an observed task, which does not fail validate. On a machine that does not run local CI, it says that the log is not there. |
-| `bun run pr findings <number> [--check]` | After the checks finish, and after each new review. It lists every agent review finding from every head, and which ones the `## Review disposition` comment answers. See [answer each finding](#answer-each-finding). |
 | `bun run pr babysit <number>`           | At the start of each babysit round. It prints the round's plan for each PR of the stack, from the bottom up: each open thread, each unanswered comment, each failed check, and the sync that the branch needs. It keeps each plan in the git directory. |
-| `bun run pr babysit <number> --answers <file> [--pushed <sha>] [--sync merge]` | After you decide, fix, validate and push. It replies in each thread, resolves the answered ones, reruns each flaky check once with `local-ci rerun`, writes the disposition and the `## Babysit log`, and says when to ask the owner in the session's thread. `--stuck "<why>"` logs a round that a cap or a conflict stopped. |
+| `bun run pr babysit <number> --answers <file> [--pushed <sha>] [--sync merge]` | After you decide, fix, validate and push. It replies in each thread, resolves the answered ones, reruns each flaky check once with `local-ci rerun`, writes the `## Babysit log`, and says when to ask the owner in the session's thread. `--stuck "<why>"` logs a round that a cap or a conflict stopped. |
 | `bun run pr sync <number, branch or id>` | When GitHub reports the PR as conflicting. The id is an issue id, such as `CL-117`, or a ticket id, such as `CL-1000`. It rebases on the PR's base, takes the base's copy of `.clutch/TRACKER.md` if an older branch still committed it, runs `validate` and pushes with a lease. It stops on any other conflict. For a stacked PR whose base was rewritten or merged, it replays only the PR's own commits, even when another clone rewrote the base. It keeps the PR's base, so a PR in the middle of a stack stays there. After a rebase that you finished by hand, it rebases as usual. |
 | `bun run pr ready <id> <number>`        | Optional, once the PR exists. It adds the PR link to the issue's `done` record, commits only the issue file as `chore(tracker): mark <id> done`, and pushes. It makes no commit when the issue already says `done` with that link. The release regenerates `.clutch/TRACKER.md` on `main`. |
 
@@ -280,60 +279,12 @@ finds the branch under that namespace (`<namespace>/<ticket-id>-`). `sync`
 and `ready` change the tracker through `tools/clutch.ts`, so they run the
 release binary in a project.
 
-### Answer each finding
+### Pre-CI review
 
-When the checks finish, the PR is not done until each agent review finding
-has an answer. Agent review posts one `## Agent review` comment for each head,
-which lists each finding on one line, and it reviews each new head again. The
-comment posts with the owner's login, so its marker line,
-`<!-- clutch-agent-review -->`, selects it, and only the local CI login's
-comments count. See [agent review](../../../../docs/contributing/agent-review.md). A later review
-can leave out an older finding that no fix resolved, so read every head, not
-only the last one:
-
-```sh
-mise exec -- bun run pr findings <number>
-```
-
-It lists each finding by level and file, with the heads that raised it. A
-marked comment in any other shape, such as a finding line with no rule, is
-malformed: it may hide a finding, so `pr findings` and `pr merge` refuse the
-PR until local CI reviews it again
-(`local-ci rerun <owner>/<repo>#<number> agent-review`).
-
-`pr status` and `pr merge` count the review of the head only when two
-records agree. The comment comes from the local CI login and is well formed.
-The latest `agent-review` status from that login on the head names that
-comment's link and its blocking count. Both live on GitHub, so `pr merge`
-works on any machine. Without such a review a PR is not ready, even before
-local CI posts any `agent-review` status, and `pr merge` refuses it, with
-`--owner` too. Set `agent_review.gate: off` in `clutch.yaml` on the default
-branch to disable the agent review gate. The two records share the owner's login, so a local actor can
-still forge them. They stop a confused
-agent, such as one that pastes a review, and the owner accepted that risk. It marks each one that the latest `## Review disposition`
-comment answers. Post or edit that one comment, with one line for each finding:
-
-```markdown
-## Review disposition
-
-- blocking `docs/a.md`: fixed in 443119f
-- owner `tools/x.ts`: waits for the owner: approve the hatch
-- note `ci.yml`: not fixed: it says the check got stronger
-```
-
-A line answers a finding when it names its path and its level. A `blocking` finding must not merge until it is fixed, so only
-`fixed in <sha>` answers it. `pr findings <number> --check` exits 1 while a finding has no line,
-and `pr merge` refuses the PR until it passes. A new push can bring new
-findings, so run it again after each review. Auto-merge does not read the
-disposition yet. CL-416 adds that.
-
-After the owner approves a PR, do not push a fix for a new `owner` or `note`
-finding. The push dismisses the approval, as
-[one approval round per batch](#one-approval-round-per-batch) says. Answer the
-finding as `not fixed: after the owner's approval`, and file the fix as an
-issue. Only a `blocking` finding or a `DIRTY` merge state justifies a push and
-a new approval. The [weekly digest](https://github.com/eggdev/clutch/blob/main/docs/contributing/capabilities/factory-observability.md#weekly-digest)
-lists each `owner` finding of a merged pull request.
+Before pushing or opening a PR, review the local diff in the session against the
+triggered rules in [agent review](../../../../docs/contributing/agent-review.md).
+Fix blocking defects before the push, and bring owner-tier questions to the owner
+in the session thread.
 
 ## Stack a pull request on another one
 
@@ -426,22 +377,12 @@ refuses a PR that GitHub reports as blocked while a review is still requested.
 Only the repository-admin role bypasses the ruleset. The check gives the
 message that names the reviewer.
 
-`merge` also refuses a PR while an agent review finding, from any head, has no
-line in its `## Review disposition` comment. See
-[answer each finding](#answer-each-finding).
-
-`merge` refuses a PR with no finished agent review of its head, with `--owner`
-too. It names the state, such as an error when the host's agent CLI is logged
-out, and the command to run on the local CI host:
-`local-ci rerun <owner>/<repo>#<number> agent-review`. A review of the head
-with a blocking finding refuses the merge until a new head clears it.
 `merge` also refuses a visible change without [screens](#screens) of its head,
 or without a [direction](#direction).
 
 The agent hooks refuse `gh pr merge`, `gh stack merge`, a PUT to a PR's merge
 API and a GraphQL merge call, so an agent does not merge around these gates
-by mistake. From 2026-12-05 to
-2026-12-07, five PRs merged that way while their agent review could not run.
+by mistake.
 
 The owner is `automerge.owner` in `clutch.yaml`, else the
 default owner in `.github/CODEOWNERS`. A dismissed approval, or one on an older
@@ -537,9 +478,6 @@ the first-parent history of `main` in the shape that the release tools read.
   [screens](#screens) and [direction](#direction) gates stay in the PR flow.
 - `sprig.check`, by default `mise exec -- bun run validate`, fails on the merged
   tree. Its output shows as it runs.
-- the [agent review](../../../../docs/contributing/review.md) of local CI,
-  on the landing's diff, has a blocking or an owner finding, or cannot run. A
-  note prints and does not block. A checkout with no local CI cannot land.
 
 A refused change goes through a PR: open it with `bun run pr open` and merge it
 with `bun run pr merge`. Open a PR also when the owner wants to see the change.

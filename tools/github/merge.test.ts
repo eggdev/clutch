@@ -121,9 +121,9 @@ const inSession = (config: string, answers: [string, Partial<Result> | Partial<R
     ['gh pr view 7 --json mergeCommit', { out: 'm3rge\n' }],
     [
       `gh api --paginate repos/eggdev/clutch/commits/${AutoMergeFake.head}/statuses`,
-      { out: MergeFake.statusesOf('success', '7') },
+      { out: MergeFake.statusesOf('success') },
     ],
-    FakeRun.commentsOf('7', FakeRun.agentReview(AutoMergeFake.head)),
+    FakeRun.commentsOf('7'),
     MergeFake.openPr('7', AutoMergeFake.head, {
       number: 7,
       headRefName: 'clutch/cl-123-docs',

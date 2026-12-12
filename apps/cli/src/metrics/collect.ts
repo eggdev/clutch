@@ -136,7 +136,6 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
       .filter((event) => event.event === 'reviewed' && event.state !== 'pending')
       .map((event) => event.submitted_at)
       .filter((at): at is string => Boolean(at));
-    // Agent review's runs join later, from one list for every PR. See `withAgentReview`.
     const [firstReviewAt] = reviews.toSorted();
     const green = runs
       .filter((run) => run.conclusion === 'success' && run.completed_at)
@@ -256,8 +255,6 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
     mergedPulls(numbers: number[]) {
       return Promise.all(numbers.map((number) => limit(() => mergedPull(number))));
     },
-
-    agentReviewRuns: factory.agentReviewRuns,
 
     /**
      * The first-parent commits of `branch` since `since`, oldest first, with

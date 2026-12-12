@@ -1,14 +1,10 @@
 import type { Outcome, Pull, Target } from '@/plan';
-import type { Seen } from '@/store';
 
 /** Who waits for a slot: a test request (a bisect), the main run Sprig verifies, or a PR. */
 export type Kind = 'test' | 'main' | 'pull';
 
 /** A free slot goes to the first kind with a waiter, in this order. */
 const kinds: ReadonlyArray<Kind> = ['test', 'main', 'pull'];
-
-/** The agent reviews that run at once when the config names no `max_reviews`. */
-export const defaultReviews = 4;
 
 /**
  * A job that waits for a slot. `wake` hands it a slot, or null when its
@@ -18,9 +14,8 @@ export const defaultReviews = 4;
 type Waiter = { kind: Kind; rank: () => number; wake: (at: number | null) => void };
 
 /**
- * A pool of numbered slots: the CPU slots of `max_jobs`, or the agent review
- * slots of `max_reviews`. A waiter whose signal aborts leaves the queue at
- * once, so a superseded head never takes a slot.
+ * A pool of numbered CPU slots (`max_jobs`). A waiter whose signal aborts
+ * leaves the queue at once, so a superseded head never takes a slot.
  */
 export function createPool() {
   const free: number[] = [];
@@ -87,12 +82,6 @@ export const cancelled: Outcome = {
   cancelled: true,
 };
 
-/** The outcome of a PR job that its head's blocking agent review stopped. It runs after a passing rerun of the review. */
-export const heldByReview: Outcome = {
-  state: 'error',
-  description: 'Not run: the agent review of this head has blocking findings',
-};
-
 /** Whether a PR targets the default branch: the bottom of its stack. */
 function isBottom(target: Target) {
   const pull = target.payload['pull_request'] as Pull | undefined;
@@ -101,10 +90,10 @@ function isBottom(target: Target) {
 }
 
 /**
- * The rank of a PR job among the PR jobs that wait for a CPU slot: a head
- * whose agent review passed goes first, and the bottom of a stack before a PR
- * above it. Only a PR target has a review or a base, so other kinds tie.
+ * The rank of a PR job among the PR jobs that wait for a CPU slot: the bottom
+ * of a stack goes before a PR above it. Only a PR target has a base, so other
+ * kinds tie.
  */
-export function pullRank(record: Seen | undefined, target: Target) {
-  return (record?.review === 'passed' ? 0 : 2) + (isBottom(target) ? 0 : 1);
+export function pullRank(target: Target) {
+  return isBottom(target) ? 0 : 1;
 }

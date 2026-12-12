@@ -2,14 +2,12 @@ import os from 'node:os';
 
 import type { Config, RepoConfig, readPrivate, readSecrets } from '@/config';
 import type { Outcome, Target } from '@/plan';
-import type { runReview } from '@/review';
 import type { runJob } from '@/sandbox';
 
 /** What one job needs from the service: the runners, the secrets readers and GitHub. */
 export type JobIo = {
   api: (token: string, method: string, route: string, body?: unknown) => Promise<unknown>;
   runJob: typeof runJob;
-  runReview: typeof runReview;
   readSecrets: typeof readSecrets;
   readPrivate: typeof readPrivate;
 };
@@ -33,9 +31,8 @@ export function poster(
 }
 
 /**
- * Runs one job in slot `at`: agent review on the host, any other job in its
- * container on the cores of its CPU slot. A fault of local CI itself gives an
- * `error` outcome, and the job's log says why.
+ * Runs one job in slot `at` inside its container on the cores of its CPU slot.
+ * A fault of local CI itself gives an `error` outcome, and the job's log says why.
  */
 export async function execute(
   io: JobIo,
@@ -57,17 +54,6 @@ export async function execute(
   // Each slot owns its cores, so a job sees a machine of that size and no job takes another's.
   const width = Math.floor(os.availableParallelism() / config.max_jobs);
   try {
-    if (job === 'agent-review') {
-      await post('pending', 'Running agent review on the host');
-      return await io.runReview({
-        repo,
-        target,
-        token,
-        config: rc.agent_review ?? {},
-        signal,
-        logFile,
-      });
-    }
     const nxCache =
       config.nx_cache_url && config.nx_cache_token_file
         ? { url: config.nx_cache_url, token: io.readPrivate(config.nx_cache_token_file).trim() }
