@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.51.1 (2026-12-12)
+
+### Fixes and maintenance
+
+- Reuse installed browser dependencies on matching Spark runners and batch related review fixes.
+
 ## 2.51.0 (2026-12-11)
 
 ### Features
