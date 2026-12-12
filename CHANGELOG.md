@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.54.0 (2026-12-12)
+
+### Features
+
+- Record screen-specific owner ratings and support dedicated search and conversation history in kickoff trials.
+
+### Fixes and maintenance
+
+- Remove host CI agent-review runner, merge gates, and related CLI/docs references in favor of pre-CI author-session review
+
 ## 2.53.0 (2026-12-12)
 
 ### Features
