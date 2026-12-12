@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.52.0 (2026-12-12)
+
+### Features
+
+- Add an optional product benchmark skill and scorecard for comparing first attempts across project revisions.
+
 ## 2.51.1 (2026-12-12)
 
 ### Fixes and maintenance
