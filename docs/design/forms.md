@@ -14,16 +14,16 @@ Is it a value the user types?
  ├── A one-time code -> InputOTP
  └── An inline edit of a row's own title -> TextField
 Is it a choice of one in a form?
- ├── 2 to 5 options, all worth seeing -> RadioGroup
+ ├── Compare visible alternatives -> RadioGroup
  ├── 2 to 5 views or filters of one list -> ToggleGroup, type 'single'
- └── 6 or more options -> Select
+ ├── Typing finds a value faster than scrolling -> Combobox
+ └── An occasional choice from a compact list -> Select
 Is it a choice of several?
  ├── Up to 7 options -> Checkbox per option
  └── 8 or more -> MultiSelect
-Is it on or off, and does it take effect at once?
- └── Yes -> Switch
-Is it on or off, but only saved with the form?
- └── Yes -> Checkbox
+Is it on or off?
+ ├── Applied immediately -> Switch
+ └── Saved with the form -> Checkbox
 Is it a range or a level?
  └── Yes -> Slider
 Is it free tags?
@@ -84,7 +84,7 @@ It takes `label`, `value`, `onUpdate`, `placeholder` (an example only, never the
 
 - **Select:** a custom listbox. Use the props shape: `label`, `options`, `value`, `onSelect`, and optionally `open` and `onOpenChange`. Without `value` and `open`, it keeps its own choice (from `defaultValue`) and open state. Each option takes a `hint`, a short muted note. `emptyLabel` is the row an empty list shows, and `placeholder` defaults to "Select an option", never the label. It draws its own visible `<label>`, tied to the trigger, so never wrap it in `field`. The parts shape, with `items` and `view`, is for a trigger inside a toolbar.
 - **NativeSelect:** the OS `<select>`. Use it only where the OS picker matters, such as a long country list on a phone.
-- **Combobox:** a pick from a long list with a search box, when typing finds the option faster than scrolling. It takes a required `label`, `value` or `defaultValue`, `onChange`, `error`, `disabled` and `labels.cancel`. It draws its own visible label and error, as Select does, so never wrap it in `field`. For six to about fifteen options, use `select`.
+- **Combobox:** a pick from a long list with a search box, when typing finds the option faster than scrolling. It takes a required `label`, `value` or `defaultValue`, `onChange`, `error`, `disabled` and `labels.cancel`. It draws its own visible label and error, as Select does, so never wrap it in `field`.
 - **RadioGroup and CheckboxGroup:** pass `label`, the visible title that names the group, and `description` for a note under it. A screen that draws its own title passes `attrs: { 'aria-labelledby': ... }` instead. RadioGroup's `variant` is `dot` (the default) or `card`. A `dot` item has no visible text, so draw each label beside it. Use `card` for options that need a description, such as plans.
 - **ToggleGroup:** pass `variant: 'pill'` for filter chips, or `variant: 'toolbar'` for icon toggles. Give it `attrs: { 'aria-label': ... }`.
   Never pass `variant: 'default'`, `variant: 'outline'` or `size`. The union accepts them, but the code ignores them, so they change nothing.
