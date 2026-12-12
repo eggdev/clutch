@@ -244,10 +244,21 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-webkit-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
       - name: Install Chromium and WebKit
+        env:
+          CI_RUNNER: ${{ runner.environment }}
+          PLAYWRIGHT_VERSION: ${{ steps.playwright.outputs.version }}
         run: |
-          PW_DIR="${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}"
-          if ls "$PW_DIR"/chromium-* >/dev/null 2>&1 && ls "$PW_DIR"/webkit-* >/dev/null 2>&1; then
-            bunx playwright install-deps chromium webkit
+          # Check the exact revisions in the mounted cache and the libraries in the image.
+          if [ "$CI_RUNNER" = self-hosted ] && node -e '
+            const fs = require("node:fs");
+            const { chromium, webkit } = require("playwright-core");
+            if (require("playwright-core/package.json").version !== process.env.PLAYWRIGHT_VERSION) process.exit(1);
+            for (const browser of [chromium, webkit]) {
+              fs.accessSync(browser.executablePath(), fs.constants.X_OK);
+            }
+          ' && bunx playwright install-deps --dry-run chromium webkit; then
+            # Playwright also checks the headless shell and FFmpeg.
+            bunx playwright install chromium webkit
           else
             bunx playwright install --with-deps chromium webkit
           fi
