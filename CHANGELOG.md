@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.53.0 (2026-12-12)
+
+### Features
+
+- Add an opt-in kickoff benchmark for fresh builds, owner ratings, concurrent users and feature changes.
+
 ## 2.52.0 (2026-12-12)
 
 ### Features
