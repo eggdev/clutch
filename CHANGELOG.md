@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.56.2 (2026-12-13)
+
+### Fixes and maintenance
+
+- Fix native `swipeRow` unmounting its `Pan` surface when the swipe tray mounts by keying `'tray'`, `'badge'`, and `'surface'`, driving armed badge opacity/scale through `Animation.style` so crisp white text stays at full opacity on armed fills, and hiding the tray from accessibility trees.
+
 ## 2.56.1 (2026-12-13)
 
 ### Fixes and maintenance
