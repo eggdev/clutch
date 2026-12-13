@@ -2308,6 +2308,11 @@
         ]
       }
     },
+    "@repo/design-system/ui/native/swipe-row": {
+      "module": "packages/design-system/ui/swipe-row",
+      "host": "native",
+      "components": { "swipeRow": [] }
+    },
     "@repo/design-system/ui/native/switch": {
       "module": "packages/design-system/ui/switch",
       "host": "native",
@@ -4840,6 +4845,11 @@
         ]
       }
     },
+    "@repo/design-system/ui/web/swipe-row": {
+      "module": "packages/design-system/ui/swipe-row",
+      "host": "web",
+      "components": { "swipeRow": [] }
+    },
     "@repo/design-system/ui/web/switch": {
       "module": "packages/design-system/ui/switch",
       "host": "web",
@@ -5382,6 +5392,7 @@
       { "component": "studioPlanDonut", "instead": [] }
     ],
     "packages/design-system/ui/sunburst-chart": [{ "component": "sunburstChart", "instead": [] }],
+    "packages/design-system/ui/swipe-row": [{ "component": "swipeRow", "instead": ["item"] }],
     "packages/design-system/ui/switch": [
       {
         "component": "switchControl",

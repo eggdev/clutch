@@ -1,6 +1,6 @@
 # Lists, tables, badges and data
 
-Source of truth: [list.ts](../../packages/design-system/ui/web/list.ts), [item-options.ts](../../packages/design-system/ui/item-options.ts), [data-table-options.ts](../../packages/design-system/ui/data-table-options.ts), [table.ts](../../packages/design-system/ui/web/table.ts) and [options.ts](../../packages/design-system/ui/options.ts).
+Source of truth: [list.ts](../../packages/design-system/ui/web/list.ts), [item-options.ts](../../packages/design-system/ui/item-options.ts), [swipe-row-options.ts](../../packages/design-system/ui/swipe-row-options.ts), [data-table-options.ts](../../packages/design-system/ui/data-table-options.ts), [table.ts](../../packages/design-system/ui/web/table.ts) and [options.ts](../../packages/design-system/ui/options.ts).
 
 ## Choose the collection
 
@@ -17,20 +17,14 @@ Is it events in time order?
  └── Yes -> Timeline
 ```
 
-A list that can pass 50 rows renders through `VirtualList` from `effect/ui/kit`, as `features/notes/web/notes-screen.ts` does.
-Because: the device then draws only the rows in view.
-Only the design system may import `effect/ui/kit`, so the screen's file needs its own `exceptions` entry in `docs/contributing/architecture/primitives.yaml`.
-Use the existing shared wrapper when available. Document the reason for any necessary direct import under the project's primitive exception policy.
+A list that can pass 50 rows renders through `VirtualList` from `effect/ui/kit`, as `features/notes/web/notes-screen.ts` does, so the device draws only visible rows. Only the design system may import `effect/ui/kit`, so a direct screen import needs an `exceptions` entry in `docs/contributing/architecture/primitives.yaml`. Use the shared wrapper when available.
 
 ## List and ListItem
 
 A bordered, rounded `ul` on `bg-surface`, with a hairline between rows. It has no options and no states of its own.
 Give the `list` an `aria-label`. Show keyboard focus and selection independently of hover.
 
-Use [interactive rows](./interaction-defaults.md#from-a-row-to-a-decision) for editable properties.
-Keep each picker and the [More menu](./menus-and-popovers.md#dropdownmenu-and-contextmenu)
-outside the title link. Reuse detail writes and recovery. Test focus and the
-scroll anchor when an edit moves a filtered row.
+Use [interactive rows](./interaction-defaults.md#from-a-row-to-a-decision) for editable properties. Keep each picker and the [More menu](./menus-and-popovers.md#dropdownmenu-and-contextmenu) outside the title link. Reuse detail writes and recovery, and test focus plus scroll anchoring when an edit moves a filtered row.
 
 ```ts
 // Correct: from features/notes/web/notes-screen.ts. Each row is a note's inline editor.
@@ -77,6 +71,10 @@ itemList(h).children(
   ),
 );
 ```
+
+## SwipeRow
+
+Wraps a mobile row with dual-threshold full-swipe actions on native (`swipeRow(h, { key, leadingPrimary, leadingSecondary, trailingPrimary, trailingSecondary, children })`). On web it passes `children` through so desktop rows keep click and keyboard actions. Leading swipes advance status (short `68pt` or brisk flick = primary, long `148pt` = terminal). Trailing swipes handle reversible undo or clear. Release snaps back with a spring (`reducedMotion` aware). Disabled edges rubber-band; omitting all actions disables swipe cleanly. Always keep tap-to-sheet parity.
 
 ## Tables
 
