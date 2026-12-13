@@ -17,18 +17,37 @@ const bothEdgesCaps = {
 };
 
 describe('swipeRow gesture physics and dual-threshold actions', () => {
-  test('tracks 1:1 on active edges, rubber-bands past max travel and on disabled edges', () => {
-    expect(SwipeRowState.applySwipeResistance(0, dualStageLeadingCaps)).toBe(0);
-    expect(SwipeRowState.applySwipeResistance(80, dualStageLeadingCaps)).toBe(80);
-    const overswiped = SwipeRowState.applySwipeResistance(220, dualStageLeadingCaps);
-    expect(overswiped).toBeGreaterThan(168);
-    expect(overswiped).toBeLessThanOrEqual(212);
-    const disabledDrag = SwipeRowState.applySwipeResistance(-120, dualStageLeadingCaps);
-    expect(disabledDrag).toBeLessThan(0);
-    expect(Math.abs(disabledDrag)).toBeLessThanOrEqual(20);
+  test('claims only intentional horizontal drags toward enabled edges outside iOS back-edge', () => {
+    expect(SwipeRowState.shouldClaimSwipeStart(12, 12, 100, dualStageLeadingCaps)).toBe(false);
+    expect(SwipeRowState.shouldClaimSwipeStart(6, 0, 100, dualStageLeadingCaps)).toBe(false);
+    expect(SwipeRowState.shouldClaimSwipeStart(12, 3, 100, dualStageLeadingCaps)).toBe(true);
+    expect(
+      SwipeRowState.shouldClaimSwipeStart(
+        14,
+        1,
+        SwipeRowState.swipeEdgeGuard - 4,
+        dualStageLeadingCaps,
+      ),
+    ).toBe(false);
+    expect(SwipeRowState.shouldClaimSwipeStart(-14, 2, 200, dualStageLeadingCaps)).toBe(false);
+    expect(SwipeRowState.shouldClaimSwipeStart(-14, 2, 200, bothEdgesCaps)).toBe(true);
   });
 
-  test('arms short swipe (Stage 1) and long swipe (Stage 2) independently on leading edge', () => {
+  test('tracks 1:1 on active edges and smoothly rubber-bands past softLimit or on disabled edges', () => {
+    expect(SwipeRowState.applySwipeResistance(0, dualStageLeadingCaps)).toBe(0);
+    expect(SwipeRowState.applySwipeResistance(80, dualStageLeadingCaps)).toBe(80);
+    const overswiped = SwipeRowState.applySwipeResistance(240, dualStageLeadingCaps);
+    expect(overswiped).toBeGreaterThan(168);
+    expect(overswiped).toBeLessThan(212);
+    expect(SwipeRowState.applySwipeResistance(360, dualStageLeadingCaps)).toBeGreaterThan(
+      overswiped,
+    );
+    const disabledDrag = SwipeRowState.applySwipeResistance(-120, dualStageLeadingCaps);
+    expect(disabledDrag).toBeLessThan(0);
+    expect(Math.abs(disabledDrag)).toBeLessThan(18);
+  });
+
+  test('arms Stage 1 and Stage 2 with hysteresis to prevent boundary flicker', () => {
     expect(
       SwipeRowState.resolveArmedSwipeSlot(
         SwipeRowState.swipeShortThreshold - 1,
@@ -40,32 +59,39 @@ describe('swipeRow gesture physics and dual-threshold actions', () => {
     ).toBe('leadingPrimary');
     expect(
       SwipeRowState.resolveArmedSwipeSlot(
-        SwipeRowState.swipeLongThreshold - 1,
+        SwipeRowState.swipeShortThreshold - 4,
         dualStageLeadingCaps,
+        'leadingPrimary',
       ),
     ).toBe('leadingPrimary');
     expect(
-      SwipeRowState.resolveArmedSwipeSlot(SwipeRowState.swipeLongThreshold, dualStageLeadingCaps),
+      SwipeRowState.resolveArmedSwipeSlot(
+        SwipeRowState.swipeShortThreshold - SwipeRowState.swipeHysteresis - 1,
+        dualStageLeadingCaps,
+        'leadingPrimary',
+      ),
+    ).toBeNull();
+    expect(
+      SwipeRowState.resolveArmedSwipeSlot(
+        SwipeRowState.swipeLongThreshold,
+        dualStageLeadingCaps,
+        'leadingPrimary',
+      ),
     ).toBe('leadingSecondary');
-    expect(SwipeRowState.resolveArmedSwipeSlot(-180, dualStageLeadingCaps)).toBeNull();
+    expect(
+      SwipeRowState.resolveArmedSwipeSlot(
+        SwipeRowState.swipeLongThreshold - 4,
+        dualStageLeadingCaps,
+        'leadingSecondary',
+      ),
+    ).toBe('leadingSecondary');
+    expect(SwipeRowState.resolveVisualStage(30, 'idle', dualStageLeadingCaps)).toBe(
+      'previewLeading',
+    );
+    expect(SwipeRowState.resolveVisualStage(-30, 'idle', bothEdgesCaps)).toBe('previewTrailing');
   });
 
-  test('supports both leading and trailing single-stage swipes when both edges are active', () => {
-    expect(
-      SwipeRowState.resolveArmedSwipeSlot(SwipeRowState.swipeShortThreshold, bothEdgesCaps),
-    ).toBe('leadingPrimary');
-    expect(
-      SwipeRowState.resolveArmedSwipeSlot(SwipeRowState.swipeLongThreshold + 20, bothEdgesCaps),
-    ).toBe('leadingPrimary');
-    expect(
-      SwipeRowState.resolveArmedSwipeSlot(-SwipeRowState.swipeShortThreshold, bothEdgesCaps),
-    ).toBe('trailingPrimary');
-    expect(
-      SwipeRowState.resolveArmedSwipeSlot(-(SwipeRowState.swipeLongThreshold + 20), bothEdgesCaps),
-    ).toBe('trailingPrimary');
-  });
-
-  test('commits on release via distance thresholds or brisk flick velocity', () => {
+  test('commits on distance/flick and cancels when user flicks backward toward rest', () => {
     expect(SwipeRowState.resolveSwipeRelease(45, 0.1, dualStageLeadingCaps)).toBeNull();
     expect(SwipeRowState.resolveSwipeRelease(45, 0.7, dualStageLeadingCaps)).toBe('leadingPrimary');
     expect(SwipeRowState.resolveSwipeRelease(160, 0.2, dualStageLeadingCaps)).toBe(
@@ -73,5 +99,18 @@ describe('swipeRow gesture physics and dual-threshold actions', () => {
     );
     expect(SwipeRowState.resolveSwipeRelease(-45, -0.7, bothEdgesCaps)).toBe('trailingPrimary');
     expect(SwipeRowState.resolveSwipeRelease(-45, -0.7, dualStageLeadingCaps)).toBeNull();
+    expect(SwipeRowState.resolveSwipeRelease(76, -0.6, dualStageLeadingCaps)).toBeNull();
+    expect(SwipeRowState.resolveSwipeRelease(-76, 0.6, bothEdgesCaps)).toBeNull();
+  });
+
+  test('computes reveal progress and clamped native-driver spring velocity', () => {
+    expect(SwipeRowState.trayRevealProgress(0)).toEqual({ opacity: 0.3, scale: 0.84 });
+    expect(SwipeRowState.trayRevealProgress(SwipeRowState.swipeShortThreshold)).toEqual({
+      opacity: 1,
+      scale: 1,
+    });
+    expect(SwipeRowState.clampSpringVelocity(0.5)).toBe(500);
+    expect(SwipeRowState.clampSpringVelocity(5)).toBe(1200);
+    expect(SwipeRowState.clampSpringVelocity(-5)).toBe(-1200);
   });
 });
