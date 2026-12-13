@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.56.0 (2026-12-13)
+
+### Features
+
+- Add the `swipeRow` dual-threshold mobile swipe-action primitive and document swipe-action vocabulary and defaults across `DESIGN.md`, `docs/design/interaction-defaults.md`, `docs/design/components.md`, `docs/design/data-display.md`, and `docs/design/inventory.md`.
+
 ## 2.55.1 (2026-12-12)
 
 ### Fixes and maintenance
