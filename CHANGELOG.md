@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.56.1 (2026-12-13)
+
+### Fixes and maintenance
+
+- Upgrade `swipeRow` to React Native's native UI-thread driver (`Animation.set` + critically-damped velocity-carrying springs), eliminating per-frame JS re-renders and adding directional lock cone, iOS edge-back guard, hysteresis, reverse-flick cancellation, and detent scale feedback.
+
 ## 2.56.0 (2026-12-13)
 
 ### Features
