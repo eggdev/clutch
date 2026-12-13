@@ -50,6 +50,14 @@ right click, keyboard and touch. Preserve permission checks on every path.
 
 <!-- 2026-12-12 "These icons and stuff should be interactive by default" -->
 
+On phones, rows with frequent status actions use **dual-threshold swipe actions** (`swipeRow`).
+A short leading swipe commits the primary status change, and a long leading swipe commits the terminal state.
+A trailing swipe undoes or clears a reversible state.
+Keep tap-to-sheet parity for every action, and disable swipe where permissions or privacy forbid it.
+Omit a persistent left status circle when swipe and the detail sheet cover the same action.
+
+<!-- 2026-12-12 "swipeable rows like Reddit/Apollo for quick status actions" -->
+
 Use the same detail from lists, search, links and conversations. On phones
 open inspection and short edits in a **form sheet** over the source so
 dismissal returns to the exact place the person left. Push

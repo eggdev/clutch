@@ -43,6 +43,7 @@ Live samples are at `/gallery` in development.
 | A wait inside a button                   | `button`, `loading: true`                   | [buttons](./buttons.md)               |
 | Rows that hold their own controls        | `list` + `listItem`                         | [lists and tables](./data-display.md) |
 | Rows that open on press                  | `itemList` + `item`                         | [lists and tables](./data-display.md) |
+| Quick touch actions on a phone row       | `swipeRow`                                  | [lists and tables](./data-display.md) |
 | Rows compared in columns                 | `dataTable`                                 | [tables](./tables.md)                 |
 | Rows filtered by status                  | `filterTable`                               | [tables](./tables.md)                 |
 | Companies with a strength filter         | `recordsTable`                              | [tables](./tables.md)                 |
@@ -107,3 +108,4 @@ Use these words in specs, issues and reviews, so near-synonyms never blur:
 - **Tooltip vs popover:** a tooltip is read-only text on hover or focus. A popover opens on press and holds controls.
 - **Dialog vs sheet vs drawer:** a dialog sits centered and interrupts. A sheet can present a desktop side panel or a phone form. A drawer holds short options on a phone.
 - **Tokens vs variables:** a CSS variable is any `--name`. A semantic token is a role, such as `--surface` or `--accent-text`, that names a job.
+- **Swipe actions (leading vs trailing, dual-threshold):** a leading swipe (right) commits forward status actions, short for primary and long for terminal. A trailing swipe (left) handles reversible undo or clear. Release past a threshold commits; dragging back cancels.
