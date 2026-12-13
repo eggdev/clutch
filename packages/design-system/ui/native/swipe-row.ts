@@ -61,10 +61,16 @@ const SwipeRowControl = Native.component({
     return {
       stage: model.stage,
       settling: model.settling,
-      badge: p.part('view', (view) =>
+      badge: p.part('view', (view, armed: boolean, reducedMotion: boolean) =>
         view.pipe(
           Animation.named(badgeName),
-          Animation.style({ opacity: 0.3, transform: [{ scale: 0.84 }] }, Animation.immediate),
+          Animation.style(
+            {
+              opacity: armed ? 1 : 0.45,
+              transform: [{ scale: armed ? 1 : 0.88 }],
+            },
+            armed && !reducedMotion ? detentSpring : Animation.immediate,
+          ),
         ),
       ),
       surface: p.part('view', (view, reducedMotion: boolean) =>
@@ -121,16 +127,10 @@ const SwipeRowControl = Native.component({
                 const nowArmed = SwipeRowState.isArmedStage(nextStage);
                 active.stage = nextStage;
                 if (nowArmed) {
-                  if (reducedMotion) {
-                    Animation.set(badgeName, { opacity: 1, transform: [{ scale: 1 }] });
-                  } else {
-                    Animation.set(badgeName, { opacity: 1, transform: [{ scale: 1.18 }] });
-                    Animation.set(
-                      badgeName,
-                      { opacity: 1, transform: [{ scale: 1 }] },
-                      detentSpring,
-                    );
-                  }
+                  Animation.set(badgeName, {
+                    opacity: 1,
+                    transform: [{ scale: reducedMotion ? 1 : 1.18 }],
+                  });
                 } else {
                   const reveal = SwipeRowState.trayRevealProgress(dragX);
                   Animation.set(badgeName, {
@@ -258,7 +258,10 @@ export function swipeRow<M, R = never>(
         .children(
           action &&
             h.view
+              .key('tray')
               .prop('accessible', false)
+              .prop('accessibilityElementsHidden', true)
+              .prop('importantForAccessibility', 'no-hide-descendants')
               .style({
                 position: 'absolute',
                 top: 0,
@@ -269,10 +272,10 @@ export function swipeRow<M, R = never>(
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: leading ? 'flex-start' : 'flex-end',
-                paddingHorizontal: NativeTokens.nativeMetrics.spacing * 3,
+                paddingHorizontal: NativeTokens.nativeMetrics.spacing * 4,
               })
               .children(
-                badge(h.view)
+                badge(h.view.key('badge'), armed, reducedMotion)
                   .style({
                     minWidth: 52,
                     alignItems: 'center',
@@ -292,7 +295,7 @@ export function swipeRow<M, R = never>(
                       .children(action.label),
                   ),
               ),
-          surface(h.view, reducedMotion)
+          surface(h.view.key('surface'), reducedMotion)
             .style({ backgroundColor: theme.bg })
             .children(options.children),
         );
