@@ -126,7 +126,13 @@ function notesList(h: H, content: Notes.NotesContent, model: Notes.NotesModel) {
           variant: 'outline',
           onPress: Message.ChangedTab({ tab: 'spaces' }),
         }).style({ flexShrink: 1 }),
-        content.pending && Typography.muted(h).children('Waiting to sync'),
+        content.pending &&
+          h.view
+            .style({ flexShrink: 1 })
+            .children(
+              Typography.muted(h).children('Waiting to sync'),
+              Typography.muted(h).children('Keep the app open'),
+            ),
       ),
     children: listContent(h, content, model),
   });

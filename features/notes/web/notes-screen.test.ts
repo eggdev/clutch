@@ -61,6 +61,7 @@ test('the Effect UI notes view adds and renames through the durable pool', async
         expect(pool.queue()).toHaveLength(0);
         yield* play.type(title, 'Draft');
         yield* play.click(button('Save note'));
+        yield* play.expect(Locator.text('Keep this tab open', { exact: true })).toExist();
         yield* play.click(row('Draft'));
         yield* play.click(button('Edit'));
         yield* play.expect(title).toHaveValue('Draft');

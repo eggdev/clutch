@@ -69,6 +69,7 @@ test.each(['ios', 'android'] as const)(
           });
           yield* play.fire(title, 'input', { value: 'Draft' });
           yield* press('Save note');
+          yield* play.expect(Locator.text('Keep the app open', { exact: true })).toExist();
           yield* press('Draft');
           expect(play.root.get(sheet).props).toMatchObject({
             presentationStyle: 'formSheet',

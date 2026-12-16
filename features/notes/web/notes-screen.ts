@@ -155,8 +155,11 @@ export const NotesScreen = Html.component(Notes.notesDefinition)
                   content.pending &&
                   h.span
                     .attr('role', 'status')
-                    .class('text-caption text-fg-muted')
-                    .children('Waiting to sync'),
+                    .class('flex shrink-0 flex-col text-caption text-fg-muted')
+                    .children(
+                      h.span.children('Waiting to sync'),
+                      h.span.children('Keep this tab open'),
+                    ),
                 filters: content.state === 'ready' && controls(h, content),
                 children: list(h, model, content),
               }).attr('aria-hidden', model.mode === 'list' ? undefined : 'true'),
