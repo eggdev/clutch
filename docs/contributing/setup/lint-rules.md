@@ -67,7 +67,11 @@ each [component's metadata](../architecture/styling.md#component-metadata).
 | `require-button-variant` | A product `button` without an explicit `variant`, so screens keep one primary action                                                                                                                      |
 
 `no-restyle`, the limits and `require-button-variant` cover `apps/` and
-`features/`, not tests or gallery demos. A restyle message names the fix.
+`features/`, excluding tests and gallery demos. The raw element check also
+reads literal tags in `document.createElement` and `h.el`. A dynamic
+factory requires review. Rules can only recommend indexed replacements.
+The file limit cannot see the final arrangement across components, so
+inspect the rendered hierarchy too. A restyle message names the fix.
 It offers the props that choose the component's look, from its options type.
 It adds the classes its meta allows, its `instead` components, and a layout
 wrapper. A component with
@@ -89,9 +93,10 @@ An existing ratchet's count can only go down.
 
 ## Common UI mistakes
 
-`repo-ui` holds the [common UI mistakes](../../../DESIGN.md#common-ui-mistakes)
-that a machine can see, in `apps/web`, `apps/native` and `features`. The
-design system, its gallery demos and tests are exempt.
+`repo-ui` catches [common UI mistakes](../../../DESIGN.md#common-ui-mistakes)
+in `features` and web and native hosts under `apps`. This includes names
+ending in `-web` or `-native`. The design system, gallery demos and tests
+are exempt.
 
 | Rule                         | Fails                                                                                   |
 | ---------------------------- | --------------------------------------------------------------------------------------- |

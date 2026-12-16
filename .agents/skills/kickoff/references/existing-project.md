@@ -46,9 +46,9 @@ Use the local audit when available. Reconcile the survey with actual route,
 component and journey evidence. Preserve existing guarantees and resolve
 conflicting layout rules in the migration branch.
 
-In `docs/design/ux.md`, draft the screen rows and state evidence from the
-project's real screens. Ask the owner for the reference product and the voice,
-unless the project's docs already name them.
+In `docs/design/ux.md`, trace the real default route and screen rows.
+Record what appears first, what decision it supports, which controls
+wait and where Back returns. Ask for missing reference interactions or voice.
 
 When a phase reaches a page that a manifest entry lists in `destinations`,
 bring that part of the old content into the draft for the page.
