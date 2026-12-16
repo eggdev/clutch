@@ -23,6 +23,6 @@ export const <%= propertyName %>Open = Journey.journey('the <%= title %> screen 
   Steps.see(Steps.link('<%= heading %>')),
   Steps.tap(Steps.link('<%= heading %>')),<% } %>
   Steps.see(Steps.heading('<%= heading %>', 1)),
-  Steps.see(Steps.text('No entries yet')),
+  Steps.see(Steps.text('Nothing in <%= heading %> yet')),
   Steps.webOnly(Steps.accessible('<%= fileName %> screen'), 'axe reads a web page'),
 ]);

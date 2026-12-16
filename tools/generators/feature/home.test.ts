@@ -31,6 +31,9 @@ test('only the first feature after removal replaces the default route in both ap
   expect(firstJourney).toContain("Steps.open('/'),");
   expect(firstJourney).not.toContain('Steps.tap(');
   expect(secondJourney).toContain("Steps.open('/'),");
+  // A native heading can match the link that opened it. Only the destination has this empty state.
+  expect(firstJourney).toContain("Steps.text('Nothing in Site visits yet')");
+  expect(secondJourney).toContain("Steps.text('Nothing in Invoices yet')");
   expect(secondJourney).toContain("Steps.tap(Steps.link('Invoices'))");
   for (const platform of ['web', 'native']) {
     const app = tree.read(`apps/${platform}/src/app.ts`, 'utf-8') ?? '';

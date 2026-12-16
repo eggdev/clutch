@@ -33,5 +33,5 @@ export function content(records: ReadonlyArray<typeof Entry.Type>, model: typeof
   const query = model.query.trim().toLowerCase();
   const rows = query ? Array.filter(records, (entry) => entry.title.toLowerCase().includes(query)) : records;
   const selected = Array.findFirst(records, (entry) => entry.id === model.selectedId).pipe(Option.getOrUndefined);
-  return { rows, selected, empty: query ? 'No matching entries' : 'No entries yet' };
+  return { rows, selected, empty: query ? 'No matching entries' : 'Nothing in <%= heading %> yet' };
 }

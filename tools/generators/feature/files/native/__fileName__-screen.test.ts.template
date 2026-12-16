@@ -30,7 +30,7 @@ test('the native collection renders its empty state and returns from detail to t
   await Effect.runPromise(Effect.scoped(Effect.gen(function* () {
     const empty = yield* Play.make(Root, { populated: false });
     expect(empty.root.all(Locator.text('<%= heading %>', { exact: true }))).toHaveLength(1);
-    yield* empty.expect(Locator.text('No entries yet')).toExist();
+    yield* empty.expect(Locator.text('Nothing in <%= heading %> yet')).toExist();
     const play = yield* Play.make(Root, { populated: true });
     const search = control('Search <%= title %>');
     yield* play.fire(search, 'input', { value: 'MORNING' });
