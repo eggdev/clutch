@@ -1,6 +1,6 @@
 # Tables
 
-Source of truth: [data-table-options.ts](../../packages/design-system/ui/data-table-options.ts), [filter-table-options.ts](../../packages/design-system/ui/filter-table-options.ts), [data-grid-options.ts](../../packages/design-system/ui/data-grid-options.ts), [records-table-options.ts](../../packages/design-system/ui/records-table-options.ts) and [table.ts](../../packages/design-system/ui/web/table.ts).
+See [data-table-options.ts](../../packages/design-system/ui/data-table-options.ts), [filter-table-options.ts](../../packages/design-system/ui/filter-table-options.ts), [data-grid-options.ts](../../packages/design-system/ui/data-grid-options.ts), [records-table-options.ts](../../packages/design-system/ui/records-table-options.ts) and [table.ts](../../packages/design-system/ui/web/table.ts).
 
 ## Choose the table
 
@@ -17,7 +17,7 @@ Static rows with custom cells?
  └── Table parts
 ```
 
-Apply [interactive row behavior](./data-display.md#interactive-rows) to editable cells.
+Apply [interactive row behavior](./interaction-defaults.md#from-a-row-to-a-decision) to editable cells.
 Keep selection, opening a record and editing a value independent. Use table
 parts if a ready-made table cannot provide the controls. On phones, keep
 the title and frequent actions reachable and expose the rest in the sheet.
@@ -28,19 +28,6 @@ Every table takes a required `label` that names it for a screen reader. `status:
 
 Typed rows with `columns`, `data`, `pageSize`, `searchable` and `selectable`. A column takes `align: 'end'` for numbers, and numeric cells set `tabular-nums`. `rowKey` gives each row a stable id.
 The table keeps its own sort, search, page and checked rows, and reports each through `onSortChange`, `onSearchChange`, `onPageChange` and `onSelectionChange` (the checked ids). A search returns to the first page and reports that page too.
-
-```ts
-// Correct: from apps/web/src/gallery-data-tables.ts
-dataTable(h, {
-  key: 'properties',
-  label: 'Properties',
-  data: rows,
-  pageSize: 3,
-  searchable: true,
-  selectable: true,
-  columns: [{ key: 'name', header: 'Name', sortable: true } /* ... */],
-});
-```
 
 Incorrect: a table built from `div` rows with `flex` columns. A screen reader cannot read it as a table, and the columns drift.
 

@@ -1,6 +1,6 @@
 # Dates and times
 
-Source of truth: [calendar-options.ts](../../packages/design-system/ui/calendar-options.ts) and [date-range-picker-options.ts](../../packages/design-system/ui/date-range-picker-options.ts).
+See [calendar-options.ts](../../packages/design-system/ui/calendar-options.ts) and [date-range-picker-options.ts](../../packages/design-system/ui/date-range-picker-options.ts).
 
 ## Choose the control
 
@@ -26,22 +26,6 @@ A button that names the chosen date and opens a calendar, in a popover on web an
 - `dateRangePicker` takes `min` and `max` to bound the days a user can pick. It shows 2 months on web and 1 on native; `numberOfMonths` changes it.
 - `locale` is a BCP 47 tag, such as `"de-DE"`, for the trigger's words. An unknown tag falls back to English.
 - `datePicker` takes `placeholder`. `dateRangePicker` takes `labels` for its placeholder, the preset list's name and Clear. Both default to English.
-
-```ts
-// Correct: from apps/web/src/gallery-calendar.ts
-dateRangePicker(h, {
-  key: 'main',
-  label: 'Report period',
-  today,
-  value: range,
-  onChange: (value) => Message.PickedRange({ range: value }),
-  presets: rangePresets(today),
-  max: today,
-});
-
-// Incorrect: a date typed as text, with no calendar and no format check.
-input(h, { placeholder: 'MM/DD/YYYY' });
-```
 
 ## TimePicker
 

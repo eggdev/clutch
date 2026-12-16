@@ -146,9 +146,9 @@ Output:
 - In `docs/contributing/project-intent.md`: the core idea, setup choices, owner
   and tracker, users and goals, and optimize for. Fill the other slots of the
   page when the owner's answer covers them. Otherwise defer them at close.
-- In `docs/design/ux.md`: the reference product and the share of the
-  experience that follows it, one row for each primary screen with its job and
-  what it never asks, the voice, and the core object’s states and evidence for each one.
+- In `docs/design/ux.md`: the reference interaction, default route and
+  screen rows, voice and evidence for each object state. Describe the first
+  useful content, next decision, deferred controls and return path.
   Draft each from the owner's answer, and ask what is wrong with the draft.
   The rest of the page is doctrine. Keep it as written.
 - In `clutch.yaml`: `coreJourneys:`, `budgets:` and `deploy:`. Read the
@@ -196,8 +196,8 @@ go in one pull request, and nothing else reaches `main` before it.
    Build the screen inside the workspace shell against `DESIGN.md`,
    `docs/design/ux.md`, [interaction defaults](../../../docs/design/interaction-defaults.md), and
    `emil-design-foundations` (when installed). The owner agreed the screen's
-   job in phase 1, so it needs no separate design proposal. Design and show
-   each of its states. Point the home route at the new screen.
+   job in phase 1, so it needs no separate design proposal. Point the
+   home route at that task. Show its states at phone and desktop widths.
 4. Write the feature's journey from the walk of the first screen to the
    activation event. Run it on the web:
    `mise exec -- bun run journey <id>`. It must pass.

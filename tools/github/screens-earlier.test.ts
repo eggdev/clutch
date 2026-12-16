@@ -5,8 +5,7 @@ import { visibleChange } from '@tools/github/visible-change';
 
 const captured = 'a'.repeat(40);
 const head = 'c'.repeat(40);
-const evidence = 'e'.repeat(40);
-const body = `## Intent\n\nroutine: a copy fix\n\n## Screens\n\n<!-- clutch-screens head=${captured} evidence=${evidence} -->\n![home](https://github.com/eggdev/clutch/raw/${evidence}/x/notes/home-mobile-light.png)`;
+const body = `## Intent\n\nroutine: a copy fix\n\n${FakeRun.fakeScreens(captured)}`;
 const pr = { number: 7, headRefOid: head, baseRefName: 'main', body };
 const changed = [{ filename: 'features/notes/web/notes-screen.ts', patch: '+a' }];
 
@@ -18,6 +17,16 @@ const compare = (status: string, files: string[]) =>
       { out: JSON.stringify({ status, files }) },
     ],
   ]);
+
+test('named host source needs both direction and screen evidence', async () => {
+  const { screens, proposals } = await visibleChange(
+    compare('ahead', []).run,
+    { ...pr, body: '' },
+    [{ filename: 'apps/market-web/src/results.ts', patch: '+a' }],
+  );
+  expect(screens.refuse).toContain('no screens');
+  expect(proposals.refuse).toContain('no direction');
+});
 
 test('screens of an earlier head count when only docs, tests or metadata changed since', async () => {
   const gh = compare('ahead', ['docs/a.md', 'packages/design-system/ui/card.meta.ts']);
@@ -43,7 +52,7 @@ test('screens of the head need no compare', async () => {
   const gh = compare('ahead', []);
   const { screens } = await visibleChange(
     gh.run,
-    { ...pr, body: body.replace(captured, head) },
+    { ...pr, body: FakeRun.fakeScreens(head) },
     changed,
   );
   expect(screens.refuse).toBeUndefined();

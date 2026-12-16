@@ -316,9 +316,35 @@ test('a capture skips a change that a user cannot see, and fails when no journey
   ).toEqual({ failed: 'The journey notes-crud failed.' });
 });
 
+test('a named native host asks for device evidence, and incomplete web shots stay local', async () => {
+  const native = github(repoAnswers('apps/market-native/src/main.ts\n'));
+  expect(
+    await ScreensCapture.captureScreens(native.run, root, {
+      base: 'main',
+      branch: 'cl',
+      camera: unused,
+    }),
+  ).toMatchObject({ failed: expect.stringContaining('only native screens') });
+  await put('features/notes/journeys/notes-crud.journey.ts', "steps: [shot('home')]");
+  const web = github(repoAnswers('apps/market-web/src/main.ts\n'));
+  expect(
+    await ScreensCapture.captureScreens(web.run, root, {
+      base: 'main',
+      branch: 'cl',
+      camera: () => Promise.resolve([shot('home', 'mobile', 'dark')]),
+    }),
+  ).toMatchObject({ failed: expect.stringContaining('home-desktop-dark.png') });
+  expect(web.calls.some((call) => call.includes('--method POST'))).toBe(false);
+});
+
 test('a capture of a visible change runs the journeys, pushes the evidence and gives the section', async () => {
   await put('features/notes/journeys/notes-crud.journey.ts', "steps: [shot('home')]");
-  const shots = [shot('home', 'mobile', 'light'), shot('home', 'mobile', 'dark')];
+  const shots = [
+    shot('home', 'mobile', 'light'),
+    shot('home', 'mobile', 'dark'),
+    shot('home', 'desktop', 'light'),
+    shot('home', 'desktop', 'dark'),
+  ];
   for (const each of shots) {
     await put(path.relative(root, each.file), png('light'));
   }
