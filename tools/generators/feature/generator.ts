@@ -192,7 +192,9 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
         );
     }
     // Older hosts may own their navigation. Register only in the starter's destinations array.
-    if (/^(?:export )?const destinations(?:\s*:[^=]+)?\s*=\s*\[/mu.test(wired)) {
+    // A native root is already on screen. Only later features need a push from that root.
+    const nativeRoot = platform === 'native' && source.includes('// kickoffHome');
+    if (!nativeRoot && /^(?:export )?const destinations(?:\s*:[^=]+)?\s*=\s*\[/mu.test(wired)) {
       wired = RegistryTs.addToArray(
         wired,
         { variable: 'destinations' },

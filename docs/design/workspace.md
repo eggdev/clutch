@@ -12,9 +12,11 @@ queue might need two lines of title and only a source.
 
 ## Start in the host
 
-The feature generator registers a route and a destination in each starter
-host. The first feature after example removal also opens at `/`. Later
-features leave that choice alone. Custom hosts own their navigation.
+The generator registers a route in both starter hosts. After example
+removal the first feature opens at `/`. Web selects its destination in
+the rail or tab bar. Native starts on that screen with no link back to
+itself. Later features add destinations and leave the opening task alone.
+Custom hosts own their navigation.
 
 - Find the [web](../../packages/design-system/ui/web/workspace.ts) and
   [native](../../packages/design-system/ui/native/workspace.ts) implementations

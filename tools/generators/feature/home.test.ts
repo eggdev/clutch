@@ -18,12 +18,17 @@ test('only the first feature after removal replaces the default route in both ap
     return;
   }
   Feature.addFeature(tree, { name: 'site-visits' });
+  // Native starts at the root of its stack. Pushing that same screen would give it a spurious Back.
+  const first = tree.read('apps/native/src/app.ts', 'utf-8');
+  expect(first).not.toContain('href: AppRoute.SiteVisits.href()');
+  expect(tree.read('apps/web/src/app.ts', 'utf-8')).toContain('href: AppRoute.SiteVisits.href()');
   Feature.addFeature(tree, { name: 'invoices' });
   for (const platform of ['web', 'native']) {
     const app = tree.read(`apps/${platform}/src/app.ts`, 'utf-8') ?? '';
     expect(app).toMatch(/Home: \(\) => SiteVisitsScreen\(/u);
     expect(app).not.toContain('kickoffHome');
     expect(app).toContain('InvoicesScreen(');
+    expect(app).toContain('href: AppRoute.Invoices.href()');
     expect(app).not.toContain('notesPage');
   }
   expect(tree.read('apps/native/src/app.test.ts', 'utf-8')).toContain("Locator.text('Site visits'");
