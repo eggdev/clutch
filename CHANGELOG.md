@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.56.4 (2026-12-16)
+
+### Fixes and maintenance
+
+- Start screens with the user's task, include named web and native hosts in design checks, and require matching phone and desktop evidence for each captured state.
+
 ## 2.56.3 (2026-12-16)
 
 ### Fixes and maintenance
