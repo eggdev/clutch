@@ -225,6 +225,11 @@
   color: var(--soft);
   font-size: var(--text-caption);
 }
+/* Reserve a short identifier before truncating its longer description. */
+.workspace-meta > :first-child:not(:only-child) {
+  flex-shrink: 0;
+  max-width: 50%;
+}
 .workspace-updated {
   width: calc(18 * var(--spacing));
   text-align: right;
