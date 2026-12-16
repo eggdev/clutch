@@ -95,10 +95,13 @@ three widths of [mobile first](../principles/mobile-first.md#three-widths).
 | Desktop | 1440 × 900 | Desktop Chrome                                | `desktop`       |
 
 `webDevices` in `tools/journeys/journeys.ts` names them. The Playwright config
-makes one project per device. It runs 1 to 3 workers in parallel, scaled by CPU
-cores and RAM (override with `JOURNEY_WORKERS`). Install both engines locally
-with `mise exec -- bunx playwright install chromium webkit`. WebKit covers
-Safari's engine; it does not replace testing on a real iPhone.
+makes one project per device. It runs up to three devices in parallel based
+on CPU cores and RAM. `JOURNEY_WORKERS` overrides the total worker limit.
+Each device still uses one worker so simultaneous runs of the same browser
+do not compete for animation frames during a press.
+
+Install both engines locally with `mise exec -- bunx playwright install chromium webkit`.
+WebKit covers Safari's engine. Test on a real iPhone separately.
 
 The shared journey runner uses `@repo/journeys/testing/test` internally to
 measure each run. See [data journeys](#data-journeys) for the step builders.

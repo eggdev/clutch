@@ -58,7 +58,9 @@ control for people who cannot drag. Honor the platform's reduced motion.
 2. Filter, open a result, edit it and return by two paths. Check the
    selected destination, query, reading position and focus. Have a second
    person add a record while the first is reading. Keep the active row and
-   its actions still. Make new records easy to reach. When an edit
+   its actions still. Make new records easy to reach. On web, increment
+   `workspace`'s `focusFirst` when someone asks to return to the first row
+   on the same page. Leave it alone on incoming updates. When an edit
    removes the match, leave the filter visible and offer a way to clear it.
 3. Check a first read, no records, no matches, loss of permission and a
    refusal. Keep recoverable input. Distinguish local pending work from
