@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.57.0 (2026-12-16)
+
+### Features
+
+- Open Notes directly, search and edit in context on phone and desktop, and start generated features with the same shared collection and detail controls.
+
 ## 2.56.5 (2026-12-16)
 
 ### Fixes and maintenance
