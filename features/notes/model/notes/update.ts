@@ -64,6 +64,18 @@ function recover($: Context) {
   };
 }
 
+// A second screen may have resolved the same refusal. Keep any newer typing here.
+function resolvedElsewhere($: Context) {
+  const { retry, refused } = $.model;
+  const { notes } = $.queries;
+  return (
+    refused &&
+    Option.isSome(retry) &&
+    AsyncResult.isSuccess(notes) &&
+    !Array.some(notes.value.failures, (failure) => failure.transactionId === retry.value)
+  );
+}
+
 function finish($: Context) {
   const next = $.evolve(recover($));
   const { retry } = $.model;
@@ -156,6 +168,9 @@ export const update = {
     }
     if ($.model.actorKey === null) {
       return $.evolve({ actorKey });
+    }
+    if (resolvedElsewhere($)) {
+      return $.evolve(recover($));
     }
     if (!$.model.selectedId) {
       return $.model;
