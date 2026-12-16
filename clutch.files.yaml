@@ -226,6 +226,13 @@ strip:
     - .changeset/
   # Written with generic starter content by `tools/kickoff-strip.ts` (`list.strip.write`) after remove/empty.
   write:
+    # Template quarantines lose their backing issues when .clutch/issues is reset.
+    tools/flaky-tests.json: |
+      {
+        "description": "Project test quarantines. See docs/contributing/testing.md#flaky-tests.",
+        "tests": [],
+        "removed": []
+      }
     # Replace Clutch's DGX Spark runner with a clean local runner so every agent's
     # `runner: spark` reference passes factory check out of the box without Clutch host IDs.
     factory/runners/spark.yaml: |

@@ -23,7 +23,12 @@ test('the real clutch.files.yaml keeps factory/ workflows and resets spark.yaml 
     async (root) => {
       const result = await KickoffStrip.strip(root, 'shop');
       expect(result.removed).toContain('factory/benchmarks/');
-      expect(result.written).toEqual(['factory/runners/spark.yaml']);
+      expect(result.written.toSorted()).toEqual([
+        'factory/runners/spark.yaml',
+        'tools/flaky-tests.json',
+      ]);
+      const registry = await readFile(path.join(root, 'tools/flaky-tests.json'), 'utf-8');
+      expect(JSON.parse(registry)).toMatchObject({ tests: [], removed: [] });
       expect(existsSync(path.join(root, 'factory/benchmarks'))).toBe(false);
       expect(existsSync(path.join(root, 'factory/workflows/implement.machine.ts'))).toBe(true);
       expect(await readFile(path.join(root, 'factory/runners/spark.yaml'), 'utf-8')).toContain(

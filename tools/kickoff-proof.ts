@@ -78,6 +78,23 @@ async function fillIssue(file: string) {
   );
 }
 
+/** The example shop needs a real screen decision. UX slots cannot be deferred to an issue. */
+async function writeCatalogThesis(file: string) {
+  const text = await readFile(file, 'utf-8');
+  const decisions = [
+    'A shop assistant can look up an item without losing their place.',
+    'Keep search above the catalog. Show inventory descriptions in the detail sheet.',
+    'Catalog (default) | Find an item | Name and description | Inspect the item | Hide details until opened | Restore the search and row on return.',
+    'Show a match only for a listed item. Distinguish an empty catalog from an empty search.',
+    'Use familiar item names and short instructions for shop staff.',
+  ];
+  const filled = text.replaceAll(/<!-- kickoff: .*? -->/gu, (slot) => decisions.shift() ?? slot);
+  if (decisions.length > 0 || filled.includes('<!-- kickoff:')) {
+    throw new Error('Update the example shop decisions to match the UX thesis.');
+  }
+  await writeFile(file, filled);
+}
+
 /** The decisions of kickoff's phase 1 in clutch.yaml: a deploy, and each core journey as n/a. */
 async function recordDecisions(file: string) {
   const doc = parseDocument(await readFile(file, 'utf-8'));
@@ -253,6 +270,7 @@ function steps(scratch: string, log: string): Step[] {
         if (!id) {
           throw new Error(`clutch issues new named no issue id:\n${filed}`);
         }
+        await writeCatalogThesis(path.join(shop, 'docs/design/ux.md'));
         await fillIssue(path.join(shop, `.clutch/issues/${id}.md`));
         await run(bun, 'tools/check-kickoff-slots.ts', '--defer', id);
         await rm(path.join(shop, 'KICKOFF.md'));
