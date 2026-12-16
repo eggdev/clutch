@@ -14,7 +14,7 @@ import path from 'node:path';
 
 // Git hooks can pass the calling checkout's index and work tree to child processes.
 const env = Object.fromEntries(
-  Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')),
+  Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_') && key !== 'CHECK_BASE'),
 );
 const run = (cwd, command, ...args) =>
   execFileSync(command, args, { cwd, encoding: 'utf-8', env }).trim();
@@ -113,6 +113,8 @@ export function prepare(ref, destination, suitePath) {
     'chore: prepare fresh kickoff',
   );
   const snapshot = git('rev-parse', 'HEAD');
+  // Kickoff checks the starter against origin/main. Keep that ref local and the remote inert.
+  git('update-ref', 'refs/remotes/origin/main', snapshot);
   const manifest = {
     revision,
     project,

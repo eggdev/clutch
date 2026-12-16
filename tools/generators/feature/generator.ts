@@ -174,7 +174,7 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
         : `import { ${screen} } from '@features/${name.fileName}/native/${name.fileName}-screen';`;
     const call =
       platform === 'web'
-        ? `${name.className}: () => ${screen}(h, { fallback: () => skeleton(h, { className: 'h-96 w-full' }) }),`
+        ? `${name.className}: () => ${screen}(h, { fallback: () => skeleton(h, { height: 96 }) }),`
         : `${name.className}: () => ${screen}(s, {}),`;
     const lastNotFound = source.lastIndexOf('NotFound:');
     let wired = `${source.slice(0, lastNotFound)}${call}\n${source.slice(lastNotFound)}`;

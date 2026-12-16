@@ -23,20 +23,19 @@ import { isMap, isSeq, parseDocument } from 'yaml';
 /** The folders of the example. */
 export const exampleFolders = ['packages/notes', 'features/notes'];
 
-/** A path inside the example. */
 const inExample = /\b(?:packages|features)\/notes(?:\/|$)/u;
-
-/** An import of the example's code. */
 const importsExample = /from '@(?:repo|features)\/notes\//u;
 
-/** `text` without the one line that `line` matches. Throws when no line matches. */
-function dropLine(file: string, text: string, line: RegExp) {
+/** A changed number of matches means the template drifted. Fail before any write. */
+function dropLines(file: string, text: string, line: RegExp, expected = 1) {
   const lines = text.split('\n');
-  const at = lines.findIndex((candidate) => line.test(candidate));
-  if (at === -1) {
-    throw new Error(`${file}: no line matches ${line}. The template changed: update this edit.`);
+  const kept = lines.filter((candidate) => !line.test(candidate));
+  if (lines.length - kept.length !== expected) {
+    throw new Error(
+      `${file}: expected ${expected} lines matching ${line}. The template changed: update this edit.`,
+    );
   }
-  return lines.toSpliced(at, 1).join('\n');
+  return kept.join('\n');
 }
 
 /** `text` with `from` replaced by `to` once. Throws when `from` is missing. */
@@ -83,7 +82,7 @@ function manifestWithout(text: string) {
 
 /** A package list that `nx sync` generates, without the example's client or server. */
 function packageListWithout(text: string, file: string) {
-  const listed = dropLine(file, text, importsExample);
+  const listed = dropLines(file, text, importsExample);
   return replaceOnce(
     file,
     listed,
@@ -103,37 +102,41 @@ const Home = Native.component({
   init: () => null,
   update: {},
   view: (h) =>
-    screen(h).children(h.view.style({ padding: 32 }).children(heading(h).children('Home'))),
+    screen(h).children(h.view.style({ padding: NativeTokens.nativeMetrics.spacing * 8 }).children(heading(h).children('Home'))),
 });
 
 `;
 
 /** Each file the removal edits, and its edit. A file that does not exist is skipped. */
-const edits: Record<string, (text: string, file: string) => string> = {
-  // The notes route was the only one with a search schema.
+const wiring: Record<string, (text: string, file: string) => string> = {
   'packages/application/ui/routes.ts': (text, file) => {
-    const routes = dropLine(file, text, /^\s*Notes: Route\.make\('\/notes'/u);
+    const routes = dropLines(file, text, /^\s*Notes: Route\.make\('\/notes'/u);
     return routes.includes('Schema.')
       ? routes
-      : dropLine(file, routes, /^import \{ Schema \} from 'effect';$/u);
+      : dropLines(file, routes, /^import \{ Schema \} from 'effect';$/u);
   },
   'oxlint.config.ts': (text, file) => replaceOnce(file, text, /\n\s*'\/notes': \{[^}]*\},/u, ''),
   'apps/web/lib/packages.ts': packageListWithout,
   'apps/native/lib/packages.ts': packageListWithout,
   'apps/api/src/packages.ts': packageListWithout,
-  'apps/web/src/app.ts': (text, file) =>
-    replaceOnce(
+  'apps/web/src/app.ts': (text, file) => {
+    // The document title, toolbar and content each match the Notes route.
+    const routes = dropLines(file, dropLines(file, text, importsExample), /^\s*Notes: \(/u, 3);
+    const home = replaceOnce(file, routes, " || route._tag === 'Notes'", '');
+    const heading = "import { heading } from '@repo/design-system/ui/web/heading';";
+    return replaceOnce(
       file,
-      dropLine(file, dropLine(file, text, importsExample), /^\s*Notes: \(\{ search \}\) =>/u),
+      home.includes(heading) ? home : `${heading}\n${home}`,
       /Home: \(\) => (?:[A-Za-z_]\w*\.)?Home\(h, \{\}\),/u,
-      'Home: () => screen(h).children(h.h1.children(appName)),',
-    ),
+      'Home: () => screen(h).children(heading(h).children(appName)),',
+    );
+  },
   'apps/native/src/app.ts': (text, file) =>
     replaceOnce(
       file,
       replaceOnce(
         file,
-        dropLine(file, dropLine(file, text, importsExample), /^\s*Notes: \(\{ search \}\) =>/u),
+        dropLines(file, dropLines(file, text, importsExample), /^\s*Notes: \(\{ search \}\) =>/u),
         /Home: \(\) => (?:[A-Za-z_]\w*\.)?Home\(s, \{\}\),/u,
         'Home: () => Home(s, {}),',
       ),
@@ -143,14 +146,14 @@ const edits: Record<string, (text: string, file: string) => string> = {
   'apps/api/src/main.ts': (text, file) =>
     replaceOnce(
       file,
-      dropLine(file, text, importsExample),
+      dropLines(file, text, importsExample),
       /Layer\.provide\((?:[A-Za-z_]\w*\.)?WebhookSignatureLive\), /u,
       '',
     ),
   'apps/api/src/test/socket.ts': (text, file) =>
-    dropLine(
+    dropLines(
       file,
-      dropLine(file, text, importsExample),
+      dropLines(file, text, importsExample),
       /^\s*Layer\.provide\((?:[A-Za-z_]\w*\.)?WebhookSignatureTest\),$/u,
     ),
   'docs/contributing/architecture/primitives.yaml': (text) => {
@@ -192,15 +195,15 @@ const edits: Record<string, (text: string, file: string) => string> = {
  * native app suite: the app mounts Home at the root of its stack, with no Back.
  */
 const nativeAppTest = `import { TestDevice } from '@effect/ui-native/testing';
-import { RouterStack } from 'effect/ui';
-import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { accessClient } from '@repo/access/runtime/client';
 import { AppRoute } from '@repo/application/ui/routes';
-import { clientOf } from '@repo/sync/contract/define';
-import { createPool } from '@repo/sync/runtime/pool';
-import { ClientSync } from '@repo/sync/ui/client';
-import { createReportLog, ReportLog } from '@repo/sync/ui/report-log';
+import * as Define from '@repo/sync/contract/define';
+import * as Pool from '@repo/sync/runtime/pool';
+import * as Client from '@repo/sync/ui/client';
+import * as UiReportLog from '@repo/sync/ui/report-log';
 import { Deferred, Effect, Fiber, Layer } from 'effect';
+import { RouterStack } from 'effect/ui';
+import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
 
 import { App, routed } from '@/src/app';
@@ -217,8 +220,8 @@ const back = Locator.make('button Back', (root) =>
 );
 
 test('the app opens Home at the root of its stack, with no Back', async () => {
-  const client = clientOf([accessClient]);
-  const pool = createPool(client.commands, {
+  const client = Define.clientOf([accessClient]);
+  const pool = Pool.createPool(client.commands, {
     records: client.contracts.flatMap((contract) => contract.records),
     commands: client.contracts.flatMap((contract) => contract.commands),
   });
@@ -246,8 +249,8 @@ test('the app opens Home at the root of its stack, with no Back', async () => {
         Layer.mergeAll(
           TestHost.layer(),
           TestDevice.layer('ios'),
-          ClientSync.layer(pool),
-          ReportLog.layer(createReportLog()),
+          Client.ClientSync.layer(pool),
+          UiReportLog.ReportLog.layer(UiReportLog.createReportLog()),
         ),
       ),
     ),
@@ -255,8 +258,10 @@ test('the app opens Home at the root of its stack, with no Back', async () => {
 });
 `;
 
-/** The test files that only exercised the example, and their replacements. */
-const replacedTests: Record<string, string> = { 'apps/native/src/app.test.ts': nativeAppTest };
+const edits: typeof wiring = {
+  ...wiring,
+  'apps/native/src/app.test.ts': (text) => (importsExample.test(text) ? nativeAppTest : text),
+};
 
 /** Each tsconfig and package.json that may name the example. */
 async function manifests(root: string) {
@@ -287,7 +292,6 @@ async function leftovers(root: string) {
   return left.toSorted();
 }
 
-/** Removes the notes example from `root`. Returns the paths it changed; none when it is gone already. */
 /** One planned edit: the file, its text now, and its text after the removal. */
 export type Edit = { file: string; text: string; next: string };
 
@@ -328,13 +332,6 @@ async function removeExample(root: string) {
   for (const { file, next } of planned) {
     await writeFile(path.join(root, file), next);
     changed.push(file);
-  }
-  for (const [file, text] of Object.entries(replacedTests)) {
-    const full = path.join(root, file);
-    if (existsSync(full) && importsExample.test(await readFile(full, 'utf-8'))) {
-      await writeFile(full, text);
-      changed.push(file);
-    }
   }
   for (const item of exampleFolders) {
     if (existsSync(path.join(root, item))) {
