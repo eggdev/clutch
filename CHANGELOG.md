@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.56.3 (2026-12-16)
+
+### Fixes and maintenance
+
+- Revert "fix(design): start with the task and require paired screen evidence (#575)"
+
 ## 2.56.2 (2026-12-13)
 
 ### Fixes and maintenance
