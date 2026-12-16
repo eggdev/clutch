@@ -85,37 +85,31 @@ const holdsValue = (target: Target): target is ValueField =>
 /** Text in a native selector of `agent-device`, in double quotes. */
 const quoted = (text: string) => `"${text.replaceAll(/["\\]/gu, '\\$&')}"`;
 
-/**
- * The script step that runs one native command of `agent-device` on a field
- * with a value. A `text` selector of a flow matches the label of a field, never
- * its value, so no flow step finds the field. The native commands read
- * `label="…" value="…"`, and the runner gives the script a `device` object
- * that calls them. See docs/contributing/end-to-end-testing.md#native-journeys.
- */
-function deviceStep(command: string, target: ValueField, ...rest: (string | number)[]) {
-  const selector = `label=${quoted(target.label)} value=${quoted(target.value)}`;
+/** One native command on the same device. See docs/contributing/end-to-end-testing.md#native-journeys. */
+function deviceStep(command: string, selector: string, ...rest: (string | number)[]) {
   const args = [selector, ...rest].map((item) => JSON.stringify(item)).join(', ');
   return { evalScript: `\${device.${command}(${args})}` };
 }
 
-/** The script step of a tap, fill, see or gone on a field with a value, or null for another step. */
+/** A flow's text selector only matches the label. The device host can also match the value. */
 function valueFieldStep(step: Step): unknown {
   if (!('target' in step) || !holdsValue(step.target)) {
     return null;
   }
+  const selector = `label=${quoted(step.target.label)} value=${quoted(step.target.value)}`;
   if (step.do === 'tap') {
-    return deviceStep('press', step.target);
+    return deviceStep('press', selector);
   }
   if (step.do === 'fill') {
-    return deviceStep('fill', step.target, step.text);
+    return deviceStep('fill', selector, step.text);
   }
   if (step.do === 'see') {
-    return deviceStep('wait', step.target, step.within ?? defaultWait);
+    return deviceStep('wait', selector, step.within ?? defaultWait);
   }
   if (step.do === 'submit') {
-    return deviceStep('submit', step.target);
+    return deviceStep('submit', selector);
   }
-  return step.do === 'gone' ? deviceStep('gone', step.target, defaultWait) : null;
+  return step.do === 'gone' ? deviceStep('gone', selector, defaultWait) : null;
 }
 
 /**
@@ -341,6 +335,7 @@ export function toMaestro(
   let checks = 0;
   let unchecked: Act | null = null;
   let justLaunched = false;
+  let afterShot = false;
   for (const [index, step] of journey.steps.entries()) {
     const number = index + 1;
     const skipped = leftOut(step, number);
@@ -352,10 +347,15 @@ export function toMaestro(
     if (launch) {
       commands.push(...launchOf(!launched, options));
       launched = true;
+    } else if (afterShot && step.do === 'tap' && step.target.kind === 'button') {
+      // A screenshot splits replay. On iOS the first tap in the next replay can miss
+      // even after a visibility check. Press once by role and label on the same lease.
+      commands.push(deviceStep('press', `role="button" label=${quoted(step.target.name)}`));
     } else {
       commands.push(...commandsOf(justLaunched ? afterLaunch(step) : step, number, options));
     }
     justLaunched = launch;
+    afterShot = step.do === 'shot' || (afterShot && checkSteps.has(step.do));
     if (step.do === 'tap' || step.do === 'submit') {
       clicks += 1;
     }

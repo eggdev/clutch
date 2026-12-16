@@ -8,6 +8,29 @@ import { parse } from 'yaml';
 
 const journey = (steps: JourneyData['steps']): JourneyData => ({ title: 'a visitor', steps });
 
+test('a button after a screenshot is pressed once through the device host, then replay resumes', () => {
+  const edit = Steps.button('Edit "section"');
+  const { flow } = toMaestro(
+    journey([
+      Steps.open('/'),
+      Steps.shot('detail'),
+      Steps.webOnly(Steps.accessible('detail'), 'axe reads the DOM'),
+      Steps.see(edit),
+      Steps.tap(edit),
+      Steps.see(Steps.field('Title')),
+      Steps.tap(Steps.button('Save')),
+      Steps.see(Steps.text('Saved')),
+    ]),
+    'com.example',
+  );
+  const commands: unknown[] = parse(flow.split('---\n')[1] ?? '');
+  const selector = JSON.stringify(String.raw`role="button" label="Edit \"section\""`);
+  expect(commands).toHaveLength(7);
+  expect(commands[1]).toEqual({ takeScreenshot: 'detail' });
+  expect(commands[3]).toEqual({ evalScript: `\${device.press(${selector})}` });
+  expect(commands[5]).toEqual({ tapOn: { text: 'Save' } });
+});
+
 test('a journey compiles to a Maestro flow with one command per step', () => {
   const result = toMaestro(
     journey([
