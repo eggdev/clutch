@@ -13,7 +13,6 @@ export const initial: Definition.NotesModel = {
   load: 'waiting',
   actorKey: null,
   revision: 0,
-  failures: [],
 };
 
 export function load(spaceId: string, revision: number) {

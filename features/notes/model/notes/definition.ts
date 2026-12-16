@@ -1,9 +1,8 @@
-import * as Commands from '@features/notes/model/notes/commands';
 import type { Update } from '@repo/application/ui/update';
 import * as Notes from '@repo/notes/contract/notes';
-import { NoteRows } from '@repo/notes/ui/note-rows';
+import * as Rows from '@repo/notes/ui/note-rows';
 import { PendingCount } from '@repo/sync/ui/pending-count';
-import { Array, Schema } from 'effect';
+import { Array, Option, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
 import { Component, UiSchema } from 'effect/ui';
 import { evolve } from 'effect/ui/UiStruct';
@@ -31,7 +30,6 @@ export const NotesMessage = UiSchema.TaggedEnum({
   Retried: {},
   LoadedSpace: { loaded: Schema.Boolean, revision: Schema.Number },
   ReceivedRows: { available: Schema.Boolean, actorKey: Schema.String },
-  SettledWrite: { change: Commands.Change, rejected: Schema.Boolean, revision: Schema.Number },
 });
 
 const Model = Schema.Struct({
@@ -50,7 +48,7 @@ const Model = Schema.Struct({
   actorKey: Schema.NullOr(Schema.String),
   revision: Schema.Number,
   refused: Schema.Boolean,
-  failures: Schema.Array(Commands.Change),
+  retry: Schema.Option(Schema.String),
 });
 export type NotesModel = typeof Model.Type;
 
@@ -61,6 +59,7 @@ export const closed = {
   title: '',
   original: '',
   refused: false,
+  retry: Option.none<string>(),
 } as const;
 
 export const notesDefinition = {
@@ -75,12 +74,11 @@ export const notesDefinition = {
   model: Model,
   message: NotesMessage,
   // Back can restore the list context. Drafts and records must never seed another session.
-  restore: (model: NotesModel) =>
-    evolve(model, { ...closed, failures: [], load: 'waiting', revision: 0 }),
+  restore: (model: NotesModel) => evolve(model, { ...closed, load: 'waiting', revision: 0 }),
   queries: {
     pending: { query: PendingCount, args: () => ({}), restore: false as const },
     notes: {
-      query: NoteRows,
+      query: Rows.NoteRows,
       restore: false as const,
       args: ({ props }: { props: { spaceId: string } }) => ({ spaceId: props.spaceId }),
       onChange: (

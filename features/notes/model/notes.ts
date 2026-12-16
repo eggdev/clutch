@@ -1,10 +1,11 @@
 import * as Commands from '@features/notes/model/notes/commands';
 import * as Definition from '@features/notes/model/notes/definition';
+import { DismissRefusal } from '@features/notes/model/notes/dismiss-refusal';
 import * as Init from '@features/notes/model/notes/init';
 import { LoadSpace } from '@features/notes/model/notes/load-space';
 import { update } from '@features/notes/model/notes/update';
 import * as Notes from '@repo/notes/contract/notes';
-import { NoteRows } from '@repo/notes/ui/note-rows';
+import * as Rows from '@repo/notes/ui/note-rows';
 import { PendingCount } from '@repo/sync/ui/pending-count';
 import { Array, Layer, Option } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
@@ -16,7 +17,8 @@ export const notesLogic = { init: Init.init, update };
 export const notesLayers = Layer.mergeAll(
   LoadSpace.layer,
   Commands.WriteNote.layer,
-  NoteRows.layer,
+  DismissRefusal.layer,
+  Rows.NoteRows.layer,
   PendingCount.layer,
 );
 

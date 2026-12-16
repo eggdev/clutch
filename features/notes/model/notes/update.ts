@@ -1,10 +1,11 @@
 import * as Commands from '@features/notes/model/notes/commands';
 import * as Definition from '@features/notes/model/notes/definition';
 import type { Context } from '@features/notes/model/notes/definition';
+import { DismissRefusal } from '@features/notes/model/notes/dismiss-refusal';
 import * as Init from '@features/notes/model/notes/init';
+import type { Change } from '@repo/notes/ui/note-rows';
 import { Array, Option } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
-import { Command } from 'effect/ui';
 
 function findNote($: Context, id: string) {
   const { notes } = $.queries;
@@ -32,14 +33,26 @@ function openRecord($: Context, id: string, mode: 'detail' | 'more' | 'edit' | '
 }
 
 /** A refusal arriving during a different edit waits until that draft is safe. */
-function recover($: Context, failures: ReadonlyArray<typeof Commands.Change.Type>) {
-  const [change, ...rest] = failures;
-  if (!change) {
-    return { ...Definition.closed, failures: rest };
+function recover($: Context) {
+  const { notes } = $.queries;
+  if (!AsyncResult.isSuccess(notes) || !notes.value.available) {
+    return Definition.closed;
   }
+  const current = Option.getOrUndefined($.model.retry);
+  const failure = Array.findFirst(notes.value.failures, (entry) => entry.transactionId !== current);
+  if (Option.isNone(failure)) {
+    return Definition.closed;
+  }
+  const { change, transactionId } = failure.value;
   const selectedId = change.kind === 'new' ? '' : change.id;
   const title = change.kind === 'delete' ? '' : change.title;
-  const original = change.kind === 'edit' ? (findNote($, selectedId)?.title ?? '') : '';
+  const original =
+    change.kind === 'edit'
+      ? Array.findFirst(notes.value.rows, (note) => note.id === selectedId).pipe(
+          Option.map((note) => note.title),
+          Option.getOrElse(() => ''),
+        )
+      : '';
   return {
     ...Definition.closed,
     mode: change.kind,
@@ -47,8 +60,16 @@ function recover($: Context, failures: ReadonlyArray<typeof Commands.Change.Type
     title,
     original,
     refused: true,
-    failures: rest,
+    retry: Option.some(transactionId),
   };
+}
+
+function finish($: Context) {
+  const next = $.evolve(recover($));
+  const { retry } = $.model;
+  return Option.isSome(retry)
+    ? next.run(DismissRefusal.make({ transactionId: retry.value }))
+    : next;
 }
 
 function leave($: Context) {
@@ -59,7 +80,7 @@ function leave($: Context) {
   ) {
     return $.evolve({ ...Definition.closed, mode: 'detail', selectedId: $.model.selectedId });
   }
-  return $.evolve(recover($, $.model.failures));
+  return finish($);
 }
 
 function cancel($: Context) {
@@ -72,18 +93,12 @@ function cancel($: Context) {
   return leave($);
 }
 
-function write($: Context, change: typeof Commands.Change.Type) {
-  const { revision, failures, actorKey } = $.model;
+function write($: Context, change: typeof Change.Type) {
+  const { actorKey } = $.model;
   if (actorKey === null) {
     return $.model;
   }
-  return $.evolve(recover($, failures)).run(
-    Commands.WriteNote.make({ spaceId: $.props.spaceId, change, actorKey }).pipe(
-      Command.map((rejected) =>
-        Definition.NotesMessage.SettledWrite({ change, rejected, revision }),
-      ),
-    ),
-  );
+  return finish($).run(Commands.WriteNote.make({ spaceId: $.props.spaceId, change, actorKey }));
 }
 
 function submit($: Context) {
@@ -136,6 +151,9 @@ export const update = {
     if ($.model.load === 'unavailable') {
       return $.evolve({ load: 'waiting' }).run(Init.load($.props.spaceId, $.model.revision));
     }
+    if ($.model.tab === 'notes' && $.model.mode === 'list') {
+      return $.evolve({ actorKey, ...recover($) });
+    }
     if ($.model.actorKey === null) {
       return $.evolve({ actorKey });
     }
@@ -145,7 +163,7 @@ export const update = {
     const note = findNote($, $.model.selectedId);
     const pristine = $.model.title === $.model.original;
     if (!note && pristine) {
-      return $.evolve(recover($, $.model.failures));
+      return finish($);
     }
     return note && pristine && $.model.mode === 'edit'
       ? $.evolve({ original: note.title, title: note.title })
@@ -156,9 +174,7 @@ export const update = {
     if ($.model.mode !== 'list') {
       return $.model;
     }
-    return tab === 'notes' && $.model.failures.length > 0
-      ? $.evolve({ tab, ...recover($, $.model.failures) })
-      : $.evolve({ tab });
+    return tab === 'notes' ? $.evolve({ tab, ...recover($) }) : $.evolve({ tab });
   },
 
   ChangedPage: ($: Context, { page }: typeof Definition.NotesMessage.cases.ChangedPage.Type) =>
@@ -217,18 +233,5 @@ export const update = {
       return $.model;
     }
     return $.model.mode === 'delete' ? confirmDelete($) : submit($);
-  },
-
-  SettledWrite: (
-    $: Context,
-    { change, revision, rejected }: typeof Definition.NotesMessage.cases.SettledWrite.Type,
-  ) => {
-    if (!rejected || revision !== $.model.revision) {
-      return $.model;
-    }
-    const failures = Array.append($.model.failures, change);
-    return $.model.tab === 'notes' && $.model.mode === 'list'
-      ? $.evolve(recover($, failures))
-      : $.evolve({ failures });
   },
 };

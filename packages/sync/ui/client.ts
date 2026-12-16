@@ -9,7 +9,16 @@ import { Context, Effect, Layer, Option, Queue, Stream } from 'effect';
 export type SyncClient = ReadablePool &
   Pick<
     Pool,
-    'run' | 'isPending' | 'pendingCount' | 'actorKey' | 'loadGroup' | 'onPending' | 'onChange'
+    | 'run'
+    | 'isPending'
+    | 'pendingCount'
+    | 'actorKey'
+    | 'keepForRetry'
+    | 'refusedInputs'
+    | 'dismissRefusal'
+    | 'loadGroup'
+    | 'onPending'
+    | 'onChange'
   >;
 
 export class ClientSync extends Context.Service<ClientSync, SyncClient>()('sync/ClientSync') {

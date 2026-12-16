@@ -8,7 +8,7 @@ import * as Define from '@repo/sync/contract/define';
 import * as Pool from '@repo/sync/runtime/pool';
 import * as PoolState from '@repo/sync/testing/pool-state';
 import * as Client from '@repo/sync/ui/client';
-import { Effect, Layer } from 'effect';
+import { Effect, Layer, Option } from 'effect';
 import type { Scope } from 'effect';
 import { Component } from 'effect/ui';
 import { TestHost } from 'effect/ui/testing';
@@ -267,7 +267,7 @@ test('losing membership hides cached rows and clears private drafts, search and 
           title: '',
           original: '',
           query: '',
-          failures: [],
+          retry: Option.none(),
         });
         expect(pool.queue()).toHaveLength(0);
       }),
@@ -358,20 +358,12 @@ test('switching actors resets an empty General list and ignores late writes and 
       expect(screen.text()).toStartWith('loading|General|0|');
       expect(pool.requestedGroups()).toContain('space:general');
       screen.send(Message.LoadedSpace({ loaded: true, revision }));
-      screen.send(
-        Message.SettledWrite({
-          change: { kind: 'new', title: 'Private draft' },
-          revision,
-          rejected: true,
-        }),
-      );
-      yield* TestHost.settle;
       expect(screen.model()).toMatchObject({
         mode: 'list',
         title: '',
         query: '',
         searchOpen: false,
-        failures: [],
+        retry: Option.none(),
         load: 'waiting',
       });
       pool.applyGroups(['space:general'], []);
@@ -401,4 +393,151 @@ test('the live queue follows a pending write into another space and back', () =>
       expect(screen.text()).toEndWith('|settled');
       expect(other.text()).toEndWith('|settled');
     }),
+  ));
+
+test('a refused rename restores the submitted title against the rolled-back note and retries once', () =>
+  run((screen, pool) =>
+    Effect.gen(function* () {
+      screen.send(Message.ClickedEdit({ id: brief.id }));
+      screen.send(Message.UpdatedTitle({ title: 'Final brief' }));
+      screen.send(Message.SubmittedNote());
+      yield* TestHost.settle;
+      rejectPending(pool);
+      yield* TestHost.settle;
+      expect(screen.model()).toMatchObject({
+        mode: 'edit',
+        refused: true,
+        title: 'Final brief',
+        original: brief.title,
+      });
+      expect(screen.text()).toContain('|Design brief|true|Your changes were not saved');
+      screen.send(Message.ClickedClose());
+      expect(screen.model()?.mode).toBe('discard');
+      screen.send(Message.CancelledAction());
+      screen.send(Message.Retried());
+      yield* TestHost.settle;
+      expect(pool.get(Notes.noteRecord, brief.id)?.title).toBe('Final brief');
+      expect(pool.queue()).toHaveLength(1);
+      expect(pool.refusedInputs()).toEqual([]);
+      const transactionId = pool.queue()[0]?.id ?? '';
+      pool.settle([{ transactionId, status: 'accepted', syncId: 2, reason: null }]);
+      pool.applyDeltas([{ transactionId, syncId: 2, changes: [] }]);
+      yield* TestHost.settle;
+      expect(screen.model()?.mode).toBe('list');
+      expect(screen.text()).toEndWith('|settled');
+    }),
+  ));
+
+const submitAndLeave = (spaceId: string) =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const source = yield* TestHost.mount(Probe, { spaceId });
+      yield* TestHost.settle;
+      source.send(Message.ClickedNew());
+      source.send(Message.UpdatedTitle({ title: 'Private schedule' }));
+      source.send(Message.SubmittedNote());
+      yield* TestHost.settle;
+      expect(source.text()).toEndWith('|pending');
+    }),
+  );
+
+test('a refusal after navigation belongs to the original space until discarded', () =>
+  run((other, pool) =>
+    Effect.gen(function* () {
+      yield* submitAndLeave('design');
+      rejectPending(pool);
+      yield* TestHost.settle;
+      expect(other.model()).toMatchObject({ mode: 'list', title: '' });
+      expect(JSON.stringify(pool.snapshot())).not.toContain('Private schedule');
+      yield* Effect.scoped(
+        Effect.gen(function* () {
+          const back = yield* TestHost.mount(Probe, { spaceId: 'design' });
+          yield* TestHost.settle;
+          expect(back.model()).toMatchObject({
+            mode: 'new',
+            refused: true,
+            title: 'Private schedule',
+          });
+          back.send(Message.ClickedClose());
+          back.send(Message.DiscardedDraft());
+          yield* TestHost.settle;
+          expect(back.model()?.mode).toBe('list');
+        }),
+      );
+      const again = yield* TestHost.mount(Probe, { spaceId: 'design' });
+      yield* TestHost.settle;
+      expect(again.model()).toMatchObject({ mode: 'list', title: '' });
+      expect(pool.refusedInputs()).toEqual([]);
+    }),
+  ));
+
+test.each(['pending', 'refused'])(
+  'revocation forgets %s retry input even with no space screen',
+  (status) =>
+    run((_other, pool) =>
+      Effect.gen(function* () {
+        yield* submitAndLeave('design');
+        if (status === 'refused') {
+          rejectPending(pool);
+          expect(pool.refusedInputs()).toHaveLength(1);
+        }
+        pool.applyDeltas([
+          {
+            transactionId: null,
+            syncId: 2,
+            changes: [
+              {
+                action: 'delete',
+                model: 'Membership',
+                id: membership.id,
+                data: null,
+                groups: ['space:design'],
+              },
+            ],
+          },
+        ]);
+        expect(pool.refusedInputs()).toEqual([]);
+        pool.applyDeltas([
+          {
+            transactionId: null,
+            syncId: 3,
+            changes: [
+              {
+                action: 'upsert',
+                model: 'Membership',
+                id: membership.id,
+                data: membership,
+                groups: ['space:design'],
+              },
+            ],
+          },
+        ]);
+        rejectPending(pool);
+        const back = yield* TestHost.mount(Probe, { spaceId: 'design' });
+        yield* TestHost.settle;
+        expect(back.text()).toStartWith('ready|Design|');
+        expect(back.model()).toMatchObject({ mode: 'list', title: '' });
+        expect(pool.refusedInputs()).toEqual([]);
+      }),
+    ),
+);
+
+test('switching accounts drops a refusal that arrived while away from General', () =>
+  run(
+    (other, pool) =>
+      Effect.gen(function* () {
+        pool.confirmActor({ organizationId: 'org', userId: 'alex' });
+        yield* submitAndLeave('general');
+        rejectPending(pool);
+        expect(pool.refusedInputs()).toHaveLength(1);
+        pool.confirmActor({ organizationId: 'org', userId: 'bea' });
+        expect(pool.refusedInputs()).toEqual([]);
+        pool.applyGroups(['space:general'], []);
+        const back = yield* TestHost.mount(Probe, { spaceId: 'general' });
+        yield* TestHost.settle;
+        expect(back.text()).toStartWith('ready|General|0|');
+        expect(back.model()).toMatchObject({ mode: 'list', title: '' });
+        expect(other.model()?.title).toBe('');
+      }),
+    'design',
   ));
