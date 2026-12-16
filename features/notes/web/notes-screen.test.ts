@@ -16,20 +16,20 @@ import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
 import { Locator, TestHost } from 'effect/ui/testing';
 
-const fieldWithValue = (value: string): Locator.Locator =>
-  Locator.make(`Note title ${value}`, (root) =>
-    Locator.elements(root).filter(
-      (node) => node.attrs?.['aria-label'] === 'Note title' && node.props?.['value'] === value,
-    ),
-  );
+const button = (name: string) => HtmlLocator.role('button', { name });
+const row = (title: string) => HtmlLocator.role('button', { name: new RegExp(`^${title}`, 'u') });
+const title = Locator.make('Note title', (root) =>
+  Locator.elements(root).filter((node) => node.tag === 'textarea'),
+);
+const search = HtmlLocator.role('textbox', { name: 'Search notes' });
+const rows = Locator.make('Note rows', (root) =>
+  Locator.elements(root).filter((node) => node.attrs?.['class'] === 'workspace-open'),
+);
 const unsupported = () => {
   throw new Error('Unexpected HTML host operation');
 };
-const blurCalls: Element[] = [];
 const htmlHost = Layer.succeed(Html.Host, {
-  blur: (element) => {
-    blurCalls.push(element);
-  },
+  blur: unsupported,
   focus: unsupported,
   scrollIntoView: unsupported,
   measure: unsupported,
@@ -53,20 +53,30 @@ test('the Effect UI notes view adds and renames through the durable pool', async
     Effect.scoped(
       Effect.gen(function* () {
         const play = yield* HtmlPlay.make(NotesScreen, { spaceId: 'general' });
-        const field = HtmlLocator.role('textbox', { name: 'New note' });
-        yield* play
-          .expect(Locator.text('No notes yet. Type a title above, then press Add.'))
-          .toExist();
-        yield* play.type(field, '   ');
-        yield* play.click(HtmlLocator.role('button', { name: 'Add' }));
+        // The search button shares the phone bar with Sign up. Adding it after
+        // the first snapshot would move the link under an arriving tap.
+        yield* play.expect(Locator.text('Loading notes…')).toExist();
+        yield* play.expect(button('Search notes')).toExist();
+        yield* play.click(button('Search notes'));
+        yield* play.type(search, 'Pier');
+        pool.applyGroups(['space:general'], []);
+        yield* TestHost.settle;
+        yield* play.expect(search).toHaveValue('Pier');
+        yield* play.click(button('Cancel search'));
+        yield* play.expect(Locator.text('No notes yet')).toExist();
+        yield* play.click(button('New note'));
+        yield* play.type(title, '   ');
+        expect(play.root.get(button('Save note')).attrs?.['disabled']).toBeDefined();
         expect(pool.queue()).toHaveLength(0);
-        yield* play.type(field, 'Draft');
-        yield* play.click(HtmlLocator.role('button', { name: 'Add' }));
-        const title = HtmlLocator.role('textbox', { name: 'Note title' });
+        yield* play.type(title, 'Draft');
+        yield* play.click(button('Save note'));
+        yield* play.expect(Locator.text('Keep this tab open', { exact: true })).toExist();
+        yield* play.click(row('Draft'));
+        yield* play.click(button('Edit'));
         yield* play.expect(title).toHaveValue('Draft');
         yield* play.type(title, 'Renamed');
-        yield* play.fire(title, 'blur', {});
-        yield* play.expect(title).toHaveValue('Renamed');
+        yield* play.click(button('Save note'));
+        yield* play.expect(row('Renamed')).toExist();
         expect(pool.ids(Notes.noteRecord)).toHaveLength(1);
         const id = pool.ids(Notes.noteRecord)[0];
         if (id === undefined) {
@@ -117,47 +127,43 @@ test('a warm notes view preserves space filtering, empty states, row identity an
       Effect.scoped(
         Effect.gen(function* () {
           const play = yield* HtmlPlay.make(NotesScreen, { spaceId: 'general' });
-          const title = HtmlLocator.role('textbox', { name: 'Note title' });
-          expect(play.root.all(title).map((node) => node.props?.['value'])).toEqual([
-            'Warm note',
-            'Second',
-          ]);
-          const second = play.root.all(title)[1];
+          yield* play.expect(row('Warm note')).toExist();
+          expect(play.root.all(row('Other space'))).toHaveLength(0);
+          const second = play.root.get(row('Second'));
           pool.run(Notes.renameNote, { id: 'n1', title: 'Renamed' });
           yield* TestHost.settle;
-          expect(play.root.all(title)[1]).toBe(second);
-          const editing = fieldWithValue('Renamed');
-          const editor = play.root.get(editing);
-          yield* play.type(editing, 'Unsaved draft');
+          expect(play.root.get(row('Second'))).toBe(second);
+
+          yield* play.type(search, 'Renamed');
+          expect(play.root.all(row('Second'))).toHaveLength(0);
+          yield* play.click(row('Renamed'));
+          yield* play.click(button('Edit'));
+          const editor = play.root.get(title);
+          yield* play.type(title, 'Unsaved draft');
           pool.run(Notes.renameNote, { id: 'n1', title: 'Incoming rename' });
           yield* TestHost.settle;
-          const dirty = fieldWithValue('Unsaved draft');
-          expect(play.root.get(dirty)).toBe(editor);
-          yield* play.fire(dirty, 'keydown', { key: 'Escape' });
-          yield* play.expect(fieldWithValue('Incoming rename')).toExist();
-
-          pool.run(Notes.createNote, {
-            id: 'new',
-            spaceId: 'general',
-            title: 'Newest',
-            at: '2026-10-28T13:00:00.000Z',
-          });
-          yield* TestHost.settle;
-          expect(play.root.all(title).map((node) => node.props?.['value'])).toEqual([
-            'Newest',
-            'Incoming rename',
-            'Second',
-          ]);
-          const newest = fieldWithValue('Newest');
+          expect(play.root.get(title)).toBe(editor);
+          yield* play.expect(title).toHaveValue('Unsaved draft');
           const before = pool.queue().length;
-          const blursBefore = blurCalls.length;
-          yield* play.type(newest, 'Discard this');
-          yield* play.fire(fieldWithValue('Discard this'), 'keydown', { key: 'Escape' });
-          yield* play.expect(newest).toHaveValue('Newest');
-          expect(pool.queue().length).toBe(before);
-          expect(blurCalls.length).toBe(blursBefore + 1);
-          yield* play.click(HtmlLocator.role('button', { name: 'New space' }));
-          yield* play.expect(HtmlLocator.role('textbox', { name: 'Space name' })).toExist();
+          yield* play.click(button('Cancel'));
+          yield* play.click(button('Keep editing'));
+          yield* play.expect(title).toHaveValue('Unsaved draft');
+          yield* play.click(button('Cancel'));
+          yield* play.click(button('Discard changes'));
+          yield* play.click(button('Close note'));
+          expect(pool.queue()).toHaveLength(before);
+          yield* play.expect(search).toHaveValue('Renamed');
+          yield* play.expect(Locator.text('No matching notes')).toExist();
+          yield* play.click(button('Show all notes'));
+          yield* play.click(button('More for Incoming rename'));
+          yield* play.click(button('Delete note'));
+          yield* play.click(button('Cancel'));
+          expect(pool.queue()).toHaveLength(before);
+          yield* play.click(button('More for Incoming rename'));
+          yield* play.click(button('Delete note'));
+          yield* play.click(button('Delete note'));
+          expect(pool.get(Notes.noteRecord, 'n1')).toBeUndefined();
+          yield* play.expect(row('Second')).toExist();
           pool.load(
             PoolState.poolState({
               lastSyncId: 2,
@@ -172,8 +178,18 @@ test('a warm notes view preserves space filtering, empty states, row identity an
             }),
           );
           yield* TestHost.settle;
-          expect(play.root.all(title).length).toBeGreaterThan(0);
-          expect(play.root.all(title).length).toBeLessThanOrEqual(10);
+          expect(play.root.all(rows)).toHaveLength(12);
+          const firstRow = () => {
+            const node = play.root.all(rows)[0];
+            return node && HtmlLocator.nameOf(node, node);
+          };
+          const first = firstRow();
+          expect(first).toContain('Row ');
+          yield* play.click(button('Next page'));
+          expect(play.root.all(rows)).toHaveLength(12);
+          expect(firstRow()).not.toBe(first);
+          yield* play.click(button('Previous page'));
+          expect(firstRow()).toBe(first);
         }),
       ).pipe(
         Effect.provide(
@@ -210,7 +226,7 @@ test('each space row opens its space and names it in its Join or Leave button', 
         ],
         Membership: [{ id: 'design:u', spaceId: 'design', userId: 'u', joinedAt: at }],
       },
-      groups: ['space:general'],
+      groups: ['space:general', 'space:design'],
     }),
   );
   await withoutNetwork(() =>
@@ -227,9 +243,15 @@ test('each space row opens its space and names it in its Join or Leave button', 
           const general = HtmlLocator.role('link', { name: 'General' });
           expect(play.root.get(general).attrs?.['aria-current']).toBeUndefined();
           expect(play.root.get(general).attrs?.['href']).toBe(Gate.notesHref('general'));
-          yield* play.expect(HtmlLocator.role('button', { name: 'Leave Design' })).toExist();
+          yield* play.click(button('Spaces'));
+          yield* play.click(button('New space'));
+          yield* play.expect(HtmlLocator.role('textbox', { name: 'Space name' })).toExist();
+          yield* play.click(button('Cancel'));
+          yield* play.expect(button('Leave Design')).toExist();
           yield* play.expect(HtmlLocator.role('button', { name: 'Join Ops' })).toExist();
-          expect(play.root.all(HtmlLocator.role('button', { name: 'Open' }))).toHaveLength(0);
+          expect(play.root.all(HtmlLocator.role('link', { name: 'Ops' }))).toHaveLength(0);
+          yield* play.click(design);
+          yield* play.expect(button('New note')).toExist();
         }),
       ).pipe(
         Effect.provide(

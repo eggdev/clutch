@@ -370,7 +370,9 @@ export async function strip(root: string, name = ''): Promise<StripResult> {
     ...(await KickoffPrimitives.dropPrimitives(root, removed, format)),
   );
   const repo = await templateRepo(root);
-  const relinked = repo ? await relink(root, removed, repo) : [];
+  // A benchmark archive can already omit the suite. Its documentation links
+  // still need the same destination as a full template copy.
+  const relinked = repo ? await relink(root, [...list.strip.remove, ...removed], repo) : [];
   return { removed, emptied, written, relinked };
 }
 

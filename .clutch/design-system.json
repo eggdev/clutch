@@ -2553,6 +2553,19 @@
       "host": "native",
       "components": { "wheelPicker": [] }
     },
+    "@repo/design-system/ui/native/workspace": {
+      "module": "packages/design-system/ui/workspace",
+      "host": "native",
+      "components": {
+        "workspace": [],
+        "collection": [],
+        "row": [],
+        "detail": [
+          { "prop": "dirty", "values": [] },
+          { "prop": "dismissible", "values": [] }
+        ]
+      }
+    },
     "@repo/design-system/ui/web/accordion": {
       "module": "packages/design-system/ui/accordion",
       "host": "web",
@@ -5084,6 +5097,19 @@
       "module": "packages/design-system/ui/wheel-picker",
       "host": "web",
       "components": { "wheelPicker": [] }
+    },
+    "@repo/design-system/ui/web/workspace": {
+      "module": "packages/design-system/ui/workspace",
+      "host": "web",
+      "components": {
+        "workspace": [],
+        "collection": [],
+        "row": [],
+        "detail": [
+          { "prop": "dirty", "values": [] },
+          { "prop": "dismissible", "values": [] }
+        ]
+      }
     }
   },
   "metas": {
@@ -5438,6 +5464,12 @@
         "instead": ["h1 for the page title, heading below it"],
         "replaces": ["h1"]
       }
+    ],
+    "packages/design-system/ui/workspace": [
+      { "component": "workspace", "instead": ["screen"] },
+      { "component": "collection", "instead": [] },
+      { "component": "row", "instead": [] },
+      { "component": "detail", "instead": [] }
     ]
   }
 }

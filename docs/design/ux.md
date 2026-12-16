@@ -8,6 +8,9 @@ owner before changing product intent.
 
 ## Reference product
 
+For a collection and its return path, start with the [workspace reference](./workspace.md).
+Record the product-specific choice below.
+
 <!-- kickoff: Name one concrete interaction or layout to borrow, the problem it solves and where this product must differ. A name or percentage alone leaves the design undecided. -->
 
 ## Screens

@@ -36,7 +36,7 @@ a shared shell or reconciling conflicting project guidance.
 3. [Design proposal](../../.agents/skills/design-proposal/SKILL.md): the
    adopted direction, before code.
 4. [Architecture](./architecture/index.md#package-sections): the tiers.
-5. [Generators](./setup/nx.md#generators): the `feature` generator.
+5. Use the [feature generator](./setup/nx.md#generators) and the [workspace composition](../design/workspace.md).
 6. [One gate into each feature](../principles/one-gate-per-feature.md).
 7. [Client](./architecture/client.md): how a screen reads and writes.
 8. [DESIGN.md](../../DESIGN.md#pre-handoff-ui-checklist): the checklist before

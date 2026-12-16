@@ -12,7 +12,7 @@
     "**/*.test.ts",
     "**/*.test.tsx",
     "journeys/**",
-    "testing/**",
+    "model/test/**",
     "out-tsc/**",
     "node_modules/**",
     "dist/**"

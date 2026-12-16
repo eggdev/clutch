@@ -1,49 +1,36 @@
-import * as Native from '@effect/ui-native/Native';
-import { DeleteNote } from '@features/notes/model/delete-note';
-import * as NoteEditor from '@features/notes/model/note-editor';
-import * as NativeTokens from '@repo/design-system/ui/native-tokens';
-import { button } from '@repo/design-system/ui/native/button';
-import { textField } from '@repo/design-system/ui/native/text-field';
-import * as Theme from '@repo/design-system/ui/native/theme';
-import * as Notes from '@repo/notes/contract/notes';
-import { Note } from '@repo/notes/ui/note';
-import { Component } from 'effect/ui';
+import * as Notes from '@features/notes/model/notes';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { iconButton } from '@repo/design-system/ui/native/icon-button';
+import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import * as Workspace from '@repo/design-system/ui/native/workspace';
+import type { Note } from '@repo/notes/contract/notes';
+import { Ellipsis, FileText, Pencil } from 'lucide';
 
-export const NoteRow = Native.component({
-  ...NoteEditor.editorDefinition,
-  reads: { ...NoteEditor.editorDefinition.reads, ...Theme.nativeThemeReads },
-})
-  .make({
-    ...NoteEditor.editorLogic,
-    view: (h, model) =>
-      h.view
-        .style({
-          flex: 1,
-          minWidth: 0,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: NativeTokens.nativeMetrics.spacing * 2,
-        })
-        .children(
-          textField(h, {
-            label: 'Note title',
-            value: model.draft,
-            maxLength: Notes.maxTitleLength,
-            onUpdate: (title) => NoteEditor.NoteEditorMessage.UpdatedTitle({ title }),
-          })
-            .on('blur', NoteEditor.NoteEditorMessage.FinishedEditing())
-            .on('submit', NoteEditor.NoteEditorMessage.FinishedEditing()),
-          button(h, {
-            label: 'Delete',
-            variant: 'ghost',
-            size: 'sm',
-            accessibleName: `Delete note ${model.saved}`,
-            onPress: NoteEditor.NoteEditorMessage.ClickedDelete(),
-          }),
-        ),
-  })
-  .pipe(
-    Component.provide(DeleteNote.layer),
-    Component.provide(NoteEditor.RenameNote.layer),
-    Component.provide(Note.layer),
+type H = ThemedH<typeof Notes.NotesMessage.Type>;
+
+export function actions(h: H, note: Note, detail: boolean) {
+  const { id, title } = note;
+  const color = detail ? h.reads.theme.fg : h.reads.theme.fgMuted;
+  return h.view.style({ flexDirection: 'row' }).children(
+    iconButton(h, {
+      ariaLabel: detail ? 'Edit' : `Edit ${title}`,
+      size: 'xl',
+      onPress: Notes.NotesMessage.ClickedEdit({ id }),
+    }).children(icon(h, { icon: Pencil, size: 16, color })),
+    iconButton(h, {
+      ariaLabel: detail ? 'More' : `More for ${title}`,
+      size: 'xl',
+      onPress: Notes.NotesMessage.ClickedMore({ id }),
+    }).children(icon(h, { icon: Ellipsis, size: 18, color })),
   );
+}
+
+export function noteRow(h: H, note: Note, now: number) {
+  return Workspace.row(h, {
+    title: note.title,
+    icon: FileText,
+    updated: Notes.noteDate(note.updatedAt, now),
+    onOpen: Notes.NotesMessage.OpenedNote({ id: note.id }),
+    actions: actions(h, note, false),
+  });
+}

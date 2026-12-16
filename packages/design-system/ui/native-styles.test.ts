@@ -113,7 +113,7 @@ const expected = (t: NativePalette) => {
   const disabledBackground = (variant: ButtonVariant) =>
     variant === 'ghost' || variant === 'link' ? 'transparent' : t.disabled;
   const item = {
-    minHeight: 56,
+    minHeight: 52,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
@@ -130,6 +130,8 @@ const expected = (t: NativePalette) => {
     maxLength: 200,
     placeholderTextColor: disabled ? t.disabledFg : t.fgMuted,
     height: 36,
+    minHeight: 36,
+    flexShrink: 1,
     minWidth: 0,
     width: '100%',
     paddingHorizontal: 12,
@@ -163,7 +165,9 @@ const expected = (t: NativePalette) => {
           ? { borderWidth: 1, borderColor: t.line, borderStyle: 'solid' }
           : {}),
         ...(disabled ? { borderColor: t.line } : {}),
-        ...(small ? { hitSlop: { top: 8, bottom: 8, left: 8, right: 8 } } : {}),
+        hitSlop: small
+          ? { top: 8, bottom: 8, left: 8, right: 8 }
+          : { top: 4, bottom: 4, left: 4, right: 4 },
         // A disabled button draws the disabled fill and label, never opacity.
         ...(disabled
           ? { accessibilityState: { disabled: true, busy: false } }
@@ -177,8 +181,8 @@ const expected = (t: NativePalette) => {
       text: {
         color: disabled ? t.disabledFg : foreground[variant],
         fontFamily: 'Inter',
-        fontSize: small ? 13 : 15,
-        lineHeight: small ? 18 : 22,
+        fontSize: small ? 13 : 14,
+        lineHeight: small ? 18 : 20,
         fontWeight: '500',
         ...(variant === 'link' || (disabled && variant === 'ghost')
           ? { textDecorationLine: 'none' }

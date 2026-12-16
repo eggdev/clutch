@@ -7,6 +7,9 @@ import * as stylex from '@stylexjs/stylex';
  */
 export const color = stylex.defineConsts({
   bg: 'var(--bg)',
+  rail: 'var(--rail)',
+  glass: 'var(--glass)',
+  selected: 'var(--selected)',
   surface: 'var(--surface)',
   surfaceRaised: 'var(--surface-raised)',
   hover: 'var(--hover)',

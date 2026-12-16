@@ -27,6 +27,12 @@ export type PoolOptions = {
   readonly report?: ((line: string) => void) | undefined;
 };
 
+type Recovery = {
+  readonly input: unknown;
+  readonly allowed: () => boolean;
+  refused: boolean;
+};
+
 /**
  * In-memory reactive live-stream sync store with optimistic in-flight command
  * overlay. Confirmed records arrive from Effect RPC `Pull` and `Load` streams;
@@ -38,6 +44,13 @@ export type Pool = ReadablePool & {
     input: CallOf<F>,
   ) => string;
   readonly isPending: (transactionId: string) => boolean;
+  readonly pendingCount: () => number;
+  /** A stable comparison key for UI state scoped to the signed-in user and organization. */
+  readonly actorKey: () => string;
+  /** Opt-in retry input lives only in this client, never in its cache or on the wire. */
+  readonly keepForRetry: (transactionId: string, input: unknown, allowed: () => boolean) => void;
+  readonly refusedInputs: () => ReadonlyArray<unknown>;
+  readonly dismissRefusal: (transactionId: string) => void;
   readonly queue: () => ReadonlyArray<Transaction>;
   readonly onPending: (listener: () => void) => () => void;
   readonly onChange: (listener: () => void) => () => void;
@@ -93,6 +106,8 @@ export function createPool(
   const sent = new Set<string>();
   const acceptedAt = new Map<string, number>();
   let rejection: Rejection | undefined;
+  const retries = new Map<string, Recovery>();
+  let refused: ReadonlyArray<unknown> = [];
 
   const modelWatchers = new Map<string, Set<() => void>>();
   const recordWatchers = new Map<string, Set<() => void>>();
@@ -102,12 +117,36 @@ export function createPool(
 
   const setRejection = (next: Rejection) => {
     rejection = next;
+    const retry = retries.get(next.transactionId);
+    if (retry) {
+      retry.refused = true;
+    }
     Draft.fireAll(rejectionWatchers);
+  };
+
+  // Access checks read the new view, even when the originating screen is gone.
+  const refreshRetries = () => {
+    if (retries.size === 0 && refused.length === 0) {
+      return;
+    }
+    const next: unknown[] = [];
+    const queued = new Set(pending.map((entry) => entry.id));
+    for (const [id, retry] of retries) {
+      if (!retry.allowed() || (!retry.refused && !queued.has(id))) {
+        retries.delete(id);
+      } else if (retry.refused) {
+        next.push(retry.input);
+      }
+    }
+    if (next.length !== refused.length || next.some((entry, index) => entry !== refused[index])) {
+      refused = next;
+    }
   };
 
   const recompute = () => {
     const next = Draft.reconcileView(view, Draft.buildView(confirmed, pending, handlerByName));
     ({ view } = next);
+    refreshRetries();
     for (const key of next.changedRecords) {
       const listeners = recordWatchers.get(key);
       if (listeners) {
@@ -167,6 +206,8 @@ export function createPool(
     sent.clear();
     acceptedAt.clear();
     rejection = undefined;
+    retries.clear();
+    refused = [];
   };
 
   return {
@@ -219,6 +260,24 @@ export function createPool(
       return transactionId;
     },
     isPending: (transactionId) => pending.some((entry) => entry.id === transactionId),
+    pendingCount: () => pending.length,
+    actorKey: () => (actor ? JSON.stringify([actor.organizationId, actor.userId]) : ''),
+    keepForRetry: (id, input, allowed) => {
+      const failed = rejection?.transactionId === id;
+      retries.set(id, { input, allowed, refused: failed });
+      // Input validation can reject synchronously inside run().
+      if (failed) {
+        refreshRetries();
+        Draft.fireAll(changeWatchers);
+      }
+    },
+    refusedInputs: () => refused,
+    dismissRefusal: (id) => {
+      if (retries.delete(id)) {
+        refreshRetries();
+        Draft.fireAll(changeWatchers);
+      }
+    },
     queue: () => [...pending],
     onPending: (listener) => Draft.subscribe(pendingWatchers, listener),
     onChange: (listener) => Draft.subscribe(changeWatchers, listener),

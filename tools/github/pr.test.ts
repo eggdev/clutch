@@ -285,7 +285,7 @@ test('open captures the screens of a visible change, and puts them on the eviden
       body,
       '## Intent\n\nA change.\n\n## Screens\n\n`bun run pr shots` fills this section.\n',
     );
-    const png = path.join(dir, 'home-mobile-light.png');
+    const png = path.join(dir, 'sign-in-mobile-light.png');
     // The smallest whole PNG shape: the evidence ref takes nothing else.
     await writeFile(
       png,
@@ -298,8 +298,8 @@ test('open captures the screens of a visible change, and puts them on the eviden
     const camera: Camera = (_root, selected) => {
       ran.push(...selected.map((journey) => journey.id));
       return Promise.resolve([
-        { feature: 'notes', name: 'home', width: 'mobile', scheme: 'light', file: png },
-        { feature: 'notes', name: 'home', width: 'desktop', scheme: 'light', file: png },
+        { feature: 'auth', name: 'sign-in', width: 'mobile', scheme: 'light', file: png },
+        { feature: 'auth', name: 'sign-in', width: 'desktop', scheme: 'light', file: png },
       ]);
     };
     const head = 'a'.repeat(40);
@@ -307,7 +307,7 @@ test('open captures the screens of a visible change, and puts them on the eviden
       trunk,
       ['git branch --show-current', { out: 'cl-040\n' }],
       ['git diff --name-only --diff-filter=A', { out: '.changeset/cl-040.md\n' }],
-      ['git diff --name-only origin/main...HEAD', { out: 'features/notes/web/notes-screen.ts\n' }],
+      ['git diff --name-only origin/main...HEAD', { out: 'features/auth/web/auth-screens.ts\n' }],
       ['git rev-parse HEAD', { out: `${head}\n` }],
       ['git merge-base origin/main HEAD', { out: `${'b'.repeat(40)}\n` }],
       ['gh api repos/{owner}/{repo}/git/ref/', { ok: false }],
@@ -318,9 +318,9 @@ test('open captures the screens of a visible change, and puts them on the eviden
         { out: '[{"number":41,"baseRefName":"main","url":"u","isDraft":false}]' },
       ],
     ]);
-    const open = ['open', '--title', 'feat(notes): show it', '--body-file', body];
+    const open = ['open', '--title', 'feat(auth): show it', '--body-file', body];
     expect(await Pr.runPr(open, gh.run, noWrite, clock, undefined, camera)).toBe(0);
-    expect(ran).toContain('notes-crud');
+    expect(ran).toContain('sign-in');
     const evidence = gh.calls.findIndex((call) =>
       call.includes('git/refs -f ref=refs/clutch/screens/cl-040'),
     );

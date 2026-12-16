@@ -27,11 +27,12 @@ test('each edit of the notes removal finds its text in this tree, or the example
   for (const host of ['web', 'native']) {
     const app = planned.find((edit) => edit.file === `apps/${host}/src/app.ts`);
     expect(app?.next).not.toMatch(/\bNotes\b/u);
-    expect(app?.next).toContain('heading(h).children(');
-    expect(app?.next).toContain(
-      `import { heading } from '@repo/design-system/ui/${host}/heading';`,
-    );
+    expect(app?.next).toContain('kickoffHome');
+    expect(app?.next).not.toContain('ownsWorkspace');
+    expect(app?.next).toContain('const destinations:');
   }
+  const record = planned.find((edit) => edit.file === 'docs/design/proposals/notes-list.md');
+  expect(record?.next).toContain('status: historical');
   const nativeTest = planned.find((edit) => edit.file === 'apps/native/src/app.test.ts');
   expect(nativeTest?.next).toContain('Define.clientOf([accessClient])');
   const primitivesEdit = planned.find(

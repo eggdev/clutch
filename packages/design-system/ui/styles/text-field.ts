@@ -72,5 +72,8 @@ export const textFieldNative = {
     boxShadow: null,
     color: { default: color.fg, '::placeholder': color.fgMuted },
   },
+  // Yoga defaults to no shrink. Reserve room for adjacent actions without shortening a field in a column.
+  regular: { flexShrink: 1, minHeight: space[9] },
+  sm: { flexShrink: 1, minHeight: space[8] },
   file: { borderWidth: null, backgroundColor: null, fontSize: null, fontWeight: null },
 } as const;

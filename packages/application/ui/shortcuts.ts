@@ -46,6 +46,21 @@ export const appShortcuts = {
     scope: 'global',
     whileTyping: false,
   } satisfies KeyShortcutSpec,
+  'workspace.save': {
+    key: 'Enter',
+    mod: true,
+    display: 'Mod+Enter',
+    label: 'Save changes',
+    scope: 'global',
+    whileTyping: true,
+  } satisfies KeyShortcutSpec,
+  'workspace.search': {
+    key: '/',
+    display: '/',
+    label: 'Search this list',
+    scope: 'global',
+    whileTyping: false,
+  } satisfies KeyShortcutSpec,
   'reply.send': {
     key: 'Enter',
     mod: true,

@@ -1,9 +1,11 @@
 import path from 'node:path';
 
 import type { Tree } from '@nx/devkit';
-import { generateFiles, names } from '@nx/devkit';
+import { generateFiles, names, readJson, writeJson } from '@nx/devkit';
+import * as Apps from '@tools/apps';
 import * as GeneratorTs from '@tools/generators/record/generator.ts';
 import * as WorkspaceTs from '@tools/generators/shared/workspace.ts';
+import * as Journeys from '@tools/journeys/journeys';
 
 export const sections = [
   'types',
@@ -57,7 +59,41 @@ function addRepo(tree: Tree, directory: string, name: ReturnType<typeof names>) 
     title: name.fileName.replaceAll('-', ' '),
   });
   WorkspaceTs.addDependencies(tree, directory, { '@repo/sync': 'workspace:*' }, ['../sync']);
-  WorkspaceTs.addAppDependency(tree, 'apps/api/package.json', `@repo/${name.fileName}`);
+}
+
+type VerificationFlow = { platform?: string; paths?: string[] };
+
+/** Only a flow covering the client and its API follows all their package dependencies. */
+function coverContract(tree: Tree, clients: ReadonlyArray<string>, directory: string) {
+  const file = Journeys.verificationFile;
+  if (!tree.exists(file)) {
+    return;
+  }
+  const config = readJson<{ flows?: Record<string, VerificationFlow> }>(tree, file);
+  const pattern = `${directory}/**`;
+  let changed = false;
+  for (const { platform, paths } of Object.values(config.flows ?? {})) {
+    if (!paths?.includes('apps/api/**') || paths.includes(pattern)) {
+      continue;
+    }
+    const coversClient = clients.some((client) => {
+      if (!paths.includes(`${client}/**`)) {
+        return false;
+      }
+      const manifest = readJson<Apps.Manifest>(tree, `${client}/package.json`);
+      return (
+        (platform === 'web' && Apps.isWebApp(manifest)) ||
+        (platform === 'native' && Apps.isNativeApp(manifest))
+      );
+    });
+    if (coversClient) {
+      paths.push(pattern);
+      changed = true;
+    }
+  }
+  if (changed) {
+    writeJson(tree, file, config);
+  }
 }
 
 /**
@@ -87,9 +123,11 @@ function addContract(tree: Tree, directory: string, name: ReturnType<typeof name
     ].join('\n'),
   );
   WorkspaceTs.addDependencies(tree, directory, { '@repo/sync': 'workspace:*' }, ['../sync']);
-  for (const app of [...WorkspaceTs.clientAppDirectories(tree), 'apps/api']) {
+  const clients = WorkspaceTs.clientAppDirectories(tree);
+  for (const app of [...clients, 'apps/api']) {
     WorkspaceTs.addAppDependency(tree, `${app}/package.json`, `@repo/${name.fileName}`);
   }
+  coverContract(tree, clients, directory);
 }
 
 /**

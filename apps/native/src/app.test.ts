@@ -29,16 +29,20 @@ const button = (label: string): Locator.Locator =>
 
 // main.ts mounts the app through `routed`. The mount returns once the root is up, so this proves that the
 // Router still hears Back after that, as the iOS edge swipe needs too: both pop the Router's history.
-test('Back returns from notes to Home after the mount returns', async () => {
+test('Back restores the Spaces tab and the original list still shows queued work', async () => {
   const client = Define.clientOf([accessClient, notesClient]);
   const pool = Pool.createPool(client.commands, {
     records: client.contracts.flatMap((contract) => contract.records),
     commands: client.contracts.flatMap((contract) => contract.commands),
   });
+  const at = '2026-12-06T12:00:00Z';
   pool.load({
     lastSyncId: 1,
-    tables: {},
-    groups: [Notes.notesOf.group(Access.generalSpaceId)],
+    tables: {
+      Space: [{ id: 'harbor', name: 'Harbor', createdAt: at, updatedAt: at }],
+      Membership: [{ id: 'harbor:u', spaceId: 'harbor', userId: 'u', joinedAt: at }],
+    },
+    groups: [Notes.notesOf.group(Access.generalSpaceId), Notes.notesOf.group('harbor')],
     meta: {},
     pending: [],
   });
@@ -56,13 +60,30 @@ test('Back returns from notes to Home after the mount returns', async () => {
         );
         const play = yield* Deferred.await(mounted);
         yield* play.expect(button('Back')).toBeAbsent();
-        yield* play.fire(button('Open notes'), 'press', {});
-        yield* play.expect(Locator.text('General', { exact: true })).toExist();
+        yield* play.expect(button('New note')).toExist();
+        yield* play.fire(Locator.text('Spaces', { exact: true }), 'press', {});
+        yield* play.fire(button('General'), 'press', {});
+        yield* play.expect(button('New space')).toBeAbsent();
+        yield* play.expect(button('Back')).toBeAbsent();
+        yield* play.fire(Locator.text('Spaces', { exact: true }), 'press', {});
+        yield* play.fire(button('Harbor'), 'press', {});
+        yield* play.expect(button('Back')).toExist();
         yield* play.expect(button('Home')).toBeAbsent();
+        const transactionId = pool.run(Notes.createNote, {
+          spaceId: 'harbor',
+          title: 'Meet the morning crew at Pier 4',
+        });
+        yield* TestHost.settle;
         yield* play.fire(button('Back'), 'press', {});
         yield* TestHost.settle;
-        expect(play.root.all(button('Open notes'))).toHaveLength(1);
+        expect(play.root.all(button('New space'))).toHaveLength(1);
         expect(play.root.all(button('Back'))).toHaveLength(0);
+        yield* play.fire(button('General'), 'press', {});
+        const waiting = Locator.text('Waiting to sync', { exact: true });
+        yield* play.expect(waiting).toExist();
+        pool.settle([{ transactionId, status: 'accepted', syncId: 1, reason: null }]);
+        yield* TestHost.settle;
+        yield* play.expect(waiting).toBeAbsent();
         yield* Fiber.interrupt(app);
       }),
     ).pipe(

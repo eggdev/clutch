@@ -385,3 +385,21 @@ test("the starter's removals are the strip's entries and the clutch.yaml lines i
     expect(await KickoffRemovals.starterRemovals(run, 'HEAD')).toBeNull();
   });
 });
+
+test('a benchmark archive omits its suites before strip and still gets working design links', async () => {
+  await inRepo(
+    {
+      'KICKOFF.md': '# Kickoff\n',
+      'clutch.files.yaml': filesList.replace('factory/benchmarks/', 'product-benchmarks/'),
+      'clutch.yaml': clutchYaml,
+      'docs/ux.md': '[Reference](../product-benchmarks/study/README.md#return)\n',
+    },
+    async (root) => {
+      const result = await KickoffStrip.strip(root, 'shop');
+      expect(result.removed).not.toContain('product-benchmarks/');
+      expect(await readFile(path.join(root, 'docs/ux.md'), 'utf-8')).toBe(
+        '[Reference](https://github.com/eggdev/clutch/blob/main/product-benchmarks/study/README.md#return)\n',
+      );
+    },
+  );
+});

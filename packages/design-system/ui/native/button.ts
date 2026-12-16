@@ -39,6 +39,7 @@ function viewStyle(
     ...styles.base.view,
     ...styles[variant].view,
     ...styles[size].view,
+    ...((size === 'icon' || size === 'iconSmall') && { gap: 0 }),
     ...(look.disabled && styles.disabled.view),
     ...(look.bare && styles.disabledBare.view),
     ...(look.busy && styles.busy.view),
@@ -70,9 +71,9 @@ export function button<M>(h: ThemedH<M>, options: ButtonOptions<M, Target<M>> = 
     .prop('accessibilityLiveRegion', face.live ? 'polite' : undefined)
     .style(viewStyle(styles, variant, size, look))
     .prop('accessibilityState', { disabled: disabled || resting, busy: options.loading === true });
-  const control = compact
-    ? baseControl.prop('hitSlop', { top: 8, bottom: 8, left: 8, right: 8 })
-    : baseControl;
+  // Mirror the web control's 44-point minimum hit area while keeping its drawn size.
+  const slop = compact ? 8 : 4;
+  const control = baseControl.prop('hitSlop', { top: slop, bottom: slop, left: slop, right: slop });
   const textStyle = {
     ...styles.base.text,
     ...styles[variant].text,

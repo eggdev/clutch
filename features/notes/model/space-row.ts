@@ -41,9 +41,11 @@ export class ChangeMembership extends Command.Service<ChangeMembership>()(
 
 export const spaceRowDefinition = {
   name: 'SpaceRow',
+  restore: false as const,
   props: Schema.Struct({ id: Schema.String, current: Schema.Boolean }),
   model: Schema.Struct({ maybeTransactionId: Schema.Option(Schema.String) }),
   message: SpaceRowMessage,
+  events: Schema.Literal('ReopenedSpace'),
   queries: {
     space: { query: Space, args: ({ props }: { props: { id: string } }) => ({ id: props.id }) },
     membership: {
@@ -67,7 +69,9 @@ export const spaceRowLogic = {
 
   update: {
     ClickedOpen: ($: Update<typeof SpaceRowDef>) =>
-      $.run(Gate.OpenNotes.make({ spaceId: $.props.id })),
+      $.props.current
+        ? $.emit('ReopenedSpace')
+        : $.run(Gate.OpenNotes.make({ spaceId: $.props.id })),
 
     ClickedJoin: ($: Update<typeof SpaceRowDef>) =>
       $.run(ChangeMembership.make({ spaceId: $.props.id, joining: true })),

@@ -34,6 +34,7 @@ export class CreateSpace extends Command.Service<CreateSpace>()('notes/CreateSpa
 
 export const spacesDefinition = {
   name: 'SpacesPanel',
+  restore: false as const,
   props: Schema.Struct({ spaceId: Schema.String }),
   model: Schema.Struct({
     naming: Schema.Boolean,
@@ -41,6 +42,7 @@ export const spacesDefinition = {
     maybeTransactionId: Schema.Option(Schema.String),
   }),
   message: SpacesMessage,
+  events: Schema.Literal('ReopenedSpace'),
   queries: {
     spaces: { query: SpaceIds, args: () => ({}) },
     pending: {
@@ -62,7 +64,10 @@ export const spacesLogic = {
     ClickedOpen: (
       $: Update<typeof SpacesDef>,
       { spaceId }: typeof SpacesMessage.cases.ClickedOpen.Type,
-    ) => $.run(Gate.OpenNotes.make({ spaceId })),
+    ) =>
+      spaceId === $.props.spaceId
+        ? $.emit('ReopenedSpace')
+        : $.run(Gate.OpenNotes.make({ spaceId })),
 
     ClickedNewSpace: ($: Update<typeof SpacesDef>) => $.evolve({ naming: true }),
 

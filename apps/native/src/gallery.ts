@@ -14,7 +14,7 @@ import { Command, Component, Router, UiSchema } from 'effect/ui';
 
 import { gallerySamples } from '@/src/gallery-samples';
 
-export class OpenGallery extends Command.Service<OpenGallery>()('gallery/Open', {
+class OpenGallery extends Command.Service<OpenGallery>()('gallery/Open', {
   args: { name: Schema.optional(Schema.String) },
 }) {
   static readonly layer = this.toLayer(
