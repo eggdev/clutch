@@ -3,3 +3,6 @@
 # Regenerate the design index automatically when two branches both touch it.
 .clutch/design-system.json merge=clutch-design-system
 
+
+# Preserve the archived reference bytes, including source whitespace and LF on Windows.
+product-benchmarks/relay-06/relay-portable.html.txt -text -whitespace

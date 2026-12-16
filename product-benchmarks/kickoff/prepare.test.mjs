@@ -95,7 +95,11 @@ test('creates a stripped kickoff with only one local commit and a frozen externa
   for (const file of ['factory/benchmarks', 'product-benchmarks', 'nested/key.md', 'brief.md']) {
     assert.ok(!existsSync(path.join(root, file)), file);
   }
-  execFileSync('bun', ['tools/kickoff-remove-example.ts'], { cwd: root, env, stdio: 'pipe' });
+  execFileSync('bun', [path.join(root, 'tools/kickoff-remove-example.ts')], {
+    cwd: root,
+    env,
+    stdio: 'pipe',
+  });
   assert.ok(!existsSync(path.join(root, 'features/notes')));
   assert.ok(!existsSync(path.join(root, 'packages/notes')));
 });
