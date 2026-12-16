@@ -17,7 +17,7 @@ An agent with no written picture of the product builds a generic one. The page g
 1. Start from the template UX thesis for a new project. For an existing
    project, [reconcile interaction defaults](../design-adoption.md) with its
    screen jobs and guarantees. Keep product-specific evidence.
-2. Run kickoff or fill the slots by hand. Name the reference interaction, default route, each screen’s decision and return path, and the product’s voice. Give evidence for each state. Order states only when one requires another.
+2. Run kickoff or fill the slots by hand. Name the reference product, each screen’s job and the product’s voice. Give evidence for each state. Order states only when one requires another.
 3. Link the page from `AGENTS.md` above the process lines.
 4. Set `ux_thesis` to `adopted` in `clutch.yaml`.
 

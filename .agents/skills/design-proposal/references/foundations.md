@@ -134,11 +134,10 @@ line on every direction, at phone and desktop width.
 - **Distinguish tabs by purpose.** Use in-page tabs for views of one object
   or list. Use shell tabs for destinations. Switching destinations inside
   the content hides the way back.
-- **One job per screen.** Compare the first viewport with the
-  [screen's job](../../../../docs/design/ux.md#screens). Name the content
-  that leads and the decision it supports. If controls push that content
-  away, identify which can move beside their object or wait for selection.
-  Trace the result and return on phone and desktop.
+- **One job per screen.** Each control serves the screen's job from the
+  [UX thesis](../../../../docs/design/ux.md). A control for another job moves
+  to the screen that owns it. Because: a screen with two jobs does neither
+  well.
 
 ## What the reviewer returns
 

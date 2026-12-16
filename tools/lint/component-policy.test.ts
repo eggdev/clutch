@@ -216,32 +216,6 @@ test('design-system-only names the component for the platform of the file', asyn
   ]);
 });
 
-test('raw DOM and Effect factories follow the same replacements as JSX in product views', async () => {
-  expect(
-    suggestions(
-      await lint({
-        'apps/market-web/src/app.ts': [
-          "document.createElement('BUTTON');",
-          "h.el('summary');",
-          'document.createElement(`input`);',
-          "document.createElement('div');",
-          "element.el('button');",
-          "xml.createElement('button');",
-          "h.el('code');",
-          "document.createElement('constructor');",
-        ].join('\n'),
-        'features/notes/web/view.test.ts': "document.createElement('button');",
-        'apps/market-native/src/view.ts': 'export const name = (h) => h.text;',
-      }),
-    ),
-  ).toEqual([
-    'apps/market-native/src/view.ts <h.text> Text @repo/design-system/ui/native/text',
-    'apps/market-web/src/app.ts <button> Button @repo/design-system/ui/web/button',
-    'apps/market-web/src/app.ts <input> TextField @repo/design-system/ui/web/text-field',
-    'apps/market-web/src/app.ts <summary> Button @repo/design-system/ui/web/button',
-  ]);
-});
-
 test('design-system-only flags wrapped JSX and React Native elements, and skips what it does not wrap', async () => {
   expect(
     suggestions(

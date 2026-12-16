@@ -124,7 +124,9 @@ test('a major change is not ready, and pr status names why', async () => {
   );
 });
 
-const shots = FakeRun.fakeScreens(head170);
+const evidence = 'e'.repeat(40);
+/** A `## Screens` section that shows the head, so only the direction can hold the PR. */
+const shots = `## Screens\n\n<!-- clutch-screens head=${head170} evidence=${evidence} -->\n![x](https://github.com/eggdev/clutch/raw/${evidence}/x/a.png)`;
 
 /** PR 7 at `head170` into main, reviewed, with `body`, the changed `files` and the `extra` answers. */
 function withBody(
@@ -147,7 +149,7 @@ function withBody(
 }
 
 test('a user-visible change is ready only with screens of its head or a reason, and status says which', async () => {
-  const shown = `## Intent\n\nroutine: a copy fix\n\n${shots}`;
+  const shown = `## Intent\n\nroutine: a copy fix\n\n## Screens\n\n<!-- clutch-screens head=${head170} evidence=${evidence} -->\n![home](https://github.com/eggdev/clutch/raw/${evidence}/x/notes/home-mobile-light.png)`;
   const missing = await Status.prStatus(withBody('## Intent\n\nroutine: a copy fix\n').run, '7');
   expect(missing.ready).toBe(false);
   expect(Status.renderStatus(missing)).toContain(

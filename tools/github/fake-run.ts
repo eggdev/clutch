@@ -30,19 +30,6 @@ export function fake(answers: [string, Partial<Result> | Partial<Result>[]][]) {
   return { run, calls };
 }
 
-/** Screens section as emitted by the web capture, with one appearance mode. */
-export function fakeScreens(head: string) {
-  const revision = 'e'.repeat(40);
-  const prefix = `https://github.com/acme/shop/raw/${revision}/${head.slice(0, 12)}/notes/home`;
-  return [
-    '## Screens',
-    '',
-    `<!-- clutch-screens head=${head} evidence=${revision} -->`,
-    `![phone](${prefix}-mobile-light.png)`,
-    `![desktop](${prefix}-desktop-light.png)`,
-  ].join('\n');
-}
-
 /** A clock that moves forward on each sleep and never waits. */
 export function fakeClock(): Clock & { slept: number } {
   const clock = {

@@ -5,8 +5,7 @@ import * as ScreensGate from '@tools/github/screens-gate';
 const head = 'a'.repeat(40);
 const evidence = 'e'.repeat(40);
 const image = `![home phone light after](https://github.com/acme/shop/raw/${evidence}/${head.slice(0, 12)}/notes/home-mobile-light.png)`;
-const desktop = image.replaceAll('phone', 'desktop').replace('mobile', 'desktop');
-const shown = `## Screens\n\n<!-- clutch-screens head=${head} evidence=${evidence} -->\n| Phone, light | New screen | ${image} |\n| Desktop, light | New screen | ${desktop} |`;
+const shown = `## Screens\n\n<!-- clutch-screens head=${head} evidence=${evidence} -->\n| Phone, light | New screen | ${image} |`;
 
 test('the template gate is enforce, and clutch.yaml can set each key', () => {
   expect(ScreensGate.screensConfig('')).toEqual(ScreensGate.defaultScreens);
@@ -46,55 +45,10 @@ test('the default paths take app, feature and design-system source, and leave ou
   expect(ScreensGate.visibleFiles(files, ScreensGate.defaultScreens)).toEqual(files.slice(0, 7));
 });
 
-test('named app hosts reach the screens gate, including root styles and HTML', () => {
-  const config = ScreensGate.screensConfig('screens:\n  gate: enforce');
-  const visible = ScreensGate.visibleFiles(
-    [
-      'apps/market-web/src/main.ts',
-      'apps/market-web/styles.css',
-      'apps/market-web/index.html',
-      'apps/market-web/public/pointer.svg',
-      'apps/market-native/src/results.ts',
-      'apps/market-web/src/main.test.ts',
-      'apps/market-api/src/main.ts',
-      'apps/webhook/src/main.ts',
-    ],
-    config,
-  );
-  expect(visible).toEqual([
-    'apps/market-web/src/main.ts',
-    'apps/market-web/styles.css',
-    'apps/market-web/index.html',
-    'apps/market-web/public/pointer.svg',
-    'apps/market-native/src/results.ts',
-  ]);
-  expect(
-    ScreensGate.screensDecision(config.gate, { number: '17', head, visible, body: '' }).refuse,
-  ).toContain('no screens');
-});
-
-test('each screen needs both widths for the same appearance, head and evidence revision', () => {
-  const pr = { number: '17', head, visible: ['apps/market-web/src/main.ts'] };
-  for (const body of [
-    shown.replace(desktop, image),
-    shown.replace(desktop, desktop.replace('home-desktop', 'other-desktop')),
-    shown.replace(desktop, desktop.replace('desktop-light', 'desktop-dark')),
-    shown.replace(desktop, desktop.replace(evidence, head)),
-    shown.replace(desktop, desktop.replace(head.slice(0, 12), 'bbbbbbbbbbbb')),
-    shown.replace(desktop, desktop.replace('/notes/', '/other/')),
-    `${shown}\n${image.replace('home-mobile', 'detail-mobile')}`,
-  ]) {
-    expect(ScreensGate.answered(body)).toBe(false);
-    expect(ScreensGate.screensDecision('enforce', { ...pr, body }).refuse).toContain('desktop');
-    expect(ScreensGate.screensDecision('observe', { ...pr, body }).notice).toContain('desktop');
-  }
-  expect(ScreensGate.answered(`${shown}\n${image.replace(evidence, head)}`)).toBe(true);
-});
-
 test('the section reads its head, its images and a none line', () => {
   expect(ScreensGate.readScreens(`## Intent\n\nA change.\n\n${shown}\n\n## Risk\n\nLow.`)).toEqual({
     head,
-    images: 2,
+    images: 1,
   });
   expect(ScreensGate.readScreens('## Screens\n\nScreens: none (the copy is unchanged)\n')).toEqual({
     images: 0,

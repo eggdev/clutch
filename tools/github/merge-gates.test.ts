@@ -42,7 +42,6 @@ test('merge refuses a user-visible change whose body shows no screens of its hea
   const evidence = 'e'.repeat(40);
   const stale = 'b'.repeat(40);
   for (const body of [
-    FakeRun.fakeScreens(MergeFake.headSha).split('![desktop]')[0] ?? '',
     '## Intent\n\nA change.\n\n## Screens\n\n`bun run pr shots` fills this section.\n',
     `## Screens\n\n<!-- clutch-screens head=${stale} evidence=${evidence} -->\n![home](${shotUrl(evidence)})\n`,
   ]) {
@@ -66,8 +65,9 @@ test('merge refuses a user-visible change whose body shows no screens of its hea
 });
 
 test('merge takes a user-visible change with screens of its head, or a reason it shows nothing', async () => {
+  const evidence = 'e'.repeat(40);
   for (const body of [
-    `## Intent\n\nroutine: a copy fix\n\n${FakeRun.fakeScreens(MergeFake.headSha)}\n`,
+    `## Intent\n\nroutine: a copy fix\n\n## Screens\n\n<!-- clutch-screens head=${MergeFake.headSha} evidence=${evidence} -->\n| Phone, light | New screen | ![home](${shotUrl(evidence)}) |\n`,
     '## Screens\n\nScreens: none (the rename keeps every label)\n',
   ]) {
     const gh = MergeFake.mergingWithFinding(
@@ -88,7 +88,8 @@ test('merge takes a user-visible change with screens of its head, or a reason it
 });
 
 test('merge refuses a user-visible change whose Intent names no direction, even on the owner word', async () => {
-  const body = `## Intent\n\nA new screen.\n\n${FakeRun.fakeScreens(MergeFake.headSha)}\n`;
+  const evidence = 'e'.repeat(40);
+  const body = `## Intent\n\nA new screen.\n\n## Screens\n\n<!-- clutch-screens head=${MergeFake.headSha} evidence=${evidence} -->\n![home](${shotUrl(evidence)})\n`;
   const gh = MergeFake.mergingWithFinding(
     [],
     [visibleFiles, MergeFake.openPr('17', MergeFake.headSha, { body })],

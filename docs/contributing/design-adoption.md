@@ -35,17 +35,6 @@ A lost deep link, skipped confirmation or newly exposed field breaks that
 guarantee. Missing proof calls for a test. Resolve a genuine conflict with a
 product guarantee before changing it.
 
-## Check the shipped route
-
-Trace the default route to the actual renderer, styles and controls.
-Check that its files match `screens.paths` in `clutch.yaml` and the UI
-rules in `oxlint.config.ts` and `tools/copy-rules.yaml`. The defaults
-cover `apps/web`, `apps/native` and hosts ending in `-web` or `-native`.
-Explicit screen paths replace the defaults. Test one real path and one
-irrelevant path. Trace a control to its indexed replacement or the
-project's own shared API. A project without the starter controls needs
-local rules and rendered tests for the controls it ships.
-
 ## Check older components
 
 - Compare local sheet and drawer title alignment at phone width. Keep

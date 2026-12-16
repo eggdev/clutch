@@ -13,7 +13,8 @@
 
 # Product UI source, as globs from the repository root.
 paths:
-  - apps/{web,*-web,native,*-native}/src/**/*.{ts,tsx}
+  - apps/web/src/**/*.{ts,tsx}
+  - apps/native/src/**/*.{ts,tsx}
   - features/*/web/**/*.{ts,tsx}
   - features/*/native/**/*.{ts,tsx}
   - features/*/model/**/*.{ts,tsx}

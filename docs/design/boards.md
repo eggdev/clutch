@@ -1,6 +1,6 @@
 # Boards
 
-See [kanban-options.ts](../../packages/design-system/ui/kanban-options.ts), [kanban-state.ts](../../packages/design-system/ui/kanban-state.ts) and [pipeline-board-options.ts](../../packages/design-system/ui/pipeline-board-options.ts).
+Source of truth: [kanban-options.ts](../../packages/design-system/ui/kanban-options.ts), [kanban-state.ts](../../packages/design-system/ui/kanban-state.ts) and [pipeline-board-options.ts](../../packages/design-system/ui/pipeline-board-options.ts).
 
 ## Choose the board
 
@@ -28,6 +28,22 @@ A board of columns of cards. The caller owns the columns and stores each move.
 Cards drag with a pointer. From the keyboard, the arrow keys walk the cards, and Space or Enter picks one up. Then the arrow keys move it, Space or Enter drops it and Escape puts it back.
 Each card also has buttons that move it one column left or right. On a phone they are the main way to move a card.
 
+```ts
+// Correct: from apps/web/src/gallery-ix-lists.ts, with the card body shortened.
+kanban(h, {
+  key: 'gallery-kanban',
+  label: 'Sprint tasks',
+  columns: model.columns,
+  getItemId: (task) => task.id,
+  getItemLabel: (task) => task.title,
+  renderItem: (task: Task) => taskRow(h, task),
+  onMove: (_move, next) => KanbanDemoMessage.ColumnsChanged({ columns: next }),
+});
+
+// Incorrect: columns of div cards with a hand-made drag. No keyboard path, no announcements.
+h.div.class('flex gap-3').children(columns.map((column) => h.div.children(column.items.map(card))));
+```
+
 Never show a move as saved before the server answers. Put the card's id in `pending` until it does, and on a refusal pass the old columns back.
 
 ## PipelineBoard
@@ -36,3 +52,14 @@ A titled sales board of `stages` and `cards`, with a Kanban view, a List view an
 
 - `onMove(move)` reports `{ id, from, to, index }`. `applyPipelineMove(cards, move)` is the usual answer. Without `onMove` the board is read-only.
 - `status`, `errorMessage`, `onRetry`, `pending` and `labels` work as on Kanban. `defaultView` picks the first view, and `onViewChange` reports a switch.
+
+```ts
+// Correct: from apps/web/src/gallery-pipeline-board.ts
+pipelineBoard(h, {
+  key,
+  title: 'Sales pipeline',
+  stages: samplePipelineStages,
+  cards: model.cards,
+  onMove: (move: PipelineMove) => PipelineDemoMessage.Moved({ move }),
+});
+```

@@ -38,10 +38,13 @@ affected screens at phone and desktop widths, before and after. They push those
 captures onto `refs/clutch/screens/<branch>` and write the `## Screens` table
 into the PR body.
 
-Inspect the same task and return path at both widths in each supported
-appearance. Apply the [product review](./review.md#product-craft) to the
-renders and exercised behavior. See [screen evidence](../../.agents/skills/deliver/references/pull-requests.md#screens)
-for what the merge gate checks.
+During pre-CI review in the author session, inspect each captured screen against
+`DESIGN.md` and `docs/design/ux.md` when present. Check designed states (loading,
+empty, error, pending), copy restraint, and one primary action. Check visible labels
+without internal words or raw errors, long text, and both widths in both color
+schemes.
+`pr merge` gates missing screens and missing direction lines; see
+[screens](../../.agents/skills/deliver/references/pull-requests.md#screens).
 
 ## Labels
 

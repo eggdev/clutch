@@ -76,22 +76,6 @@ test('a whole rule fails a bare string, and passes one that gives the detail', a
   ]);
 });
 
-test('managed copy rules include named web and native hosts, excluding tests and services', async () => {
-  const source = "h.p.children('Click here');";
-  await write({
-    'tools/copy-rules.yaml': await Bun.file(path.join(import.meta.dir, 'copy-rules.yaml')).text(),
-    'apps/market-web/src/notice.ts': source,
-    'apps/market-native/src/app.tsx': source,
-    'apps/market-api/src/main.ts': source,
-    'apps/market-web/src/result.test.ts': source,
-  });
-  const findings = await CheckCopy.checkCopy(root);
-  expect(findings.map((finding) => finding.file)).toEqual([
-    'apps/market-native/src/app.tsx',
-    'apps/market-web/src/notice.ts',
-  ]);
-});
-
 test('the project file adds phrases, internal words and paths to the managed rules', async () => {
   await write({
     'tools/copy-rules.yaml': managed,

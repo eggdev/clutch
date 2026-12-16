@@ -1,6 +1,6 @@
 # Schedules and filters
 
-See [event-calendar-options.ts](../../packages/design-system/ui/event-calendar-options.ts), [gantt-chart-options.ts](../../packages/design-system/ui/gantt-chart-options.ts) and [filter-builder-options.ts](../../packages/design-system/ui/filter-builder-options.ts).
+Source of truth: [event-calendar-options.ts](../../packages/design-system/ui/event-calendar-options.ts), [gantt-chart-options.ts](../../packages/design-system/ui/gantt-chart-options.ts) and [filter-builder-options.ts](../../packages/design-system/ui/filter-builder-options.ts).
 
 ## Choose the view
 
@@ -23,6 +23,18 @@ Both take `today` in epoch milliseconds from the caller, so a view never reads t
 - A chart with no tasks says so and how to add one. `emptyAction` (`{ label, onPress }`) adds the button for that step.
 - `status: 'loading'` holds the grid's place and marks it busy. `status: 'error'` shows `errorMessage` with Retry when `onRetry` is passed.
 - `locale` words the dates and times, and `labels` holds the generic words, such as Today, the view names and the chart's `quarterName`, "Q{quarter} {year}".
+
+```ts
+// Correct: from apps/web/src/gallery-scheduling.ts
+eventCalendar(h, {
+  key: 'event-calendar',
+  today: now,
+  events: model.events,
+  defaultView: 'week',
+  label: 'Team calendar',
+  onEventCreate: (event) => CalendarMessage.Created({ event }),
+});
+```
 
 ## FilterBuilder
 

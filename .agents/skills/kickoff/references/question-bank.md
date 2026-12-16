@@ -38,9 +38,10 @@ ask it.
 The answers fill `docs/design/ux.md`. Draft each one from the owner's first
 answer, and ask what is wrong with it.
 
-- Which interaction or layout should feel familiar? Where must it differ?
-- What should appear on arrival? For each primary screen, what decision
-  comes next, what can wait and what must still be there on return?
+- Which product should this one feel like? What share of the experience
+  follows it, and where does this product differ, and why?
+- What are the primary screens? For each one, what is its one job, and what
+  does it never ask of the user?
 - How does the product speak? To whom, how formally, and which words does it
   avoid?
 - Which states does the core object pass through, in order? What proves each

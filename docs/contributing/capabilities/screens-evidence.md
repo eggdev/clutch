@@ -1,6 +1,6 @@
 # Screens evidence
 
-Each pull request that changes a file a user can see shows its screens at phone and desktop widths, before and after. The web gate checks for paired phone and desktop links for each captured screen and appearance. It checks the evidence revision and head prefix. Reviewers inspect the content and hierarchy.
+Each pull request that changes a file a user can see shows its screens at phone and desktop widths, before and after. `bun run pr merge` refuses one that shows none.
 
 ## Why
 

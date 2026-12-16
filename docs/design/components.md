@@ -6,7 +6,7 @@ Live samples are at `/gallery` in development.
 
 ## How to choose
 
-1. Find the job below. Use the product choice. Follow the links for interaction details. Read the options type for variants and the gallery for examples.
+1. Find the job below. Use the product choice. A topic file holds its closed variant set and its examples.
 2. A module not named in this table is a specialty, chart, AI or novelty component, or template inventory. Check the inventory before you use it.
 3. If no component fits, ask for a design proposal. Never build a one-off component in a feature.
 
@@ -50,7 +50,7 @@ Live samples are at `/gallery` in development.
 | An editable row property                 | Named control with a picker                 | [lists and tables](./data-display.md) |
 | A read-only status label                 | `badge`                                     | [lists and tables](./data-display.md) |
 | A count beside a title                   | Caption text with `tabular-nums`            | [lists and tables](./data-display.md) |
-| An independent summary                   | `statCard`                                  | [lists and tables](./data-display.md) |
+| A metric                                 | `statCard`                                  | [lists and tables](./data-display.md) |
 | Events by day, or tasks over time        | `eventCalendar` or `ganttChart`             | [schedules](./schedules.md)           |
 | Plans compared by feature                | `comparisonTable`                           | [comparisons](./comparisons.md)       |
 | Proposed edits to rows, or to a file     | `diffTable` or `fileDiff`                   | [comparisons](./comparisons.md)       |
@@ -59,7 +59,7 @@ Live samples are at `/gallery` in development.
 | The frame of a screen                    | `screen`                                    | [layout](./layout-and-shell.md)       |
 | A visible screen title in the shared bar | `h1` or `heading(h, 1)`, never a raw `h.h1` | [type](./type-space-motion.md)        |
 | A section title with an action           | `sectionHeader`                             | [layout](./layout-and-shell.md)       |
-| A group needing its own boundary         | `card`                                      | [layout](./layout-and-shell.md)       |
+| A group: form, summary, settings block   | `card`                                      | [layout](./layout-and-shell.md)       |
 | A main place in the product              | Desktop `sidebarItem` or phone bottom tab   | [navigation](./navigation.md)         |
 | Views of the same thing                  | `tabs`                                      | [navigation](./navigation.md)         |
 | Parent links in hierarchical content     | `breadcrumb`                                | [navigation](./navigation.md)         |

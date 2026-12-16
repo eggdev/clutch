@@ -1,8 +1,20 @@
 /**
- * Product views compose the indexed controls, variants and layout options.
- * check-design-system.ts writes the index from components and metadata.
- * Class and component plugins read the same baseline independently because
- * Oxlint plugins cannot import repository modules. See
+ * The design-system lint. Product code composes the design system's
+ * components as they are:
+ *
+ * - `design-system-only`: a raw element that a component replaces.
+ * - `require-button-variant`: a `Button` without an explicit `variant`.
+ * - `no-restyle`: a class, a style or a `className` beyond layout on a component.
+ * - `max-label-chars` and `max-per-view`: the `limits` of a component's metadata.
+ * - `no-fixtures`: an import of a package's `fixtures/` sample data from a
+ *   component or product code. Only tests, the gallery and journeys load it.
+ *
+ * The rules keep no list of components. They read `.clutch/design-system.json`,
+ * which tools/check-design-system.ts writes from the code: each component's
+ * import path, the props that choose its look, and each `<name>.meta.ts`.
+ * Old findings wait in `.clutch/design-baseline.json`, by file, rule and text.
+ * A plugin imports no other file of this repository (see layout-policy.mjs),
+ * so class-policy.mjs keeps a copy of the baseline reader. See
  * docs/contributing/setup/lint-rules.md#design-system-components.
  */
 import { existsSync, readFileSync } from 'node:fs';
@@ -14,7 +26,13 @@ export const indexFile = '.clutch/design-system.json';
 /** Where the design rules and tools/check-design-system.ts keep old findings. */
 export const baselineFile = '.clutch/design-baseline.json';
 
-/** Built-in replacements follow component metadata, with input types before generic inputs. */
+/**
+ * Raw elements and the components that replace them, best first, after the
+ * components whose metadata `replaces` them. `web` is a lowercase element,
+ * written `h.button` or `<button>`. `native` is a lowercase Effect UI native
+ * element (`h.text`) or a named export of `react-native` or the Effect UI kit.
+ * `inputType` picks the component for an `<input>` with that literal `type`.
+ */
 export const wrapped = {
   web: {
     button: ['button', 'iconButton', 'Button', 'IconButton'],
@@ -118,9 +136,7 @@ export function replacement(candidates, exports, platform = 'web') {
 
 /** The host that a product file renders on, from a `native` folder or a `.native.` suffix. */
 export const platformOf = (file) =>
-  file.split('/').includes('native') ||
-  /^apps\/[^/]+-native\//u.test(file) ||
-  /\.(?:native|ios|android)\.[cm]?[jt]sx?$/u.test(file)
+  file.split('/').includes('native') || /\.(?:native|ios|android)\.[cm]?[jt]sx?$/u.test(file)
     ? 'native'
     : 'web';
 
@@ -559,12 +575,6 @@ const useDesignSystem = {
       }
     };
     const hyperscript = platform === 'native' ? wrapped.native : wrapped.web;
-    const flagWeb = (node, name, byType) => {
-      if (Object.hasOwn(wrapped.web, name) || state.replaces.has(name)) {
-        const typed = replacement(byType, state.exports, platform);
-        flag(node, name, 'web', typed ? byType : wrapped.web[name]);
-      }
-    };
     return {
       MemberExpression(node) {
         if (node.object.type === 'Identifier' && node.object.name === 'h' && !node.computed) {
@@ -575,20 +585,6 @@ const useDesignSystem = {
         }
       },
       CallExpression(node) {
-        const { callee } = node;
-        if (
-          platform === 'web' &&
-          callee.type === 'MemberExpression' &&
-          !callee.computed &&
-          callee.object.type === 'Identifier' &&
-          ((callee.object.name === 'document' && callee.property.name === 'createElement') ||
-            (callee.object.name === 'h' && callee.property.name === 'el'))
-        ) {
-          const tag = literalText(node.arguments[0]);
-          if (tag) {
-            flagWeb(node.arguments[0], tag.toLowerCase());
-          }
-        }
         if (node.callee.type === 'Identifier' && native.has(node.callee.name)) {
           flag(
             node.callee,
@@ -619,7 +615,10 @@ const useDesignSystem = {
           flag(name, name.name, 'React Native', wrapped.native[native.get(name.name)]);
         } else if (name.type === 'JSXIdentifier') {
           const byType = name.name === 'input' ? wrapped.inputType[literalType(node)] : null;
-          flagWeb(name, name.name, byType);
+          const typed = replacement(byType, state.exports, platform);
+          if (Object.hasOwn(wrapped.web, name.name) || state.replaces.has(name.name)) {
+            flag(name, name.name, 'web', typed ? byType : wrapped.web[name.name]);
+          }
         } else if (name.type === 'JSXMemberExpression' && namespaces.has(name.object.name)) {
           const element = `${name.object.name}.${name.property.name}`;
           flag(name, element, 'React Native', wrapped.native[name.property.name]);

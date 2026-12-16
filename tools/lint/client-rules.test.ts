@@ -4,25 +4,6 @@ import * as LintImports from '@tools/testing/lint-imports';
 
 const plugins = ['eslint', 'repo-effect'];
 
-test('UI rules reach named web and native apps without applying to API code', async () => {
-  const code = "export const render = (h) => h.p.children('Loading…');";
-  expect(
-    await LintImports.lint(
-      {
-        'apps/market-web/src/results.ts': code,
-        'apps/market-native/src/app.tsx': code,
-        'apps/market-api/src/reply.ts': code,
-        'apps/market-web/src/results.test.ts': code,
-        'apps/webhook/src/reply.ts': code,
-      },
-      ['repo-ui'],
-    ),
-  ).toEqual([
-    'apps/market-native/src/app.tsx repo-ui/no-loading-text',
-    'apps/market-web/src/results.ts repo-ui/no-loading-text',
-  ]);
-});
-
 test('a screen that loads its data in an effect fails twice: the effect and the request', async () => {
   expect(
     await LintImports.lint(

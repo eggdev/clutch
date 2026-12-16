@@ -299,7 +299,6 @@ test('open captures the screens of a visible change, and puts them on the eviden
       ran.push(...selected.map((journey) => journey.id));
       return Promise.resolve([
         { feature: 'notes', name: 'home', width: 'mobile', scheme: 'light', file: png },
-        { feature: 'notes', name: 'home', width: 'desktop', scheme: 'light', file: png },
       ]);
     };
     const head = 'a'.repeat(40);

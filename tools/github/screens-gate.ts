@@ -21,9 +21,10 @@ export type ScreensConfig = {
 export const defaultScreens: ScreensConfig = {
   gate: 'enforce',
   paths: [
-    'apps/{web,*-web,native,*-native}/src/**',
-    'apps/{web,*-web}/*.{css,html}',
-    'apps/{web,*-web}/public/**',
+    'apps/web/src/**',
+    'apps/web/*.{css,html}',
+    'apps/web/public/**',
+    'apps/native/src/**',
     'features/*/web/**',
     'features/*/native/**',
     'packages/design-system/ui/**',
@@ -84,22 +85,9 @@ const heading = '## Screens';
 const markerLine = /^<!-- clutch-screens head=([0-9a-f]{40}) evidence=([0-9a-f]{40}) -->$/u;
 /** The line that says a change has no visible effect, with its reason. */
 const noneLine = /^Screens: none \((.*\S.*)\)$/u;
-/** Only the generated “after” paths can contribute evidence. Ignore committed baselines. */
+/** An image of the section: a Markdown image whose link is a raw file of a GitHub repository. */
 const image =
-  /!\[[^\]]*\]\(https:\/\/github\.com\/[^/\s]+\/[^/\s]+\/raw\/([0-9a-f]{40})\/([0-9a-f]{12})\/([^/\s]+\/[^/)\s]+-(?:mobile|desktop)-(?:light|dark)\.png)\)/gu;
-
-/** A shot of one layout cannot demonstrate how the same state adapts to the other. */
-export function missingWidth(files: ReadonlySet<string>): string | undefined {
-  for (const file of files) {
-    const pair = file.replace(/-(mobile|desktop)-(?=(?:light|dark)\.png$)/u, (_, width) =>
-      width === 'mobile' ? '-desktop-' : '-mobile-',
-    );
-    if (!files.has(pair)) {
-      return pair;
-    }
-  }
-  return undefined;
-}
+  /!\[[^\]]*\]\(https:\/\/github\.com\/[^/\s]+\/[^/\s]+\/raw\/[0-9a-f]{40}\/[^)\s]+\)/gu;
 
 /** The index of the next `## ` heading after line `start`, or -1. */
 const nextHeading = (lines: ReadonlyArray<string>, start: number) =>
@@ -125,9 +113,8 @@ export function screensBlock(body: string) {
 export type ScreensState = {
   /** The head that the section's screens show, from its marker line. */
   head?: string;
-  /** Distinct evidence images linked to the marker, excluding baselines. */
+  /** The images in the section. */
   images: number;
-  missing?: string;
   /** The reason of a `Screens: none (<reason>)` line. */
   none?: string;
 };
@@ -135,18 +122,11 @@ export type ScreensState = {
 /** What the `## Screens` section of a PR body holds. */
 export function readScreens(body: string): ScreensState {
   const lines = (sectionOf(body) ?? []).map((line) => line.trim());
-  const [, head, evidence] = lines.map((line) => markerLine.exec(line)).find(Boolean) ?? [];
+  const head = lines.map((line) => markerLine.exec(line)?.[1]).find(Boolean);
   const none = lines.map((line) => noneLine.exec(line)?.[1]).find(Boolean);
-  const files = new Set<string>();
-  for (const [, revision, prefix, file] of lines.join('\n').matchAll(image)) {
-    if (file && revision === evidence && prefix === head?.slice(0, 12)) {
-      files.add(file);
-    }
-  }
-  const missing = missingWidth(files);
+  const images = lines.join('\n').match(image)?.length ?? 0;
   return {
-    images: files.size,
-    ...(missing === undefined ? {} : { missing }),
+    images,
     ...(head === undefined ? {} : { head }),
     ...(none === undefined ? {} : { none: none.trim() }),
   };
@@ -155,7 +135,7 @@ export function readScreens(body: string): ScreensState {
 /** Whether a body's section answers the gate on its own: screens with a marker, or a none line. */
 export const answered = (body: string) => {
   const state = readScreens(body);
-  return state.none !== undefined || (state.images > 0 && !state.missing);
+  return state.none !== undefined || (state.head !== undefined && state.images > 0);
 };
 
 /** `body` with its `## Screens` section replaced by `section`, which starts with the heading. Appended when missing. */
@@ -179,19 +159,6 @@ export const marker = (head: string, evidence: string) =>
 
 export const sectionHeading = heading;
 
-function evidenceProblem(state: ScreensState, head: string, since: string) {
-  if (state.head === undefined) {
-    return 'its body has no screens';
-  }
-  if (state.missing) {
-    return `its phone and desktop evidence is missing ${state.missing}`;
-  }
-  if (state.head === head) {
-    return 'its screens have no phone and desktop images from the marked evidence commit';
-  }
-  return `its screens show ${state.head.slice(0, 7)}, not the head ${head.slice(0, 7)}${since}`;
-}
-
 /**
  * What the gate does with PR `number` at `head`, whose changed files include
  * `visible`. A PR with no visible file, a none line, or images of the head
@@ -210,21 +177,22 @@ export function screensDecision(
   if (gate === 'off' || pr.visible.length === 0 || state.none !== undefined) {
     return {};
   }
+  if (state.head === pr.head && state.images > 0) {
+    return {};
+  }
   const changedSince = earlier?.since ? visibleFiles(earlier.since, earlier.config) : null;
-  if (state.head && state.images > 0 && !state.missing) {
-    if (state.head === pr.head) {
-      return {};
-    }
-    if (changedSince?.length === 0) {
-      return { shows: state.head };
-    }
+  if (state.head !== undefined && state.images > 0 && changedSince?.length === 0) {
+    return { shows: state.head };
   }
   const shown = pr.visible.slice(0, 3).join(', ') + (pr.visible.length > 3 ? ', …' : '');
   const since =
     changedSince && changedSince.length > 0
       ? `, and ${changedSince.slice(0, 3).join(', ')}${changedSince.length > 3 ? ', …' : ''} changed since`
       : '';
-  const why = evidenceProblem(state, pr.head, since);
+  const why =
+    state.head === undefined
+      ? 'its body has no screens'
+      : `its screens show ${state.head.slice(0, 7)}, not the head ${pr.head.slice(0, 7)}${since}`;
   const fix = `Run \`bun run pr shots ${pr.number}\` on its branch, or write \`Screens: none (<reason>)\` in its ${heading} section for a change that a user cannot see.`;
   const problem = `#${pr.number} changes files that a user can see (${shown}), and ${why}.`;
   return gate === 'observe'

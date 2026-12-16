@@ -7,8 +7,13 @@ import core from 'ultracite/oxlint/core';
  * the sync engine owns network and storage. See
  * docs/contributing/import-boundaries.md#client-code.
  */
-const screens = ['**/apps/{web,*-web,native,*-native}/**/*.{ts,tsx}', '**/features/**/*.{ts,tsx}'];
-const client = [...screens, '**/packages/*/ui/**/*.{ts,tsx}'];
+const client = [
+  '**/apps/native/**/*.{ts,tsx}',
+  // This config ships to each project, and a project may name its client app apps/web.
+  '**/apps/web/**/*.{ts,tsx}',
+  '**/features/**/*.{ts,tsx}',
+  '**/packages/*/ui/**/*.{ts,tsx}',
+];
 /** Client code that is plain TypeScript: the contract, local changes and workflow kernels. */
 const portable = [
   '**/packages/*/contract/**/*.ts',
@@ -222,7 +227,11 @@ export default defineConfig({
       // The common UI mistakes that a machine can see, in product screens.
       // The design system and tests are exempt. See
       // docs/contributing/setup/lint-rules.md#common-ui-mistakes.
-      files: screens,
+      files: [
+        '**/apps/web/**/*.{ts,tsx}',
+        '**/apps/native/**/*.{ts,tsx}',
+        '**/features/**/*.{ts,tsx}',
+      ],
       rules: {
         'repo-ui/no-loading-text': 'error',
         'repo-ui/placeholder-label': 'error',
