@@ -56,14 +56,21 @@ function noteRow(h: H, note: Note, now: number) {
 const pageSize = 12;
 
 export function noteList(h: H, content: Notes.NotesContent, requested: number) {
-  const { rows, now } = content;
+  const { rows, now, incoming } = content;
   const count = rows.length;
   const page = Math.min(requested, Math.max(0, Math.ceil(count / pageSize) - 1));
   const start = page * pageSize;
   const end = Math.min(count, start + pageSize);
-  const visible = Array.take(Array.drop(rows, start), pageSize);
+  // Keep the page's existing rows in place. Read the incoming prefix oldest first
+  // at the end, so the next arrival can only append. Project just this page.
+  const visible = Array.getSomes(
+    Array.map(Array.range(start, end - 1), (index) =>
+      Array.get(rows, index < count - incoming ? index + incoming : count - 1 - index),
+    ),
+  );
 
-  return h.div.children(
+  const paged = count > pageSize;
+  return h.div.class(paged ? 'workspace-paged' : '').children(
     h.div
       .attr('aria-hidden', 'true')
       .class('workspace-columns')
@@ -71,7 +78,7 @@ export function noteList(h: H, content: Notes.NotesContent, requested: number) {
     h.div
       .attrs({ 'aria-label': 'Notes', role: 'list' })
       .children(visible.map((note) => noteRow(h, note, now))),
-    count > pageSize &&
+    paged &&
       h.nav
         .attr('aria-label', 'Note pages')
         .class('flex items-center justify-end gap-1 py-2 text-caption text-fg-muted')

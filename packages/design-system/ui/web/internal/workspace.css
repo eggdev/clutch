@@ -104,6 +104,20 @@
   max-width: calc(var(--spacing) * 322);
   padding: env(safe-area-inset-top) var(--gutter) calc(8 * var(--spacing));
 }
+/* Keep page controls still when a live update fills a short final page. */
+.workspace-collection:has(> .workspace-paged) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.workspace-paged {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.workspace-paged > nav {
+  margin-top: auto;
+}
 .workspace-header,
 .workspace-filters {
   display: flex;

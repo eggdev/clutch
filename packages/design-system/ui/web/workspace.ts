@@ -39,6 +39,7 @@ export function workspace<M, R = never>(
       WorkspaceMount.position({
         tab: destinations.find((item) => item.active)?.label ?? '',
         page: options.page ?? 0,
+        focusFirst: options.focusFirst ?? 0,
         query: search?.query ?? '',
         open: search?.open ?? false,
       }),

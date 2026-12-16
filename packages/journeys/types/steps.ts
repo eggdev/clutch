@@ -65,6 +65,7 @@ export type Step = Common &
         readonly name: string;
         readonly input: Readonly<globalThis.Record<string, unknown>>;
       }
+    | { readonly do: 'main-ready'; readonly only: 'web'; readonly why: string }
     | { readonly do: 'settled' }
     | {
         readonly do: 'server-holds';

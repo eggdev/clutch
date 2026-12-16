@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import * as Gate from '@features/notes/gate';
+import * as TestNotes from '@features/notes/model/test/notes';
 import { NotesScreen } from '@features/notes/web/notes-screen';
 import { accessClient } from '@repo/access/runtime/client';
 import * as Notes from '@repo/notes/contract/notes';
@@ -56,6 +57,10 @@ test('the Effect UI notes view adds and renames through the durable pool', async
         // The search button shares the phone bar with Sign up. Adding it after
         // the first snapshot would move the link under an arriving tap.
         yield* play.expect(Locator.text('Loading notes…')).toExist();
+        const main = Locator.make('Notes collection', (root) =>
+          Locator.elements(root).filter((node) => node.tag === 'main'),
+        );
+        expect(play.root.get(main).attrs?.['aria-busy']).toBe('true');
         yield* play.expect(button('Search notes')).toExist();
         yield* play.click(button('Search notes'));
         yield* play.type(search, 'Pier');
@@ -64,6 +69,7 @@ test('the Effect UI notes view adds and renames through the durable pool', async
         yield* play.expect(search).toHaveValue('Pier');
         yield* play.click(button('Cancel search'));
         yield* play.expect(Locator.text('No notes yet')).toExist();
+        expect(play.root.get(main).attrs?.['aria-busy']).toBeUndefined();
         yield* play.click(button('New note'));
         yield* play.type(title, '   ');
         expect(play.root.get(button('Save note')).attrs?.['disabled']).toBeDefined();
@@ -179,6 +185,7 @@ test('a warm notes view preserves space filtering, empty states, row identity an
           );
           yield* TestHost.settle;
           expect(play.root.all(rows)).toHaveLength(12);
+          expect(play.root.all(button('Show latest'))).toHaveLength(0);
           const firstRow = () => {
             const node = play.root.all(rows)[0];
             return node && HtmlLocator.nameOf(node, node);
@@ -199,6 +206,106 @@ test('a warm notes view preserves space filtering, empty states, row identity an
             Client.ClientSync.layer(pool),
             Router.memory({ routes, url: '/notes' }),
           ),
+        ),
+      ),
+    ),
+  );
+});
+
+const note = (index: number, name = `Brief ${index}`) => {
+  const at = new Date(Date.UTC(2025, 0, index)).toISOString();
+  return { id: String(index), title: name, spaceId: 'general', createdAt: at, updatedAt: at };
+};
+
+test('arrivals append across pages until Show latest restores the filtered newest-first list', async () => {
+  const client = Define.clientOf([accessClient, notesClient]);
+  const pool = Pool.createPool(client.commands, client.contracts, {
+    stamps: PoolState.testStamps(),
+  });
+  const groups = ['space:general'];
+  const latest = button('Show latest');
+  const arrive = (syncId: number, ...notes: Notes.Note[]) => {
+    pool.applyDeltas([
+      {
+        syncId,
+        transactionId: null,
+        changes: notes.map((data) => ({
+          action: 'upsert',
+          model: 'Note',
+          id: data.id,
+          data,
+          groups,
+        })),
+      },
+    ]);
+  };
+  pool.load(PoolState.poolState({ lastSyncId: 1, groups, tables: { Note: [] } }));
+  await Effect.runPromise(
+    Effect.scoped(
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(NotesScreen, { spaceId: 'general' });
+        const order = () =>
+          play.root
+            .all(rows)
+            .map((node) => Number(HtmlLocator.nameOf(node, node)?.match(/^Brief (\d+)/u)?.[1]));
+        yield* play.expect(Locator.text('No notes yet')).toExist();
+        arrive(2, ...globalThis.Array.from({ length: 8 }, (_, i) => note(i + 1)));
+        yield* TestHost.settle;
+        expect(order()).toEqual([8, 7, 6, 5, 4, 3, 2, 1]);
+        const before = play.root.all(rows);
+        yield* play.type(search, 'Brief');
+        arrive(3, note(9, 'Unrelated'));
+        yield* TestHost.settle;
+        expect(play.root.all(latest)).toHaveLength(0);
+        arrive(4, note(10), note(11), note(12), note(13), note(14));
+        yield* TestHost.settle;
+        expect(order()).toEqual([8, 7, 6, 5, 4, 3, 2, 1, 10, 11, 12, 13]);
+        const after = play.root.all(rows);
+        for (const [i, node] of before.entries()) {
+          expect(after[i]).toBe(node);
+        }
+        yield* play.click(button('Next page'));
+        expect(order()).toEqual([14]);
+        arrive(5, note(15), note(16));
+        yield* TestHost.settle;
+        expect(order()).toEqual([14, 15, 16]);
+        expect(play.root.model()?.focusFirst).toBe(0);
+        yield* play.click(latest);
+        yield* play.expect(search).toHaveValue('Brief');
+        expect(order()).toEqual([16, 15, 14, 13, 12, 11, 10, 8, 7, 6, 5, 4]);
+        expect(play.root.model()).toMatchObject({ page: 0, focusFirst: 1 });
+        expect(play.root.all(latest)).toHaveLength(0);
+        arrive(6, note(17));
+        yield* TestHost.settle;
+        expect(play.root.model()?.focusFirst).toBe(1);
+        yield* play.click(latest);
+        yield* play.expect(search).toHaveValue('Brief');
+        expect(play.root.model()).toMatchObject({ page: 0, focusFirst: 2 });
+        expect(order()[0]).toBe(17);
+        expect(play.root.all(latest)).toHaveLength(0);
+
+        yield* play.click(button('New note'));
+        yield* play.type(title, 'Brief 19');
+        arrive(7, note(18));
+        yield* TestHost.settle;
+        yield* play.expect(title).toHaveValue('Brief 19');
+        yield* play.click(button('Save note'));
+        expect(order().slice(0, 3)).toEqual([19, 18, 17]);
+        expect(play.root.all(latest)).toHaveLength(0);
+        TestNotes.rejectPending(pool);
+        yield* TestHost.settle;
+        yield* play.expect(title).toHaveValue('Brief 19');
+        yield* play.click(button('Save note'));
+        expect(order().slice(0, 3)).toEqual([19, 18, 17]);
+        expect(play.root.all(latest)).toHaveLength(0);
+      }),
+    ).pipe(
+      Effect.provide(
+        Layer.mergeAll(
+          TestHost.layer(),
+          htmlHost,
+          Client.ClientSync.layer(pool),
+          Router.memory({ routes, url: '/notes' }),
         ),
       ),
     ),

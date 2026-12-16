@@ -26,6 +26,7 @@ test('General waits for a real snapshot, offers retry after refusal and only the
         pool.applyGroups(['space:general'], []);
         yield* TestHost.settle;
         expect(screen.text()).toStartWith('ready|General|0|');
+        expect(screen.model()?.newestSeen).toEqual(Option.none());
         screen.send(Message.ClickedNew());
         expect(screen.model()?.mode).toBe('new');
       }),
@@ -109,6 +110,7 @@ test('losing membership hides cached rows and clears private drafts, search and 
     (screen, pool) =>
       Effect.gen(function* () {
         expect(screen.text()).toStartWith('ready|Design|1|For review|');
+        expect(screen.model()?.newestSeen).toEqual(Option.some(privateNote.id));
         screen.send(Message.UpdatedQuery({ query: 'review' }));
         screen.send(Message.ClickedEdit({ id: privateNote.id }));
         screen.send(Message.UpdatedTitle({ title: 'Private draft' }));
@@ -136,6 +138,7 @@ test('losing membership hides cached rows and clears private drafts, search and 
           title: '',
           original: '',
           query: '',
+          newestSeen: Option.none(),
           retry: Option.none(),
         });
         expect(pool.queue()).toHaveLength(0);
@@ -154,6 +157,39 @@ test('row dates distinguish today in the device timezone from older notes and ba
   expect(Model.noteDate('not a date', now)).toBe('Unknown date');
 });
 
+const snapshot = (notes: Notes.Note[]) =>
+  PoolState.poolState({
+    lastSyncId: 2,
+    groups: ['space:general'],
+    tables: { Note: notes },
+  });
+
+test('the canonical query stays newest first and a new account starts at its own head', () =>
+  run((screen, pool) =>
+    Effect.gen(function* () {
+      const first = { ...brief, id: 'first', title: 'First' };
+      const latest = {
+        ...brief,
+        id: 'latest',
+        title: 'Latest',
+        createdAt: '2026-12-07T00:00:00.000Z',
+      };
+      pool.load(snapshot([first]));
+      yield* TestHost.settle;
+      expect(screen.model()?.newestSeen).toEqual(Option.some(first.id));
+      pool.load(snapshot([first, latest]));
+      yield* TestHost.settle;
+      expect(screen.text()).toStartWith('ready|General|2|Latest,First|');
+      expect(screen.model()?.newestSeen).toEqual(Option.some(first.id));
+      pool.load({
+        ...snapshot([first, latest]),
+        actor: { userId: 'alex', organizationId: 'west' },
+      });
+      yield* TestHost.settle;
+      expect(screen.model()?.newestSeen).toEqual(Option.some(latest.id));
+    }),
+  ));
+
 test('switching actors resets an empty General list and ignores late writes and loads', () =>
   run((screen, pool) =>
     Effect.gen(function* () {
@@ -164,6 +200,7 @@ test('switching actors resets an empty General list and ignores late writes and 
       });
       yield* TestHost.settle;
       expect(screen.text()).toStartWith('ready|General|0|');
+      expect(screen.model()?.newestSeen).toEqual(Option.none());
       screen.send(Message.OpenedSearch());
       screen.send(Message.UpdatedQuery({ query: 'private search' }));
       screen.send(Message.ClickedNew());

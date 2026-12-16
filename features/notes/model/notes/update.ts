@@ -16,6 +16,20 @@ function findNote($: Context, id: string) {
     : undefined;
 }
 
+/** One ID marks the head of the list when reading began. An empty list has no boundary. */
+function newestSeen($: Context, reset = false) {
+  const { notes } = $.queries;
+  if (!AsyncResult.isSuccess(notes) || !notes.value.available) {
+    return Option.none<string>();
+  }
+  const { rows } = notes.value;
+  const current = $.model.newestSeen;
+  if (!reset && Option.isSome(current) && Array.some(rows, (note) => note.id === current.value)) {
+    return current;
+  }
+  return Option.map(Array.head(rows), (note) => note.id);
+}
+
 function openRecord($: Context, id: string, mode: 'detail' | 'more' | 'edit' | 'delete') {
   const note = findNote($, id);
   if (!note || $.model.tab !== 'notes' || !['list', 'detail', 'more'].includes($.model.mode)) {
@@ -110,7 +124,14 @@ function write($: Context, change: typeof Change.Type) {
   if (actorKey === null) {
     return $.model;
   }
-  return finish($).run(Commands.WriteNote.make({ spaceId: $.props.spaceId, change, actorKey }));
+  // A retry must write before dismissal emits its own snapshot, so a local
+  // creation starts the new reading order with the saved note in place.
+  const next = $.combine(
+    (context) =>
+      context.run(Commands.WriteNote.make({ spaceId: $.props.spaceId, change, actorKey })),
+    finish,
+  );
+  return change.kind === 'new' ? next.evolve({ newestSeen: Option.none() }) : next;
 }
 
 function submit($: Context) {
@@ -135,6 +156,47 @@ function confirmDelete($: Context) {
     : $.model;
 }
 
+function receiveRows(
+  $: Context,
+  { available, actorKey }: typeof Definition.NotesMessage.cases.ReceivedRows.Type,
+) {
+  const changedActor = $.model.actorKey !== null && $.model.actorKey !== actorKey;
+  if (!available || changedActor) {
+    const nextRevision = $.model.revision + 1;
+    const next = $.evolve({
+      ...Init.initial,
+      actorKey,
+      tab: changedActor ? 'notes' : $.model.tab,
+      load: available ? 'waiting' : 'unavailable',
+      revision: nextRevision,
+    });
+    return available ? next.run(Init.load($.props.spaceId, nextRevision)) : next;
+  }
+  if ($.model.load === 'unavailable') {
+    return $.evolve({ load: 'waiting' }).run(Init.load($.props.spaceId, $.model.revision));
+  }
+  if ($.model.tab === 'notes' && $.model.mode === 'list') {
+    return $.evolve({ actorKey, ...recover($) });
+  }
+  if ($.model.actorKey === null) {
+    return $.evolve({ actorKey });
+  }
+  if (resolvedElsewhere($)) {
+    return $.evolve(recover($));
+  }
+  if (!$.model.selectedId) {
+    return $.model;
+  }
+  const note = findNote($, $.model.selectedId);
+  const pristine = $.model.title === $.model.original;
+  if (!note && pristine) {
+    return finish($);
+  }
+  return note && pristine && $.model.mode === 'edit'
+    ? $.evolve({ original: note.title, title: note.title })
+    : $.model;
+}
+
 export const update = {
   LoadedSpace: (
     $: Context,
@@ -144,46 +206,11 @@ export const update = {
       ? $.model
       : $.evolve({ load: loaded ? 'loaded' : 'failed' }),
 
-  ReceivedRows: (
-    $: Context,
-    { available, actorKey }: typeof Definition.NotesMessage.cases.ReceivedRows.Type,
-  ) => {
-    const changedActor = $.model.actorKey !== null && $.model.actorKey !== actorKey;
-    if (!available || changedActor) {
-      const nextRevision = $.model.revision + 1;
-      const next = $.evolve({
-        ...Init.initial,
-        actorKey,
-        tab: changedActor ? 'notes' : $.model.tab,
-        load: available ? 'waiting' : 'unavailable',
-        revision: nextRevision,
-      });
-      return available ? next.run(Init.load($.props.spaceId, nextRevision)) : next;
-    }
-    if ($.model.load === 'unavailable') {
-      return $.evolve({ load: 'waiting' }).run(Init.load($.props.spaceId, $.model.revision));
-    }
-    if ($.model.tab === 'notes' && $.model.mode === 'list') {
-      return $.evolve({ actorKey, ...recover($) });
-    }
-    if ($.model.actorKey === null) {
-      return $.evolve({ actorKey });
-    }
-    if (resolvedElsewhere($)) {
-      return $.evolve(recover($));
-    }
-    if (!$.model.selectedId) {
-      return $.model;
-    }
-    const note = findNote($, $.model.selectedId);
-    const pristine = $.model.title === $.model.original;
-    if (!note && pristine) {
-      return finish($);
-    }
-    return note && pristine && $.model.mode === 'edit'
-      ? $.evolve({ original: note.title, title: note.title })
-      : $.model;
-  },
+  ReceivedRows: ($: Context, message: typeof Definition.NotesMessage.cases.ReceivedRows.Type) =>
+    $.combine(
+      (context) => receiveRows(context, message),
+      (context) => context.evolve({ newestSeen: newestSeen(context) }),
+    ),
 
   ChangedTab: ($: Context, { tab }: typeof Definition.NotesMessage.cases.ChangedTab.Type) => {
     if ($.model.mode !== 'list') {
@@ -194,6 +221,11 @@ export const update = {
 
   ChangedPage: ($: Context, { page }: typeof Definition.NotesMessage.cases.ChangedPage.Type) =>
     $.evolve({ page: Math.max(0, Math.floor(page)) }),
+
+  ClickedLatest: ($: Context) =>
+    $.model.mode === 'list' && $.model.tab === 'notes'
+      ? $.evolve({ page: 0, newestSeen: newestSeen($, true), focusFirst: $.model.focusFirst + 1 })
+      : $.model,
 
   OpenedSearch: ($: Context) =>
     $.model.searchOpen

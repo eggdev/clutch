@@ -48,9 +48,12 @@ export function notesContent(_spaceId: string, queries: Definition.Queries, mode
   const collection = AsyncResult.isSuccess(queries.notes) ? queries.notes.value : undefined;
   const all = state === 'ready' ? (collection?.rows ?? []) : [];
   const search = model.query.trim().toLowerCase();
-  const rows = search
-    ? Array.filter(all, (note) => note.title.toLowerCase().includes(search))
-    : all;
+  const matches = (note: Notes.Note) => note.title.toLowerCase().includes(search);
+  const rows = search ? Array.filter(all, matches) : all;
+  const boundary = Option.getOrUndefined(model.newestSeen);
+  const prefix = Array.findFirstIndex(all, (note) => note.id === boundary).pipe(
+    Option.getOrElse(() => 0),
+  );
   const selected = Array.findFirst(all, (note) => note.id === model.selectedId).pipe(
     Option.getOrUndefined,
   );
@@ -59,6 +62,7 @@ export function notesContent(_spaceId: string, queries: Definition.Queries, mode
     now: collection?.now ?? 0,
     spaceName: collection?.spaceName ?? '',
     rows,
+    incoming: search ? Array.filter(Array.take(all, prefix), matches).length : prefix,
     total: all.length,
     selected,
     pending: AsyncResult.isSuccess(queries.pending) && queries.pending.value > 0,

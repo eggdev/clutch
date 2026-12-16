@@ -1,11 +1,14 @@
 import * as Definition from '@features/notes/model/notes/definition';
 import { LoadSpace } from '@features/notes/model/notes/load-space';
+import { Option } from 'effect';
 import { Command } from 'effect/ui';
 
 export const initial: Definition.NotesModel = {
   ...Definition.closed,
   tab: 'notes',
   page: 0,
+  newestSeen: Option.none(),
+  focusFirst: 0,
   previousPage: 0,
   searchOpen: false,
   query: '',

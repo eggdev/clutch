@@ -91,6 +91,9 @@ export default defineConfig({
   },
   projects: Journeys.webDevices.map((device) => ({
     name: device.name,
+    // Share the worker budget across devices. Concurrent WebKit instances
+    // can starve the animation frames used to measure a phone press.
+    workers: 1,
     use: use(device),
     metadata: { width: device.width, schemes },
   })),
