@@ -108,6 +108,19 @@ function controls(h: H, content: Notes.NotesContent) {
         icon(h, { icon: ChevronDown, size: 16 }),
         h.span.class('truncate').children(content.spaceName),
       ),
+    h.div.class('flex min-w-16 flex-1 justify-end desktop:min-w-24').children(
+      content.incoming > 0 &&
+        content.rows.length > 1 &&
+        button(h, {
+          accessibleName: 'Show latest',
+          variant: 'ghost',
+          size: 'sm',
+          onPress: Notes.NotesMessage.ClickedLatest(),
+        }).children(
+          h.span.class('desktop:hidden').children('Latest'),
+          h.span.class('hidden desktop:inline').children('Show latest'),
+        ),
+    ),
     button(h, {
       label: 'New note',
       variant: 'primary',
@@ -128,6 +141,7 @@ export const NotesScreen = Html.component(Notes.notesDefinition)
 
       return Workspace.workspace(h, {
         page: model.page,
+        focusFirst: model.focusFirst,
         name: h.props.name ?? 'Clutch',
         destinations: [
           { label: 'Notes', icon: FileText, active: showingNotes, onPress: notes },

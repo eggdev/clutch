@@ -6,7 +6,15 @@ import { Component, Mount } from 'effect/ui';
 // may already have clamped scrollY to fit it. Keep these offsets local to this mount.
 export const position = Mount.make(
   'WorkspacePosition',
-  { args: { tab: Schema.String, page: Schema.Number, query: Schema.String, open: Schema.Boolean } },
+  {
+    args: {
+      tab: Schema.String,
+      page: Schema.Number,
+      focusFirst: Schema.Number,
+      query: Schema.String,
+      open: Schema.Boolean,
+    },
+  },
   (node: unknown, args, changes) =>
     Effect.gen(function* () {
       if (!(node instanceof HTMLElement) || !node.ownerDocument.defaultView) {
@@ -38,7 +46,11 @@ export const position = Mount.make(
             if (!previous.open && next.open) {
               beforeSearch.set(next.tab, y);
             }
-            if (previous.query !== next.query || previous.page !== next.page) {
+            if (
+              previous.query !== next.query ||
+              previous.page !== next.page ||
+              next.focusFirst > previous.focusFirst
+            ) {
               top = 0;
               if (previous.query === next.query) {
                 node.querySelector<HTMLElement>('.workspace-open')?.focus({ preventScroll: true });

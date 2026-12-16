@@ -25,6 +25,8 @@ export type WorkspaceOptions<M, Content> = {
   readonly rail?: Content;
   /** A page change starts at the first row. Cancelling search returns to the prior page. */
   readonly page?: number;
+  /** Increment to return to the first row even when already on the first page. */
+  readonly focusFirst?: number;
   readonly footer?: Content;
   readonly search?: WorkspaceSearch<M> | undefined;
   readonly content: Content;

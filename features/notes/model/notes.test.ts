@@ -157,6 +157,39 @@ test('row dates distinguish today in the device timezone from older notes and ba
   expect(Model.noteDate('not a date', now)).toBe('Unknown date');
 });
 
+const snapshot = (notes: Notes.Note[]) =>
+  PoolState.poolState({
+    lastSyncId: 2,
+    groups: ['space:general'],
+    tables: { Note: notes },
+  });
+
+test('the canonical query stays newest first and a new account starts at its own head', () =>
+  run((screen, pool) =>
+    Effect.gen(function* () {
+      const first = { ...brief, id: 'first', title: 'First' };
+      const latest = {
+        ...brief,
+        id: 'latest',
+        title: 'Latest',
+        createdAt: '2026-12-07T00:00:00.000Z',
+      };
+      pool.load(snapshot([first]));
+      yield* TestHost.settle;
+      expect(screen.model()?.newestSeen).toEqual(Option.some(first.id));
+      pool.load(snapshot([first, latest]));
+      yield* TestHost.settle;
+      expect(screen.text()).toStartWith('ready|General|2|Latest,First|');
+      expect(screen.model()?.newestSeen).toEqual(Option.some(first.id));
+      pool.load({
+        ...snapshot([first, latest]),
+        actor: { userId: 'alex', organizationId: 'west' },
+      });
+      yield* TestHost.settle;
+      expect(screen.model()?.newestSeen).toEqual(Option.some(latest.id));
+    }),
+  ));
+
 test('switching actors resets an empty General list and ignores late writes and loads', () =>
   run((screen, pool) =>
     Effect.gen(function* () {
