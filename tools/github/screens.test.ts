@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+import * as FakeRun from '@tools/github/fake-run';
 import * as Screens from '@tools/github/screens';
 import type { Camera, Shot } from '@tools/github/screens-capture';
 import type { Result, Run } from '@tools/github/stack';
@@ -24,7 +25,7 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true });
 });
 
-/** A camera that writes one phone shot of the home screen. */
+/** A camera that returns a paired capture of the home screen. */
 const camera: Camera = async (dir) => {
   const file = path.join(dir, 'home-mobile-light.png');
   // The smallest whole PNG shape: the evidence ref takes nothing else.
@@ -36,7 +37,7 @@ const camera: Camera = async (dir) => {
     ]),
   );
   const shot: Shot = { feature: 'notes', name: 'home', width: 'mobile', scheme: 'light', file };
-  return [shot];
+  return [shot, { ...shot, width: 'desktop' }];
 };
 
 /** A fake runner that answers by prefix, and keeps each body that it sets. */
@@ -140,16 +141,14 @@ test('pr open writes the screens into the body file, and keeps a body that says 
 
 test('a new body keeps the screens that pr shots wrote, unless it brings its own', async () => {
   const file = path.join(root, 'body.md');
-  const live = `## Intent\n\nOld.\n\n## Screens\n\n<!-- clutch-screens head=${head} evidence=${evidence} -->\n![home](https://github.com/acme/shop/raw/${evidence}/x/notes/home-mobile-light.png)\n`;
+  const live = `## Intent\n\nOld.\n\n${FakeRun.fakeScreens(head)}\n`;
   const gh = github([['gh pr view 17 --json body --jq .body', { out: live }]]);
   await writeFile(
     file,
     '## Intent\n\nNew.\n\n## Screens\n\n`bun run pr shots` fills this section.\n',
   );
   await Screens.keepScreens(gh.run, '17', file);
-  expect(await readFile(file, 'utf-8')).toBe(
-    `## Intent\n\nNew.\n\n## Screens\n\n<!-- clutch-screens head=${head} evidence=${evidence} -->\n![home](https://github.com/acme/shop/raw/${evidence}/x/notes/home-mobile-light.png)\n`,
-  );
+  expect(await readFile(file, 'utf-8')).toBe(`## Intent\n\nNew.\n\n${FakeRun.fakeScreens(head)}\n`);
   const own = '## Screens\n\nScreens: none (copy only)\n';
   await writeFile(file, own);
   await Screens.keepScreens(gh.run, '17', file);

@@ -63,7 +63,8 @@ while it waits.
 ## Create
 
 1. **Read the screen.** Read the feature, its screen and the data it shows.
-   Write down the job the person does there and the one primary action.
+   Name the first useful content, next decision, deferred actions and
+   return path. A reading view may need no primary button.
 2. **Build today.** Render the real screen with sample data, when its
    component takes plain props. Otherwise copy its layout from the same
    components. Today is the baseline, so do not improve it.

@@ -186,9 +186,12 @@ findings are how a weaker check reaches the owner.
 ## Product craft
 
 Apply this rubric to each diff that changes what a user sees. Read the
-[UX thesis](../design/ux.md) and [DESIGN.md](../../DESIGN.md) first. Judge the
-rendered screen when the PR attaches one, and the code when it does not. See
-[hold the product bar](../principles/product-bar.md).
+[UX thesis](../design/ux.md) and [DESIGN.md](../../DESIGN.md) first. Compare
+the same task on phone and desktop. Identify what leads, what decision it
+supports and where the action returns. If controls crowd out the work,
+name the displaced content and where a secondary action belongs. Report
+missing visual evidence explicitly. A code review alone cannot establish
+the [product bar](../principles/product-bar.md).
 
 - **A broken interaction.** Flag a centered screen title, duplicate bar or
   header above an assistant conversation as a `note`. A missing touch or
@@ -196,7 +199,7 @@ rendered screen when the PR attaches one, and the code when it does not. See
   `blocking`. Trace the affected entry points. Verify the return path before
   reporting a failure. A static audit match alone is insufficient.
 
-  Trigger: files `features/**`, `apps/web/**`, `apps/native/**`, `packages/design-system/**`, `**/*.tsx`, `**/*.jsx`, `**/*.html`.
+  Trigger: files `features/**`, `apps/web/**`, `apps/native/**`, `apps/*-web/**`, `apps/*-native/**`, `packages/design-system/**`, `**/*.tsx`, `**/*.jsx`, `**/*.html`.
 
   Because: [interaction defaults](../design/interaction-defaults.md).
 
@@ -205,7 +208,7 @@ rendered screen when the PR attaches one, and the code when it does not. See
   shown as done before a write that waits for the server returns. Flag a
   rejected write that stays on screen. Each finding is `blocking`.
 
-  Trigger: files `features/**`, `apps/web/**`, `apps/native/**`, `packages/design-system/**`, `**/*.tsx`, `**/*.jsx`, `**/*.html`.
+  Trigger: files `features/**`, `apps/web/**`, `apps/native/**`, `apps/*-web/**`, `apps/*-native/**`, `packages/design-system/**`, `**/*.tsx`, `**/*.jsx`, `**/*.html`.
 
   Because: [UX thesis](../design/ux.md#honest-states), and [hold the product bar](../principles/product-bar.md).
 
@@ -215,7 +218,7 @@ rendered screen when the PR attaches one, and the code when it does not. See
   action. Flag a long name or a large count with nowhere to go: no wrap, no
   truncation and no way to read the full value. Each finding is `blocking`.
 
-  Trigger: files `features/**`, `apps/web/**`, `apps/native/**`, `packages/design-system/**`, `**/*.tsx`, `**/*.jsx`, `**/*.html`.
+  Trigger: files `features/**`, `apps/web/**`, `apps/native/**`, `apps/*-web/**`, `apps/*-native/**`, `packages/design-system/**`, `**/*.tsx`, `**/*.jsx`, `**/*.html`.
 
   Because: [UX thesis](../design/ux.md#done-for-a-visible-change), and [DESIGN.md](../../DESIGN.md#common-ui-mistakes).
 
@@ -224,7 +227,7 @@ rendered screen when the PR attaches one, and the code when it does not. See
   raw error string in UI copy. Flag a permission, a cost or a destructive
   consequence that only hover or a tooltip shows. Each finding is `blocking`.
 
-  Trigger: files `features/**`, `apps/web/**`, `apps/native/**`, `packages/design-system/**`, `**/*.tsx`, `**/*.jsx`, `**/*.html`.
+  Trigger: files `features/**`, `apps/web/**`, `apps/native/**`, `apps/*-web/**`, `apps/*-native/**`, `packages/design-system/**`, `**/*.tsx`, `**/*.jsx`, `**/*.html`.
 
   Because: [DESIGN.md](../../DESIGN.md#load-bearing-rules), and [UX thesis](../design/ux.md#what-users-never-see).
 
@@ -235,7 +238,7 @@ rendered screen when the PR attaches one, and the code when it does not. See
   Each of those is a `note`. Quote the copy and suggest the
   shorter version.
 
-  Trigger: files `features/**`, `apps/web/**`, `apps/native/**`, `packages/design-system/**`, `**/*.tsx`, `**/*.jsx`, `**/*.html`.
+  Trigger: files `features/**`, `apps/web/**`, `apps/native/**`, `apps/*-web/**`, `apps/*-native/**`, `packages/design-system/**`, `**/*.tsx`, `**/*.jsx`, `**/*.html`.
 
   Because: [UX thesis](../design/ux.md#voice-and-copy).
 

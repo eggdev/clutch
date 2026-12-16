@@ -17,7 +17,7 @@ Product code reads semantic roles only. Never a primitive, never a raw value.
 - In `apps/` and `features/`, style with role classes in `.class(...)`, such as `bg-surface`, `text-fg-muted` or `border-line`.
 - Never call `stylex.create` in a product screen. StyleX belongs to `packages/design-system` and the gallery's demo files, which are not patterns for product code.
 - Never write a hex, `rgb()`, `oklch()`, a bracket value such as `bg-[#0f1011]`, `var(--surface)` in a class, or a `dark:` class.
-- Never pass a color in `.style({ ... })`. The class lint reads classes only, so a color there escapes every check.
+- Keep colors out of inline styles. Use a role that can adapt to the theme.
 - Never use a Tailwind palette name, such as `bg-white`, `text-gray-500` or `bg-indigo-600`.
 
 Because: `theme.css` starts with `--*: initial`, so only the roles exist as classes.

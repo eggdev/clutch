@@ -75,7 +75,8 @@ const takesShot = (root: string, journey: Journey) =>
 const featureOf = (file: string) => /^features\/([^/]+)\//u.exec(file)?.[1];
 
 /** A native screen: the web journeys cannot show a change to it. */
-const isNative = (file: string) => /^(?:apps\/native|features\/[^/]+\/native)\//u.test(file);
+const isNative = (file: string) =>
+  /^(?:apps\/(?:[^/]+-)?native|features\/[^/]+\/native)\//u.test(file);
 
 /**
  * Why the capture refuses a change that touches only native screens, and how
@@ -334,6 +335,14 @@ export async function captureScreens(
   if (shots.length === 0) {
     return {
       failed: `The journeys ${selected.map((journey) => journey.id).join(', ')} wrote no phone or desktop shot.`,
+    };
+  }
+  const missing = ScreensGate.missingWidth(
+    new Set(shots.map((shot) => `${shot.feature}/${shotFile(shot)}`)),
+  );
+  if (missing) {
+    return {
+      failed: `Missing ${missing}. Capture the same screen on phone and desktop before publishing.`,
     };
   }
   const mergeBase = await Github.must(run, ['git', 'merge-base', `origin/${options.base}`, 'HEAD']);
