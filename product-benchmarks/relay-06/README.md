@@ -8,6 +8,9 @@ Never give the archived solution to a benchmark builder.
 [Desktop list](1440-list.png) · [Desktop detail](1440-detail.png) ·
 [Phone list](390-list.png) · [Phone detail](390-detail.png) · [Actions](390-more.png)
 
+[Compare the working apps](transfer/README.md) to see the same decisions
+in Notes and in a new project after kickoff.
+
 The [original file](relay-portable.html.txt) is stored as text to keep the
 exact bytes inert. Its SHA-256 is
 `90a2d35998e4345b00d762f1e811b7b33b383ce6e78d16fefcc1670d338e146a`.
