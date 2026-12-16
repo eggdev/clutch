@@ -23,8 +23,8 @@ export type WorkspaceOptions<M, Content> = {
   readonly name: string;
   readonly destinations: ReadonlyArray<WorkspaceDestination<M>>;
   readonly rail?: Content;
-  /** Warn before leaving the page while local changes are waiting for acknowledgement. */
-  readonly pending?: boolean;
+  /** A page change starts at the first row. Cancelling search returns to the prior page. */
+  readonly page?: number;
   readonly footer?: Content;
   readonly search?: WorkspaceSearch<M> | undefined;
   readonly content: Content;

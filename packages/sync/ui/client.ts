@@ -7,7 +7,10 @@ import { Context, Effect, Layer, Option, Queue, Stream } from 'effect';
 
 /** The client boundary shared by web and native; persistence remains owned by the sync engine. */
 export type SyncClient = ReadablePool &
-  Pick<Pool, 'run' | 'isPending' | 'loadGroup' | 'onPending' | 'onChange'>;
+  Pick<
+    Pool,
+    'run' | 'isPending' | 'pendingCount' | 'actorKey' | 'loadGroup' | 'onPending' | 'onChange'
+  >;
 
 export class ClientSync extends Context.Service<ClientSync, SyncClient>()('sync/ClientSync') {
   static layer(pool: SyncClient) {

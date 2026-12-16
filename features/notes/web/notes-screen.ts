@@ -127,7 +127,7 @@ export const NotesScreen = Html.component(Notes.notesDefinition)
       const search = showingNotes && content.state === 'ready' ? searchOptions(model) : undefined;
 
       return Workspace.workspace(h, {
-        pending: content.pending,
+        page: model.page,
         name: h.props.name ?? 'Clutch',
         destinations: [
           { label: 'Notes', icon: FileText, active: showingNotes, onPress: notes },

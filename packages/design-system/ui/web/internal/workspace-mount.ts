@@ -1,35 +1,56 @@
+import * as BrowserExit from '@repo/design-system/ui/browser-exit';
 import { Effect, Schema, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
 
-function guardExit(win: Window) {
-  // A pending write and an unsaved editor can overlap, so each owns its listener.
-  const warn = (event: BeforeUnloadEvent) => {
-    if (event.currentTarget === win) {
-      event.preventDefault();
-    }
-  };
-  return (active: boolean) => {
-    if (active) {
-      win.addEventListener('beforeunload', warn);
-    } else {
-      win.removeEventListener('beforeunload', warn);
-    }
-  };
-}
-
-/** A page unload would lose writes that have not been acknowledged yet. */
-export const pending = Mount.make(
-  'WorkspacePending',
-  { args: { active: Schema.Boolean } },
+// Remember the last scroll event. By the time a smaller list renders, the browser
+// may already have clamped scrollY to fit it. Keep these offsets local to this mount.
+export const position = Mount.make(
+  'WorkspacePosition',
+  { args: { tab: Schema.String, page: Schema.Number, query: Schema.String, open: Schema.Boolean } },
   (node: unknown, args, changes) =>
     Effect.gen(function* () {
       if (!(node instanceof HTMLElement) || !node.ownerDocument.defaultView) {
         return Component.noop;
       }
-      const guard = guardExit(node.ownerDocument.defaultView);
-      guard(args.active);
-      yield* Effect.addFinalizer(() => Effect.sync(() => guard(false)));
-      yield* Stream.runForEach(changes, ({ active }) => Effect.sync(() => guard(active)));
+      const win = node.ownerDocument.defaultView;
+      const tabs = new Map<string, number>();
+      const beforeSearch = new Map<string, number>();
+      let last = args;
+      let y = win.scrollY;
+      const remember = () => {
+        y = win.scrollY;
+      };
+      win.addEventListener('scroll', remember);
+      yield* Effect.addFinalizer(() =>
+        Effect.sync(() => win.removeEventListener('scroll', remember)),
+      );
+      yield* Stream.runForEach(changes, (next) =>
+        Effect.sync(() => {
+          const previous = last;
+          last = next;
+          let top = y;
+          if (previous.tab !== next.tab) {
+            tabs.set(previous.tab, y);
+            top = tabs.get(next.tab) ?? 0;
+          } else if (previous.open && !next.open) {
+            top = beforeSearch.get(next.tab) ?? 0;
+          } else {
+            if (!previous.open && next.open) {
+              beforeSearch.set(next.tab, y);
+            }
+            if (previous.query !== next.query || previous.page !== next.page) {
+              top = 0;
+              if (previous.query === next.query) {
+                node.querySelector<HTMLElement>('.workspace-open')?.focus({ preventScroll: true });
+              }
+            } else {
+              return;
+            }
+          }
+          win.scrollTo({ top, behavior: 'instant' });
+          remember();
+        }),
+      );
       return Component.noop;
     }).pipe(Effect.scoped),
 );
@@ -88,7 +109,12 @@ export const search = Mount.make(
           if (open) {
             field?.focus();
           } else {
-            node.closest('.workspace')?.querySelector<HTMLElement>('.workspace-finder')?.focus();
+            const workspace = node.closest('.workspace');
+            const finder = workspace?.querySelector<HTMLElement>('.workspace-finder');
+            const target = finder?.getClientRects().length
+              ? finder
+              : workspace?.querySelector<HTMLElement>('#workspace-content');
+            target?.focus({ preventScroll: true });
           }
         }),
       );
@@ -204,7 +230,7 @@ export const detail = Mount.make(
         },
         { signal },
       );
-      const guard = guardExit(win);
+      const guard = BrowserExit.guardExit(win);
       guard(args.dirty);
       node.addEventListener(
         'click',

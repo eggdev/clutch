@@ -5,6 +5,7 @@ import { LoadSpace } from '@features/notes/model/notes/load-space';
 import { update } from '@features/notes/model/notes/update';
 import * as Notes from '@repo/notes/contract/notes';
 import { NoteRows } from '@repo/notes/ui/note-rows';
+import { PendingCount } from '@repo/sync/ui/pending-count';
 import { Array, Layer, Option } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
 
@@ -16,6 +17,7 @@ export const notesLayers = Layer.mergeAll(
   LoadSpace.layer,
   Commands.WriteNote.layer,
   NoteRows.layer,
+  PendingCount.layer,
 );
 
 function refusedCopy(mode: NotesModel['mode']) {
@@ -57,7 +59,7 @@ export function notesContent(_spaceId: string, queries: Definition.Queries, mode
     rows,
     total: all.length,
     selected,
-    pending: model.pendingCount !== 0,
+    pending: AsyncResult.isSuccess(queries.pending) && queries.pending.value > 0,
     error: state === 'ready' ? editorError(model, selected) : undefined,
     canSave: state === 'ready' && Definition.canSave(model, selected),
     dirty: model.title !== model.original,

@@ -34,6 +34,7 @@ export class CreateSpace extends Command.Service<CreateSpace>()('notes/CreateSpa
 
 export const spacesDefinition = {
   name: 'SpacesPanel',
+  restore: false as const,
   props: Schema.Struct({ spaceId: Schema.String }),
   model: Schema.Struct({
     naming: Schema.Boolean,

@@ -7,6 +7,7 @@ import type { Layer } from 'effect';
 import { Query } from 'effect/ui';
 
 const Collection = Schema.Struct({
+  actorKey: Schema.String,
   available: Schema.Boolean,
   spaceName: Schema.String,
   now: Schema.Number,
@@ -29,7 +30,12 @@ function readCollection(pool: Client.SyncClient, spaceId: string) {
     (note) => note !== undefined,
   );
 
-  return { available, spaceName: general ? 'General' : (space?.name ?? 'Space unavailable'), rows };
+  return {
+    actorKey: pool.actorKey(),
+    available,
+    spaceName: general ? 'General' : (space?.name ?? 'Space unavailable'),
+    rows,
+  };
 }
 
 /** Search follows title changes even when a rename leaves every ID in the same place. */
@@ -49,15 +55,26 @@ export class NoteRows extends Query.StreamService<NoteRows>()('notes/NoteRows', 
               const stopNotes = pool.watchModel(Notes.noteRecord, changed);
               const stopSpace = pool.watchRecord(Access.spaceRecord, spaceId, changed);
               const stopMembership = pool.watchModel(Access.membershipRecord, changed);
+              // Switching between two empty General lists changes no records.
+              let actorKey = pool.actorKey();
+              const stopActor = pool.onChange(() => {
+                const next = pool.actorKey();
+                if (next !== actorKey) {
+                  actorKey = next;
+                  changed();
+                }
+              });
               return () => {
                 stopNotes();
                 stopSpace();
                 stopMembership();
+                stopActor();
               };
             },
           ).pipe(
             Stream.changesWith(
               (a, b) =>
+                a.actorKey === b.actorKey &&
                 a.available === b.available &&
                 a.spaceName === b.spaceName &&
                 a.rows.length === b.rows.length &&

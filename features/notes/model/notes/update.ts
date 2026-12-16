@@ -8,7 +8,9 @@ import { Command } from 'effect/ui';
 
 function findNote($: Context, id: string) {
   const { notes } = $.queries;
-  return AsyncResult.isSuccess(notes) && notes.value.available
+  return AsyncResult.isSuccess(notes) &&
+    notes.value.available &&
+    notes.value.actorKey === $.model.actorKey
     ? Array.findFirst(notes.value.rows, (note) => note.id === id).pipe(Option.getOrUndefined)
     : undefined;
 }
@@ -33,13 +35,13 @@ function openRecord($: Context, id: string, mode: 'detail' | 'more' | 'edit' | '
 function recover($: Context, failures: ReadonlyArray<typeof Commands.Change.Type>) {
   const [change, ...rest] = failures;
   if (!change) {
-    return { ...Init.closed, failures: rest };
+    return { ...Definition.closed, failures: rest };
   }
   const selectedId = change.kind === 'new' ? '' : change.id;
   const title = change.kind === 'delete' ? '' : change.title;
   const original = change.kind === 'edit' ? (findNote($, selectedId)?.title ?? '') : '';
   return {
-    ...Init.closed,
+    ...Definition.closed,
     mode: change.kind,
     selectedId,
     title,
@@ -55,7 +57,7 @@ function leave($: Context) {
     $.model.mode !== 'detail' &&
     findNote($, $.model.selectedId)
   ) {
-    return $.evolve({ ...Init.closed, mode: 'detail', selectedId: $.model.selectedId });
+    return $.evolve({ ...Definition.closed, mode: 'detail', selectedId: $.model.selectedId });
   }
   return $.evolve(recover($, $.model.failures));
 }
@@ -71,9 +73,12 @@ function cancel($: Context) {
 }
 
 function write($: Context, change: typeof Commands.Change.Type) {
-  const { revision, failures, pendingCount } = $.model;
-  return $.evolve({ ...recover($, failures), pendingCount: pendingCount + 1 }).run(
-    Commands.WriteNote.make({ spaceId: $.props.spaceId, change }).pipe(
+  const { revision, failures, actorKey } = $.model;
+  if (actorKey === null) {
+    return $.model;
+  }
+  return $.evolve(recover($, failures)).run(
+    Commands.WriteNote.make({ spaceId: $.props.spaceId, change, actorKey }).pipe(
       Command.map((rejected) =>
         Definition.NotesMessage.SettledWrite({ change, rejected, revision }),
       ),
@@ -104,23 +109,35 @@ function confirmDelete($: Context) {
 }
 
 export const update = {
-  LoadedSpace: ($: Context, { loaded }: typeof Definition.NotesMessage.cases.LoadedSpace.Type) =>
-    $.model.load === 'unavailable' ? $.model : $.evolve({ load: loaded ? 'loaded' : 'failed' }),
+  LoadedSpace: (
+    $: Context,
+    { loaded, revision }: typeof Definition.NotesMessage.cases.LoadedSpace.Type,
+  ) =>
+    $.model.load === 'unavailable' || $.model.revision !== revision
+      ? $.model
+      : $.evolve({ load: loaded ? 'loaded' : 'failed' }),
 
   ReceivedRows: (
     $: Context,
-    { available }: typeof Definition.NotesMessage.cases.ReceivedRows.Type,
+    { available, actorKey }: typeof Definition.NotesMessage.cases.ReceivedRows.Type,
   ) => {
-    if (!available) {
-      return $.evolve({
+    const changedActor = $.model.actorKey !== null && $.model.actorKey !== actorKey;
+    if (!available || changedActor) {
+      const nextRevision = $.model.revision + 1;
+      const next = $.evolve({
         ...Init.initial,
-        tab: $.model.tab,
-        load: 'unavailable',
-        revision: $.model.revision + 1,
+        actorKey,
+        tab: changedActor ? 'notes' : $.model.tab,
+        load: available ? 'waiting' : 'unavailable',
+        revision: nextRevision,
       });
+      return available ? next.run(Init.load($.props.spaceId, nextRevision)) : next;
     }
     if ($.model.load === 'unavailable') {
-      return $.evolve({ load: 'waiting' }).run(Init.load($.props.spaceId));
+      return $.evolve({ load: 'waiting' }).run(Init.load($.props.spaceId, $.model.revision));
+    }
+    if ($.model.actorKey === null) {
+      return $.evolve({ actorKey });
     }
     if (!$.model.selectedId) {
       return $.model;
@@ -174,7 +191,7 @@ export const update = {
     $.model.tab === 'notes' &&
     $.model.mode === 'list' &&
     Definition.collectionState($.queries, $.model) === 'ready'
-      ? $.evolve({ ...Init.closed, mode: 'new' })
+      ? $.evolve({ ...Definition.closed, mode: 'new' })
       : $.model,
 
   UpdatedTitle: ($: Context, { title }: typeof Definition.NotesMessage.cases.UpdatedTitle.Type) =>
@@ -194,7 +211,7 @@ export const update = {
 
   Retried: ($: Context) => {
     if (Definition.collectionState($.queries, $.model) === 'error') {
-      return $.evolve({ load: 'waiting' }).run(Init.load($.props.spaceId));
+      return $.evolve({ load: 'waiting' }).run(Init.load($.props.spaceId, $.model.revision));
     }
     if (!$.model.refused) {
       return $.model;
@@ -206,16 +223,12 @@ export const update = {
     $: Context,
     { change, revision, rejected }: typeof Definition.NotesMessage.cases.SettledWrite.Type,
   ) => {
-    if (revision !== $.model.revision) {
+    if (!rejected || revision !== $.model.revision) {
       return $.model;
-    }
-    const pendingCount = Math.max(0, $.model.pendingCount - 1);
-    if (!rejected) {
-      return $.evolve({ pendingCount });
     }
     const failures = Array.append($.model.failures, change);
     return $.model.tab === 'notes' && $.model.mode === 'list'
-      ? $.evolve({ ...recover($, failures), pendingCount })
-      : $.evolve({ failures, pendingCount });
+      ? $.evolve(recover($, failures))
+      : $.evolve({ failures });
   },
 };

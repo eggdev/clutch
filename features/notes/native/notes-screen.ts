@@ -27,14 +27,24 @@ function listContent(h: H, content: Notes.NotesContent, model: Notes.NotesModel)
       props: {
         count: rows.length,
         itemSize: m.rowHeight + m.spacing * 4,
-        // Anchor the top inset when a new first note arrives. Farther down, retain the visible row.
-        reserveStart: m.spacing,
         keys: rows.map((note) => note.id),
         initialCount: 10,
       },
       view: (list) =>
         list
-          .list(h.scroll.prop('keyboardShouldPersistTaps', 'handled').style({ flex: 1 }))
+          .list(
+            h.scroll
+              .prop('keyboardShouldPersistTaps', 'handled')
+              .style({ flex: 1 })
+              // The list anchors a measured row. When the reader is already at the top,
+              // keep the leading edge visible as a local or remote note arrives above it.
+              .forward((viewport) =>
+                viewport.prop('maintainVisibleContentPosition', {
+                  minIndexForVisible: 0,
+                  autoscrollToTopThreshold: 0,
+                }),
+              ),
+          )
           .children(
             list.items.map((index) => {
               const note = rows[index];

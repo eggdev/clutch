@@ -17,6 +17,7 @@ import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
 import { Locator, TestHost } from 'effect/ui/testing';
 
 const button = (name: string) => HtmlLocator.role('button', { name });
+const row = (title: string) => HtmlLocator.role('button', { name: new RegExp(`^${title}`, 'u') });
 const title = Locator.make('Note title', (root) =>
   Locator.elements(root).filter((node) => node.tag === 'textarea'),
 );
@@ -60,12 +61,12 @@ test('the Effect UI notes view adds and renames through the durable pool', async
         expect(pool.queue()).toHaveLength(0);
         yield* play.type(title, 'Draft');
         yield* play.click(button('Save note'));
-        yield* play.click(button('Draft'));
+        yield* play.click(row('Draft'));
         yield* play.click(button('Edit'));
         yield* play.expect(title).toHaveValue('Draft');
         yield* play.type(title, 'Renamed');
         yield* play.click(button('Save note'));
-        yield* play.expect(button('Renamed')).toExist();
+        yield* play.expect(row('Renamed')).toExist();
         expect(pool.ids(Notes.noteRecord)).toHaveLength(1);
         const id = pool.ids(Notes.noteRecord)[0];
         if (id === undefined) {
@@ -116,16 +117,16 @@ test('a warm notes view preserves space filtering, empty states, row identity an
       Effect.scoped(
         Effect.gen(function* () {
           const play = yield* HtmlPlay.make(NotesScreen, { spaceId: 'general' });
-          yield* play.expect(button('Warm note')).toExist();
-          expect(play.root.all(button('Other space'))).toHaveLength(0);
-          const second = play.root.get(button('Second'));
+          yield* play.expect(row('Warm note')).toExist();
+          expect(play.root.all(row('Other space'))).toHaveLength(0);
+          const second = play.root.get(row('Second'));
           pool.run(Notes.renameNote, { id: 'n1', title: 'Renamed' });
           yield* TestHost.settle;
-          expect(play.root.get(button('Second'))).toBe(second);
+          expect(play.root.get(row('Second'))).toBe(second);
 
           yield* play.type(search, 'Renamed');
-          expect(play.root.all(button('Second'))).toHaveLength(0);
-          yield* play.click(button('Renamed'));
+          expect(play.root.all(row('Second'))).toHaveLength(0);
+          yield* play.click(row('Renamed'));
           yield* play.click(button('Edit'));
           const editor = play.root.get(title);
           yield* play.type(title, 'Unsaved draft');
@@ -152,7 +153,7 @@ test('a warm notes view preserves space filtering, empty states, row identity an
           yield* play.click(button('Delete note'));
           yield* play.click(button('Delete note'));
           expect(pool.get(Notes.noteRecord, 'n1')).toBeUndefined();
-          yield* play.expect(button('Second')).toExist();
+          yield* play.expect(row('Second')).toExist();
           pool.load(
             PoolState.poolState({
               lastSyncId: 2,
@@ -168,12 +169,17 @@ test('a warm notes view preserves space filtering, empty states, row identity an
           );
           yield* TestHost.settle;
           expect(play.root.all(rows)).toHaveLength(12);
-          const first = play.root.all(rows)[0]?.attrs?.['aria-label'];
+          const firstRow = () => {
+            const node = play.root.all(rows)[0];
+            return node && HtmlLocator.nameOf(node, node);
+          };
+          const first = firstRow();
+          expect(first).toContain('Row ');
           yield* play.click(button('Next page'));
           expect(play.root.all(rows)).toHaveLength(12);
-          expect(play.root.all(rows)[0]?.attrs?.['aria-label']).not.toBe(first);
+          expect(firstRow()).not.toBe(first);
           yield* play.click(button('Previous page'));
-          expect(play.root.all(rows)[0]?.attrs?.['aria-label']).toBe(first);
+          expect(firstRow()).toBe(first);
         }),
       ).pipe(
         Effect.provide(

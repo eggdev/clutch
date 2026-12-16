@@ -34,7 +34,7 @@ function rejected(pool: Client.SyncClient, transactionId: string) {
 }
 
 export class WriteNote extends Command.Service<WriteNote>()('notes/WriteNote', {
-  args: { spaceId: Schema.String, change: Change },
+  args: { spaceId: Schema.String, actorKey: Schema.String, change: Change },
   success: Schema.Boolean,
   mode: 'concurrent',
 }) {
@@ -42,8 +42,12 @@ export class WriteNote extends Command.Service<WriteNote>()('notes/WriteNote', {
     Effect.map(
       Client.ClientSync,
       (pool) =>
-        ({ spaceId, change }) =>
+        ({ spaceId, actorKey, change }) =>
           Effect.suspend(() => {
+            // The pool may have changed owners before the command starts.
+            if (actorKey !== pool.actorKey()) {
+              return Effect.succeed(false);
+            }
             const transactionId = Match.value(change).pipe(
               Match.discriminatorsExhaustive('kind')({
                 new: ({ title }) => pool.run(Notes.createNote, { spaceId, title }),

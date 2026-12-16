@@ -38,6 +38,9 @@ export type Pool = ReadablePool & {
     input: CallOf<F>,
   ) => string;
   readonly isPending: (transactionId: string) => boolean;
+  readonly pendingCount: () => number;
+  /** A stable comparison key for UI state scoped to the signed-in user and organization. */
+  readonly actorKey: () => string;
   readonly queue: () => ReadonlyArray<Transaction>;
   readonly onPending: (listener: () => void) => () => void;
   readonly onChange: (listener: () => void) => () => void;
@@ -219,6 +222,8 @@ export function createPool(
       return transactionId;
     },
     isPending: (transactionId) => pending.some((entry) => entry.id === transactionId),
+    pendingCount: () => pending.length,
+    actorKey: () => (actor ? JSON.stringify([actor.organizationId, actor.userId]) : ''),
     queue: () => [...pending],
     onPending: (listener) => Draft.subscribe(pendingWatchers, listener),
     onChange: (listener) => Draft.subscribe(changeWatchers, listener),

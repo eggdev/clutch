@@ -2557,7 +2557,7 @@
       "module": "packages/design-system/ui/workspace",
       "host": "native",
       "components": {
-        "workspace": [{ "prop": "pending", "values": [] }],
+        "workspace": [],
         "collection": [],
         "row": [],
         "detail": [
@@ -5102,7 +5102,7 @@
       "module": "packages/design-system/ui/workspace",
       "host": "web",
       "components": {
-        "workspace": [{ "prop": "pending", "values": [] }],
+        "workspace": [],
         "collection": [],
         "row": [],
         "detail": [

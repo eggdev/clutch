@@ -41,6 +41,7 @@ export class ChangeMembership extends Command.Service<ChangeMembership>()(
 
 export const spaceRowDefinition = {
   name: 'SpaceRow',
+  restore: false as const,
   props: Schema.Struct({ id: Schema.String, current: Schema.Boolean }),
   model: Schema.Struct({ maybeTransactionId: Schema.Option(Schema.String) }),
   message: SpaceRowMessage,

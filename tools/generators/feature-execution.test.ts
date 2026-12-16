@@ -64,14 +64,14 @@ test('generated HTML view executes shared initialization, query, message, comman
     yield* play.expect(Locator.text('1', { exact: true })).toExist();
     const search = HtmlLocator.role('textbox', {name:'Search proof'});
     yield* play.type(search, 'east');
-    yield* play.click(HtmlLocator.role('button',{name:'East pavilion'}));
+    yield* play.click(HtmlLocator.role('button',{name:/^East pavilion/u}));
     yield* play.expect(HtmlLocator.role('heading',{name:'East pavilion'})).toExist();
     yield* play.click(HtmlLocator.role('button',{name:'Close'}));
     yield* play.expect(search).toHaveValue('east');
-    expect(play.root.all(HtmlLocator.role('button',{name:'West annex'}))).toHaveLength(0);
+    expect(play.root.all(HtmlLocator.role('button',{name:/^West annex/u}))).toHaveLength(0);
     yield* play.click(HtmlLocator.role('button', { name: 'Clear search' }));
     yield* play.expect(search).toHaveValue('');
-    yield* play.expect(HtmlLocator.role('button', {name:'West annex'})).toExist();
+    yield* play.expect(HtmlLocator.role('button', {name:/^West annex/u})).toExist();
   })).pipe(Effect.provide(TestHost.layer())));
 });
 test('generated native view executes that same initialization, query, message, command and update', async () => {

@@ -154,6 +154,10 @@ test.each(['ios', 'android'] as const)(
           const scroll: Locator.Locator = Locator.make('Notes viewport', (root) =>
             Locator.elements(root).filter((node) => node.tag === 'scroll'),
           );
+          expect(play.root.get(scroll).props?.['maintainVisibleContentPosition']).toEqual({
+            minIndexForVisible: 0,
+            autoscrollToTopThreshold: 0,
+          });
           const viewport = {
             x: 0,
             width: 400,

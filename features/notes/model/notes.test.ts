@@ -9,6 +9,7 @@ import * as Pool from '@repo/sync/runtime/pool';
 import * as PoolState from '@repo/sync/testing/pool-state';
 import * as Client from '@repo/sync/ui/client';
 import { Effect, Layer } from 'effect';
+import type { Scope } from 'effect';
 import { Component } from 'effect/ui';
 import { TestHost } from 'effect/ui/testing';
 
@@ -42,6 +43,7 @@ const Probe = Component.define(Model.notesDefinition)
             c.selected?.title,
             c.canSave,
             c.error,
+            c.pending ? 'pending' : 'settled',
           ].join('|'),
         );
     },
@@ -51,7 +53,10 @@ const Probe = Component.define(Model.notesDefinition)
 type Screen = TestHost.TestRoot<Model.NotesModel, typeof Message.Type, never>;
 
 function run<E>(
-  exercise: (screen: Screen, pool: Pool.Pool) => Effect.Effect<void, E, TestHost.TestHost>,
+  exercise: (
+    screen: Screen,
+    pool: Pool.Pool,
+  ) => Effect.Effect<void, E, TestHost.TestHost | Client.ClientSync | Scope.Scope>,
   spaceId = 'general',
   cold = false,
 ) {
@@ -188,20 +193,23 @@ test('local edits return immediately and an overlapping refusal cannot replace a
       screen.send(Message.SubmittedNote());
       screen.send(Message.SubmittedNote());
       yield* TestHost.settle;
-      expect(screen.model()).toMatchObject({ mode: 'list', pendingCount: 1 });
+      expect(screen.model()?.mode).toBe('list');
+      expect(screen.text()).toEndWith('|pending');
       expect(pool.get(Notes.noteRecord, brief.id)?.title).toBe('Local edit');
       screen.send(Message.ClickedNew());
       screen.send(Message.UpdatedTitle({ title: 'Another note' }));
       rejectPending(pool);
       yield* TestHost.settle;
-      expect(screen.model()).toMatchObject({ mode: 'new', title: 'Another note', pendingCount: 0 });
+      expect(screen.model()).toMatchObject({ mode: 'new', title: 'Another note' });
+      expect(screen.text()).toEndWith('|settled');
       screen.send(Message.SubmittedNote());
       yield* TestHost.settle;
       expect(screen.model()).toMatchObject({ mode: 'edit', title: 'Local edit', refused: true });
       expect(screen.text()).toContain('not saved');
       screen.send(Message.Retried());
       yield* TestHost.settle;
-      expect(screen.model()).toMatchObject({ mode: 'list', pendingCount: 2 });
+      expect(screen.model()?.mode).toBe('list');
+      expect(screen.text()).toEndWith('|pending');
       expect(pool.queue()).toHaveLength(2);
       expect(pool.get(Notes.noteRecord, brief.id)?.title).toBe('Local edit');
     }),
@@ -286,10 +294,11 @@ test('a batch refusal recovers both distinct drafts without confusing them with 
         screen.send(Message.SubmittedNote());
         yield* TestHost.settle;
       }
-      expect(screen.model()?.pendingCount).toBe(2);
+      expect(screen.text()).toEndWith('|pending');
       rejectPending(pool);
       yield* TestHost.settle;
-      expect(screen.model()).toMatchObject({ mode: 'new', refused: true, pendingCount: 0 });
+      expect(screen.model()).toMatchObject({ mode: 'new', refused: true });
+      expect(screen.text()).toEndWith('|settled');
       const first = screen.model()?.title;
       screen.send(Message.ClickedClose());
       screen.send(Message.DiscardedDraft());
@@ -319,5 +328,77 @@ test('a refusal while choosing a space waits until the member returns to Notes',
         refused: true,
         title: 'Handoff details',
       });
+    }),
+  ));
+
+test('switching actors resets an empty General list and ignores late writes and loads', () =>
+  run((screen, pool) =>
+    Effect.gen(function* () {
+      const actor = { userId: 'alex', organizationId: 'west' };
+      pool.load({
+        ...PoolState.poolState({ lastSyncId: 1, tables: {}, groups: ['space:general'] }),
+        actor,
+      });
+      yield* TestHost.settle;
+      expect(screen.text()).toStartWith('ready|General|0|');
+      screen.send(Message.OpenedSearch());
+      screen.send(Message.UpdatedQuery({ query: 'private search' }));
+      screen.send(Message.ClickedNew());
+      screen.send(Message.UpdatedTitle({ title: 'Private draft' }));
+      const revision = screen.model()?.revision ?? 0;
+      expect(pool.confirmActor({ ...actor })).toBe(true);
+      yield* TestHost.settle;
+      expect(screen.model()?.title).toBe('Private draft');
+
+      expect(pool.confirmActor({ ...actor, organizationId: 'east' })).toBe(false);
+      // The event can beat the queued query notification. The command must recheck the actor.
+      screen.send(Message.SubmittedNote());
+      yield* TestHost.settle;
+      expect(pool.queue()).toHaveLength(0);
+      expect(screen.text()).toStartWith('loading|General|0|');
+      expect(pool.requestedGroups()).toContain('space:general');
+      screen.send(Message.LoadedSpace({ loaded: true, revision }));
+      screen.send(
+        Message.SettledWrite({
+          change: { kind: 'new', title: 'Private draft' },
+          revision,
+          rejected: true,
+        }),
+      );
+      yield* TestHost.settle;
+      expect(screen.model()).toMatchObject({
+        mode: 'list',
+        title: '',
+        query: '',
+        searchOpen: false,
+        failures: [],
+        load: 'waiting',
+      });
+      pool.applyGroups(['space:general'], []);
+      yield* TestHost.settle;
+      expect(screen.text()).toStartWith('ready|General|0|');
+      screen.send(Message.ClickedNew());
+      screen.send(Message.UpdatedTitle({ title: 'Another draft' }));
+      expect(pool.confirmActor({ userId: 'bea', organizationId: 'east' })).toBe(false);
+      yield* TestHost.settle;
+      expect(screen.model()).toMatchObject({ mode: 'list', title: '', load: 'waiting' });
+    }),
+  ));
+
+test('the live queue follows a pending write into another space and back', () =>
+  run((screen, pool) =>
+    Effect.gen(function* () {
+      const transactionId = pool.run(Notes.renameNote, { id: brief.id, title: 'Delayed' });
+      const other = yield* TestHost.mount(Probe, { spaceId: 'design' });
+      yield* TestHost.settle;
+      expect(screen.text()).toEndWith('|pending');
+      expect(other.text()).toEndWith('|pending');
+      pool.settle([{ transactionId, status: 'accepted', syncId: 2, reason: null }]);
+      yield* TestHost.settle;
+      expect(other.text()).toEndWith('|pending');
+      pool.applyDeltas([{ transactionId, syncId: 2, changes: [] }]);
+      yield* TestHost.settle;
+      expect(screen.text()).toEndWith('|settled');
+      expect(other.text()).toEndWith('|settled');
     }),
   ));

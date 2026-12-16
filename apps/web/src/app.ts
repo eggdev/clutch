@@ -3,12 +3,14 @@ import * as Pages from '@features/auth/web/pages';
 import * as WebPages from '@features/notes/web/pages';
 import { AppRoute } from '@repo/application/ui/routes';
 import { appShortcuts } from '@repo/application/ui/shortcuts';
+import * as BrowserExit from '@repo/design-system/ui/browser-exit';
 import * as WebAlert from '@repo/design-system/ui/web/alert';
 import { button } from '@repo/design-system/ui/web/button';
 import { emptyState } from '@repo/design-system/ui/web/empty-state';
 import { screen } from '@repo/design-system/ui/web/screen';
 import { skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as Workspace from '@repo/design-system/ui/web/workspace';
+import { PendingCount } from '@repo/sync/ui/pending-count';
 import { Reports } from '@repo/sync/ui/reports';
 import { Effect, Layer, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
@@ -88,7 +90,10 @@ const AppMessage = UiSchema.TaggedEnum({
 });
 export const App = Html.component({
   name: 'App',
-  queries: { reports: { query: Reports, args: () => ({}) } },
+  queries: {
+    reports: { query: Reports, args: () => ({}), restore: false },
+    pending: { query: PendingCount, args: () => ({}), restore: false },
+  },
   props: Schema.Struct({ route: AppRoute }),
   model: Schema.Struct({ route: AppRoute }),
   message: AppMessage,
@@ -164,33 +169,45 @@ export const App = Html.component({
               'sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-surface-raised focus:px-3 focus:py-2 focus:text-label focus:text-fg focus:shadow-focus',
             )
             .children('Skip to content'),
+        h.div
+          .id('main')
+          .onMount(
+            BrowserExit.pendingWrites({
+              active: AsyncResult.isSuccess(h.queries.pending) && h.queries.pending.value > 0,
+            }),
+          )
+          .children(
+            standalone || ownsWorkspace
+              ? content
+              : Workspace.workspace(h, {
+                  name: appName,
+                  destinations: [
+                    {
+                      label: 'Home',
+                      href: AppRoute.Home.href(),
+                      icon: HomeIcon,
+                      active: path === AppRoute.Home.href(),
+                    },
+                    ...destinations.map((item) => ({ ...item, active: item.href === path })),
+                    {
+                      label: 'Gallery',
+                      href: AppRoute.Gallery.href(),
+                      icon: LayoutGrid,
+                      active: route._tag === 'Gallery',
+                    },
+                    { label: 'Sign in', href: AppRoute.SignIn.href(), icon: LogIn },
+                    { label: 'Sign up', href: AppRoute.SignUp.href(), icon: UserPlus },
+                  ],
+                  content: h.div.children(content),
+                }),
+          ),
+        // Keep the page mounted when an account report arrives after the first paint.
         reports,
-        h.div.id('main').children(
-          standalone || ownsWorkspace
-            ? content
-            : Workspace.workspace(h, {
-                name: appName,
-                destinations: [
-                  {
-                    label: 'Home',
-                    href: AppRoute.Home.href(),
-                    icon: HomeIcon,
-                    active: path === AppRoute.Home.href(),
-                  },
-                  ...destinations.map((item) => ({ ...item, active: item.href === path })),
-                  {
-                    label: 'Gallery',
-                    href: AppRoute.Gallery.href(),
-                    icon: LayoutGrid,
-                    active: route._tag === 'Gallery',
-                  },
-                  { label: 'Sign in', href: AppRoute.SignIn.href(), icon: LogIn },
-                  { label: 'Sign up', href: AppRoute.SignUp.href(), icon: UserPlus },
-                ],
-                content: h.div.children(content),
-              }),
-        ),
       );
     },
   })
-  .pipe(Component.provide(Layer.mergeAll(Reports.layer, OpenAuth.layer, ReloadPage.layer)));
+  .pipe(
+    Component.provide(
+      Layer.mergeAll(PendingCount.layer, Reports.layer, OpenAuth.layer, ReloadPage.layer),
+    ),
+  );

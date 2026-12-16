@@ -35,7 +35,14 @@ export function workspace<M, R = never>(
   const { name, destinations, rail, footer, search, content } = options;
   return h.div
     .class('workspace')
-    .onMount(WorkspaceMount.pending({ active: options.pending ?? false }))
+    .onMount(
+      WorkspaceMount.position({
+        tab: destinations.find((item) => item.active)?.label ?? '',
+        page: options.page ?? 0,
+        query: search?.query ?? '',
+        open: search?.open ?? false,
+      }),
+    )
     .children(
       h.aside.class('workspace-rail').children(
         h.a
@@ -89,6 +96,7 @@ function searchField<M>(h: Html.H<M>, search: WorkspaceSearch<M>) {
             'aria-keyshortcuts': search.shortcut,
           })
           .value(search.query)
+          .on('focus', () => (search.open ? undefined : search.onOpen))
           .on('input', ({ value }) => search.onUpdate(value))
           .on('keydown', ({ key }) => (key === 'Escape' ? search.onClose : undefined)),
         !search.query &&
@@ -144,7 +152,7 @@ export function row<M, R = never>(h: Html.H<M>, options: RowOptions<M, View.Inpu
   const { title, icon: glyph, meta, updated, actions, onOpen } = options;
   return h.div.class('workspace-row').children(
     h.button
-      .attrs({ type: 'button', 'aria-label': title })
+      .attr('type', 'button')
       .class('workspace-open')
       .on('click', onOpen)
       .children(

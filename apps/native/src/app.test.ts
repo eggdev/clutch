@@ -29,7 +29,7 @@ const button = (label: string): Locator.Locator =>
 
 // main.ts mounts the app through `routed`. The mount returns once the root is up, so this proves that the
 // Router still hears Back after that, as the iOS edge swipe needs too: both pop the Router's history.
-test('Back returns from a space to the Spaces tab after the mount returns', async () => {
+test('Back restores the Spaces tab and the original list still shows queued work', async () => {
   const client = Define.clientOf([accessClient, notesClient]);
   const pool = Pool.createPool(client.commands, {
     records: client.contracts.flatMap((contract) => contract.records),
@@ -69,10 +69,21 @@ test('Back returns from a space to the Spaces tab after the mount returns', asyn
         yield* play.fire(button('Harbor'), 'press', {});
         yield* play.expect(button('Back')).toExist();
         yield* play.expect(button('Home')).toBeAbsent();
+        const transactionId = pool.run(Notes.createNote, {
+          spaceId: 'harbor',
+          title: 'Meet the morning crew at Pier 4',
+        });
+        yield* TestHost.settle;
         yield* play.fire(button('Back'), 'press', {});
         yield* TestHost.settle;
         expect(play.root.all(button('New space'))).toHaveLength(1);
         expect(play.root.all(button('Back'))).toHaveLength(0);
+        yield* play.fire(button('General'), 'press', {});
+        const waiting = Locator.text('Waiting to sync', { exact: true });
+        yield* play.expect(waiting).toExist();
+        pool.settle([{ transactionId, status: 'accepted', syncId: 1, reason: null }]);
+        yield* TestHost.settle;
+        yield* play.expect(waiting).toBeAbsent();
         yield* Fiber.interrupt(app);
       }),
     ).pipe(

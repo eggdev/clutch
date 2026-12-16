@@ -2,9 +2,11 @@ import * as Commands from '@features/notes/model/notes/commands';
 import type { Update } from '@repo/application/ui/update';
 import * as Notes from '@repo/notes/contract/notes';
 import { NoteRows } from '@repo/notes/ui/note-rows';
+import { PendingCount } from '@repo/sync/ui/pending-count';
 import { Array, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
 import { Component, UiSchema } from 'effect/ui';
+import { evolve } from 'effect/ui/UiStruct';
 
 const Tab = Schema.Literals(['notes', 'spaces']);
 const Mode = Schema.Literals(['list', 'detail', 'more', 'edit', 'new', 'delete', 'discard']);
@@ -27,8 +29,8 @@ export const NotesMessage = UiSchema.TaggedEnum({
   CancelledAction: {},
   DiscardedDraft: {},
   Retried: {},
-  LoadedSpace: { loaded: Schema.Boolean },
-  ReceivedRows: { available: Schema.Boolean },
+  LoadedSpace: { loaded: Schema.Boolean, revision: Schema.Number },
+  ReceivedRows: { available: Schema.Boolean, actorKey: Schema.String },
   SettledWrite: { change: Commands.Change, rejected: Schema.Boolean, revision: Schema.Number },
 });
 
@@ -45,12 +47,21 @@ const Model = Schema.Struct({
   title: Schema.String,
   original: Schema.String,
   load: Schema.Literals(['waiting', 'loaded', 'failed', 'unavailable']),
-  pendingCount: Schema.Number,
+  actorKey: Schema.NullOr(Schema.String),
   revision: Schema.Number,
   refused: Schema.Boolean,
   failures: Schema.Array(Commands.Change),
 });
 export type NotesModel = typeof Model.Type;
+
+export const closed = {
+  mode: 'list',
+  returnTo: 'list',
+  selectedId: '',
+  title: '',
+  original: '',
+  refused: false,
+} as const;
 
 export const notesDefinition = {
   name: 'NotesScreen',
@@ -63,13 +74,26 @@ export const notesDefinition = {
   }),
   model: Model,
   message: NotesMessage,
+  // Back can restore the list context. Drafts and records must never seed another session.
+  restore: (model: NotesModel) =>
+    evolve(model, { ...closed, failures: [], load: 'waiting', revision: 0 }),
   queries: {
+    pending: { query: PendingCount, args: () => ({}), restore: false as const },
     notes: {
       query: NoteRows,
+      restore: false as const,
       args: ({ props }: { props: { spaceId: string } }) => ({ spaceId: props.spaceId }),
-      onChange: (result: AsyncResult.AsyncResult<{ readonly available: boolean }, unknown>) =>
+      onChange: (
+        result: AsyncResult.AsyncResult<
+          { readonly available: boolean; readonly actorKey: string },
+          unknown
+        >,
+      ) =>
         AsyncResult.isSuccess(result)
-          ? NotesMessage.ReceivedRows({ available: result.value.available })
+          ? NotesMessage.ReceivedRows({
+              available: result.value.available,
+              actorKey: result.value.actorKey,
+            })
           : undefined,
     },
   },
@@ -86,7 +110,7 @@ export function collectionState(
   if (AsyncResult.isFailure(queries.notes)) {
     return 'error';
   }
-  if (!AsyncResult.isSuccess(queries.notes)) {
+  if (!AsyncResult.isSuccess(queries.notes) || queries.notes.value.actorKey !== model.actorKey) {
     return 'loading';
   }
   if (!queries.notes.value.available) {
