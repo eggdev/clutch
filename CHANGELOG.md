@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.57.1 (2026-12-16)
+
+### Fixes and maintenance
+
+- Keep the current web list in place as notes arrive. Use Show latest to bring new notes to the top without clearing the search.
+
 ## 2.57.0 (2026-12-16)
 
 ### Features
