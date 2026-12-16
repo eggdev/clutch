@@ -26,13 +26,28 @@ export function sideOf(manifest: Manifest): Side | null {
 
 /** The text of the list file of one side, for the packages that name it, sorted by name. */
 export function listOf(side: Side, packages: ReadonlyArray<string>): string {
-  const suffix = side === 'client' ? 'Client' : 'Server';
-  const file = side === 'client' ? 'client' : 'server.server';
-  const entries = packages.map((name) => ({
-    variable: `${names(name).propertyName}${suffix}`,
-    module: `@repo/${name}/runtime/${file}`,
-  }));
-  const imports = entries.map((entry) => `import { ${entry.variable} } from '${entry.module}';`);
+  const entries = packages.map((name, index) => {
+    const { className, propertyName } = names(name);
+    if (side === 'client') {
+      const variable = `${propertyName}Client`;
+      return {
+        name,
+        variable,
+        line: `import { ${variable} } from '@repo/${name}/runtime/client';`,
+      };
+    }
+    // Server modules can also export migrations. Disambiguate by file, folder, then package.
+    const namespace = ['Server', 'RuntimeServer'][index] ?? `${className}RuntimeServer`;
+    return {
+      name,
+      variable: `${namespace}.${propertyName}Server`,
+      line: `import * as ${namespace} from '@repo/${name}/runtime/server.server';`,
+    };
+  });
+  // Import paths sort with the trailing slash. Preserve package order at runtime.
+  const imports = entries
+    .toSorted((a, b) => `${a.name}/`.localeCompare(`${b.name}/`, 'en'))
+    .map((entry) => entry.line);
   const variables = entries.map((entry) => entry.variable);
   const single = `export const packages = [${variables.join(', ')}];`;
   const body =

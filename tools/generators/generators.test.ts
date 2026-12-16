@@ -100,7 +100,7 @@ test('a package, a command and a feature pass lint, the structure check and the 
   // The lazy screen holds its space while its code loads, with no loading text.
   const webApp = tree.read('apps/web/src/app.ts', 'utf-8') ?? '';
   expect(webApp).toContain("import { skeleton } from '@repo/design-system/ui/web/skeleton';");
-  expect(webApp).toContain("fallback: () => skeleton(h, { className: 'h-96 w-full' })");
+  expect(webApp).toContain('fallback: () => skeleton(h, { height: 96 })');
   expect(webApp).not.toContain("'Loading…'");
   expect(tree.read('apps/native/src/app.ts', 'utf-8')).toContain(
     "import { BillingScreen } from '@features/billing/native/billing-screen'",

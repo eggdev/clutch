@@ -15,6 +15,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
+// The scratch repository owns its index and has no history from the caller.
+const env = Object.fromEntries(
+  Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_') && key !== 'CHECK_BASE'),
+);
+
 function prepare(revision, run, suite) {
   execFileSync(
     process.execPath,
@@ -60,7 +65,7 @@ test('creates a stripped kickoff with only one local commit and a frozen externa
   const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf-8' }).trim();
   const result = prepare(revision, run, suite);
   const root = path.join(run, 'project');
-  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf-8' }).trim();
+  const git = (...args) => execFileSync('git', args, { cwd: root, env, encoding: 'utf-8' }).trim();
   assert.equal(result.project, 'sample-app');
   assert.equal(result.revision, revision);
   assert.equal(
@@ -77,15 +82,24 @@ test('creates a stripped kickoff with only one local commit and a frozen externa
   assert.equal(git('rev-list', '--all'), result.snapshot);
   assert.equal(git('branch', '--show-current'), 'kickoff');
   assert.equal(git('remote', 'get-url', '--push', 'origin'), 'file:///dev/null/sample-app');
+  assert.equal(git('rev-parse', 'origin/main'), result.snapshot);
   assert.equal(git('status', '--porcelain'), '');
   assert.match(readFileSync(path.join(root, 'clutch.yaml'), 'utf-8'), /^project: sample-app$/mu);
   assert.ok(existsSync(path.join(root, 'KICKOFF.md')));
   assert.ok(existsSync(path.join(root, 'node_modules')));
   execFileSync('bun', [path.join(root, 'tools/check-docs-file-refs.ts')], {
     cwd: root,
+    env,
     stdio: 'pipe',
   });
   for (const file of ['factory/benchmarks', 'product-benchmarks', 'nested/key.md', 'brief.md']) {
     assert.ok(!existsSync(path.join(root, file)), file);
   }
+  execFileSync('bun', [path.join(root, 'tools/kickoff-remove-example.ts')], {
+    cwd: root,
+    env,
+    stdio: 'pipe',
+  });
+  assert.ok(!existsSync(path.join(root, 'features/notes')));
+  assert.ok(!existsSync(path.join(root, 'packages/notes')));
 });
