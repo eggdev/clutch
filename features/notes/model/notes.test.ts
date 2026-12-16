@@ -26,6 +26,7 @@ test('General waits for a real snapshot, offers retry after refusal and only the
         pool.applyGroups(['space:general'], []);
         yield* TestHost.settle;
         expect(screen.text()).toStartWith('ready|General|0|');
+        expect(screen.model()?.newestSeen).toEqual(Option.none());
         screen.send(Message.ClickedNew());
         expect(screen.model()?.mode).toBe('new');
       }),
@@ -109,6 +110,7 @@ test('losing membership hides cached rows and clears private drafts, search and 
     (screen, pool) =>
       Effect.gen(function* () {
         expect(screen.text()).toStartWith('ready|Design|1|For review|');
+        expect(screen.model()?.newestSeen).toEqual(Option.some(privateNote.id));
         screen.send(Message.UpdatedQuery({ query: 'review' }));
         screen.send(Message.ClickedEdit({ id: privateNote.id }));
         screen.send(Message.UpdatedTitle({ title: 'Private draft' }));
@@ -136,6 +138,7 @@ test('losing membership hides cached rows and clears private drafts, search and 
           title: '',
           original: '',
           query: '',
+          newestSeen: Option.none(),
           retry: Option.none(),
         });
         expect(pool.queue()).toHaveLength(0);
@@ -164,6 +167,7 @@ test('switching actors resets an empty General list and ignores late writes and 
       });
       yield* TestHost.settle;
       expect(screen.text()).toStartWith('ready|General|0|');
+      expect(screen.model()?.newestSeen).toEqual(Option.none());
       screen.send(Message.OpenedSearch());
       screen.send(Message.UpdatedQuery({ query: 'private search' }));
       screen.send(Message.ClickedNew());

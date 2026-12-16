@@ -13,6 +13,7 @@ const Mode = Schema.Literals(['list', 'detail', 'more', 'edit', 'new', 'delete',
 export const NotesMessage = UiSchema.TaggedEnum({
   ChangedTab: { tab: Tab },
   ChangedPage: { page: Schema.Number },
+  ClickedLatest: {},
   OpenedSearch: {},
   CancelledSearch: {},
   UpdatedQuery: { query: Schema.String },
@@ -36,6 +37,8 @@ const Model = Schema.Struct({
   tab: Tab,
   query: Schema.String,
   page: Schema.Number,
+  newestSeen: Schema.Option(Schema.String),
+  focusFirst: Schema.Number,
   searchOpen: Schema.Boolean,
   previousQuery: Schema.String,
   previousPage: Schema.Number,
@@ -74,7 +77,8 @@ export const notesDefinition = {
   model: Model,
   message: NotesMessage,
   // Back can restore the list context. Drafts and records must never seed another session.
-  restore: (model: NotesModel) => evolve(model, { ...closed, load: 'waiting', revision: 0 }),
+  restore: (model: NotesModel) =>
+    evolve(model, { ...closed, newestSeen: Option.none(), load: 'waiting', revision: 0 }),
   queries: {
     pending: { query: PendingCount, args: () => ({}), restore: false as const },
     notes: {
