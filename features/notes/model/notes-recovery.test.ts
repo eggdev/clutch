@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import * as Model from '@features/notes/model/notes';
-import * as Harness from '@features/notes/testing/test/notes';
+import * as Harness from '@features/notes/model/test/notes';
 import * as Notes from '@repo/notes/contract/notes';
 import { Effect } from 'effect';
 import { TestHost } from 'effect/ui/testing';

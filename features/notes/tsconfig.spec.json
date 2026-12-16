@@ -9,8 +9,8 @@
   "include": [
     "**/*.test.ts",
     "**/*.test.tsx",
-    "testing/**/*.ts",
-    "testing/**/*.tsx",
+    "model/test/**/*.ts",
+    "model/test/**/*.tsx",
     "journeys/**/*.pw.ts",
     "journeys/**/*.journey.ts"
   ],
