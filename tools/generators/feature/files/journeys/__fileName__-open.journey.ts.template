@@ -3,7 +3,7 @@
  * State: draft. Replace the goal and the steps with the feature's real user goal.
  * Contract: none (UI only)
  * Actor and platform: the dev actor, web and native
- * Entry: the `/<%= fileName %>` route.
+ * Entry: the `<%= entry %>` route<% if (viaLink) { %>, then the <%= heading %> link<% } %>.
  * Prerequisites: the dev servers, from `mise exec -- bun run dev`
  * Isolation and cleanup: it writes nothing
  * Budget: 30 s
@@ -19,7 +19,9 @@ import * as Journey from '@repo/journeys/testing/journey';
 import * as Steps from '@repo/journeys/testing/steps';
 
 export const <%= propertyName %>Open = Journey.journey('the <%= title %> screen opens', [
-  Steps.open('/<%= fileName %>'),
+  Steps.open('<%= entry %>'),<% if (viaLink) { %>
+  Steps.see(Steps.link('<%= heading %>')),
+  Steps.tap(Steps.link('<%= heading %>')),<% } %>
   Steps.see(Steps.heading('<%= heading %>', 1)),
   Steps.see(Steps.text('No entries yet')),
   Steps.webOnly(Steps.accessible('<%= fileName %> screen'), 'axe reads a web page'),

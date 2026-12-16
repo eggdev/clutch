@@ -10,6 +10,18 @@ import * as WorkspaceTs from '@tools/generators/shared/workspace.ts';
 import * as Journeys from '@tools/journeys/journeys';
 import ts from 'typescript';
 
+const destinations = /^(?:export )?const destinations(?:\s*:[^=]+)?\s*=\s*\[/mu;
+
+/** Launch with the Debug bundle URL and actor arguments, then use the starter's navigation. */
+function journeyEntry(tree: Tree, apps: ReadonlyArray<string>, feature: string) {
+  const hosts = apps.map((app) => tree.read(`${app}/src/app.ts`, 'utf-8') ?? '');
+  if (hosts.length > 0 && hosts.every((app) => app.includes('// kickoffHome'))) {
+    return { entry: '/', viaLink: false };
+  }
+  const viaLink = hosts.length > 0 && hosts.every((app) => destinations.test(app));
+  return { entry: viaLink ? '/' : `/${feature}`, viaLink };
+}
+
 export type FeatureOptions = { readonly name: string };
 
 /**
@@ -135,6 +147,7 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
     references: ['../../packages/design-system', '../../packages/application'],
   });
   const substitutions = {
+    ...journeyEntry(tree, apps, name.fileName),
     ...name,
     title,
     heading: `${title.charAt(0).toUpperCase()}${title.slice(1)}`,
@@ -194,7 +207,7 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
     // Older hosts may own their navigation. Register only in the starter's destinations array.
     // A native root is already on screen. Only later features need a push from that root.
     const nativeRoot = platform === 'native' && source.includes('// kickoffHome');
-    if (!nativeRoot && /^(?:export )?const destinations(?:\s*:[^=]+)?\s*=\s*\[/mu.test(wired)) {
+    if (!nativeRoot && destinations.test(wired)) {
       wired = RegistryTs.addToArray(
         wired,
         { variable: 'destinations' },

@@ -123,7 +123,7 @@ test('a package, a command and a feature pass lint, the structure check and the 
     JSON.parse(tree.read('features/billing/package.json', 'utf-8') ?? '{}').dependencies,
   ).toHaveProperty('@repo/application', 'workspace:*');
   expect(tree.read('features/billing/journeys/billing-open.journey.ts', 'utf-8')).toContain(
-    "Steps.open('/billing'),",
+    "Steps.tap(Steps.link('Billing')),",
   );
   expect(tree.exists('features/billing/journeys/billing-open.pw.ts')).toBe(false);
   expect(tree.read('oxlint.config.ts', 'utf-8')).toContain(
@@ -359,4 +359,7 @@ test('an app without the shared destinations array still gets its route and keep
   expect(app).toContain('SiteVisits: () => SiteVisitsScreen(');
   expect(app).not.toContain('AppRoute.SiteVisits.href()');
   expect(app).toContain('const customNavigation');
+  expect(tree.read('features/site-visits/journeys/site-visits-open.journey.ts', 'utf-8')).toContain(
+    "Steps.open('/site-visits'),",
+  );
 });

@@ -23,6 +23,15 @@ test('only the first feature after removal replaces the default route in both ap
   expect(first).not.toContain('href: AppRoute.SiteVisits.href()');
   expect(tree.read('apps/web/src/app.ts', 'utf-8')).toContain('href: AppRoute.SiteVisits.href()');
   Feature.addFeature(tree, { name: 'invoices' });
+  const firstJourney = tree.read(
+    'features/site-visits/journeys/site-visits-open.journey.ts',
+    'utf-8',
+  );
+  const secondJourney = tree.read('features/invoices/journeys/invoices-open.journey.ts', 'utf-8');
+  expect(firstJourney).toContain("Steps.open('/'),");
+  expect(firstJourney).not.toContain('Steps.tap(');
+  expect(secondJourney).toContain("Steps.open('/'),");
+  expect(secondJourney).toContain("Steps.tap(Steps.link('Invoices'))");
   for (const platform of ['web', 'native']) {
     const app = tree.read(`apps/${platform}/src/app.ts`, 'utf-8') ?? '';
     expect(app).toMatch(/Home: \(\) => SiteVisitsScreen\(/u);
