@@ -124,7 +124,7 @@ export const NotesScreen = Html.component(Notes.notesDefinition)
     view: (h, model) => {
       const content = Notes.notesContent(h.props.spaceId, h.queries, model);
       const showingNotes = model.tab === 'notes';
-      const search = showingNotes && content.state === 'ready' ? searchOptions(model) : undefined;
+      const search = showingNotes ? searchOptions(model) : undefined;
 
       return Workspace.workspace(h, {
         page: model.page,

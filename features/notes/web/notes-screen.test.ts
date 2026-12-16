@@ -49,11 +49,20 @@ test('the Effect UI notes view adds and renames through the durable pool', async
     },
     { stamps: PoolState.testStamps() },
   );
-  pool.load(PoolState.poolState({ lastSyncId: 1, tables: {}, groups: ['space:general'] }));
   await Effect.runPromise(
     Effect.scoped(
       Effect.gen(function* () {
         const play = yield* HtmlPlay.make(NotesScreen, { spaceId: 'general' });
+        // The search button shares the phone bar with Sign up. Adding it after
+        // the first snapshot would move the link under an arriving tap.
+        yield* play.expect(Locator.text('Loading notes…')).toExist();
+        yield* play.expect(button('Search notes')).toExist();
+        yield* play.click(button('Search notes'));
+        yield* play.type(search, 'Pier');
+        pool.applyGroups(['space:general'], []);
+        yield* TestHost.settle;
+        yield* play.expect(search).toHaveValue('Pier');
+        yield* play.click(button('Cancel search'));
         yield* play.expect(Locator.text('No notes yet')).toExist();
         yield* play.click(button('New note'));
         yield* play.type(title, '   ');
