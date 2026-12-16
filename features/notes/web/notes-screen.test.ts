@@ -57,6 +57,10 @@ test('the Effect UI notes view adds and renames through the durable pool', async
         // The search button shares the phone bar with Sign up. Adding it after
         // the first snapshot would move the link under an arriving tap.
         yield* play.expect(Locator.text('Loading notes…')).toExist();
+        const main = Locator.make('Notes collection', (root) =>
+          Locator.elements(root).filter((node) => node.tag === 'main'),
+        );
+        expect(play.root.get(main).attrs?.['aria-busy']).toBe('true');
         yield* play.expect(button('Search notes')).toExist();
         yield* play.click(button('Search notes'));
         yield* play.type(search, 'Pier');
@@ -65,6 +69,7 @@ test('the Effect UI notes view adds and renames through the durable pool', async
         yield* play.expect(search).toHaveValue('Pier');
         yield* play.click(button('Cancel search'));
         yield* play.expect(Locator.text('No notes yet')).toExist();
+        expect(play.root.get(main).attrs?.['aria-busy']).toBeUndefined();
         yield* play.click(button('New note'));
         yield* play.type(title, '   ');
         expect(play.root.get(button('Save note')).attrs?.['disabled']).toBeDefined();

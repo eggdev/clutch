@@ -105,6 +105,11 @@ export function tool<Name extends string, F extends Fields>(
   return { do: 'tool', name: Tools.toolName(declared.name), input };
 }
 
+/** Waits for a visible main landmark that has finished loading its content. */
+export function mainReady(): Step {
+  return { do: 'main-ready', only: 'web', why: 'The main landmark belongs to the web page.' };
+}
+
 /** Waits until the device has no command without an answer from the server. */
 export function settled(): Step {
   return { do: 'settled' };

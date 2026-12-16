@@ -244,6 +244,10 @@ On native, `button` and `link` both match by text.
 
 A journey never sleeps. A step may wait for a target, with a limit, and
 `settled()` waits until no command of the device waits for the server.
+When navigation appears before the page content, mark the loading `main`
+with `aria-busy="true"`. Use `mainReady()` before a web capture that needs
+the loaded page. The step waits for a visible main landmark without that
+busy state. Omit it when the loading state is what the journey checks.
 `advance(ms)` moves the clock of the device forward and fires each timer that
 comes due, such as a delay of the screen. A journey with an `advance` step
 owns the clock of each device, and `packages/journeys/testing/journey.ts`

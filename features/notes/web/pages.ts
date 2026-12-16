@@ -41,6 +41,6 @@ export const notesPage = <M>(
                   skeleton(h, { height: 12 }),
                   skeleton(h, { height: 12 }),
                 ),
-        }),
+        }).attr('aria-busy', AsyncResult.isFailure(result) ? undefined : 'true'),
       }),
   });

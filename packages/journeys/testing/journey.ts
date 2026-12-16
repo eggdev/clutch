@@ -149,6 +149,9 @@ async function runStep(
     await page.context().clock.fastForward(step.ms);
   } else if (step.do === 'tool') {
     await callTool(page, step.name, step.input);
+  } else if (step.do === 'main-ready') {
+    const main = page.getByRole('main').and(page.locator(':not([aria-busy="true"])'));
+    await expect(main).toBeVisible();
   } else if (step.do === 'settled') {
     await Pool.settled(page);
   } else if (step.do === 'server-holds') {

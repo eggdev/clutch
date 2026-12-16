@@ -176,7 +176,9 @@ export const NotesScreen = Html.component(Notes.notesDefinition)
                     ),
                 filters: content.state === 'ready' && controls(h, content),
                 children: list(h, model, content),
-              }).attr('aria-hidden', model.mode === 'list' ? undefined : 'true'),
+              })
+                .attr('aria-busy', content.state === 'loading' ? 'true' : undefined)
+                .attr('aria-hidden', model.mode === 'list' ? undefined : 'true'),
               noteDetail(h, model, content),
             )
           : SpacesPanel.SpacesPanel(h, {

@@ -48,6 +48,29 @@ async function run(steps: Parameters<typeof Journey.runSteps>[0]): Promise<numbe
   return performance.now() - start;
 }
 
+test('mainReady waits for the busy landing page even when navigation already works', async () => {
+  const first = await browser.newPage();
+  try {
+    await first.setContent(`
+      <a href="/account">Sign up</a>
+      <main aria-busy="true">Loading</main>
+      <script>
+        setTimeout(() => {
+          document.querySelector('main').outerHTML = '<main>Catalog</main>';
+        }, 200);
+      </script>
+    `);
+    await Journey.runSteps([Steps.see(Steps.link('Sign up')), Steps.mainReady()], {
+      first,
+      browser,
+      baseURL: `http://127.0.0.1:${server.port}`,
+    });
+    expect(await first.getByRole('main').textContent()).toBe('Catalog');
+  } finally {
+    await first.close();
+  }
+});
+
 test('advance moves the clock of the device past a timer of the page, with no wait', async () => {
   const took = await run([
     Steps.open('/'),
