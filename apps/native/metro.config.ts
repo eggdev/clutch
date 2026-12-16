@@ -5,11 +5,17 @@ import ExpoMetro from 'expo/metro-config';
 
 const base = ExpoMetro.getDefaultConfig(import.meta.dirname);
 const root = path.resolve(import.meta.dirname, '../..');
+// Metro combines these expressions and requires identical flags.
+const blocked = [base.resolver.blockList].flat();
+const results = new RegExp(String.raw`[/\\]test-results[/\\]`, blocked[0]?.flags);
 const config: typeof base = {
   ...base,
   watchFolders: [root],
   resolver: {
     ...base.resolver,
+    // A journey writes screenshots and flow files between presses. Watching
+    // them triggers Fast Refresh over the next control on the simulator.
+    blockList: [...blocked, results],
     resolveRequest: (context, name, platform) => {
       let source = name;
       if (name.startsWith('@/')) {
