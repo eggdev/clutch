@@ -27,6 +27,7 @@ const offlineTitle = 'Morning handoff at Pier 7';
 const agent = 'Check the tide before unloading';
 const noteTitle = Steps.field('Note title');
 const save = Steps.button('Save note');
+const dates = '.workspace-created, .workspace-updated { visibility: hidden }';
 
 export const notesSync = Journey.journey(
   'a note syncs to another device, also after an offline rename',
@@ -40,6 +41,7 @@ export const notesSync = Journey.journey(
     Steps.webOnly(Steps.onSecond(Steps.see(Steps.heading('Notes', 1))), oneDevice),
     Steps.webOnly(Steps.onSecond(Steps.see(Steps.text('No notes yet'))), oneDevice),
     Steps.webOnly(Steps.onSecond(Steps.accessible('home')), oneDevice),
+    Steps.see(Steps.button('New note')),
     Steps.tap(Steps.button('New note')),
     Steps.see(noteTitle),
     Steps.webOnly(Steps.accessible('new note'), axe),
@@ -63,6 +65,8 @@ export const notesSync = Journey.journey(
     Steps.gone(noteTitle),
     Steps.see(Steps.text(offlineTitle)),
     Steps.see(Steps.text('Waiting to sync')),
+    Steps.webOnly(Steps.see(Steps.text('Keep this tab open')), 'native asks to keep the app open'),
+    Steps.shot('notes-offline', { style: dates }),
     Steps.webOnly(Steps.onSecond(Steps.see(Steps.text(renamed))), oneDevice),
     Steps.webOnly(Steps.onSecond(Steps.gone(Steps.text(offlineTitle))), oneDevice),
     Steps.offline(false),
@@ -77,8 +81,6 @@ export const notesSync = Journey.journey(
     Steps.gone(Steps.text('Waiting to sync')),
     Steps.webOnly(Steps.accessible('notes open'), axe),
     Steps.webOnly(Steps.onSecond(Steps.accessible('notes open')), oneDevice),
-    Steps.shot('notes-open', {
-      style: '.workspace-created, .workspace-updated { visibility: hidden }',
-    }),
+    Steps.shot('notes-open', { style: dates }),
   ],
 );
