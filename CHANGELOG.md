@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.56.5 (2026-12-16)
+
+### Fixes and maintenance
+
+- Keep both hosts buildable when kickoff replaces Notes and pin the Relay Study 06 workspace reference.
+
 ## 2.56.4 (2026-12-16)
 
 ### Fixes and maintenance
