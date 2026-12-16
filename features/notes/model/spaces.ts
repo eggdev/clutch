@@ -41,6 +41,7 @@ export const spacesDefinition = {
     maybeTransactionId: Schema.Option(Schema.String),
   }),
   message: SpacesMessage,
+  events: Schema.Literal('ReopenedSpace'),
   queries: {
     spaces: { query: SpaceIds, args: () => ({}) },
     pending: {
@@ -62,7 +63,10 @@ export const spacesLogic = {
     ClickedOpen: (
       $: Update<typeof SpacesDef>,
       { spaceId }: typeof SpacesMessage.cases.ClickedOpen.Type,
-    ) => $.run(Gate.OpenNotes.make({ spaceId })),
+    ) =>
+      spaceId === $.props.spaceId
+        ? $.emit('ReopenedSpace')
+        : $.run(Gate.OpenNotes.make({ spaceId })),
 
     ClickedNewSpace: ($: Update<typeof SpacesDef>) => $.evolve({ naming: true }),
 

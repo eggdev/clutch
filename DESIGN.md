@@ -6,6 +6,11 @@ land afterward. For example, in an inbox the first unread message earns
 the space. Its subject opens the conversation. Archive acts on that message,
 bulk actions appear after selection, and Back returns to the same row.
 
+For a working list, start with the [workspace composition](./docs/design/workspace.md).
+It carries the chosen Relay Study 06 reference through reading, editing
+and returning on both platforms. Check the rendered task after replacing
+the starter with your own data.
+
 ## Load-bearing rules
 
 - **Show the work first.** Give the list, map, document or comparison the

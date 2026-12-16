@@ -1,8 +1,9 @@
 # Mobile navigation
 
 Use [interaction defaults](./interaction-defaults.md) for title, Back,
-search, dismissal, gestures and return. The starter has a [desktop sidebar](./navigation.md#sidebar)
-and sample links. It supplies no bottom tab component or glass tokens.
+search, dismissal, gestures and return. The [workspace](./workspace.md) turns the desktop rail into floating
+phone navigation. It owns the glass surface, selected state and search
+control. Keep the native stack for pushed routes.
 
 - Share authorized route IDs, labels and events with desktop. Show frequent
   destinations in the tabs, with a short label and a stable icon. Derive

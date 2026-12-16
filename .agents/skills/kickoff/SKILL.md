@@ -196,8 +196,12 @@ go in one pull request, and nothing else reaches `main` before it.
    Build the screen inside the workspace shell against `DESIGN.md`,
    `docs/design/ux.md`, [interaction defaults](../../../docs/design/interaction-defaults.md), and
    `emil-design-foundations` (when installed). The owner agreed the screen's
-   job in phase 1, so it needs no separate design proposal. Point the
-   home route at that task. Show its states at phone and desktop widths.
+   job in phase 1, so it needs no separate design proposal. The generator
+   gives the first feature the starter Home route. Verify this in both hosts.
+   Use the [workspace composition](../../../docs/design/workspace.md) to
+   replace the empty input with live product data. Show the same realistic
+   list, change, recovery and return on phone and desktop. Keep the shared
+   controls when the next feature needs the same interaction.
 4. Write the feature's journey from the walk of the first screen to the
    activation event. Run it on the web:
    `mise exec -- bun run journey <id>`. It must pass.

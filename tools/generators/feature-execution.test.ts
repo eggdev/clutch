@@ -5,23 +5,39 @@ import path from 'node:path';
 import * as Generator from '@tools/generators/feature/generator';
 import * as Workspace from '@tools/generators/testing/workspace';
 
-const model = `import { Command, Component, Query, UiSchema } from 'effect/ui';
-import { Effect, Layer, Schema, Stream } from 'effect';
-export const ProofMessage = UiSchema.TaggedEnum({ Clicked: {}, Completed: { value: Schema.Number } });
-class Change extends Command.Service<Change>()('proof/Change', { args: {}, success: ProofMessage }) {
-  static readonly layer = this.toLayer(Effect.succeed(() => Effect.succeed(ProofMessage.Completed({ value: 1 }))));
+// Keep the generated list, selection and search. Extend the same model with a query and command.
+function extendModel(source: string) {
+  return source
+    .replace('import { Component, UiSchema }', 'import { Command, Component, Query, UiSchema }')
+    .replace(
+      'import { Array, Option, Schema }',
+      'import { Array, Effect, Layer, Option, Schema, Stream }',
+    )
+    .replace('const Model = Schema.Struct({', 'const Model = Schema.Struct({ value: Schema.Number,')
+    .replace(
+      'UiSchema.TaggedEnum({',
+      'UiSchema.TaggedEnum({ Clicked: {}, Completed: { value: Schema.Number },',
+    )
+    .replace(
+      'export const proofDefinition = {',
+      `
+class Change extends Command.Service<Change>()('proof/Change', { args: {}, success: Message }) {
+  static readonly layer = this.toLayer(Effect.succeed(() => Effect.succeed(Message.Completed({ value: 1 }))));
 }
 class Info extends Query.StreamService<Info>()('proof/Info', { success: Schema.String }) {
   static readonly layer = this.toLayer(Effect.succeed(() => Stream.succeed('From query')));
 }
-export const proofDefinition = { name: 'ProofScreen', model: Schema.Struct({ value: Schema.Number }), message: ProofMessage,
-  queries: { info: { query: Info, args: () => ({}) } } };
-const Definition = Component.define(proofDefinition);
-export const proofLogic = { init: Definition.init(() => ({ value: 0 })), update: {
-  Clicked: Definition.update('Clicked', ($) => $.run(Change.make({}))),
-  Completed: Definition.update('Completed', ($, { value }) => $.evolve({ value })),
-} };
-export const proofLayers = Layer.merge(Info.layer, Change.layer);`;
+export const proofLayers = Layer.merge(Info.layer, Change.layer);
+export const proofDefinition = { queries: { info: { query: Info, args: () => ({}) } },`,
+    )
+    .replace("query: '', selectedId: null", "value: 0, query: '', selectedId: null")
+    .replace(
+      'update: {',
+      `update: {
+      Clicked: Definition.update('Clicked', ($) => $.run(Change.make({}))),
+      Completed: Definition.update('Completed', ($, { value }) => $.evolve({ value })),`,
+    );
+}
 
 const proof = `import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
 import * as Native from '@effect/ui-native/Native';
@@ -32,16 +48,30 @@ import { Effect, Layer, Schema } from 'effect';
 import { expect, test } from 'vitest';
 import { ProofScreen as Web } from '@features/proof/web/proof-screen';
 import { ProofScreen as Device } from '@features/proof/native/proof-screen';
+const records = [
+  { id: 'a', title: 'East pavilion', description: 'Water meter unavailable' },
+  { id: 'b', title: 'West annex', description: 'Inspector arriving at noon' },
+];
 const Root = Native.component({ name: 'Root', model: Schema.Null, message: Schema.Never }).make({
-  init: () => null, update: ($) => $.model, view: (h) => NativeThemeProvider(h, { view: () => Device(h, {}) }),
+  init: () => null, update: ($) => $.model, view: (h) => NativeThemeProvider(h, { view: () => Device(h, { props: { records } }) }),
 });
 test('generated HTML view executes shared initialization, query, message, command and update', async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function* () {
-    const play = yield* HtmlPlay.make(Web, {});
+    const play = yield* HtmlPlay.make(Web, { records });
     yield* play.expect(Locator.text('0', { exact: true })).toExist();
     yield* play.expect(Locator.text('From query', { exact: true })).toExist();
     yield* play.click(HtmlLocator.role('button', { name: 'Increment' }));
     yield* play.expect(Locator.text('1', { exact: true })).toExist();
+    const search = HtmlLocator.role('textbox', {name:'Search proof'});
+    yield* play.type(search, 'east');
+    yield* play.click(HtmlLocator.role('button',{name:'East pavilion'}));
+    yield* play.expect(HtmlLocator.role('heading',{name:'East pavilion'})).toExist();
+    yield* play.click(HtmlLocator.role('button',{name:'Close'}));
+    yield* play.expect(search).toHaveValue('east');
+    expect(play.root.all(HtmlLocator.role('button',{name:'West annex'}))).toHaveLength(0);
+    yield* play.click(HtmlLocator.role('button', { name: 'Clear search' }));
+    yield* play.expect(search).toHaveValue('');
+    yield* play.expect(HtmlLocator.role('button', {name:'West annex'})).toExist();
   })).pipe(Effect.provide(TestHost.layer())));
 });
 test('generated native view executes that same initialization, query, message, command and update', async () => {
@@ -57,26 +87,26 @@ test('generated native view executes that same initialization, query, message, c
 test('a generated feature extends its shared behavior once and executes on both hosts', async () => {
   const tree = await Workspace.workspace();
   Generator.addFeature(tree, { name: 'proof' });
-  tree.write('features/proof/model/proof.ts', model);
-  tree.write('features/proof/native/proof-screen.test.ts', proof);
+  const modelFile = 'features/proof/model/proof.ts';
+  tree.write(modelFile, extendModel(tree.read(modelFile, 'utf-8') ?? ''));
+  tree.write('features/proof/native/extension.test.ts', proof);
   for (const platform of ['web', 'native']) {
     const file = `features/proof/${platform}/proof-screen.ts`;
     const source = tree.read(file, 'utf-8') ?? '';
-    const imports = `import { Component } from 'effect/ui';\nimport { AsyncResult } from 'effect/reactivity';\nimport { ProofMessage, proofLayers } from '@features/proof/model/proof';\nimport { button } from '@repo/design-system/ui/${platform}/button';\n`;
+    const imports = `import { Component } from 'effect/ui';\nimport { AsyncResult } from 'effect/reactivity';\n`;
     const platformImports =
       platform === 'native' ? `import { text } from '@repo/design-system/ui/native/text';\n` : '';
     const additions =
       platform === 'web'
-        ? `button(h, { label: 'Increment', onPress: ProofMessage.Clicked() }), h.p.children(String(model.value)), AsyncResult.match(h.queries.info, { onInitial: () => null, onFailure: () => null, onSuccess: ({ value }) => h.p.children(value) })`
-        : `button(h, { label: 'Increment', onPress: ProofMessage.Clicked() }), text(h).children(String(model.value)), AsyncResult.match(h.queries.info, { onInitial: () => null, onFailure: () => null, onSuccess: ({ value }) => text(h).children(value) })`;
+        ? `button(h, { label: 'Increment', onPress: Message.Clicked() }), h.p.children(String(model.value)), AsyncResult.match(h.queries.info, { onInitial: () => null, onFailure: () => null, onSuccess: ({ value }) => h.p.children(value) })`
+        : `button(h, { label: 'Increment', onPress: Message.Clicked() }), text(h).children(String(model.value)), AsyncResult.match(h.queries.info, { onInitial: () => null, onFailure: () => null, onSuccess: ({ value }) => text(h).children(value) })`;
     tree.write(
       file,
       imports +
         platformImports +
         source
-          .replace('view: (h) =>', 'view: (h, model) =>')
-          .replace(".children('Proof'))", ".children('Proof'), " + additions + ')')
-          .replace(/\}\);\s*$/u, '}).pipe(Component.provide(proofLayers));\n'),
+          .replace('Workspace.collection(h, {', additions + ', Workspace.collection(h, {')
+          .replace(/\}\);\s*$/u, '}).pipe(Component.provide(ProofModel.proofLayers));\n'),
     );
   }
   await Workspace.inFolder(

@@ -10,7 +10,7 @@ Product code reads semantic roles only. Never a primitive, never a raw value.
 
 | Layer         | Where                                                                   | Who reads it                      |
 | ------------- | ----------------------------------------------------------------------- | --------------------------------- |
-| Primitive     | `:root` in `theme.css`, such as `--surface: #0f1011` or `--data-head`   | `theme.css` and the design system |
+| Primitive     | `:root` in `theme.css`, such as `--surface: #18191e` or `--data-head`   | `theme.css` and the design system |
 | Semantic role | Tailwind class `bg-surface`, or `color.surface` from `tokens.stylex.ts` | Product code and components       |
 | Component     | `button`, `card`, `alert`                                               | Product code                      |
 
@@ -30,6 +30,7 @@ Component-only primitives, such as `--sidebar-tint`, `--item-hover`, `--data-hea
 Some roles share a value today but do different jobs. Pick by the job, never by the value:
 
 - `line-strong` is a selected edge, `focus` is the keyboard ring, and `accent` is the primary fill.
+- The [workspace](./workspace.md) owns `rail` for desktop navigation, `glass` for floating controls and `selected` for the active destination.
 - `press` is a pressed or current row, and `surface-raised` is a layer that floats above the page.
 
 ## Background
@@ -82,7 +83,7 @@ Is it secondary: a description, a timestamp, a helper note, a count?
 Otherwise: a heading, body copy or a control label -> text-fg
 ```
 
-- Never use `text-accent` for text. Use `text-accent-text`. Because: `accent` fails WCAG AA contrast for small text on dark surfaces.
+- Never use `text-accent` for text. Use `text-accent-text`. The fill and text roles can change independently.
 - Never set `text-group-label` on a hovered row. Because: it drops under WCAG AA on `hover`.
 - `text-card-fg` and `text-secondary-fg` belong to `card` and the insight blocks. Product code uses `text-fg` and `text-fg-muted`.
 

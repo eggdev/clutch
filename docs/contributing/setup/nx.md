@@ -27,7 +27,7 @@ registers the result.
 | `job`           | `mise exec -- bun nx g @tools/generators:job billing send-invoice`                                                      | A job in `jobs/`, registered in the package's `runtime/server.server.ts`                                                                                                                    |
 | `workflow`      | `mise exec -- bun nx g @tools/generators:workflow release-gate --step=checks`                                           | A LemmaScript-verified factory workflow in `factory/workflows/`, registered in `LemmaScript-files.txt`, with generated Dafny proofs                                                         |
 | `workflow-step` | `mise exec -- bun nx g @tools/generators:workflow-step review security-audit --dependsOn=council`                       | Adds one step to an existing workflow's single `*.machine.ts` file, updates LemmaScript postconditions and regenerates Dafny proofs                                                         |
-| `feature`       | `mise exec -- bun nx g @tools/generators:feature billing`                                                               | The gate, a screen, `components/`, a route in the client app, the gate in the lint options, and a primitive                                                                                 |
+| `feature`       | `mise exec -- bun nx g @tools/generators:feature billing`                                                               | A shared model, platform collection screens, a route, a destination in starter hosts, a gate, a journey and a primitive                                                                     |
 
 `--sections` has no default. Choose the sections on purpose. A package needs
 `contract/` or `types/`. `commands/` needs `contract/`. `repo/` needs `runtime/`
@@ -50,8 +50,10 @@ that have `runtime/client.ts` or `runtime/server.server.ts`.
 
 A generated command refuses each run until you write its server change. A
 command with `waits: 'local'` also gets a local change to write. A generated
-feature has no caller. The first button or link that opens it calls
-the gate.
+feature starts with a [collection and detail](../../design/workspace.md).
+Supply the actual query and commands for its task. The starter registers a
+destination and assigns the first feature after example removal to Home.
+For custom navigation, open the feature through its gate.
 
 The generators are a local Nx plugin in `tools/generators/`. Node loads them
 with its built-in type stripping. One generator file imports another with the

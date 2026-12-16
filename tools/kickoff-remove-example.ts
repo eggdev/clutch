@@ -93,7 +93,7 @@ function packageListWithout(text: string, file: string) {
 
 /** The native home screen until the first feature takes it over. */
 const nativeHome = `/** The home screen until the first feature takes it over. */
-const Home = Native.component({
+const KickoffHome = Native.component({
   name: 'Home',
   model: Schema.Null,
   message: Schema.Never,
@@ -120,15 +120,14 @@ const wiring: Record<string, (text: string, file: string) => string> = {
   'apps/native/lib/packages.ts': packageListWithout,
   'apps/api/src/packages.ts': packageListWithout,
   'apps/web/src/app.ts': (text, file) => {
-    // The document title, toolbar and content each match the Notes route.
-    const routes = dropLines(file, dropLines(file, text, importsExample), /^\s*Notes: \(/u, 3);
-    const home = replaceOnce(file, routes, " || route._tag === 'Notes'", '');
-    const heading = "import { heading } from '@repo/design-system/ui/web/heading';";
+    const routes = dropLines(file, dropLines(file, text, importsExample), /^\s*Notes: \(/u, 2);
+    const shell = dropLines(file, routes, /^\s*const ownsWorkspace = /u);
+    const home = replaceOnce(file, shell, 'standalone || ownsWorkspace', 'standalone');
     return replaceOnce(
       file,
-      home.includes(heading) ? home : `${heading}\n${home}`,
-      /Home: \(\) => (?:[A-Za-z_]\w*\.)?Home\(h, \{\}\),/u,
-      'Home: () => screen(h).children(heading(h).children(appName)),',
+      home,
+      /Home: \(\) => (?:[A-Za-z_]\w*\.)?notesPage\(h, undefined, appName, destinations\),/u,
+      'Home: () => Workspace.collection(h, { title: appName, children: [] }), // kickoffHome',
     );
   },
   'apps/native/src/app.ts': (text, file) =>
@@ -137,8 +136,8 @@ const wiring: Record<string, (text: string, file: string) => string> = {
       replaceOnce(
         file,
         dropLines(file, dropLines(file, text, importsExample), /^\s*Notes: \(\{ search \}\) =>/u),
-        /Home: \(\) => (?:[A-Za-z_]\w*\.)?Home\(s, \{\}\),/u,
-        'Home: () => Home(s, {}),',
+        /Home: \(\) => (?:[A-Za-z_]\w*\.)?notesPage\(s\),/u,
+        'Home: () => KickoffHome(s, {}), // kickoffHome',
       ),
       'const NavigationMessage = UiSchema.TaggedEnum({',
       `${nativeHome}const NavigationMessage = UiSchema.TaggedEnum({`,
@@ -260,6 +259,10 @@ test('the app opens Home at the root of its stack, with no Back', async () => {
 
 const edits: typeof wiring = {
   ...wiring,
+  'docs/design/proposals/notes-list.md': (text) =>
+    text
+      .replace('status: current', 'status: historical')
+      .replace("retired: ''", "retired: 'Kickoff replaced the Notes example.'"),
   'apps/native/src/app.test.ts': (text) => (importsExample.test(text) ? nativeAppTest : text),
 };
 
@@ -389,7 +392,5 @@ if (import.meta.main) {
   for (const file of changed) {
     console.log(`  ${file}`);
   }
-  console.log(
-    'The home route shows a placeholder. Generate the first feature next, and point Home at it.',
-  );
+  console.log('The home route shows a placeholder. Generate the first feature to replace it.');
 }

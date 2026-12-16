@@ -1,111 +1,172 @@
-import * as ModelNoteDrafts from '@features/notes/model/note-drafts';
 import * as Notes from '@features/notes/model/notes';
-import { NoteRow } from '@features/notes/web/note-row';
-import { SpacesPanel } from '@features/notes/web/spaces-panel';
-import * as WebAlert from '@repo/design-system/ui/web/alert';
-import { badge } from '@repo/design-system/ui/web/badge';
+import { noteDetail } from '@features/notes/web/note-detail';
+import * as NoteRow from '@features/notes/web/note-row';
+import * as SpacesPanel from '@features/notes/web/spaces-panel';
+import { AppRoute } from '@repo/application/ui/routes';
+import { appShortcuts } from '@repo/application/ui/shortcuts';
 import { button } from '@repo/design-system/ui/web/button';
-import * as WebCard from '@repo/design-system/ui/web/card';
 import { emptyState } from '@repo/design-system/ui/web/empty-state';
-import * as WebList from '@repo/design-system/ui/web/list';
-import { screen } from '@repo/design-system/ui/web/screen';
-import { textField } from '@repo/design-system/ui/web/text-field';
-import * as Typography from '@repo/design-system/ui/web/typography';
-import * as ContractNotes from '@repo/notes/contract/notes';
-import { Array, Option } from 'effect';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { skeleton } from '@repo/design-system/ui/web/skeleton';
+import * as Workspace from '@repo/design-system/ui/web/workspace';
+import type { WorkspaceSearch } from '@repo/design-system/ui/workspace-options';
 import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';
-import { VirtualList } from 'effect/ui/kit';
+import {
+  ChevronDown,
+  FileText,
+  Layers,
+  LayoutGrid,
+  LogIn,
+  NotebookPen,
+  Plus,
+  Search,
+  UserPlus,
+} from 'lucide';
+
+type Message = typeof Notes.NotesMessage.Type;
+type H = Html.H<Message>;
+const spaces = Notes.NotesMessage.ChangedTab({ tab: 'spaces' });
+const notes = Notes.NotesMessage.ChangedTab({ tab: 'notes' });
+
+function searchOptions(model: Notes.NotesModel): WorkspaceSearch<Message> {
+  return {
+    label: 'Search notes',
+    query: model.query,
+    onUpdate: (query) => Notes.NotesMessage.UpdatedQuery({ query }),
+    onOpen: Notes.NotesMessage.OpenedSearch(),
+    onClose: Notes.NotesMessage.CancelledSearch(),
+    open: model.searchOpen,
+    shortcut: appShortcuts['workspace.search'].key,
+  };
+}
+
+function list(h: H, model: Notes.NotesModel, content: Notes.NotesContent) {
+  if (content.state === 'loading') {
+    return h.div
+      .attr('role', 'status')
+      .class('flex flex-col gap-3 py-3')
+      .children(
+        h.span.class('sr-only').children('Loading notes…'),
+        skeleton(h, { height: 10 }),
+        skeleton(h, { height: 10 }),
+        skeleton(h, { height: 10 }),
+      );
+  }
+  if (content.state === 'error') {
+    return emptyState(h, {
+      tone: 'error',
+      title: 'Could not load notes',
+      description: 'Check your connection, then try again.',
+      action: button(h, {
+        label: 'Try again',
+        variant: 'secondary',
+        onPress: Notes.NotesMessage.Retried(),
+      }),
+    });
+  }
+  if (content.state === 'unavailable') {
+    return emptyState(h, {
+      title: 'Space unavailable',
+      description: 'Open Spaces to join or choose another space.',
+      action: button(h, { label: 'Open spaces', variant: 'secondary', onPress: spaces }),
+    });
+  }
+  if (content.rows.length === 0 && model.query.trim()) {
+    return emptyState(h, {
+      icon: icon(h, { icon: Search, size: 24 }),
+      title: 'No matching notes',
+      description: 'Try another word or clear your search.',
+      action: button(h, {
+        label: 'Show all notes',
+        variant: 'secondary',
+        onPress: Notes.NotesMessage.UpdatedQuery({ query: '' }),
+      }),
+    });
+  }
+  if (content.rows.length === 0) {
+    return emptyState(h, {
+      icon: icon(h, { icon: NotebookPen, size: 24 }),
+      title: 'No notes yet',
+      description: `Choose New note to write the first note in ${content.spaceName}.`,
+    });
+  }
+  return NoteRow.noteList(h, content, model.page);
+}
+
+function controls(h: H, content: Notes.NotesContent) {
+  return [
+    button(h, {
+      accessibleName: content.spaceName,
+      variant: 'ghost',
+      size: 'sm',
+      className: 'min-w-0 max-w-1/2',
+      onPress: spaces,
+    })
+      .attr('aria-current', 'true')
+      .children(
+        icon(h, { icon: ChevronDown, size: 16 }),
+        h.span.class('truncate').children(content.spaceName),
+      ),
+    button(h, {
+      label: 'New note',
+      variant: 'primary',
+      icon: Plus,
+      size: 'sm',
+      onPress: Notes.NotesMessage.ClickedNew(),
+    }),
+  ];
+}
 
 export const NotesScreen = Html.component(Notes.notesDefinition)
   .make({
     ...Notes.notesLogic,
     view: (h, model) => {
-      const { member, maybeSpace, maybeCount, ids, maybeRejection } = Notes.notesContent(
-        h.props.spaceId,
-        h.queries,
-      );
-      const spaceName = Option.getOrElse(
-        Option.map(maybeSpace, (space) => space.name),
-        () => 'General',
-      );
+      const content = Notes.notesContent(h.props.spaceId, h.queries, model);
+      const showingNotes = model.tab === 'notes';
+      const search = showingNotes && content.state === 'ready' ? searchOptions(model) : undefined;
 
-      return screen(h)
-        .class('@container')
-        .children(
-          h.div
-            .class('flex flex-col gap-6 @xl:flex-row-reverse @xl:items-start @xl:gap-8')
-            .children(
-              h.section.class('flex flex-col gap-4 @xl:min-w-0 @xl:flex-1').children(
-                h.div.class('flex items-baseline justify-between gap-3').children(
-                  Typography.h1(h).children(spaceName),
-                  Option.isSome(maybeCount) &&
-                    badge(h, {
-                      label: maybeCount.value === 1 ? '1 note' : `${maybeCount.value} notes`,
-                      variant: 'outline',
-                      size: 'sm',
-                      className: 'tabular-nums',
-                    }),
-                ),
-                !member &&
-                  WebAlert.alert(h, {
-                    size: 'sm',
-                    description: 'You are not in this space. Join it in Spaces to see its notes.',
-                  }),
-                WebCard.card(h, { layout: 'row', size: 'sm' })
-                  .attr('aria-label', 'Note creation')
-                  .children(
-                    textField(h, {
-                      label: 'New note',
-                      value: model.title,
-                      maxLength: ContractNotes.maxTitleLength,
-                      onUpdate: (title) => Notes.NotesMessage.UpdatedTitle({ title }),
-                    }).on('keydown', ({ key }) =>
-                      key === 'Enter' ? Notes.NotesMessage.SubmittedNote() : undefined,
-                    ),
-                    button(h, {
-                      label: 'Add',
-                      variant: 'primary',
-                      size: 'sm',
-                      onPress: Notes.NotesMessage.SubmittedNote(),
-                    }),
-                  ),
-                Option.isSome(maybeRejection) &&
-                  WebAlert.alert(h, {
-                    variant: 'destructive',
-                    size: 'sm',
-                    description: maybeRejection.value.reason,
-                  }),
-                ModelNoteDrafts.NoteDrafts(h, {
-                  view: () =>
-                    Array.isReadonlyArrayNonEmpty(ids)
-                      ? VirtualList(h, {
-                          props: { keys: ids, itemSize: 56, initialCount: 10 },
-                          view: (list) =>
-                            list.viewport(h.div.class('max-h-96 overflow-auto')).children(
-                              list.list(WebList.list(h).attr('aria-label', 'Notes')).children(
-                                list.items.map((index) => {
-                                  const id = ids[index];
-                                  return id === undefined
-                                    ? null
-                                    : list
-                                        .item({ element: WebList.listItem(h).key(id), index })
-                                        .children(NoteRow(h, { key: id, props: { id } }));
-                                }),
-                              ),
-                            ),
-                        })
-                      : emptyState(h, {
-                          title: 'Start writing',
-                          description: 'No notes yet. Type a title above, then press Add.',
-                        }),
-                }),
-              ),
-              h.aside
-                .class('@xl:w-64 @xl:shrink-0')
-                .children(SpacesPanel(h, { props: { spaceId: h.props.spaceId } })),
-            ),
-        );
+      return Workspace.workspace(h, {
+        pending: content.pending,
+        name: h.props.name ?? 'Clutch',
+        destinations: [
+          { label: 'Notes', icon: FileText, active: showingNotes, onPress: notes },
+          { label: 'Spaces', icon: Layers, active: !showingNotes, onPress: spaces },
+          ...(h.props.destinations ?? []),
+          { label: 'Sign in', icon: LogIn, href: AppRoute.SignIn.href() },
+          { label: 'Sign up', icon: UserPlus, href: AppRoute.SignUp.href() },
+        ],
+        rail: showingNotes && SpacesPanel.SpaceRail(h, { props: { spaceId: h.props.spaceId } }),
+        footer: button(h, {
+          label: 'Gallery',
+          icon: LayoutGrid,
+          variant: 'ghost',
+          size: 'sm',
+          element: h.a.attr('href', AppRoute.Gallery.href()),
+        }),
+        search,
+        content: showingNotes
+          ? h.div.children(
+              Workspace.collection(h, {
+                title: 'Notes',
+                count: content.state === 'ready' ? content.rows.length : undefined,
+                search,
+                action:
+                  content.pending &&
+                  h.span
+                    .attr('role', 'status')
+                    .class('text-caption text-fg-muted')
+                    .children('Waiting to sync'),
+                filters: content.state === 'ready' && controls(h, content),
+                children: list(h, model, content),
+              }).attr('aria-hidden', model.mode === 'list' ? undefined : 'true'),
+              noteDetail(h, model, content),
+            )
+          : SpacesPanel.SpacesPanel(h, {
+              props: { spaceId: h.props.spaceId },
+              onEmit: () => notes,
+            }),
+      });
     },
   })
   .pipe(Component.provide(Notes.notesLayers));

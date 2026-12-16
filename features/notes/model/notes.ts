@@ -1,107 +1,88 @@
-import * as Access from '@repo/access/contract/access';
-import { MembershipIds } from '@repo/access/ui/membership-ids';
-import { Space } from '@repo/access/ui/space';
-import type { Update } from '@repo/application/ui/update';
+import * as Commands from '@features/notes/model/notes/commands';
+import * as Definition from '@features/notes/model/notes/definition';
+import * as Init from '@features/notes/model/notes/init';
+import { LoadSpace } from '@features/notes/model/notes/load-space';
+import { update } from '@features/notes/model/notes/update';
 import * as Notes from '@repo/notes/contract/notes';
-import { NoteIds } from '@repo/notes/ui/note-ids';
-import { SpaceNoteCount } from '@repo/notes/ui/space-note-count';
-import * as Client from '@repo/sync/ui/client';
-import { LastRejection } from '@repo/sync/ui/last-rejection';
-import { Array, Effect, Layer, Option, Schema } from 'effect';
+import { NoteRows } from '@repo/notes/ui/note-rows';
+import { Array, Layer, Option } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
-import { Command, Component, UiSchema } from 'effect/ui';
 
-export const NotesMessage = UiSchema.TaggedEnum({
-  UpdatedTitle: { title: Schema.String },
-  SubmittedNote: {},
-});
+export const { notesDefinition } = Definition;
+export const NotesMessage = notesDefinition.message;
+export type NotesModel = typeof notesDefinition.model.Type;
+export const notesLogic = { init: Init.init, update };
+export const notesLayers = Layer.mergeAll(
+  LoadSpace.layer,
+  Commands.WriteNote.layer,
+  NoteRows.layer,
+);
 
-class AddNote extends Command.Service<AddNote>()('notes/AddNote', {
-  args: { spaceId: Schema.String, title: Schema.String },
-  mode: 'queue',
-}) {
-  static readonly layer = this.toLayer(
-    Effect.map(
-      Client.ClientSync,
-      (pool) => (input) => Effect.sync(() => pool.run(Notes.createNote, input)),
-    ),
-  );
+function refusedCopy(mode: NotesModel['mode']) {
+  return mode === 'delete'
+    ? 'The note was not deleted. Try again.'
+    : 'Your changes were not saved. Check the title and try again.';
 }
 
-export const notesDefinition = {
-  name: 'NotesScreen',
-  props: Schema.Struct({ spaceId: Schema.String }),
-  model: Schema.Struct({ title: Schema.String }),
-  message: NotesMessage,
-  queries: {
-    notes: {
-      query: NoteIds,
-      args: ({ props }: { props: { spaceId: string } }) => ({ spaceId: props.spaceId }),
-    },
-    space: {
-      query: Space,
-      args: ({ props }: { props: { spaceId: string } }) => ({ id: props.spaceId }),
-    },
-    membership: {
-      query: MembershipIds,
-      args: ({ props }: { props: { spaceId: string } }) => ({ spaceId: props.spaceId }),
-    },
-    count: {
-      query: SpaceNoteCount,
-      args: ({ props }: { props: { spaceId: string } }) => ({ spaceId: props.spaceId }),
-    },
-    rejection: { query: LastRejection, args: () => ({}) },
-  },
-};
+function editorError(model: NotesModel, selected: Notes.Note | undefined) {
+  if (model.refused) {
+    return refusedCopy(model.mode);
+  }
+  if (model.mode === 'edit' && !selected) {
+    return 'This note was deleted. Copy your draft before closing.';
+  }
+  if (model.title.length > Notes.maxTitleLength) {
+    return `Use at most ${Notes.maxTitleLength} characters.`;
+  }
+  return model.mode === 'edit' && selected?.title !== model.original
+    ? 'This note changed on another device. Saving replaces its current title.'
+    : undefined;
+}
 
-const NotesDef = Component.define(notesDefinition);
-
-export function notesContent(
-  spaceId: string,
-  queries: Component.Helper<typeof NotesDef>['queries'],
-) {
+export function notesContent(_spaceId: string, queries: Definition.Queries, model: NotesModel) {
+  const state = Definition.collectionState(queries, model);
+  const collection = AsyncResult.isSuccess(queries.notes) ? queries.notes.value : undefined;
+  const all = state === 'ready' ? (collection?.rows ?? []) : [];
+  const search = model.query.trim().toLowerCase();
+  const rows = search
+    ? Array.filter(all, (note) => note.title.toLowerCase().includes(search))
+    : all;
+  const selected = Array.findFirst(all, (note) => note.id === model.selectedId).pipe(
+    Option.getOrUndefined,
+  );
   return {
-    member:
-      spaceId === Access.generalSpaceId ||
-      (AsyncResult.isSuccess(queries.membership) &&
-        Array.isReadonlyArrayNonEmpty(queries.membership.value)),
-    maybeSpace: AsyncResult.isSuccess(queries.space)
-      ? Option.fromNullishOr(queries.space.value)
-      : Option.none(),
-    maybeCount: AsyncResult.isSuccess(queries.count)
-      ? Option.fromNullishOr(queries.count.value?.noteCount)
-      : Option.none(),
-    ids: AsyncResult.isSuccess(queries.notes) ? queries.notes.value : [],
-    maybeRejection: AsyncResult.isSuccess(queries.rejection)
-      ? Option.fromNullishOr(queries.rejection.value)
-      : Option.none(),
+    state,
+    now: collection?.now ?? 0,
+    spaceName: collection?.spaceName ?? '',
+    rows,
+    total: all.length,
+    selected,
+    pending: model.pendingCount !== 0,
+    error: state === 'ready' ? editorError(model, selected) : undefined,
+    canSave: state === 'ready' && Definition.canSave(model, selected),
+    dirty: model.title !== model.original,
   };
 }
+export type NotesContent = ReturnType<typeof notesContent>;
 
-export const notesLogic = {
-  init: NotesDef.init(() => ({ title: '' })),
-
-  update: {
-    UpdatedTitle: (
-      $: Update<typeof NotesDef>,
-      { title }: typeof NotesMessage.cases.UpdatedTitle.Type,
-    ) => $.evolve({ title }),
-
-    SubmittedNote: ($: Update<typeof NotesDef>) => {
-      const title = $.model.title.trim();
-
-      return title
-        ? $.evolve({ title: '' }).run(AddNote.make({ spaceId: $.props.spaceId, title }))
-        : $.model;
-    },
-  },
-};
-
-export const notesLayers = Layer.mergeAll(
-  AddNote.layer,
-  NoteIds.layer,
-  Space.layer,
-  MembershipIds.layer,
-  SpaceNoteCount.layer,
-  LastRejection.layer,
-);
+const compact = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+const detailed = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+});
+function formatDate(formatter: Intl.DateTimeFormat, iso: string) {
+  const date = Date.parse(iso);
+  return Number.isFinite(date) ? formatter.format(date) : 'Unknown date';
+}
+const clock = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
+const calendarDay = new Intl.DateTimeFormat('en-US', { dateStyle: 'short' });
+export function noteDate(iso: string, now: number) {
+  const date = Date.parse(iso);
+  return Number.isFinite(date) && calendarDay.format(date) === calendarDay.format(now)
+    ? clock.format(date)
+    : formatDate(compact, iso);
+}
+export const noteTimestamp = (iso: string) => formatDate(detailed, iso);

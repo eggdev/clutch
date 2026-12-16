@@ -144,6 +144,7 @@
         "@repo/notes": "workspace:*",
         "@repo/sync": "workspace:*",
         "effect": "4.2.0",
+        "lucide": "0.577.0",
       },
       "devDependencies": {
         "@repo/journeys": "workspace:*",

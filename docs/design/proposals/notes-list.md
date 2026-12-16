@@ -1,11 +1,10 @@
 ---
 title: Notes workspace
-status: adopted
+status: current
 date: 2026-12-08
 issue: CL-9004
 screen: features/notes/web/notes-screen.ts
 prototype: apps/web/src/proposals/notes-list.ts
-gallery: /gallery/proposal-notes-list
 directions: [today, a, b, c]
 adopted: c
 decided: 2026-12-16
@@ -35,7 +34,7 @@ Recommended: **C**, because a person correcting one line in a long handoff can s
 | B: Composer first  | Keep a blank note open.                                            | Capture                                  | A row of reading space and room for search |
 | C: Relay workspace | Lead with a searchable collection. Open one record at a time.      | Finding and correcting a note in context | Adding needs a press to open the editor    |
 
-The [captures](./notes-list/) and development gallery at `/gallery/proposal-notes-list` show the shipped app beside the chosen study.
+The [adoption PR](https://github.com/eggdev/clutch/pull/579) preserves the comparison. The shared [workspace](../workspace.md) carries the pattern into new products.
 
 ## Foundations review
 

@@ -3,7 +3,9 @@ import path from 'node:path';
 import type { Tree } from '@nx/devkit';
 import { generateFiles, names, readJson } from '@nx/devkit';
 import * as Apps from '@tools/apps';
+import * as Home from '@tools/generators/feature/home.ts';
 import * as GatesTs from '@tools/generators/shared/gates.ts';
+import * as RegistryTs from '@tools/generators/shared/registry.ts';
 import * as WorkspaceTs from '@tools/generators/shared/workspace.ts';
 import * as Journeys from '@tools/journeys/journeys';
 import ts from 'typescript';
@@ -174,8 +176,8 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
         : `import { ${screen} } from '@features/${name.fileName}/native/${name.fileName}-screen';`;
     const call =
       platform === 'web'
-        ? `${name.className}: () => ${screen}(h, { fallback: () => skeleton(h, { height: 96 }) }),`
-        : `${name.className}: () => ${screen}(s, {}),`;
+        ? `${name.className}: () => ${screen}(h, { props: { records: [] }, fallback: () => skeleton(h, { height: 96 }) }),`
+        : `${name.className}: () => ${screen}(s, { props: { records: [] } }),`;
     const lastNotFound = source.lastIndexOf('NotFound:');
     let wired = `${source.slice(0, lastNotFound)}${call}\n${source.slice(lastNotFound)}`;
     if (platform === 'web') {
@@ -189,6 +191,15 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
           `$1${name.className}: () => '${substitutions.heading}',\n    $2`,
         );
     }
+    // Older hosts may own their navigation. Register only in the starter's destinations array.
+    if (/^(?:export )?const destinations(?:\s*:[^=]+)?\s*=\s*\[/mu.test(wired)) {
+      wired = RegistryTs.addToArray(
+        wired,
+        { variable: 'destinations' },
+        `{ label: '${substitutions.heading}', href: AppRoute.${name.className}.href() }`,
+      );
+    }
+    wired = Home.registerHome(tree, appFile, platform, wired, call, substitutions.heading);
     // The lazy screen's fallback holds the space of the screen while its code loads.
     const skeletonImport = "import { skeleton } from '@repo/design-system/ui/web/skeleton';";
     const withSkeleton = wired.includes(skeletonImport) ? wired : `${skeletonImport}\n${wired}`;

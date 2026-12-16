@@ -16,12 +16,25 @@ import { Effect, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
 import { Command, Component, Router, RouterStack, UiSchema } from 'effect/ui';
 
-import { Gallery, OpenGallery } from '@/src/gallery';
+import { Gallery } from '@/src/gallery';
 
-const NavigationMessage = UiSchema.TaggedEnum({ ClickedBack: {}, ClickedGallery: {} });
-class GoBack extends Command.Service<GoBack>()('GoBack', {}) {
+const destinations: ReadonlyArray<{ label: string; href: string }> = [];
+
+const NavigationMessage = UiSchema.TaggedEnum({
+  ClickedBack: {},
+  ClickedDestination: { href: Schema.String },
+});
+class Navigate extends Command.Service<Navigate>()('Navigate', {
+  args: { href: Schema.optional(Schema.String) },
+}) {
   static readonly layer = this.toLayer(
-    Router.Router.pipe(Effect.map((router) => () => router.back)),
+    Router.Router.pipe(
+      Effect.map(
+        (router) =>
+          ({ href }) =>
+            href === undefined ? router.back : router.navigate(href).pipe(Effect.asVoid),
+      ),
+    ),
   );
 }
 /** The app header, in the page's theme. It shows Back while the stack can go back. */
@@ -38,8 +51,8 @@ const Navigation = Native.component({
   .make({
     init: () => null,
     update: {
-      ClickedGallery: ($) => $.run(OpenGallery.make({})),
-      ClickedBack: ($) => $.run(GoBack.make()),
+      ClickedDestination: ($, { href }) => $.run(Navigate.make({ href })),
+      ClickedBack: ($) => $.run(Navigate.make({})),
     },
     view: (h) =>
       Theme.header(h).children(
@@ -47,34 +60,33 @@ const Navigation = Native.component({
           h.view
             .style({ paddingHorizontal: NativeTokens.nativeMetrics.spacing * 4 })
             .children(text(h).prop('role', 'alert').children(h.props.alert)),
-        h.view
-          .style({
-            minHeight:
-              NativeTokens.nativeMetrics.controlHeight + NativeTokens.nativeMetrics.spacing * 4,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: NativeTokens.nativeMetrics.spacing * 3,
-            paddingHorizontal: NativeTokens.nativeMetrics.spacing * 4,
-          })
-          .children(
-            !h.props.canGoBack &&
-              button(h, {
-                label: 'Gallery',
-                variant: 'ghost',
-                size: 'sm',
-                onPress: NavigationMessage.ClickedGallery(),
-              }).prop('accessibilityRole', 'link'),
-            h.props.canGoBack &&
-              button(h, {
-                label: 'Back',
-                variant: 'ghost',
-                size: 'sm',
-                onPress: NavigationMessage.ClickedBack(),
-              }),
-          ),
+        h.props.canGoBack &&
+          button(h, {
+            label: 'Back',
+            variant: 'ghost',
+            onPress: NavigationMessage.ClickedBack(),
+          }).style({
+            alignSelf: 'flex-start',
+          }),
+        !h.props.canGoBack &&
+          destinations.length > 0 &&
+          h.scroll
+            .prop('horizontal', true)
+            .style({ flexGrow: 0 })
+            .children(
+              destinations.map(({ label, href }) =>
+                button(h, {
+                  label,
+                  variant: 'ghost',
+                  onPress: NavigationMessage.ClickedDestination({ href }),
+                })
+                  .prop('accessibilityRole', 'link')
+                  .key(href),
+              ),
+            ),
       ),
   })
-  .pipe(Component.provide(GoBack.layer), Component.provide(OpenGallery.layer));
+  .pipe(Component.provide(Navigate.layer));
 
 const NativeAuthScreen = AuthScreen.pipe(Component.provide(Auth.AuthClientNoop));
 
@@ -149,7 +161,7 @@ export const App = Native.component({
                   AppRoute.match(route, {
                     Gallery: () => Gallery(s, {}),
                     GalleryDemo: ({ params }) => Gallery(s, { props: { name: params.name } }),
-                    Home: () => Pages.Home(s, {}),
+                    Home: () => Pages.notesPage(s),
                     Notes: ({ search }) => Pages.notesPage(s, search.space),
                     SignIn: () =>
                       NativeAuthScreen(s, { key: 'sign-in', props: { mode: 'sign-in' } }),

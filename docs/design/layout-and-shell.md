@@ -2,10 +2,11 @@
 
 ## The shell
 
-The [shell](../../apps/web/src/app.ts) owns navigation and one shared
-toolbar. Follow [interaction defaults](./interaction-defaults.md#navigation)
-for titles, Back, Close and conversations. The desktop starter places a
-240px sidebar beside the content at 64rem. [Phone navigation](./mobile-navigation.md)
+The [shell](../../apps/web/src/app.ts) supplies navigation. Use the shared
+[workspace](./workspace.md) for a collection and its detail. The collection
+owns the toolbar. Follow [interaction defaults](./interaction-defaults.md#navigation)
+for titles, Back, Close and conversations. The starter uses a 224px rail
+above 900px. [Phone navigation](./mobile-navigation.md)
 keeps frequent destinations in reach. A focused sign-in or onboarding
 flow can omit workspace navigation.
 
@@ -15,7 +16,7 @@ Start with the content in reading order. Use type and gaps to show what
 belongs together. Add a boundary when it clarifies ownership or scrolling.
 
 - Use [screen](../../packages/design-system/ui/web/screen.ts) for a centered
-  page. The starter caps it at 56rem. Give maps and comparison tables enough
+  page. A collection already supplies a bounded content area. Give maps and comparison tables enough
   room to work in the shared shell. Keep viewport reads in the shell.
   Let sections adapt to their available space with container queries.
 - Use [sectionHeader](../../packages/design-system/ui/web/section-header.ts)

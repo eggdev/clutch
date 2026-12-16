@@ -7,14 +7,14 @@ import * as WebAlert from '@repo/design-system/ui/web/alert';
 import { button } from '@repo/design-system/ui/web/button';
 import { emptyState } from '@repo/design-system/ui/web/empty-state';
 import { screen } from '@repo/design-system/ui/web/screen';
-import * as WebSidebar from '@repo/design-system/ui/web/sidebar';
 import { skeleton } from '@repo/design-system/ui/web/skeleton';
+import * as Workspace from '@repo/design-system/ui/web/workspace';
 import { Reports } from '@repo/sync/ui/reports';
 import { Effect, Layer, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
 import { Command, Component, Head, Router, UiSchema } from 'effect/ui';
 import { Html, HtmlSubscription } from 'effect/ui/html';
-import { Home as HomeIcon, LayoutGrid } from 'lucide';
+import { Home as HomeIcon, LayoutGrid, LogIn, UserPlus } from 'lucide';
 
 const Gallery = Component.lazy('ComponentGallery', async () => {
   const { Gallery: loaded } = await import('@/src/gallery');
@@ -54,6 +54,7 @@ function gallery<M>(h: Html.H<M>, onRetry: M, name?: string) {
 }
 
 const appName = 'Clutch';
+const destinations: ReadonlyArray<{ label: string; href: string }> = [];
 
 function titleFor(route: typeof AppRoute.Type): string {
   return AppRoute.match(route, {
@@ -64,18 +65,6 @@ function titleFor(route: typeof AppRoute.Type): string {
     SignIn: () => `Sign in · ${appName}`,
     SignUp: () => `Sign up · ${appName}`,
     NotFound: () => `Page not found · ${appName}`,
-  });
-}
-
-function sectionFor(route: typeof AppRoute.Type): string {
-  return AppRoute.match(route, {
-    Gallery: () => 'Design system gallery',
-    GalleryDemo: ({ params }) => params.name,
-    Home: () => 'Overview',
-    Notes: () => 'Notes',
-    SignIn: () => 'Sign in',
-    SignUp: () => 'Create account',
-    NotFound: () => 'Not found',
   });
 }
 
@@ -93,8 +82,6 @@ class ReloadPage extends Command.Service<ReloadPage>()('app/ReloadPage', {}) {
 
 const AppMessage = UiSchema.TaggedEnum({
   ChangedRoute: { route: AppRoute },
-  ClickedHome: {},
-  ClickedGallery: {},
   ClickedReload: {},
   ClickedSignIn: {},
   ClickedSignUp: {},
@@ -110,8 +97,6 @@ export const App = Html.component({
     init: ($) => ({ route: $.props.route }),
     update: {
       ChangedRoute: ($, { route }) => $.evolve({ route }),
-      ClickedHome: ($) => $.run(Router.push(AppRoute, AppRoute.Home()).pipe(Command.asNoop)),
-      ClickedGallery: ($) => $.run(Router.push(AppRoute, AppRoute.Gallery()).pipe(Command.asNoop)),
       ClickedReload: ($) => $.run(ReloadPage.make()),
       ClickedSignIn: ($) => $.run(OpenAuth.make({ mode: 'sign-in' })),
       ClickedSignUp: ($) => $.run(OpenAuth.make({ mode: 'sign-up' })),
@@ -136,8 +121,8 @@ export const App = Html.component({
       const content = AppRoute.match(route, {
         Gallery: () => gallery(h, AppMessage.ClickedReload()),
         GalleryDemo: ({ params }) => gallery(h, AppMessage.ClickedReload(), params.name),
-        Home: () => WebPages.Home(h, {}),
-        Notes: ({ search }) => WebPages.notesPage(h, search.space),
+        Home: () => WebPages.notesPage(h, undefined, appName, destinations),
+        Notes: ({ search }) => WebPages.notesPage(h, search.space, appName, destinations),
         SignIn: () => Pages.signInPage(h),
         SignUp: () => Pages.signUpPage(h),
         NotFound: () =>
@@ -159,142 +144,51 @@ export const App = Html.component({
         onFailure: () => null,
         onSuccess: ({ value }) =>
           value.length > 0
-            ? h.p
-                .attr('role', 'alert')
+            ? h.div
                 .class(
-                  'fixed right-4 bottom-4 left-4 z-50 ml-auto max-w-md rounded-surface border border-line bg-surface-raised px-4 py-3 text-label text-fg shadow-raised',
+                  'fixed right-4 bottom-24 left-4 z-50 ml-auto max-w-md wrap-anywhere shadow-raised desktop:bottom-4',
                 )
-                .style({ bottom: 'max(1rem, env(safe-area-inset-bottom))' })
-                .children(value.join(' '))
+                .style({ marginBottom: 'env(safe-area-inset-bottom)' })
+                .children(WebAlert.alert(h, { description: value.join(' '), size: 'sm' }))
             : undefined,
       });
-      if (route._tag === 'GalleryDemo' || route._tag === 'SignIn' || route._tag === 'SignUp') {
-        return h.div
-          .class('min-h-dvh bg-bg text-fg')
-          .children(
-            route._tag !== 'GalleryDemo' &&
-              h.a
-                .attr('href', '#main')
-                .class(
-                  'sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-surface-raised focus:px-3 focus:py-2 focus:text-label focus:text-fg focus:shadow-focus',
-                )
-                .children('Skip to content'),
-            reports,
-            h.div.id('main').children(content),
-          );
-      }
-      const isHome = route._tag === 'Home' || route._tag === 'Notes';
-      const isGallery = route._tag === 'Gallery';
-      return h.div.class('flex min-h-dvh bg-bg text-fg').children(
-        h.a
-          .attr('href', '#main')
-          .class(
-            'sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-surface-raised focus:px-3 focus:py-2 focus:text-label focus:text-fg focus:shadow-focus',
-          )
-          .children('Skip to content'),
-        reports,
-        h.aside
-          .attr('aria-label', 'Workspace navigation')
-          .class('hidden desktop:sticky desktop:top-0 desktop:flex desktop:h-dvh desktop:shrink-0')
-          .children(
-            WebSidebar.sidebar(h).children(
-              WebSidebar.sidebarHeader(h).children(
-                h.a
-                  .attr('href', '/')
-                  .class(
-                    'flex items-center gap-2.5 rounded-control text-fg focus-visible:shadow-focus',
-                  )
-                  .children(
-                    h.span
-                      .attr('aria-hidden', 'true')
-                      .class('inline-block size-2.5 rounded-pill bg-accent'),
-                    WebSidebar.sidebarTitle(h).children(appName),
-                  ),
-              ),
-              WebSidebar.sidebarContent(h).children(
-                WebSidebar.sidebarGroup(h).children(
-                  WebSidebar.sidebarGroupLabel(h).children('Workspace'),
-                  WebSidebar.sidebarItem(h, {
-                    key: 'nav-home',
-                    icon: HomeIcon,
-                    label: 'Overview',
-                    active: isHome,
-                    href: AppRoute.Home.href(),
-                    onPress: AppMessage.ClickedHome(),
-                  }),
-                ),
-                WebSidebar.sidebarGroup(h, { spaced: true }).children(
-                  WebSidebar.sidebarGroupLabel(h).children('System'),
-                  WebSidebar.sidebarItem(h, {
-                    key: 'nav-gallery',
-                    icon: LayoutGrid,
-                    label: 'Gallery',
-                    active: isGallery,
-                    href: AppRoute.Gallery.href(),
-                    onPress: AppMessage.ClickedGallery(),
-                  }),
-                ),
-              ),
-              WebSidebar.sidebarFooter(h).children(
-                h.p
-                  .class('px-2.5 py-1 font-mono text-caption text-fg-muted')
-                  .children(`${appShortcuts['auth.signIn'].display} Sign in`),
-              ),
-            ),
-          ),
-        h.div.class('flex min-w-0 flex-1 flex-col').children(
-          h.header
+      const standalone =
+        route._tag === 'GalleryDemo' || route._tag === 'SignIn' || route._tag === 'SignUp';
+      const ownsWorkspace = route._tag === 'Home' || route._tag === 'Notes';
+      const path = AppRoute.printPath(route);
+      return h.div.class('min-h-dvh bg-bg text-fg').children(
+        route._tag !== 'GalleryDemo' &&
+          h.a
+            .attr('href', standalone ? '#main' : '#workspace-content')
             .class(
-              'sticky top-0 z-20 flex h-14 items-center justify-between gap-4 border-b border-line bg-bg px-4 desktop:px-6',
+              'sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-surface-raised focus:px-3 focus:py-2 focus:text-label focus:text-fg focus:shadow-focus',
             )
-            .children(
-              h.div
-                .class('flex min-w-0 items-center gap-3')
-                .children(
-                  h.a
-                    .attr('href', '/')
-                    .class(
-                      'flex items-center gap-2 rounded-control font-sans text-label font-semibold text-fg focus-visible:shadow-focus desktop:hidden',
-                    )
-                    .children(
-                      h.span
-                        .attr('aria-hidden', 'true')
-                        .class('inline-block size-2 rounded-pill bg-accent'),
-                      appName,
-                    ),
-                  h.span
-                    .class('hidden truncate text-label font-medium text-fg-muted desktop:inline')
-                    .children(sectionFor(route)),
-                ),
-              h.nav
-                .attr('aria-label', 'Account')
-                .class('flex items-center gap-2')
-                .children(
-                  !isGallery &&
-                    button(h, {
-                      label: 'Gallery',
-                      variant: 'ghost',
-                      size: 'sm',
-                      className: 'desktop:hidden',
-                      element: h.a.attr('href', AppRoute.Gallery.href()),
-                    }),
-                  button(h, {
-                    label: 'Sign in',
-                    variant: 'ghost',
-                    size: 'sm',
-                    shortcut: appShortcuts['auth.signIn'].display,
-                    element: h.a.attr('href', AppRoute.SignIn.href()),
-                  }),
-                  button(h, {
-                    label: 'Sign up',
-                    variant: 'secondary',
-                    size: 'sm',
-                    shortcut: appShortcuts['auth.signUp'].display,
-                    element: h.a.attr('href', AppRoute.SignUp.href()),
-                  }),
-                ),
-            ),
-          h.div.id('main').class('min-w-0 flex-1').children(content),
+            .children('Skip to content'),
+        reports,
+        h.div.id('main').children(
+          standalone || ownsWorkspace
+            ? content
+            : Workspace.workspace(h, {
+                name: appName,
+                destinations: [
+                  {
+                    label: 'Home',
+                    href: AppRoute.Home.href(),
+                    icon: HomeIcon,
+                    active: path === AppRoute.Home.href(),
+                  },
+                  ...destinations.map((item) => ({ ...item, active: item.href === path })),
+                  {
+                    label: 'Gallery',
+                    href: AppRoute.Gallery.href(),
+                    icon: LayoutGrid,
+                    active: route._tag === 'Gallery',
+                  },
+                  { label: 'Sign in', href: AppRoute.SignIn.href(), icon: LogIn },
+                  { label: 'Sign up', href: AppRoute.SignUp.href(), icon: UserPlus },
+                ],
+                content: h.div.children(content),
+              }),
         ),
       );
     },

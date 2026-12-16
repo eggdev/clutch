@@ -4,6 +4,10 @@ See [list.ts](../../packages/design-system/ui/web/list.ts), [item-options.ts](..
 
 ## Choose the collection
 
+- For a working list with search, actions and a detail sheet, start from
+  the [workspace](./workspace.md). Its `row` keeps direct changes independent
+  of the reading target.
+
 - For one destination per row use `itemList` with `item`. Pass an
   anchor with `href` for a route. Let titles wrap if they carry the content.
 - For inline editing use a named `list` with `listItem`. For aligned

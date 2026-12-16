@@ -115,7 +115,7 @@ chooses from it. Nothing else needs reading.
 
 - **Route.** `/gallery/proposal-<slug>`, wired in `apps/web/src/gallery.ts`
   with a `Component.lazy` created inside `import.meta.env.DEV ? … : undefined`,
-  as `proposal-notes-list` is. A lazy component created outside that check
+  with the prototype as a dynamic import. A lazy component created outside that check
   still ships its chunk in a production build. A project without the gallery
   adds one development-only route.
 - **Prototype.** `apps/web/src/proposals/<slug>.ts` exports the view. Keep each

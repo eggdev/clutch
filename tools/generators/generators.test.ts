@@ -92,7 +92,13 @@ test('a package, a command and a feature pass lint, the structure check and the 
     expect(tree.exists(`apps/${platform}/src/routes.ts`)).toBe(false);
     const screen = tree.read(`features/billing/${platform}/billing-screen.ts`, 'utf-8');
     expect(screen).toContain('...BillingModel.billingLogic');
-    expect(screen).toContain("screen(h).children(heading(h).children('Billing'))");
+    expect(screen).toContain('Workspace.collection(h,');
+    expect(screen).toContain("title: 'Billing'");
+    expect(screen).toContain('emptyState(h,');
+    expect(screen).toContain('Workspace.row(h,');
+    expect(screen).toContain('Workspace.detail(h,');
+    expect(screen).toContain('textField(h,');
+    expect(screen).not.toContain('Morning handoff');
   }
   expect(tree.read('apps/web/src/app.ts', 'utf-8')).toContain(
     "import('@features/billing/web/billing-screen')",
@@ -322,4 +328,35 @@ test('feature route keys and URLs cannot collide or partially mutate the workspa
     'route /billing already exists',
   );
   expect(tree.listChanges()).toEqual(before);
+});
+
+test('a second feature appends a reachable destination to each host without replacing the first', async () => {
+  const tree = await Workspace.workspace();
+  FeatureGeneratorTs.addFeature(tree, { name: 'site-visits' });
+  FeatureGeneratorTs.addFeature(tree, { name: 'invoices' });
+  for (const platform of ['web', 'native']) {
+    const app = tree.read(`apps/${platform}/src/app.ts`, 'utf-8') ?? '';
+    const first = "label: 'Site visits', href: AppRoute.SiteVisits.href()";
+    const second = "label: 'Invoices', href: AppRoute.Invoices.href()";
+    expect(app.split(first)).toHaveLength(2);
+    expect(app.split(second)).toHaveLength(2);
+    expect(app.indexOf(second)).toBeGreaterThan(app.indexOf(first));
+    expect(app).toContain('SiteVisits: () => SiteVisitsScreen(');
+    expect(app).toContain('Invoices: () => InvoicesScreen(');
+    expect(app).not.toContain('records: [{');
+  }
+  expect(tree.read('apps/web/src/app.ts', 'utf-8')?.split('import { skeleton }')).toHaveLength(2);
+  expect(await Workspace.typeErrorsOf(tree, 'site-visits', 'features')).toEqual([]);
+}, 60_000);
+
+test('an app without the shared destinations array still gets its route and keeps its own navigation', async () => {
+  const tree = await Workspace.workspace();
+  const file = 'apps/web/src/app.ts';
+  const legacy = (tree.read(file, 'utf-8') ?? '').replaceAll('destinations', 'customNavigation');
+  tree.write(file, legacy);
+  FeatureGeneratorTs.addFeature(tree, { name: 'site-visits' });
+  const app = tree.read(file, 'utf-8') ?? '';
+  expect(app).toContain('SiteVisits: () => SiteVisitsScreen(');
+  expect(app).not.toContain('AppRoute.SiteVisits.href()');
+  expect(app).toContain('const customNavigation');
 });

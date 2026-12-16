@@ -14,7 +14,7 @@ number-input pagination password-input popover progress radio-group records-tabl
 screen scroll-area search-input section-header select separator sheet sidebar sidebar-nav
 skeleton slider sonner spinner stat-card status-indicator steps swipe-row switch table tabs tabs-subtle
 code-tabs tag-input text text-area textarea text-field timeline toast toaster toggle
-toggle-group tooltip typography
+toggle-group tooltip typography workspace
 ```
 
 `accordion` and `collapsible` show and hide a section: `collapsible` for one, `accordion` for a set. `accordion` puts each trigger in a heading of `headingLevel`: 3 by default, 2 under a page title, on web only. A trigger's `meta` shows a short note before the chevron, such as `3 files`. `scroll-area` scrolls a fixed box. `command` and `command-search` build a command palette: open it with `commandDialog`.

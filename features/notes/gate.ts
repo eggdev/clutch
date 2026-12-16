@@ -14,13 +14,13 @@ export class OpenNotes extends Command.Service<OpenNotes>()('notes/OpenNotes', {
     Effect.gen(function* () {
       const pool = yield* Client.ClientSync;
       const router = yield* Router.Router;
-      return ({ spaceId }) =>
-        Client.loadGroup(Notes.notesOf, spaceId).pipe(
+      return ({ spaceId }) => {
+        const space = spaceId || Access.generalSpaceId;
+        return Client.loadGroup(Notes.notesOf, space).pipe(
           Effect.provideService(Client.ClientSync, pool),
-          Effect.andThen(() =>
-            router.push(AppRoute.Notes({ search: { space: spaceId || Access.generalSpaceId } })),
-          ),
+          Effect.andThen(() => router.push(AppRoute.Notes({ search: { space } }))),
         );
+      };
     }),
   );
 }
