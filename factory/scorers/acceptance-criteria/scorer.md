@@ -1,7 +1,7 @@
 ---
 description: Grades each implement run against the Acceptance criteria of its issue.
 agents: [implement]
-judge: qwen3.8-27b
+judge: muse-glimmer-1.5-30b
 labels:
   - value: complete
     score: 1

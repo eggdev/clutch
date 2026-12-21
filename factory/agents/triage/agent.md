@@ -1,8 +1,8 @@
 ---
 role: triage
 description: Sorts one new issue into the project's issue list, with a phase, its dependencies and an owner, or blocks it with a reason.
-harness: claude
-model: claude-sonnet-5-5
+harness: qwen
+model: muse-glimmer-1.5-30b
 runner: spark
 reads:
   - AGENTS.md
