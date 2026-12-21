@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.57.2 (2026-12-21)
+
+### Fixes and maintenance
+
+- Update factory model catalog, stage agents, acceptance-criteria scorer, and benchmark to retire Claude and use Codex plus Spark Local Muse Glimmer 1.5.
+
 ## 2.57.1 (2026-12-16)
 
 ### Fixes and maintenance
