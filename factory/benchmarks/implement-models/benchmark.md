@@ -1,11 +1,11 @@
 ---
-description: Compares Opus and Sonnet on the implement agent, with 3 small Clutch issues.
+description: Compares GPT-6.2 Sol and GPT-6 Luna on the implement agent, with 3 small Clutch issues.
 agent: implement
 configs:
-  - name: opus
-    model: claude-opus-5-5
-  - name: sonnet
-    model: claude-sonnet-5-5
+  - name: sol
+    model: gpt-6.2-sol
+  - name: luna
+    model: gpt-6-luna
 tasks:
   - name: cl-116-release-changeset
     commit: 25076894f5bbd0853aecf252d88d422aeef18352

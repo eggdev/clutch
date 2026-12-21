@@ -2,7 +2,7 @@
 role: review
 description: Reviews one pull request against the project's review rules, posts each finding with a verdict, and sends blocking findings back to implement.
 harness: codex
-model: gpt-6-luna
+model: gpt-6.3-astra
 runner: spark
 reads:
   - docs/contributing/review.md
