@@ -4,6 +4,7 @@ import path from 'node:path';
 import { afterEdit } from '@tools/agent-hooks/after-edit';
 import { endOfTurn } from '@tools/agent-hooks/end-of-turn';
 import * as GuardGuardrails from '@tools/agent-hooks/guard-guardrails';
+import * as InjectDesignContext from '@tools/agent-hooks/inject-design-context';
 import * as Payload from '@tools/agent-hooks/payload';
 import type { Run } from '@tools/agent-hooks/payload';
 import { inRepo } from '@tools/testing/in-repo';
@@ -216,4 +217,106 @@ test('the dev-server entry script denies a direct start for both tools', () => {
       tool_input: { command: 'mise exec -- bun run dev' },
     }),
   ).toEqual({ exitCode: 0, stdout: '' });
+});
+
+test('after an edit to a design-context file, check-design-context runs', async () => {
+  const files = [
+    'docs/design/genome.md',
+    'docs/design/archetypes.md',
+    'docs/design/taste/001-context.md',
+    'docs/design/specimens/sheet.yaml',
+    'packages/design-system/ui/motion.ts',
+    'packages/notes/contract/presentation.ts',
+  ];
+  await inRepo(Object.fromEntries(files.map((file) => [file, 'x'])), (root) => {
+    for (const file of files) {
+      const failing = fakeRunner([{ exitCode: 1, output: `${file}: design context problem` }]);
+      const outcome = afterEdit(
+        { tool_name: 'Edit', tool_input: { file_path: path.join(root, file) } },
+        root,
+        failing.runner,
+      );
+      expect(failing.commands).toContain('bun tools/check-design-context.ts');
+      expect(outcome.exitCode).toBe(2);
+      expect(outcome.stderr).toContain('design context problem');
+    }
+  });
+});
+
+test('injectDesignContext infers surface and platform, dedupes per session, and skips non-UI edits', async () => {
+  expect(InjectDesignContext.uiEditTarget(['tools/check-terms.ts'])).toBeNull();
+  expect(InjectDesignContext.uiEditTarget(['features/notes/web/notes-screen.test.ts'])).toBeNull();
+  expect(InjectDesignContext.uiEditTarget(['features/notes/web/notes-screen.ts'])).toEqual({
+    surface: 'notes',
+    platform: 'web',
+  });
+  expect(InjectDesignContext.uiEditTarget(['features/notes/native/notes-screen.ts'])).toEqual({
+    surface: 'notes',
+    platform: 'native',
+  });
+  expect(InjectDesignContext.uiEditTarget(['apps/web/src/app.ts'])).toEqual({
+    surface: 'shell',
+    platform: 'web',
+  });
+  expect(InjectDesignContext.uiEditTarget(['packages/design-system/ui/sheet.ts'])).toEqual({
+    surface: 'design-system',
+    platform: 'all',
+  });
+
+  await inRepo(
+    {
+      'docs/design/genome.md': '## Visual thesis\n',
+      'apps/cli/src/main.ts': '',
+      'features/notes/web/notes-screen.ts': '',
+      'tools/other.ts': '',
+    },
+    (root) => {
+      const cacheDir = path.join(root, '.cache-hooks');
+      const runner = fakeRunner([{ exitCode: 0, output: '# Design context\n\nCrisp.' }]);
+      const edit = (file: string, sessionId = 'session-1') => ({
+        tool_name: 'Edit',
+        session_id: sessionId,
+        tool_input: { file_path: path.join(root, file) },
+      });
+      expect(
+        InjectDesignContext.injectDesignContext(
+          edit('tools/other.ts'),
+          { agent: 'claude', root },
+          { runner: runner.runner, cacheDir },
+        ),
+      ).toEqual({ exitCode: 0 });
+      const first = InjectDesignContext.injectDesignContext(
+        edit('features/notes/web/notes-screen.ts'),
+        { agent: 'claude', root },
+        { runner: runner.runner, cacheDir },
+      );
+      expect(first.exitCode).toBe(0);
+      expect(decision(first.stdout).additionalContext).toContain('# Design context');
+      expect(decision(first.stdout).permissionDecision).toBeUndefined();
+      expect(runner.commands).toEqual([
+        'bun apps/cli/src/main.ts design context --surface notes --platform web --task edit',
+      ]);
+      const second = InjectDesignContext.injectDesignContext(
+        edit('features/notes/web/notes-screen.ts'),
+        { agent: 'claude', root },
+        { runner: runner.runner, cacheDir },
+      );
+      expect(second).toEqual({ exitCode: 0 });
+      expect(runner.commands).toHaveLength(1);
+    },
+  );
+});
+
+test('the inject-design-context entry script returns non-blocking context for both tools', () => {
+  for (const agent of ['claude', 'codex']) {
+    const answer = hook('inject-design-context', agent, {
+      hook_event_name: 'PreToolUse',
+      tool_name: 'Edit',
+      tool_input: { file_path: path.join(repo, 'features/notes/web/notes-screen.ts') },
+      session_id: `entry-test-${agent}-${Date.now()}`,
+    });
+    expect(answer.exitCode).toBe(0);
+    expect(decision(answer.stdout).additionalContext).toContain('surface=notes');
+    expect(decision(answer.stdout).permissionDecision).toBeUndefined();
+  }
 });
