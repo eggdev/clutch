@@ -311,7 +311,82 @@ const noViewportReads = {
   },
 };
 
+const functionBoundary = new Set([
+  'FunctionDeclaration',
+  'FunctionExpression',
+  'ArrowFunctionExpression',
+]);
+
+function isCardCall(node) {
+  if (node?.type !== 'CallExpression') {
+    return false;
+  }
+  if (node.callee.type === 'Identifier') {
+    return node.callee.name === 'Card' || node.callee.name === 'card';
+  }
+  return (
+    node.callee.type === 'MemberExpression' &&
+    !node.callee.computed &&
+    (node.callee.property.name === 'Card' || node.callee.property.name === 'card')
+  );
+}
+
+function insideCardCall(call) {
+  let previous = call;
+  for (let current = call.parent; current; previous = current, current = current.parent) {
+    if (functionBoundary.has(current.type)) {
+      return false;
+    }
+    if (current.type === 'CallExpression' && current.callee !== previous) {
+      if (isCardCall(current)) {
+        return true;
+      }
+      let base = current.callee;
+      while (base?.type === 'MemberExpression') {
+        if (isCardCall(base.object)) {
+          return true;
+        }
+        base = base.object?.callee;
+      }
+    }
+  }
+  return false;
+}
+
+const isGalleryOrSystem = (file) =>
+  file.startsWith('packages/design-system/') ||
+  /^apps\/[^/]+\/src\/gallery(?:\/.*|-[^/]+)?\.[cm]?[jt]sx?$/u.test(file);
+
+const noNestedCards = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: {
+      nested:
+        'Nested card inside a card adds competing elevation and borders. Use dividers, inset groups, or flat sections inside a card, so hierarchy stays clear without double borders. See docs/principles/visual-hierarchy.md.',
+    },
+  },
+  create(context) {
+    const filename = path.resolve(context.filename ?? context.getFilename());
+    const repositoryRoot = repositoryOf(filename);
+    const file = path.relative(repositoryRoot, filename).split(path.sep).join('/');
+    if (isExempt(file) || isGalleryOrSystem(file)) {
+      return {};
+    }
+    return {
+      CallExpression(node) {
+        if (isCardCall(node) && insideCardCall(node)) {
+          context.report({ node, messageId: 'nested' });
+        }
+      },
+    };
+  },
+};
+
 export default {
   meta: { name: 'repo-layout' },
-  rules: { 'no-viewport-reads': noViewportReads },
+  rules: {
+    'no-viewport-reads': noViewportReads,
+    'no-nested-cards': noNestedCards,
+  },
 };

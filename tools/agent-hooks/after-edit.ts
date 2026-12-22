@@ -6,7 +6,16 @@ import type { Outcome, Payload, Run } from '@tools/agent-hooks/payload';
 
 const lintable = /\.[cm]?[jt]sx?$/u;
 const styles = /\.css$/u;
+const formattable = /\.(?:[cm]?[jt]sx?|jsonc?|md|ya?ml|css)$/u;
+const workflowFile = /^\.github\/workflows\/.+\.ya?ml$/u;
 const presentationFile = /^packages\/[^/]+\/contract\/presentation\.ts$/u;
+
+/** Whether an edited file feeds `tools/design-tokens.ts`. */
+const isTokenSource = (file: string) =>
+  file === 'packages/design-system/ui/theme.css' ||
+  (file.startsWith('packages/design-system/ui/styles/') &&
+    file.endsWith('.ts') &&
+    !file.endsWith('.test.ts'));
 
 /** Files validated by `tools/check-design-context.ts` on edit. */
 function designContextFiles(files: ReadonlyArray<string>): string[] {
@@ -40,6 +49,13 @@ function designFiles(files: ReadonlyArray<string>, root: string) {
   );
 }
 
+function runStep(runner: Run, command: string[], root: string, problems: string[]) {
+  const result = runner(command, root);
+  if (result.exitCode !== 0) {
+    problems.push(result.output);
+  }
+}
+
 /**
  * After an edit, check the edited files only, so the agent sees a problem
  * before its next edit: the design-system validator for a design file (it
@@ -55,34 +71,51 @@ export function afterEdit(
   const files = AgentHooksPayload.editedFiles(payload, root).filter(
     (file) => !file.split('/').includes('node_modules') && existsSync(path.join(root, file)),
   );
+  if (files.length === 0) {
+    return { exitCode: 0 };
+  }
   const problems: string[] = [];
-  const design = designFiles(files, root);
-  if (design.length) {
-    const result = runner(['bun', 'tools/check-design-system.ts', '--hook', ...design], root);
-    if (result.exitCode !== 0) {
+  const toFormat = files.filter((file) => formattable.test(file));
+  if (toFormat.length) {
+    const result = runner(
+      [path.join(root, 'node_modules/.bin/oxfmt'), '--no-error-on-unmatched-pattern', ...toFormat],
+      root,
+    );
+    // Defer JS/TS syntax errors to oxlint so the agent gets one diagnostic.
+    if (result.exitCode !== 0 && toFormat.every((file) => !lintable.test(file))) {
       problems.push(result.output);
     }
   }
-  const designContext = designContextFiles(files);
-  if (designContext.length) {
-    const result = runner(['bun', 'tools/check-design-context.ts'], root);
-    if (result.exitCode !== 0) {
-      problems.push(result.output);
-    }
+  if (files.some(isTokenSource)) {
+    runStep(runner, ['bun', 'tools/design-tokens.ts', '--check'], root, problems);
+  }
+  const design = designFiles(files, root);
+  if (design.length) {
+    runStep(runner, ['bun', 'tools/check-design-system.ts', '--hook', ...design], root, problems);
+  }
+  if (designContextFiles(files).length) {
+    runStep(runner, ['bun', 'tools/check-design-context.ts'], root, problems);
   }
   const code = files.filter((file) => lintable.test(file));
   if (code.length) {
-    const result = runner([path.join(root, 'node_modules/.bin/oxlint'), ...code], root);
-    if (result.exitCode !== 0) {
-      problems.push(result.output);
-    }
+    runStep(runner, [path.join(root, 'node_modules/.bin/oxlint'), ...code], root, problems);
   }
   const css = files.filter((file) => styles.test(file));
   if (css.length) {
-    const result = runner([path.join(root, 'node_modules/.bin/stylelint'), ...css], root);
-    if (result.exitCode !== 0) {
-      problems.push(result.output);
-    }
+    runStep(runner, [path.join(root, 'node_modules/.bin/stylelint'), ...css], root, problems);
+  }
+  runStep(runner, ['bun', 'tools/agent-hooks/check-files.ts', ...files], root, problems);
+  const workflows = files.filter((file) => workflowFile.test(file));
+  if (workflows.length) {
+    runStep(runner, ['actionlint', ...workflows], root, problems);
+  }
+  for (const file of files) {
+    runStep(
+      runner,
+      ['gitleaks', 'dir', '--redact', '--no-banner', '--config', '.gitleaks.toml', file],
+      root,
+      problems,
+    );
   }
   if (!problems.length) {
     return { exitCode: 0 };

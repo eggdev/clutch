@@ -244,7 +244,12 @@ test('a journey that fails its first run fails the run on each device, with no r
     async (root) => {
       const run = Bun.spawn(
         [path.join(repo, 'node_modules/.bin/playwright'), 'test', '--config', 'config.ts'],
-        { cwd: root, stdout: 'ignore', stderr: 'ignore' },
+        {
+          cwd: root,
+          env: { ...process.env, JOURNEY_ALL_DEVICES: '1' },
+          stdout: 'ignore',
+          stderr: 'ignore',
+        },
       );
       expect(await run.exited).toBe(1);
       const report = (await Bun.file(path.join(root, 'report.json')).json()) as {
@@ -333,7 +338,9 @@ test('each selected device needs a successful execution record', async () => {
             ]),
           );
     await inRepo(files, (root) => {
-      const result = Run.collect(root, [signInJourney], path.join(root, 'runs'));
+      const result = Run.collect(root, [signInJourney], path.join(root, 'runs'), {
+        JOURNEY_ALL_DEVICES: '1',
+      });
       expect(
         result.failed.filter((message) => message.includes('no successful execution record')),
       ).toHaveLength(status === 'passed' ? 0 : 3);
@@ -351,10 +358,14 @@ test('one successful device cannot stand in for the other selected devices', asy
       }),
     },
     (root) => {
-      const result = Run.collect(root, [signInJourney], path.join(root, 'runs'));
+      const result = Run.collect(root, [signInJourney], path.join(root, 'runs'), {
+        JOURNEY_ALL_DEVICES: '1',
+      });
       expect(result.failed).toHaveLength(2);
       expect(result.failed.join('\n')).toContain('Tablet');
       expect(result.failed.join('\n')).toContain('Desktop');
+      // Default Phone-only selection passes with just Phone.
+      expect(Run.collect(root, [signInJourney], path.join(root, 'runs'), {}).failed).toEqual([]);
     },
   );
 });

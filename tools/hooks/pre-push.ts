@@ -1,4 +1,8 @@
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+
 import * as CheckBase from '@tools/check-base';
+import * as PathsMjs from '@tools/hooks/paths.mjs';
 
 /**
  * Git passes one line per pushed ref on stdin:
@@ -7,6 +11,51 @@ import * as CheckBase from '@tools/check-base';
  */
 export type PushedRef = { localSha: string; remoteSha: string };
 const zero = /^0+$/u;
+const proofConfigFiles = new Set(['LemmaScript-files.txt', 'lemmascript.json', 'tools/proof.ts']);
+
+/** Whether any pushed path touches Dafny proof configs, listed files, or `//@ verify` files. */
+export function needsProof(
+  paths: string[] | null,
+  listedProofFiles: ReadonlyArray<string>,
+  hasVerifyAnnotation: (file: string) => boolean = () => false,
+): boolean {
+  if (!paths?.length) {
+    return false;
+  }
+  const listed = new Set(listedProofFiles);
+  return paths.some(
+    (file) =>
+      proofConfigFiles.has(file) ||
+      file.endsWith('.dfy') ||
+      file.endsWith('.dfy.gen') ||
+      listed.has(file) ||
+      (file.endsWith('.ts') && hasVerifyAnnotation(file)),
+  );
+}
+
+/** Whether to run the local scoped Semgrep scan when its pinned image is cached. */
+export function shouldRunLocalSast(paths: string[] | null): boolean {
+  return paths === null || (paths.length > 0 && !paths.every(PathsMjs.isDocsOnly));
+}
+
+function readListedProofFiles(root: string): string[] {
+  const file = path.join(root, 'LemmaScript-files.txt');
+  if (!existsSync(file)) {
+    return [];
+  }
+  return readFileSync(file, 'utf-8')
+    .split('\n')
+    .map((line) => line.trim().split(/\s+/u)[0] ?? '')
+    .filter(Boolean);
+}
+
+function fileHasVerify(root: string, file: string): boolean {
+  const full = path.join(root, file);
+  if (!existsSync(full)) {
+    return false;
+  }
+  return /^\s*\/\/@\s*verify\s*$/mu.test(readFileSync(full, 'utf-8'));
+}
 
 export const parsePushedRefs = (stdin: string): PushedRef[] =>
   stdin
@@ -76,14 +125,17 @@ export function checkEnvironment(environment: NodeJS.ProcessEnv): NodeJS.Process
 }
 
 if (import.meta.main) {
+  const root = process.cwd();
   const refs = parsePushedRefs(await Bun.stdin.text());
-  const command = pushCommand(refs, changedPaths(refs));
+  const paths = changedPaths(refs);
+  const command = pushCommand(refs, paths);
   if (command.length === 0) {
     process.exit(0);
   }
+  const env = { ...checkEnvironment(process.env), CI: '1' };
   console.log(`pre-push: ${command.slice(1).join(' ')}`);
   const child = Bun.spawnSync(command, {
-    env: { ...checkEnvironment(process.env), CI: '1' },
+    env,
     stdout: 'inherit',
     stderr: 'inherit',
   });
@@ -92,5 +144,35 @@ if (import.meta.main) {
       'pre-push: a check failed. Fix it, then push again. Never push with --no-verify.',
     );
     process.exit(1);
+  }
+  const runProof = needsProof(paths, readListedProofFiles(root), (file) =>
+    fileHasVerify(root, file),
+  );
+  if (runProof) {
+    console.log('pre-push: running proof check');
+    const proof = Bun.spawnSync([process.execPath, 'tools/check-proofs.ts'], {
+      cwd: root,
+      env,
+      stdout: 'inherit',
+      stderr: 'inherit',
+    });
+    if (proof.exitCode !== 0) {
+      console.error(
+        'pre-push: proof check failed. Fix it, then push again. Never push with --no-verify.',
+      );
+      process.exit(1);
+    }
+  }
+  if (shouldRunLocalSast(paths)) {
+    const sast = Bun.spawnSync(
+      [process.execPath, 'tools/sast-local.ts', '--changed', '--if-cached'],
+      { cwd: root, env, stdout: 'inherit', stderr: 'inherit' },
+    );
+    if (sast.exitCode !== 0) {
+      console.error(
+        'pre-push: local Semgrep SAST failed. Fix the finding, then push again. Never push with --no-verify.',
+      );
+      process.exit(1);
+    }
   }
 }

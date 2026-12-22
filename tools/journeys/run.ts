@@ -157,8 +157,11 @@ async function runPlaywright(
   baseUrl: string,
   budgetSeconds: number,
   env: Record<string, string>,
-  // Each journey runs once on each device.
-  { args = [] as ReadonlyArray<string>, tries = Journeys.webDevices.length as number } = {},
+  // Each journey runs once on each active device.
+  {
+    args = [] as ReadonlyArray<string>,
+    tries = Journeys.activeWebDevices(env).length as number,
+  } = {},
 ) {
   const run = Bun.spawn(
     [
@@ -198,7 +201,12 @@ async function runPlaywright(
  * journey, and a line for each device run that failed, which names a measured
  * budget that failed.
  */
-export function collect(root: string, selected: ReadonlyArray<Journey>, dir: string) {
+export function collect(
+  root: string,
+  selected: ReadonlyArray<Journey>,
+  dir: string,
+  env: Sink['env'] = process.env,
+) {
   const runs = new Map<string, DeviceRun[]>();
   const failed: string[] = [];
   for (const journey of selected) {
@@ -206,7 +214,7 @@ export function collect(root: string, selected: ReadonlyArray<Journey>, dir: str
     runs.set(journey.id, list);
     const where = Measures.writeMeasures(root, journey, list);
     failed.push(...Measures.failedRuns(journey, list, where));
-    for (const device of Journeys.webDevices) {
+    for (const device of Journeys.activeWebDevices(env)) {
       if (
         !list.some(
           (run) =>
@@ -267,7 +275,7 @@ async function runJourneys(
       JOURNEY_INBOX: JSON.stringify(Journeys.inboxCommandOf(root) ?? []),
     },
   );
-  const { runsOf, failed } = collect(root, selected, dir);
+  const { runsOf, failed } = collect(root, selected, dir, sink.env);
   for (const line of failed) {
     sink.error(line);
   }

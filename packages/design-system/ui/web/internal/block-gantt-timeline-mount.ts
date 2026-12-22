@@ -145,9 +145,12 @@ export const ganttScrollToToday = Mount.make(
         }
         node.dataset['scrollSeq'] = String(seq);
         const root = Number(getComputedStyle(document.documentElement).fontSize) || 16;
+        const reduced =
+          typeof window !== 'undefined' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         node.scrollTo({
           left: Math.max(0, today * root - node.clientWidth * 0.366),
-          behavior: 'smooth',
+          behavior: reduced ? 'auto' : 'smooth',
         });
       };
       scroll(first.seq, first.today);

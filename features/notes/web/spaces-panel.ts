@@ -110,7 +110,7 @@ export const SpacesPanel = SpacesDef.make({
           disabled: pending,
           onPress: Spaces.SpacesMessage.ClickedNewSpace(),
         }),
-      children: h.div.class('flex flex-col gap-4').children(
+      children: h.div.class('@container flex flex-col gap-4').children(
         model.naming && newSpace(h, model.name),
         h.nav.attr('aria-label', 'Spaces').class('workspace-spaces').children(spaceLinks(h, false)),
         button(h, {
@@ -118,7 +118,7 @@ export const SpacesPanel = SpacesDef.make({
           icon: LayoutGrid,
           variant: 'ghost',
           size: 'sm',
-          className: 'self-start desktop:hidden',
+          className: 'self-start @3xl:hidden',
           element: h.a.attr('href', AppRoute.Gallery.href()),
         }),
       ),

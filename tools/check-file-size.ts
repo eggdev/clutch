@@ -105,6 +105,67 @@ function sorted(findings: Finding[]) {
   });
 }
 
+export async function checkFileSizeForFiles(
+  root: string,
+  candidates: ReadonlyArray<string>,
+): Promise<Finding[]> {
+  const errors: Finding[] = [];
+  const agentsGlob = new Bun.Glob(agentsFiles.pattern);
+  const designGlobs = designDocs.map((entry) => ({
+    ...entry,
+    glob: new Bun.Glob(entry.pattern),
+  }));
+  const sourceGlob = new Bun.Glob(sources);
+  const existing = candidates.filter(
+    (file) => !file.split('/').includes('node_modules') && existsSync(path.join(root, file)),
+  );
+  const ignored = ignoredByGit(root, existing);
+  const budgetsFile = path.join(root, 'tools/file-size-budgets.json');
+  const budgets: Budgets | null = existsSync(budgetsFile)
+    ? await Bun.file(budgetsFile).json()
+    : null;
+  const agents = existing.filter((item) => !ignored.has(item) && agentsGlob.match(item));
+  const agentSet = new Set(agents);
+  for (const file of agents) {
+    const lines = await countLines(path.join(root, file));
+    if (lines > agentsFiles.budget) {
+      errors.push({
+        id: `${check}/agents-file-over-budget`,
+        file,
+        problem: `${lines} lines, budget ${agentsFiles.budget}.`,
+        fix: 'Move detail to the page that owns it.',
+      });
+    }
+  }
+  const nonAgents = existing.filter((item) => !ignored.has(item) && !agentSet.has(item));
+  for (const { glob, budget, fix } of designGlobs) {
+    for (const file of nonAgents.filter((item) => glob.match(item))) {
+      const lines = await countLines(path.join(root, file));
+      if (lines > budget) {
+        errors.push({
+          id: `${check}/design-doc-over-budget`,
+          file,
+          problem: `${lines} lines, budget ${budget}.`,
+          fix,
+        });
+      }
+    }
+  }
+  if (budgets) {
+    for (const file of nonAgents.filter((item) => sourceGlob.match(item))) {
+      errors.push(
+        ...sizeProblems(
+          file,
+          await countLines(path.join(root, file)),
+          budgets.limit,
+          budgets.files[file],
+        ),
+      );
+    }
+  }
+  return sorted(errors);
+}
+
 export async function checkFileSize(root: string): Promise<Finding[]> {
   const errors: Finding[] = [];
   const agents: string[] = [];

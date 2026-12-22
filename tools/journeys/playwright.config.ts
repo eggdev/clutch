@@ -89,7 +89,7 @@ export default defineConfig({
     locale: 'en-US',
     timezoneId: 'UTC',
   },
-  projects: Journeys.webDevices.map((device) => ({
+  projects: Journeys.activeWebDevices().map((device) => ({
     name: device.name,
     // Share the worker budget across devices. Concurrent WebKit instances
     // can starve the animation frames used to measure a phone press.

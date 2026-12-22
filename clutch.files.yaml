@@ -15,6 +15,9 @@ files:
   # design lint read. Each project writes its own <name>.meta.ts files.
   - path: packages/design-system/ui/component-meta.ts
     rule: managed
+  # Keyboard handlers declared in the repository. Each project adds its own entries.
+  - path: packages/design-system/contract/keyboard-handlers.ts
+    rule: seed
   # The contract vocabulary: how a package declares its records, commands, load functions,
   # jobs and routes. Effect Schema validates and exports their fields independently
   # of the sync engine each project owns. The rest of packages/sync belongs to the project.

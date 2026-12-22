@@ -28,6 +28,46 @@ function ownerOf(primitives: Primitive[], file: string): Primitive | undefined {
     .toSorted((a, b) => b.root.length - a.root.length)[0]?.primitive;
 }
 
+export async function checkTransactionSafeForFiles(
+  root: string,
+  files: ReadonlyArray<string>,
+): Promise<string[]> {
+  const primitives: Primitive[] = ImportPolicyMjs.readRegistry(root)?.primitives ?? [];
+  const problems: string[] = [];
+  for (const file of files) {
+    if (
+      !/^(?:apps|features|packages)\/.+\.tsx?$/u.test(file) ||
+      /(?:^|\/)(?:node_modules|out-tsc|dist)\//u.test(file) ||
+      ImportPolicyMjs.isTestFile(file) ||
+      file === markFile
+    ) {
+      continue;
+    }
+    const text = await Bun.file(path.join(root, file)).text();
+    if (!text.includes(mark)) {
+      continue;
+    }
+    const granted = ownerOf(primitives, file)?.transactionSafe ?? [];
+    const marked = [...text.matchAll(service)].filter((match) =>
+      Option.getOrThrow(Option.fromUndefinedOr(match[1])).includes(mark),
+    );
+    if (!marked.length) {
+      problems.push(
+        `${file}: it uses the transaction-safe mark outside a Context.Service shape. Put the mark in the service shape, and list the service key in ${ImportPolicyMjs.registryFile}.`,
+      );
+    }
+    for (const match of marked) {
+      const key = Option.getOrThrow(Option.fromUndefinedOr(match[3]));
+      if (!granted.includes(key)) {
+        problems.push(
+          `${file}: \`${key}\` marks itself transaction-safe, but ${ImportPolicyMjs.registryFile} does not list it under \`transactionSafe\` of its package. Add it there for a person to review, or remove the mark and call the service from a job.`,
+        );
+      }
+    }
+  }
+  return problems.toSorted();
+}
+
 export async function checkTransactionSafe(root: string): Promise<string[]> {
   const primitives: Primitive[] = ImportPolicyMjs.readRegistry(root)?.primitives ?? [];
   const problems: string[] = [];

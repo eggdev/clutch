@@ -104,6 +104,28 @@ export const webDevices = [
   { name: 'Desktop', width: 'desktop', viewport: { width: 1440, height: 900 } },
 ] as const;
 
+const primaryWebDevice = webDevices[0];
+
+/** Active web devices: Phone by default, or all three with JOURNEY_ALL_DEVICES=1 / JOURNEY_DEVICES. */
+export function activeWebDevices(
+  env: Record<string, string | undefined> = process.env,
+): ReadonlyArray<(typeof webDevices)[number]> {
+  if (env['JOURNEY_ALL_DEVICES'] === '1') {
+    return webDevices;
+  }
+  const named = env['JOURNEY_DEVICES']
+    ?.split(',')
+    .map((entry) => entry.trim().toLowerCase())
+    .filter(Boolean);
+  if (named?.length) {
+    const matched = webDevices.filter((device) => named.includes(device.name.toLowerCase()));
+    if (matched.length > 0) {
+      return matched;
+    }
+  }
+  return [primaryWebDevice];
+}
+
 /** The verify config that registers each journey as a flow. */
 export const verificationFile = '.agents/skills/verify/verification.json';
 

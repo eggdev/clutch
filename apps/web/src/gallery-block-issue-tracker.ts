@@ -1,6 +1,6 @@
 import * as GalleryBlockIssueTracker from '@repo/application/ui/gallery-block-issue-tracker';
 import { blockIssueTracker } from '@repo/design-system/ui/web/block-issue-tracker';
-import * as Typography from '@repo/design-system/ui/web/typography';
+import { text } from '@repo/design-system/ui/web/text';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
@@ -29,9 +29,10 @@ const Live = Html.component(GalleryBlockIssueTracker.issueSample.spec).make({
           GalleryBlockIssueTracker.IssueIntent.Retried(),
         ),
       }),
-      model.data.opened === ''
-        ? ''
-        : Typography.muted(h).attr('role', 'status').children(`Opened ${model.data.opened}`),
+      text(h)
+        .attr('role', 'status')
+        .class(model.data.opened === '' ? 'sr-only' : 'text-caption text-fg-muted')
+        .children(model.data.opened === '' ? '' : `Opened ${model.data.opened}`),
     ),
 });
 

@@ -154,7 +154,7 @@ const Control = Html.component(BlockSupportConversationState.blockSupportConvers
                 .children(icon(h, { icon: CircleCheck, size: 16 }), 'Resolve'),
         ),
         h.div
-          .attrs({ tabindex: '0', 'aria-label': 'Conversation' })
+          .attrs({ tabindex: '0', role: 'log', 'aria-label': 'Conversation' })
           .class(css(web.scrollArea, blockChromeWeb.noScrollbar))
           .onMount(
             BlockSupportConversationMount.stickToBottom({

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { checkTransactionSafe } from '@tools/check-transaction-safe';
+import * as CheckTransactionSafe from '@tools/check-transaction-safe';
 import * as ImportPolicyMjs from '@tools/lint/import-policy.mjs';
 import { inRepo } from '@tools/testing/in-repo';
 import { stringify } from 'yaml';
@@ -29,7 +29,7 @@ test('a service that marks itself transaction-safe fails until the registry list
   expect(
     await inRepo(
       { [ImportPolicyMjs.registryFile]: registry(['sync/Outbox']), ...files },
-      checkTransactionSafe,
+      CheckTransactionSafe.checkTransactionSafe,
     ),
   ).toEqual([
     `packages/billing/service/shape.ts: it uses the transaction-safe mark outside a Context.Service shape. Put the mark in the service shape, and list the service key in ${ImportPolicyMjs.registryFile}.`,
@@ -45,7 +45,7 @@ test('a listed service passes, and a listed key with no marked service fails', a
         'packages/sync/service/jobs.ts': service('Outbox', 'sync/Outbox', true),
         'packages/billing/service/stripe.ts': service('Stripe', 'billing/Stripe', true),
       },
-      checkTransactionSafe,
+      CheckTransactionSafe.checkTransactionSafe,
     ),
   ).toEqual([
     `${ImportPolicyMjs.registryFile}: primitive \`sync\` lists \`sync/Gone\` as transaction-safe, but no service shape with that key has the mark. Delete the entry.`,

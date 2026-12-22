@@ -54,7 +54,6 @@ test('classProblem accepts roles, variable shorthands and named transitions', ()
     '[&>svg]:size-4',
     'duration-(--speed-quick)',
     'delay-(--speed-fade-out)',
-    'transition',
     'transition-colors',
     'bg-(--accent)',
     'p-4',
@@ -72,6 +71,7 @@ test('classProblem names the rule that each class breaks', () => {
   expect(ClassPolicyMjs.classProblem('delay-0')).toBe('speed-tokens-only');
   expect(ClassPolicyMjs.classProblem('duration-(--slow)')).toBe('speed-tokens-only');
   expect(ClassPolicyMjs.classProblem('transition-all')).toBe('no-transition-all');
+  expect(ClassPolicyMjs.classProblem('transition')).toBe('no-unnamed-transition');
   expect(ClassPolicyMjs.classProblem('dark:bg-surface')).toBe('no-dark-variant');
   expect(ClassPolicyMjs.classProblem('@md:dark:bg-[#000]')).toBe('no-dark-variant');
 });

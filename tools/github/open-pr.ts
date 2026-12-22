@@ -2,6 +2,7 @@ import path from 'node:path';
 
 import * as Branch from '@tools/github/branch';
 import * as Github from '@tools/github/github';
+import * as LocalGates from '@tools/github/local-gates';
 import * as Screens from '@tools/github/screens';
 import type { Camera } from '@tools/github/screens-capture';
 import type { Run } from '@tools/github/stack';
@@ -178,6 +179,7 @@ export async function open(
   await Branch.markBranchDone(run, root, branch, existing?.url);
   // After the last commit, so the screens name the head that the push sends.
   await Screens.screensOnOpen(run, root, { base, branch, bodyFile, camera: tools.camera });
+  await LocalGates.checkLocalPrGates(run, root, { base, bodyFile });
   // After a rebase the branch needs a forced push. The lease refuses it when someone else pushed.
   const push = [
     'git',

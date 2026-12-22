@@ -28,7 +28,7 @@ export function endOfTurn(
   const env = { CI: '1', NX_TUI: 'false' };
   const steps = [
     [nx, 'affected', '-t', 'typecheck', 'lint', `--base=${base}`, '--outputStyle=static'],
-    [nx, 'run-many', '-t', 'checks', '--outputStyle=static'],
+    [nx, 'run-many', '-t', 'checks-fast', '--outputStyle=static'],
   ];
   for (const command of steps) {
     const result = runner(command, root, env);

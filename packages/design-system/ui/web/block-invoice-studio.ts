@@ -113,6 +113,7 @@ const Control = Html.component(BlockInvoiceStudioState.blockInvoiceStudioSpec).m
                       ),
                     h.span
                       .class(css(web.lineAmount))
+                      .attr('role', 'group')
                       .attr('aria-label', `Amount, line ${i + 1}`)
                       .children(
                         rollingNumber(h, {

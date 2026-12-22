@@ -101,6 +101,7 @@ const Control = Native.component({
         : h.view
             .key('dialog')
             .prop('role', 'dialog')
+            .prop('accessibilityLabel', openRoom.name)
             .style({
               position: 'absolute',
               top: 0,

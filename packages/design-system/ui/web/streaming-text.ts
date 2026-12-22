@@ -106,6 +106,7 @@ const Control = Html.component({
               sources.length > 0 &&
               h.span
                 .attr('data-cite', 'true')
+                .attr('role', 'note')
                 .attr('aria-label', `Source: ${sources[0]?.name ?? ''}`)
                 .class(stylex.props(streamingTextStyles.cite, reveal).className)
                 .children('1'),

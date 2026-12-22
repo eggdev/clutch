@@ -175,6 +175,7 @@ export function renderCalendarGrid(h: H, model: BlockWeekCalendarModel) {
     .key('grid')
     .attrs({
       tabindex: '0',
+      role: 'grid',
       'aria-label': `Calendar grid, ${BlockWeekCalendarData.rangeLabel(view, days)}. Left and right pick a day, T goes to today, N drafts an event.`,
     })
     .class(css(web.gridScroll))

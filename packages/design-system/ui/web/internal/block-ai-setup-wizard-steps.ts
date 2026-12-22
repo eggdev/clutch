@@ -244,6 +244,7 @@ const answerPanel = (h: H, model: WizardModel, v: View) => {
   }
   return h.div
     .attr('tabindex', '0')
+    .attr('role', 'region')
     .attr('aria-label', 'Test answer')
     .class(AgentKit.css(styles.answerBox, web.answerBox))
     .children(

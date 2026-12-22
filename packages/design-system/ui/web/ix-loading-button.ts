@@ -164,7 +164,6 @@ export function ixLoadingButton<M>(h: Html.H<M>, options: IxLoadingButtonOptions
                   disabled: parts.disabled ? '' : undefined,
                   'aria-label': parts.activeLabel,
                   'aria-busy': parts.loading ? 'true' : undefined,
-                  'aria-disabled': parts.disabled ? 'true' : undefined,
                   'data-status': parts.status,
                 })
                 .class(
