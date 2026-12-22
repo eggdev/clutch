@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.59.0 (2026-12-22)
+
+### Features
+
+- Add Neighborhood shift-left verification checks, lint rules, hooks, pre-PR gates, browser test runner, local SAST helper, task timings, and tsrs declaration guard.
+
 ## 2.58.1 (2026-12-22)
 
 ### Fixes and maintenance
