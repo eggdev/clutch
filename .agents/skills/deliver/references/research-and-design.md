@@ -48,8 +48,10 @@ and a recurring failure into a check or tool. Keep investigations in the task.
 - **New shared module:** write a caller example and the core types before
   filling in the implementation. Use installed `codebase-design` guidance.
   Check the interface's invariants, failure behavior and ownership.
-- **New visible feature or material UI change:** adopt a direction first,
-  with the [design-proposal](../../design-proposal/SKILL.md) skill. Work inside
+- **New visible feature or material UI change:** run
+  `mise exec -- bun run clutch design context --surface <slug> --task propose`,
+  then adopt a direction first with the
+  [design-proposal](../../design-proposal/SKILL.md) skill. Work inside
   an adopted proposal builds against its spec. State `hand_test:` in the issue.
   After kickoff, a new feature folder also needs a `goal:` in the issue that
   names a user goal of

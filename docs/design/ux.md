@@ -15,7 +15,7 @@ Record the product-specific choice below.
 
 ## Screens
 
-<!-- kickoff: One row per primary screen. Name the person's task, first useful content, next decision, what stays out of the way and what survives the return. Identify the default route. Example: Inbox | Find a reply | First unread subject and excerpt | Open the thread | Bulk actions wait for selection | Back restores the row and filter. -->
+<!-- kickoff: One row per primary screen. Name archetype (from docs/design/archetypes.md), task, first useful content, direct manipulations, chrome deleted, and what survives return. Example: Inbox | triage-stream | Find a reply | Unread subject | Swipe or inline picker | Row borders | Back restores row and filter. -->
 
 Extend the nearest existing path before adding a destination. A shortcut
 can supply context. Keep the same permissions, validation, save and
@@ -57,6 +57,10 @@ choice. An error says what failed and how to recover.
    Inspect what leads before scrolling, what stays hidden until needed and
    what moves when content arrives. Try long values, touch, keyboard and
    [Back](./interaction-defaults.md#movement-and-return). Check native on device.
-3. Fix and repeat. Show the renders and observed outcomes on the PR. Give
+3. Check motion and optical hygiene with `captureFilmstrip` and `auditOptics`
+   from [filmstrip.ts](../../packages/journeys/testing/filmstrip.ts). Match
+   [genome.md](./genome.md) and active [taste entries](./taste/README.md).
+   Distill accepted visual calls into `docs/design/taste/`.
+4. Fix and repeat. Show the renders and observed outcomes on the PR. Give
    duration and easing for motion. Identify missing evidence. Lint can find
    a raw control but only the rendered flow shows whether it belongs there.

@@ -3,17 +3,71 @@ import { parseArgs } from 'node:util';
 
 import { commandResult } from '@/command-result';
 import { designAudit } from '@/design-audit';
+import * as DesignContext from '@/design-context';
+import type { DesignPlatform, DesignTask } from '@/design-context';
+import * as DesignContextFormat from '@/design-context-format';
+
+function parsePlatform(value: string): DesignPlatform {
+  if (value === 'web' || value === 'native' || value === 'all') {
+    return value;
+  }
+  throw new Error(`Invalid --platform "${value}". Use web, native, or all.`);
+}
+
+function parseTask(value: string): DesignTask {
+  if (value === 'edit' || value === 'propose' || value === 'review') {
+    return value;
+  }
+  throw new Error(`Invalid --task "${value}". Use edit, propose, or review.`);
+}
+
+function runContext(
+  root: string,
+  values: {
+    json?: boolean;
+    surface?: string;
+    screen?: string;
+    archetype?: string;
+    platform?: string;
+    task?: string;
+  },
+) {
+  const pack = DesignContext.compileDesignContext(root, {
+    ...(values.surface === undefined ? {} : { surface: values.surface }),
+    ...(values.screen === undefined ? {} : { screen: values.screen }),
+    ...(values.archetype === undefined ? {} : { archetype: values.archetype }),
+    platform: parsePlatform(values.platform ?? 'all'),
+    task: parseTask(values.task ?? 'edit'),
+  });
+  console.log(values.json ? JSON.stringify(pack) : DesignContextFormat.formatDesignContext(pack));
+  return 0;
+}
 
 async function run(args: string[], cwd: string) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
-    options: { root: { type: 'string' }, json: { type: 'boolean' } },
+    options: {
+      root: { type: 'string' },
+      json: { type: 'boolean' },
+      surface: { type: 'string' },
+      screen: { type: 'string' },
+      archetype: { type: 'string' },
+      platform: { type: 'string' },
+      task: { type: 'string' },
+    },
   });
-  if (positionals.length !== 1 || positionals[0] !== 'audit') {
-    throw new Error('Usage: clutch design audit [--root DIR] [--json]');
+  const root = path.resolve(cwd, values.root ?? '.');
+  const subcommand = positionals[0];
+  if (positionals.length === 1 && subcommand === 'context') {
+    return runContext(root, values);
   }
-  const report = await designAudit(path.resolve(cwd, values.root ?? '.'));
+  if (positionals.length !== 1 || subcommand !== 'audit') {
+    throw new Error(
+      'Usage: clutch design audit [--root DIR] [--json] | clutch design context [--surface NAME] [--screen PATH] [--archetype ID] [--platform web|native|all] [--task edit|propose|review] [--root DIR] [--json]',
+    );
+  }
+  const report = await designAudit(root);
   if (values.json) {
     console.log(JSON.stringify(report));
     return 0;
