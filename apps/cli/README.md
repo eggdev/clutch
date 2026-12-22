@@ -61,12 +61,17 @@ Use setup-verification to author or maintain the project's own verification skil
 ```sh
 clutch design audit
 clutch design audit --root /path/to/project --json
+clutch design context --surface collection --task edit
+clutch design context --archetype triage-stream --platform native --task propose --json
 ```
 
-This read-only scan reports project declarations, candidate conflicts with
-source locations and remedies, test references and coverage gaps. Success
-means the scan completed. Review the evidence before editing or declaring
-conformance. See [design adoption](../../docs/contributing/design-adoption.md).
+`audit` is a read-only scan that reports project declarations, candidate conflicts with
+source locations and remedies, test references and coverage gaps. `context` compiles
+a surface-scoped brief from `docs/design/genome.md`, `docs/design/archetypes.md`,
+active `docs/design/taste/` entries, `docs/design/specimens/`, and co-located
+`packages/*/contract/presentation.ts` files. Success means the scan completed.
+Review the evidence before editing or declaring conformance. See
+[design adoption](../../docs/contributing/design-adoption.md).
 
 ## Issues
 

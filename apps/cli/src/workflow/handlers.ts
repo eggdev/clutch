@@ -112,6 +112,7 @@ function agentHandler(
           ...(issue === undefined ? {} : { issue }),
           ...(ticket === undefined ? {} : { ticket }),
           ...(pull === undefined ? {} : { pull }),
+          projectRoot: options.projectRoot,
         });
         const stepHeader = [
           `## Workflow step: ${context.workflow}/${context.stepId} (round ${context.round}/${context.maxRounds}, revision ${context.revision})`,

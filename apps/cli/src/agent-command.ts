@@ -72,6 +72,7 @@ async function preparePrompt(name: string, options: ReturnType<typeof parse>, cw
     prompt: Prompt.buildPrompt(agent, {
       ...(issue === undefined ? {} : { issue }),
       ...(pull === undefined ? {} : { pull }),
+      projectRoot: project,
     }),
   };
 }

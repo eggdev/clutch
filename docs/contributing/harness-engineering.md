@@ -66,12 +66,13 @@ Claude Code and Codex run the same hook scripts while an agent works. The
 scripts are in `.agents/hooks/`, and their logic is in `tools/agent-hooks/`.
 `.claude/settings.json` and `.codex/hooks.json` call them.
 
-| Hook                | Runs                                                   | Does                                                                                                                                                                                                                                                                                               |
-| ------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `guard-guardrails`  | Before an edit                                         | Asks a person before an edit to a guardrail file                                                                                                                                                                                                                                                   |
-| `guard-dev-servers` | Before a shell command or a simulator tool call        | Refuses a command that starts a dev server, a simulator or a native build directly. Refuses a direct `gh pr merge`, `gh stack merge` or merge API call, and names `bun run pr merge`. Hints at the `bun run pr` command that replaces a raw `gh pr checks` or `gh run view --log`, and lets it run |
-| `after-edit`        | After an edit                                          | Runs the design-system validator on an edited design file, lints the edited files, and sends each problem back to the agent                                                                                                                                                                        |
-| `end-of-turn`       | When the agent or a Claude Code subagent ends its turn | Runs the typecheck, the lint and the repository checks on a changed tree                                                                                                                                                                                                                           |
+| Hook                    | Runs                                                   | Does                                                                                                                                                                                                                                                                                               |
+| ----------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `guard-guardrails`      | Before an edit                                         | Asks a person before an edit to a guardrail file                                                                                                                                                                                                                                                   |
+| `inject-design-context` | Before a UI edit                                       | Adds compact surface-scoped design context as non-blocking `additionalContext`, once per session and surface                                                                                                                                                                                       |
+| `guard-dev-servers`     | Before a shell command or a simulator tool call        | Refuses a command that starts a dev server, a simulator or a native build directly. Refuses a direct `gh pr merge`, `gh stack merge` or merge API call, and names `bun run pr merge`. Hints at the `bun run pr` command that replaces a raw `gh pr checks` or `gh run view --log`, and lets it run |
+| `after-edit`            | After an edit                                          | Runs the design-system validator on design files and `check-design-context` on design-context files. Lints edited files and sends problems back to the agent                                                                                                                                       |
+| `end-of-turn`           | When the agent or a Claude Code subagent ends its turn | Runs the typecheck, the lint and the repository checks on a changed tree                                                                                                                                                                                                                           |
 
 A guardrail file configures a check, a lint rule, a budget or an agent hook.
 [`tools/guardrail-files.json`](../../tools/guardrail-files.json) lists them.
@@ -258,14 +259,16 @@ The pass:
    [babysit skill](../../.agents/skills/babysit-pr/SKILL.md) says. Fix at most
    3 items, the reverts of step 8 included. Take the ones that cost the most or
    repeat, and a `ux` entry before a tooling entry. A `ux` entry becomes one
-   narrow rule, with its reason, in `DESIGN.md` or `docs/design/`. Pair it with
+   narrow rule in `DESIGN.md` or `docs/design/` with its reason. Visual craft
+   decisions become active entries in `docs/design/taste/`. Pair it with
    a check, a lint rule or a journey assertion when one can catch the defect.
    A fixed entry leaves `.clutch/friction.jsonl` in the same PR, and the body
    names it by its `at` time. An expiring flaky test is fixed or deleted, as
    [flaky tests](./testing.md#flaky-tests) says, so it leaves the quarantine.
 10. Find the stale design proposals in `docs/design/proposals/`, as
     `bun tools/check-proposals.ts --stale` lists them. An `adopted` record whose
-    issue is `done` becomes `current`, and its prototype goes. List each
+    issue is `done` becomes `current`, distills its winning call into
+    `docs/design/taste/`, and its prototype goes. List each
     `proposed` record older than 14 days in the PR body, as waiting for the
     owner. See the [design-proposal](../../.agents/skills/design-proposal/SKILL.md)
     skill.

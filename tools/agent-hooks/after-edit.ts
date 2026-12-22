@@ -6,6 +6,20 @@ import type { Outcome, Payload, Run } from '@tools/agent-hooks/payload';
 
 const lintable = /\.[cm]?[jt]sx?$/u;
 const styles = /\.css$/u;
+const presentationFile = /^packages\/[^/]+\/contract\/presentation\.ts$/u;
+
+/** Files validated by `tools/check-design-context.ts` on edit. */
+function designContextFiles(files: ReadonlyArray<string>): string[] {
+  return files.filter(
+    (file) =>
+      file === 'docs/design/genome.md' ||
+      file === 'docs/design/archetypes.md' ||
+      file.startsWith('docs/design/taste/') ||
+      file.startsWith('docs/design/specimens/') ||
+      file === 'packages/design-system/ui/motion.ts' ||
+      presentationFile.test(file),
+  );
+}
 
 /**
  * The edited files that the design-system validator reads: metadata, the
@@ -45,6 +59,13 @@ export function afterEdit(
   const design = designFiles(files, root);
   if (design.length) {
     const result = runner(['bun', 'tools/check-design-system.ts', '--hook', ...design], root);
+    if (result.exitCode !== 0) {
+      problems.push(result.output);
+    }
+  }
+  const designContext = designContextFiles(files);
+  if (designContext.length) {
+    const result = runner(['bun', 'tools/check-design-context.ts'], root);
     if (result.exitCode !== 0) {
       problems.push(result.output);
     }
