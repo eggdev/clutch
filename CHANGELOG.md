@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.58.1 (2026-12-22)
+
+### Fixes and maintenance
+
+- Promote `check-design-context` to a blocking check in `checks.dependsOn`.
+
 ## 2.58.0 (2026-12-22)
 
 ### Features
