@@ -263,3 +263,33 @@ test('clutch agent prompt accepts four-digit and downstream issue IDs', async ()
     expect(stdout()).toContain(`# Issue ${id}`);
   }
 });
+
+test('clutch agent prompt injects compiled design context for UI issues only', async () => {
+  await using repo = await project();
+  await writeFile(
+    path.join(repo.root, 'factory/agents/review/agent.md'),
+    '---\nrole: review\ndescription: Reviews one PR.\nharness: codex\nmodel: gpt-6-luna\nrunner: spark\n---\n\n# Review\n\nJudge it.\n',
+  );
+  const { mkdir } = await import('node:fs/promises');
+  await mkdir(path.join(repo.root, 'docs/design'), { recursive: true });
+  await writeFile(
+    path.join(repo.root, 'docs/design/genome.md'),
+    '## Visual thesis\n\nCrisp utility.\n\n## Signature moments\n\n- Calm sheet return.\n\n## Platform idioms\n\n- Web: side pane.\n',
+  );
+  await writeFile(
+    path.join(repo.root, '.clutch/issues/CL-501.md'),
+    '---\nid: CL-501\n---\n\n# CL-501: Polish features/notes/web/notes-screen.ts\n',
+  );
+  write.mockClear();
+  expect(await agentCommand(['prompt', 'implement', '--issue', 'CL-501'], repo.root)).toBe(0);
+  expect(stdout()).toContain('## Design context');
+  expect(stdout()).toContain('task=edit · platform=web · surface=notes');
+
+  write.mockClear();
+  expect(await agentCommand(['prompt', 'review', '--issue', 'CL-501'], repo.root)).toBe(0);
+  expect(stdout()).toContain('task=review · platform=web · surface=notes');
+
+  write.mockClear();
+  expect(await agentCommand(['prompt', 'implement', '--issue', 'CL-428'], repo.root)).toBe(0);
+  expect(stdout()).not.toContain('## Design context');
+});

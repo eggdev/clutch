@@ -189,8 +189,9 @@ The template's [notes journey](https://github.com/eggdev/clutch/blob/main/featur
 The journey test checks the last page of each passed try for layout problems that a person sees.
 `screenProblems` reports each one as a sentence. A page that scrolls sideways is one. A box that clips its text is another, and so is a visible text past the right edge of the window.
 `atLargestText` runs the same check with the root font size at 200%, which is what a person with the largest text setting sees.
+`auditOptics` from [`filmstrip.ts`](../../packages/journeys/testing/filmstrip.ts) also measures overflow, chrome area ratio, leading edges, and touch targets.
 
-The test records both lists in the measures, under `screen`. A finding never fails a try.
+The test records all three under `screen` (`asShown`, `largestText`, and `optics`). A finding never fails a try.
 `bun run verify` prints each finding. See [verify report](./setup/verification.md#verify-report).
 
 ## Motion

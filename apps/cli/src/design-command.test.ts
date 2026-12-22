@@ -236,3 +236,40 @@ test('taste leads separate static conflicts from behavioral evidence', async () 
   expect(report.evidence.map((item) => item.topic)).toEqual(['chat-actions']);
   expect(report.review.join(' ')).toContain('cancel a swipe');
 });
+
+test('context subcommand emits scoped JSON and markdown briefs and validates flags', async () => {
+  await using repo = await GitRepo.gitRepo(
+    {
+      'docs/design/genome.md':
+        '## Visual thesis\nQuiet utility.\n## Signature moments\n## Platform idioms\n- **Web:** Keyboard rail.\n- **iOS:** Floating tabs.\n',
+      'docs/design/archetypes.md':
+        '## Canonical archetypes\n| Archetype | What leads | Direct manipulation | Delete this chrome | Chrome budget | Return continuity |\n| --- | --- | --- | --- | --- | --- |\n| `triage-stream` | Title | Swipe | Borders | 22% / 18% | Restore row |\n',
+    },
+    { git: false },
+  );
+  const jsonRun = await cli(
+    repo.root,
+    'context',
+    '--surface',
+    'collection',
+    '--platform',
+    'web',
+    '--task',
+    'propose',
+    '--json',
+  );
+  expect(jsonRun.code).toBe(0);
+  const parsed = JSON.parse(jsonRun.stdout);
+  expect(parsed.schemaVersion).toBe(1);
+  expect(parsed.archetype.id).toBe('triage-stream');
+  expect(parsed.task).toBe('propose');
+
+  const mdRun = await cli(repo.root, 'context', '--surface', 'collection', '--task', 'edit');
+  expect(mdRun.code).toBe(0);
+  expect(mdRun.stdout).toContain('# Design context');
+  expect(mdRun.stdout).toContain('triage-stream');
+
+  const badFlag = await cli(repo.root, 'context', '--platform', 'vr', '--json');
+  expect(badFlag.code).toBe(1);
+  expect(JSON.parse(badFlag.stdout)).toMatchObject({ schemaVersion: 1, status: 'error' });
+}, 30_000);

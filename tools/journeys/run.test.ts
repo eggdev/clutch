@@ -338,7 +338,9 @@ test('each selected device needs a successful execution record', async () => {
             ]),
           );
     await inRepo(files, (root) => {
-      const result = Run.collect(root, [signInJourney], path.join(root, 'runs'));
+      const result = Run.collect(root, [signInJourney], path.join(root, 'runs'), {
+        JOURNEY_ALL_DEVICES: '1',
+      });
       expect(
         result.failed.filter((message) => message.includes('no successful execution record')),
       ).toHaveLength(status === 'passed' ? 0 : 3);
@@ -356,10 +358,14 @@ test('one successful device cannot stand in for the other selected devices', asy
       }),
     },
     (root) => {
-      const result = Run.collect(root, [signInJourney], path.join(root, 'runs'));
+      const result = Run.collect(root, [signInJourney], path.join(root, 'runs'), {
+        JOURNEY_ALL_DEVICES: '1',
+      });
       expect(result.failed).toHaveLength(2);
       expect(result.failed.join('\n')).toContain('Tablet');
       expect(result.failed.join('\n')).toContain('Desktop');
+      // Default Phone-only selection passes with just Phone.
+      expect(Run.collect(root, [signInJourney], path.join(root, 'runs'), {}).failed).toEqual([]);
     },
   );
 });

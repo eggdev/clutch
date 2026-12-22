@@ -1,6 +1,9 @@
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import * as DesignContext from '@/design-context';
+import * as DesignContextFormat from '@/design-context-format';
 import type { Gh } from '@/doctor/remote';
 import * as References from '@/factory/references';
 import { readTree } from '@/factory/tree';
@@ -138,6 +141,82 @@ function formatTicket(ticket: Ticket): string {
 }
 
 /**
+ * Detects whether a prompt input references UI paths and extracts its surface
+ * and platform scope. Returns null for backend, CLI, or tooling inputs.
+ */
+function detectDesignScope(
+  text: string,
+): { surface?: string; platform: DesignContext.DesignPlatform } | null {
+  const featureMatch = /\bfeatures\/([a-z0-9-]+)\/(web|native)?/iu.exec(text);
+  const mentionsWeb =
+    /\bfeatures\/[a-z0-9-]+\/web\b|\bapps\/(?:web|[a-z0-9-]+-web)\b|\bui\/web\b/iu.test(text);
+  const mentionsNative =
+    /\bfeatures\/[a-z0-9-]+\/native\b|\bapps\/(?:native|[a-z0-9-]+-native)\b|\bui\/native\b/iu.test(
+      text,
+    );
+  const mentionsDesign =
+    featureMatch !== null ||
+    mentionsWeb ||
+    mentionsNative ||
+    /\bpackages\/design-system\b|\bdocs\/design\/|\bDESIGN\.md\b|\bcontract\/presentation\.ts\b/iu.test(
+      text,
+    );
+  if (!mentionsDesign) {
+    return null;
+  }
+  let platform: DesignContext.DesignPlatform = 'all';
+  if (mentionsWeb && !mentionsNative) {
+    platform = 'web';
+  } else if (mentionsNative && !mentionsWeb) {
+    platform = 'native';
+  }
+  if (featureMatch?.[1]) {
+    return { surface: featureMatch[1].toLowerCase(), platform };
+  }
+  return { platform };
+}
+
+function designTaskForRole(role: string): DesignContext.DesignTask {
+  if (role === 'review') {
+    return 'review';
+  }
+  if (role === 'spec') {
+    return 'propose';
+  }
+  return 'edit';
+}
+
+function designSection(
+  agent: Agent,
+  input: {
+    issue?: { file: string; text: string };
+    ticket?: Ticket;
+    pull?: Pull;
+    projectRoot?: string;
+  },
+): string | null {
+  if (!input.projectRoot || !existsSync(path.join(input.projectRoot, 'docs/design/genome.md'))) {
+    return null;
+  }
+  const combined = [
+    input.issue?.text ?? '',
+    input.ticket ? formatTicket(input.ticket) : '',
+    input.pull?.title ?? '',
+    input.pull?.body ?? '',
+  ].join('\n');
+  const scope = detectDesignScope(combined);
+  if (!scope) {
+    return null;
+  }
+  const pack = DesignContext.compileDesignContext(input.projectRoot, {
+    ...(scope.surface === undefined ? {} : { surface: scope.surface }),
+    platform: scope.platform,
+    task: designTaskForRole(agent.role),
+  });
+  return DesignContextFormat.formatDesignContext(pack);
+}
+
+/**
  * The full prompt of a stage: the agent's body, then its input. The input is
  * the issue file, the ticket record, the pull request, or a combination. A
  * stage reads nothing else from the lane, so the prompt plus the repository is
@@ -145,7 +224,12 @@ function formatTicket(ticket: Ticket): string {
  */
 export function buildPrompt(
   agent: Agent,
-  input: { issue?: { file: string; text: string }; ticket?: Ticket; pull?: Pull },
+  input: {
+    issue?: { file: string; text: string };
+    ticket?: Ticket;
+    pull?: Pull;
+    projectRoot?: string;
+  },
 ) {
   const parts = [agent.body, '## Your input'];
   if (input.issue) {
@@ -169,6 +253,10 @@ export function buildPrompt(
   }
   if (!input.issue && !input.ticket && !input.pull) {
     parts.push('No issue, ticket, or pull request. Stop, and report that the stage has no input.');
+  }
+  const design = designSection(agent, input);
+  if (design) {
+    parts.push('## Design context', design);
   }
   return `${parts.join('\n\n')}\n`;
 }

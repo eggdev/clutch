@@ -42,9 +42,10 @@ export const commands: globalThis.Record<string, Command> = {
     run: checksCommand,
   },
   design: {
-    usage: 'clutch design audit [--root DIR] [--json]',
+    usage:
+      'clutch design audit [--root DIR] [--json]\nclutch design context [--surface NAME] [--screen PATH] [--archetype ID] [--platform web|native|all] [--task edit|propose|review] [--root DIR] [--json]',
     summary:
-      'Find interaction conflicts, project invariants and journey evidence without editing files.',
+      'Audit interaction conflicts or compile a surface-scoped design brief from genome, archetypes, taste entries, and feel specimens.',
     run: designCommand,
   },
   doctor: {
