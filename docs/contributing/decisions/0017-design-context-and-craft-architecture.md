@@ -42,8 +42,8 @@ existing floor check intact:
    archetype, leading facts, direct edits, and deleted chrome without altering
    `contract.json`.
 
-`tools/check-design-context.ts` validates these files as an observed check in
-`tools/validate.ts`. Edit hooks inject context before UI edits, validate
+`tools/check-design-context.ts` validates these files as a blocking check in
+`checks.dependsOn`. Edit hooks inject context before UI edits, validate
 design-context files after edits, and factory prompts attach compiled briefs
 for UI work. Web journeys record `auditOptics` findings under `screen.optics`,
 and the record generator scaffolds `contract/presentation.ts`.
