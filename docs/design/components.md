@@ -6,7 +6,7 @@ Live samples are at `/gallery` in development.
 
 ## How to choose
 
-1. Start from [spatial archetypes](./archetypes.md), [product genome](./genome.md), and the package's `contract/presentation.ts`. For a searchable collection, open [workspace, collection, row and detail](./workspace.md). Check `platformIdioms` metadata so native controls follow platform idioms rather than mirroring web chrome.
+1. For a searchable collection, start with [workspace, collection, row and detail](./workspace.md). Find other jobs below. Use the product choice. Follow the links for interaction details. Read the options type for variants and the gallery for examples.
 2. A module not named in this table is a specialty, chart, AI or novelty component, or template inventory. Check the inventory before you use it.
 3. If no component fits, ask for a design proposal. Never build a one-off component in a feature.
 

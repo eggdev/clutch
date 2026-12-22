@@ -3,8 +3,6 @@
 Use the repo's command for each step. Run through `mise exec --` to select pinned tools.
 
 - `mise exec -- bun run clutch --help` lists the project commands and their options.
-- `mise exec -- bun run clutch design context --surface <name> --task <edit|propose|review>`
-  compiles a surface-scoped design brief before UI work.
 - `mise exec -- bun run pr --help` lists pull request commands. Follow the [pull request
   workflow](./pull-requests.md) for destination decisions and [babysit](../../babysit-pr/SKILL.md)
   for each review round.

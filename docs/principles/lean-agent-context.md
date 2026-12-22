@@ -10,10 +10,8 @@ one hop away in a focused page, and state each rule in one place only.
   fails when it stops linking project intent, the UX thesis, `DESIGN.md`, the
   product bar or the Add a feature recipe. It also fails when a product link
   sits under a process line.
-- Agents open an index, then only the page the task needs. For UI tasks, run
-  `mise exec -- bun run clutch design context --surface <name>` so only the
-  matching genome, archetype, taste entries, and specimens enter context. Do not
-  copy a rule into `AGENTS.md`, a skill and a doc.
+- Agents open an index, then only the page the task needs. Do not copy a rule
+  into `AGENTS.md`, a skill and a doc.
 - When behavior changes, update the page that owns it in the same change. If you
   move guidance, leave a short link at the old place.
 

@@ -1,27 +1,20 @@
-# Design-foundations and art-director review
+# Design-foundations review
 
-A fresh reviewer runs this two-stage review on every direction before the owner
-sees the proposal. The owner judges the direction, never unfinished craft, so
-each direction reaches the owner clean and intentional. The reviewer reads the
-prototype code, the compiled design context, and the renders at both widths,
-then returns findings. The proposal applies every fix, then records findings
-in the record's Foundations review and Craft critique tables.
+A fresh reviewer runs this review on every direction before the owner sees the
+proposal. The owner judges the direction, never the craft, so each direction
+reaches the owner already clean. The reviewer reads the prototype code and the
+renders at both widths, and returns findings. The proposal applies every fix,
+then records each finding in the record's Foundations review table.
 
 ## Run it
 
 Spawn one reviewer with no context beyond the repository. Give it the record,
-the prototype file, the render paths, the output of
-`mise exec -- bun run clutch design context --surface <slug> --task review`, and
-this file. When the user-level skills `emil-design-foundations` and
-`emil-ui-review` are installed, tell the reviewer to load them too. This rubric
-stands alone: another provider or machine lacks those skills, and the review
-must still hold.
+the prototype file, the render paths and this file, and nothing else. When the
+user-level skills `emil-design-foundations` and `emil-ui-review` are installed,
+tell the reviewer to load them too. This rubric stands alone: another provider
+or machine lacks those skills, and the review must still hold.
 
-Run both stages:
-
-1. **Stage 1: Floor review.** Zero-tolerance correctness across hierarchy, copy,
-   tokens, states, accessibility, motion hygiene, and IA. Record rows under
-   `## Foundations review`:
+Ask for findings in this form, one row per finding, with the direction letter:
 
 ```md
 | Direction | Before | After | Why |
@@ -29,20 +22,10 @@ Run both stages:
 | B | Two `primary` buttons: "Add note" and "Share" | "Share" is `ghost` | One primary per view: two ask the user which job the screen is for |
 ```
 
-2. **Stage 2: Art-director critique.** Positive craft judgment against
-   `docs/design/genome.md`, `docs/design/taste/`, `docs/design/archetypes.md`,
-   and `docs/design/specimens/`. Record rows under `## Craft critique`:
-
-```md
-| Direction | Observation | Adjustment | Lens |
-| --------- | ----------- | ---------- | ---- |
-| B | Toolbar and borders take 31% of the phone viewport | Drop card borders and fold secondary filters into More | subtraction |
-```
-
-Lenses: `optical-balance`, `figure-ground`, `subtraction`, `pacing`, `genome`,
-`platform-idiom`, `feel`. Apply each fix to the prototype, render again, and run
-a fresh reviewer once more when a fix changed the structure. Stop when Stage 1
-and Stage 2 return no finding.
+"Before" quotes what is there. "After" is the exact change. "Why" names the
+rule below and the harm it prevents. A finding with no harm is taste: drop it.
+Apply each fix to the prototype, render again, and run a fresh reviewer once
+more when a fix changed the structure. Stop when a review returns no finding.
 
 ## The rubric
 
@@ -159,23 +142,6 @@ line on every direction, at phone and desktop width.
 
 ## What the reviewer returns
 
-The Stage 1 Foundations review table, the Stage 2 Craft critique table, then one
-line: "No findings" or the count per direction and stage. The reviewer never
-edits files. The proposal agent applies the fixes, so the record shows what
-changed.
-
-### Stage 2 lenses
-
-- **Optical balance:** Align shared leading edges, balance whitespace around
-  asymmetric icons, and keep visual weight anchored on the primary fact.
-- **Figure-ground tension:** Let content breathe against quiet surfaces so the
-  decision stands out without extra borders or shadows.
-- **Subtraction:** Check chrome share against the archetype budget in
-  `docs/design/archetypes.md`. Cut borders, labels, and controls that earn no
-  place.
-- **Pacing:** Inspect `captureFilmstrip` frames for rhythm, velocity handoff,
-  and calm settling with zero jitter.
-- **Genome:** Confirm tone, material, polarity, and signature moments match
-  `docs/design/genome.md` and active `docs/design/taste/` entries.
-- **Platform idiom:** Verify native and web diverge cleanly where
-  `platformIdioms` metadata expects platform craft.
+The findings table, then one line: "No findings" or the count per direction.
+The reviewer never edits files. The proposal agent applies the fixes, so the
+record shows what changed.

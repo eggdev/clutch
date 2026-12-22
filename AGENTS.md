@@ -4,7 +4,7 @@
 
 - While [KICKOFF.md](./KICKOFF.md) exists, work on the template is fine. In a new project, ask before doing product work outside kickoff.
 - Before a visible change, identify the person, their task and what they could lose. Read [project intent](./docs/contributing/project-intent.md) and the [UX thesis](./docs/design/ux.md).
-- For UI, follow [DESIGN.md](./DESIGN.md) and run `mise exec -- bun run clutch design context --surface <name>`. Start with the content, archetype and return path.
+- For UI, follow [DESIGN.md](./DESIGN.md). Start with the content, next decision and return path. Compose from the project’s shared controls.
 - Meet the [product bar](./docs/principles/product-bar.md). Prove the result in a journey and inspect the same state on phone and desktop.
 - To build a feature, start from the [Add a feature](./docs/contributing/index.md#add-a-feature) recipe.
 - Follow the Effect and Effect UI coding traits in [.agents/traits/](./.agents/traits/) (manifest in [.clutch/effect-traits.yaml](./.clutch/effect-traits.yaml)).

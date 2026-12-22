@@ -78,8 +78,6 @@ A record amended more than once lists each amending record:
 
 - [0016](./0016-ci-checks-run-on-github-actions.md): no CI check on local runners but agent review and the promoter's reruns; GitHub Actions runs `validate` on each PR and every check on `main`.
 
-- [0017](./0017-design-context-and-craft-architecture.md): add compiled surface-scoped design context, taste ledger, spring/haptic feel specimens, product genome with platform idioms, and co-located presentation contracts; keep `contract.json` untouched and observe `check-design-context` first.
-
 ## Historical
 
 - [0010](./0010-ci-runs-on-local-runners.md): no GitHub Actions execution; local-ci ran PR and main checks. Record 0016 supersedes it: Actions runs the checks, and local CI the agent review.

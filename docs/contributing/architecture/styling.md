@@ -51,15 +51,14 @@ name. It exports one `const` for each component it describes, with
 [`component-meta.ts`](../../../packages/design-system/ui/component-meta.ts). A
 component with no meta of its own follows the first meta of its module.
 
-| Field                             | Read by                                                                                                |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `whenNotToUse`                    | Agents, and each restyle message names its `instead`                                                   |
-| `limits.maxLabelChars`            | `repo-components/max-label-chars`                                                                      |
-| `limits.maxPerView`               | `repo-components/max-per-view`. `value` takes a list, and `or` counts another prop, such as a synonym  |
-| `replaces`                        | `repo-components/design-system-only`                                                                   |
-| `allowedClasses`, `allowedStyles` | `repo-components/no-restyle`. Layout is always allowed                                                 |
-| `platformIdioms`                  | Intent contract plus deliberate web and native divergence, validated by `tools/check-design-system.ts` |
-| `aliases`, `example`              | Agents                                                                                                 |
+| Field                             | Read by                                                                                               |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `whenNotToUse`                    | Agents, and each restyle message names its `instead`                                                  |
+| `limits.maxLabelChars`            | `repo-components/max-label-chars`                                                                     |
+| `limits.maxPerView`               | `repo-components/max-per-view`. `value` takes a list, and `or` counts another prop, such as a synonym |
+| `replaces`                        | `repo-components/design-system-only`                                                                  |
+| `allowedClasses`, `allowedStyles` | `repo-components/no-restyle`. Layout is always allowed                                                |
+| `aliases`, `example`              | Agents                                                                                                |
 
 Every value is a literal, because
 [`check-design-system`](../setup/checks.md#design-system) reads the file as

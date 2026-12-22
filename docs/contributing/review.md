@@ -242,18 +242,6 @@ the [product bar](../principles/product-bar.md).
 
   Because: [UX thesis](../design/ux.md#voice-and-copy).
 
-- **Craft and genome drift.** Flag a screen that drifts from the active
-  [product genome](../design/genome.md) or ignores an active
-  [taste entry](../design/taste/README.md). Flag a screen that exceeds its
-  [spatial archetype](../design/archetypes.md) chrome budget or drops a
-  [feel specimen](../design/specimens/README.md) invariant. Also flag literal
-  web chrome on native where `platformIdioms` expects divergence. Each finding
-  is a `note` unless it breaks a hard invariant or accessibility floor.
-
-  Trigger: files `features/**`, `apps/web/**`, `apps/native/**`, `apps/*-web/**`, `apps/*-native/**`, `packages/design-system/**`, `packages/*/contract/presentation.ts`.
-
-  Because: [decision record 0017](./decisions/0017-design-context-and-craft-architecture.md).
-
 ## Principles that no check holds
 
 The [principles index](../principles/index.md) marks these principles

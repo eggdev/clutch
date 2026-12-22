@@ -258,16 +258,14 @@ The pass:
    [babysit skill](../../.agents/skills/babysit-pr/SKILL.md) says. Fix at most
    3 items, the reverts of step 8 included. Take the ones that cost the most or
    repeat, and a `ux` entry before a tooling entry. A `ux` entry becomes one
-   narrow rule in `DESIGN.md` or `docs/design/` with its reason. Visual craft
-   decisions become active entries in `docs/design/taste/`. Pair it with
+   narrow rule, with its reason, in `DESIGN.md` or `docs/design/`. Pair it with
    a check, a lint rule or a journey assertion when one can catch the defect.
    A fixed entry leaves `.clutch/friction.jsonl` in the same PR, and the body
    names it by its `at` time. An expiring flaky test is fixed or deleted, as
    [flaky tests](./testing.md#flaky-tests) says, so it leaves the quarantine.
 10. Find the stale design proposals in `docs/design/proposals/`, as
     `bun tools/check-proposals.ts --stale` lists them. An `adopted` record whose
-    issue is `done` becomes `current`, distills its winning call into
-    `docs/design/taste/`, and its prototype goes. List each
+    issue is `done` becomes `current`, and its prototype goes. List each
     `proposed` record older than 14 days in the PR body, as waiting for the
     owner. See the [design-proposal](../../.agents/skills/design-proposal/SKILL.md)
     skill.

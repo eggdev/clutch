@@ -127,7 +127,7 @@ full gate.
    CI runs on local runners, not GitHub Actions. When the owner has no runner
    yet, file the step as an issue at close.
 4. Read `AGENTS.md`, `DESIGN.md`, `KICKOFF.md`, `docs/contributing/project-intent.md`,
-   `docs/design/ux.md`, `docs/design/genome.md` and `docs/principles/index.md`.
+   `docs/design/ux.md` and `docs/principles/index.md`.
 5. Read `git config user.name`. That is the owner unless they say otherwise.
 6. If the repository has code beyond the template, survey it. Draft from the
    code, and ask only what the code cannot answer.
@@ -151,9 +151,6 @@ Output:
   useful content, next decision, deferred controls and return path.
   Draft each from the owner's answer, and ask what is wrong with the draft.
   The rest of the page is doctrine. Keep it as written.
-- In `docs/design/genome.md`: the visual thesis, references and
-  anti-references, material and color polarity, typography pairing, signature
-  moments, and deliberate platform idioms.
 - In `clutch.yaml`: `coreJourneys:`, `budgets:` and `deploy:`. Read the
   [core journey catalog](../../../docs/contributing/journeys/core.md). Give each
   core journey `status: adopted`, or `status: n/a` and its reason, such as
@@ -221,8 +218,8 @@ kickoff.
 ### 3. Close
 
 1. Fill the slots in `AGENTS.md`, `docs/contributing/index.md`,
-   `docs/contributing/project-intent.md`, `docs/design/ux.md` and
-   `docs/design/genome.md` that phase 1 answered. Rewrite
+   `docs/contributing/project-intent.md` and `docs/design/ux.md` that phase 1
+   answered. Rewrite
    `README.md` for the product. Rename the root project in `package.json`.
 2. File one issue for each follow-up group that applies, with
    `mise exec -- bun run clutch issues new --phase P1 --title "<title>"`, and
