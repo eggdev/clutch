@@ -17,6 +17,7 @@ gallery: /gallery/proposal-change-order-approval # the choosing view
 directions: [today, a, b, c]
 adopted: '' # the chosen letter, once adopted
 decided: '' # the date of the owner's choice
+tasteEntry: '' # optional T-NNN distilled into docs/design/taste/ when current
 retired: '' # historical only: why, or the record that replaced it
 ---
 
@@ -44,18 +45,31 @@ two or three sentences.
 
 ## Directions
 
-One short paragraph per direction: the structure, the primary action, and any
-new component it needs. The table above already holds the thesis.
+One short paragraph per direction: the spatial archetype, the structure, the
+primary action, and any new component it needs. The table above already holds
+the thesis.
+
+## Subtraction pass
+
+Name borders, labels, toolbars, or passive controls removed from each direction
+so the decision-changing content leads within its archetype chrome budget.
 
 ## Foundations review
 
-The findings of the fresh reviewer, each applied before the owner saw the
-proposal. See [the foundations review](./foundations.md).
+The Stage 1 findings of the fresh reviewer, each applied before the owner saw
+the proposal. See [the foundations review](./foundations.md).
 
 | Direction | Before | After | Why |
 | --------- | ------ | ----- | --- |
 
 Rounds: <n>. The last round returned no finding.
+
+## Craft critique
+
+The Stage 2 art-director findings applied before the owner saw the proposal.
+
+| Direction | Observation | Adjustment | Lens |
+| --------- | ----------- | ---------- | ---- |
 
 ## Decision
 
