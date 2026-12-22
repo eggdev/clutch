@@ -53,6 +53,7 @@ const Control = Html.component(ContextCardsState.contextCardsSpec).make({
             h.p.class(css(s.body, w.bodyReset)).children(chunk.body),
             h.div.class(css(s.chipRow)).children(
               h.span
+                .attr('role', 'group')
                 .attr('aria-label', ContextCardsState.sourceLabel(chunk))
                 .class(
                   css(
@@ -102,6 +103,7 @@ export function contextCard<M>(h: Html.H<M>, options: ContextCardOptions) {
     source !== undefined &&
       h.div.class(css(s.chipRow)).children(
         h.span
+          .attr('role', 'group')
           .attr('aria-label', `Source: ${source.name}, ${source.kind}`)
           .class(css(s.chip))
           .children(

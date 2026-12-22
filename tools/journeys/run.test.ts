@@ -244,7 +244,12 @@ test('a journey that fails its first run fails the run on each device, with no r
     async (root) => {
       const run = Bun.spawn(
         [path.join(repo, 'node_modules/.bin/playwright'), 'test', '--config', 'config.ts'],
-        { cwd: root, stdout: 'ignore', stderr: 'ignore' },
+        {
+          cwd: root,
+          env: { ...process.env, JOURNEY_ALL_DEVICES: '1' },
+          stdout: 'ignore',
+          stderr: 'ignore',
+        },
       );
       expect(await run.exited).toBe(1);
       const report = (await Bun.file(path.join(root, 'report.json')).json()) as {

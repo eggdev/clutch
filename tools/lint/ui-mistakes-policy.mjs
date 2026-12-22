@@ -296,7 +296,7 @@ function productRule(name, messages, visitors) {
           context.report(descriptor);
         }
       };
-      return visitors({ report });
+      return visitors({ report, file });
     },
   };
 }
@@ -520,6 +520,51 @@ const vagueActionLabel = productRule(
   }),
 );
 
+const isNativeFile = (file) =>
+  file.split('/').includes('native') || /\.(?:native|ios|android)\.[cm]?[jt]sx?$/u.test(file);
+
+const keyboardHintProps = new Set(['shortcut', 'kbd']);
+
+const noKeyboardHintsOnNative = productRule(
+  'no-keyboard-hints-on-native',
+  {
+    kbd: 'Desktop keyboard hint `{{name}}` renders on a native screen. Use touch controls without desktop keycaps on native screens, because touch devices have no hardware shortcuts to display. See docs/design/interaction-defaults.md.',
+  },
+  ({ report, file }) => {
+    if (!isNativeFile(file)) {
+      return {};
+    }
+    return {
+      ImportDeclaration(node) {
+        if (
+          node.importKind !== 'type' &&
+          typeof node.source.value === 'string' &&
+          /\/ui\/(?:web|native)\/kbd$/u.test(node.source.value)
+        ) {
+          report({ node: node.source, messageId: 'kbd', data: { name: 'Kbd' } });
+        }
+      },
+      CallExpression(node) {
+        const component = componentOf(node);
+        if (component === 'Kbd' || component === 'kbd') {
+          report({ node, messageId: 'kbd', data: { name: 'Kbd' } });
+          return;
+        }
+        const options = optionsOf(node);
+        if (options?.type !== 'ObjectExpression') {
+          return;
+        }
+        for (const prop of options.properties) {
+          const name = keyOf(prop);
+          if (name && keyboardHintProps.has(name)) {
+            report({ node: prop, messageId: 'kbd', data: { name } });
+          }
+        }
+      },
+    };
+  },
+);
+
 export default {
   meta: { name: 'repo-ui' },
   rules: {
@@ -528,5 +573,6 @@ export default {
     'icon-button-name': iconButtonName,
     'control-label': controlLabel,
     'vague-action-label': vagueActionLabel,
+    'no-keyboard-hints-on-native': noKeyboardHintsOnNative,
   },
 };

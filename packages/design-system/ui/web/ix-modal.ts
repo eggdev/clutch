@@ -94,6 +94,7 @@ export function ixModal<M, R = never>(
         .attrs({
           role: 'dialog',
           'aria-modal': 'true',
+          'aria-label': 'Dialog',
           'data-slot': 'ix-modal',
           'data-state': kit.open ? 'open' : 'closed',
         })

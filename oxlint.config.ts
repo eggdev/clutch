@@ -75,7 +75,11 @@ export default defineConfig({
     { name: 'repo-features', specifier: './tools/lint/feature-policy.mjs' },
     { name: 'repo-determinism', specifier: './tools/lint/determinism-policy.mjs' },
     { name: 'repo-layout', specifier: './tools/lint/layout-policy.mjs' },
+    { name: 'repo-keyboard', specifier: './tools/lint/keyboard-policy.mjs' },
+    { name: 'repo-react', specifier: './tools/lint/react-policy.mjs' },
     { name: 'repo-ui', specifier: './tools/lint/ui-mistakes-policy.mjs' },
+    { name: 'repo-a11y', specifier: './tools/lint/a11y-policy.mjs' },
+    { name: 'repo-craft', specifier: './tools/lint/craft-policy.mjs' },
   ],
   rules: {
     // Function declarations read as the module's API and hoist. Arrow
@@ -176,7 +180,30 @@ export default defineConfig({
     'repo-classes/no-arbitrary-values': 'error',
     'repo-classes/speed-tokens-only': 'error',
     'repo-classes/no-transition-all': 'error',
+    'repo-classes/no-unnamed-transition': 'error',
     'repo-classes/no-dark-variant': 'error',
+    'repo-classes/no-small-touch-target': 'error',
+    'repo-classes/no-viewport-variant': 'error',
+    'repo-react/no-react': ['error', { reactNative: [] }],
+    'repo-keyboard/handler-registry': 'error',
+    'repo-a11y/aria-label-needs-role': 'error',
+    'repo-a11y/dialog-needs-name': 'error',
+    'repo-a11y/no-double-disabled': 'error',
+    'repo-a11y/stable-live-region': 'error',
+    'repo-a11y/no-hidden-live-region': 'error',
+    'repo-a11y/no-hidden-focusable': 'error',
+    'repo-a11y/no-number-input-for-codes': 'error',
+    'repo-a11y/no-paste-block': 'error',
+    'repo-a11y/no-redundant-aria-label': 'error',
+    'repo-a11y/label-in-name': 'error',
+    'repo-craft/reduced-motion-scroll': 'error',
+    'repo-craft/no-press-when-disabled': 'error',
+    'repo-craft/prefer-dvh': 'error',
+    'repo-craft/prefer-size-shorthand': 'error',
+    'repo-craft/reveal-on-focus': 'error',
+    'repo-craft/no-low-level-font-settings': 'error',
+    'repo-craft/closed-variants': 'error',
+    'repo-craft/no-reach-in-selectors': 'error',
     // A color, type, radius or shadow class names a role of theme.css, and a
     // style object in product code reads a token. Old findings wait in
     // .clutch/design-baseline.json. See docs/contributing/setup/lint-rules.md#tailwind-classes.
@@ -212,6 +239,7 @@ export default defineConfig({
         'no-restricted-properties': ['error', ...networkProperties],
         // A component responds to its container. Only the app shell, the root
         // layout, reads the window width. See docs/principles/mobile-first.md.
+        'repo-layout/no-nested-cards': 'error',
         'repo-layout/no-viewport-reads': [
           'error',
           { shell: ['apps/web/src/app.ts', 'apps/native/src/app.ts'] },
@@ -229,6 +257,7 @@ export default defineConfig({
         'repo-ui/icon-button-name': 'error',
         'repo-ui/control-label': 'error',
         'repo-ui/vague-action-label': 'error',
+        'repo-ui/no-keyboard-hints-on-native': 'error',
       },
     },
     {
@@ -360,7 +389,11 @@ export default defineConfig({
         'tools/lint/feature-policy.mjs',
         'tools/lint/determinism-policy.mjs',
         'tools/lint/layout-policy.mjs',
+        'tools/lint/keyboard-policy.mjs',
+        'tools/lint/react-policy.mjs',
         'tools/lint/ui-mistakes-policy.mjs',
+        'tools/lint/a11y-policy.mjs',
+        'tools/lint/craft-policy.mjs',
       ],
       rules: { 'import/no-default-export': 'off' },
     },

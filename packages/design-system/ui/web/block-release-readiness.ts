@@ -30,6 +30,7 @@ function initialsBadge<M>(
   const tone = BlockColors.hueColors[options.hue];
   return h.span
     .attr('title', options.title)
+    .attr('role', 'img')
     .attr('aria-label', options.title)
     .class(css(web.initials, options.stacked && web.initialsStacked))
     .style({ backgroundColor: BlockColors.withAlpha(tone.fill, 0.16), color: tone.ink })

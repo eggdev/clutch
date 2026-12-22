@@ -117,7 +117,7 @@ export function accordion<M, R = never>(
                       ...attrs,
                       type: 'button',
                       disabled: blocked ? '' : undefined,
-                      'aria-disabled': blocked || (open && !collapsible) ? 'true' : undefined,
+                      'aria-disabled': !blocked && open && !collapsible ? 'true' : undefined,
                       'aria-expanded': open ? 'true' : 'false',
                       'aria-controls': panelId,
                       'data-accordion-trigger': '',

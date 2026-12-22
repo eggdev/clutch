@@ -39,24 +39,21 @@ test('validate --changed runs only the root checks for a docs-only change', () =
   });
 });
 
-test('validate --changed runs the affected projects, then the root checks', () => {
-  const plan = Validate.changedPlan('abc', ['apps/cli/src/main.ts', 'docs/a.md']);
-  expect(plan.kind).toBe('affected');
-  const [affected, checks] = plan.steps;
-  if (affected === undefined) {
-    throw new Error('The affected plan needs its first command.');
-  }
-  expect(affected.slice(0, 3)).toEqual([
-    'affected',
-    '--base=abc',
-    '--outputStyle=static-failures-only',
+test('validate --changed runs the affected projects and the root project in one Nx run', () => {
+  const plan = Validate.changedPlan('abc', ['apps/cli/src/main.ts', 'docs/a.md'], () => [
+    'cli',
+    'clutch',
   ]);
-  expect(affected).not.toContain('checks');
-  // Every other validate target runs on the affected projects.
-  expect(affected.slice(4)).toEqual(
-    Validate.validateTargets.filter((target) => target !== 'checks'),
-  );
-  expect(checks).toEqual(Validate.runManyArgs(['checks']));
+  expect(plan.kind).toBe('affected');
+  expect(plan.steps).toEqual([
+    [
+      'run-many',
+      '--outputStyle=static-failures-only',
+      '--projects=cli,clutch',
+      '-t',
+      ...Validate.validateTargets,
+    ],
+  ]);
 });
 
 test('validate --json lists each finding of each check that reported, with the exit code', () => {

@@ -312,6 +312,34 @@ export function findCopy(
   });
 }
 
+export async function checkCopyForFiles(
+  root: string,
+  candidates: ReadonlyArray<string>,
+): Promise<Finding[]> {
+  const rules = await loadRules(root);
+  const pathGlobs = rules.paths.map((glob) => new Bun.Glob(glob));
+  const skips = rules.skip.map((glob) => new Bun.Glob(glob));
+  const findings: Finding[] = [];
+  for (const file of candidates) {
+    if (
+      file.includes('node_modules/') ||
+      !pathGlobs.some((glob) => glob.match(file)) ||
+      skips.some((skip) => skip.match(file))
+    ) {
+      continue;
+    }
+    findings.push(
+      ...findCopy(
+        file,
+        await readFile(path.join(root, file), 'utf-8'),
+        rules.rules,
+        rules.error_copy,
+      ),
+    );
+  }
+  return findings.toSorted((a, b) => a.file.localeCompare(b.file) || (a.line ?? 0) - (b.line ?? 0));
+}
+
 /** The findings of the product UI source in `root`, by file and line. */
 export async function checkCopy(root: string): Promise<Finding[]> {
   const rules = await loadRules(root);

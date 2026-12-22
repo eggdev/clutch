@@ -103,7 +103,7 @@
       // pruned by Knip while products adopt elements incrementally. Listing
       // `ui/**` as entries keeps Knip checking package dependencies without
       // flagging any UI element file or export.
-      "entry": ["ui/**/*.{ts,tsx}", "**/*.test.{ts,tsx}"],
+      "entry": ["contract/*.ts", "ui/**/*.{ts,tsx}", "**/*.test.{ts,tsx}"],
       "project": ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
     },
     "packages/sync": {

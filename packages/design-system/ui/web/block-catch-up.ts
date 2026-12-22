@@ -175,6 +175,7 @@ const Control = Html.component(BlockCatchUpState.blockCatchUpSpec).make({
       .key('list')
       .class(css(web.list))
       .attr('tabindex', '0')
+      .attr('role', 'region')
       .attr('aria-label', 'Updates')
       .children(
         sections.map(({ r, rows }) =>

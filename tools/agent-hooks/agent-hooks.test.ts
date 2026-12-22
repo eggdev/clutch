@@ -80,20 +80,37 @@ test('a guardrail edit asks in Claude Code and is refused in Codex, only after k
 });
 
 test('after an edit, a lint problem goes back to the agent with exit 2, and a clean file is silent', () => {
-  const failing = fakeRunner([{ exitCode: 1, output: 'tools/a.ts:1:1: error no-var' }]);
+  const failing = fakeRunner([
+    { exitCode: 0, output: '' },
+    { exitCode: 1, output: 'tools/a.ts:1:1: error no-var' },
+  ]);
   const outcome = afterEdit(
     { tool_name: 'Write', tool_input: { file_path: path.join(repo, 'package.json') } },
     repo,
     failing.runner,
   );
-  expect(outcome).toEqual({ exitCode: 0 });
-  expect(failing.commands).toEqual([]);
+  expect(outcome.exitCode).toBe(2);
+  expect(outcome.stderr).toContain('tools/a.ts:1:1: error no-var');
+  expect(failing.commands).toEqual([
+    'oxfmt --no-error-on-unmatched-pattern package.json',
+    'bun tools/agent-hooks/check-files.ts package.json',
+    'gitleaks dir --redact --no-banner --config .gitleaks.toml package.json',
+  ]);
+  const lintFailing = fakeRunner([
+    { exitCode: 0, output: '' },
+    { exitCode: 1, output: 'tools/a.ts:1:1: error no-var' },
+  ]);
   const linted = afterEdit(
     { tool_name: 'Write', tool_input: { file_path: path.join(repo, 'oxlint.config.ts') } },
     repo,
-    failing.runner,
+    lintFailing.runner,
   );
-  expect(failing.commands).toEqual(['oxlint oxlint.config.ts']);
+  expect(lintFailing.commands).toEqual([
+    'oxfmt --no-error-on-unmatched-pattern oxlint.config.ts',
+    'oxlint oxlint.config.ts',
+    'bun tools/agent-hooks/check-files.ts oxlint.config.ts',
+    'gitleaks dir --redact --no-banner --config .gitleaks.toml oxlint.config.ts',
+  ]);
   expect(linted.exitCode).toBe(2);
   expect(linted.stderr).toContain('tools/a.ts:1:1: error no-var');
   const clean = fakeRunner([]);
@@ -116,6 +133,7 @@ test('after an edit to a design file, the design-system validator runs before th
     },
     (root) => {
       const failing = fakeRunner([
+        { exitCode: 0, output: '' },
         {
           exitCode: 2,
           output: 'packages/kit/ui/button.meta.ts: The meta has no `component` name.',
@@ -133,14 +151,23 @@ test('after an edit to a design file, the design-system validator runs before th
     },
   );
   expect(outcome.commands).toEqual([
+    'oxfmt --no-error-on-unmatched-pattern packages/kit/ui/button.meta.ts',
     'bun tools/check-design-system.ts --hook packages/kit/ui/button.meta.ts',
     'oxlint packages/kit/ui/button.meta.ts',
+    'bun tools/agent-hooks/check-files.ts packages/kit/ui/button.meta.ts',
+    'gitleaks dir --redact --no-banner --config .gitleaks.toml packages/kit/ui/button.meta.ts',
   ]);
   expect(outcome.meta.exitCode).toBe(2);
   expect(outcome.meta.stderr).toContain('The meta has no `component` name.');
   expect(outcome.quiet).toEqual([
+    'oxfmt --no-error-on-unmatched-pattern features/notes/web/screen.ts',
     'oxlint features/notes/web/screen.ts',
+    'bun tools/agent-hooks/check-files.ts features/notes/web/screen.ts',
+    'gitleaks dir --redact --no-banner --config .gitleaks.toml features/notes/web/screen.ts',
+    'oxfmt --no-error-on-unmatched-pattern docs/design/buttons.md',
     'bun tools/check-design-system.ts --hook docs/design/buttons.md',
+    'bun tools/agent-hooks/check-files.ts docs/design/buttons.md',
+    'gitleaks dir --redact --no-banner --config .gitleaks.toml docs/design/buttons.md',
   ]);
 });
 
@@ -162,7 +189,7 @@ test('the end of a turn runs the checks once, and never loops', () => {
     'git status --porcelain',
     'git merge-base HEAD origin/HEAD',
     'nx affected -t typecheck lint --base=abc123 --outputStyle=static',
-    'nx run-many -t checks --outputStyle=static',
+    'nx run-many -t checks-fast --outputStyle=static',
   ]);
   expect(outcome.exitCode).toBe(2);
   expect(outcome.stderr).toContain('check-terms failed');

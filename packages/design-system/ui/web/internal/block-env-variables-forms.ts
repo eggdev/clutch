@@ -331,6 +331,7 @@ export function renderEnvCompare(
                 value === undefined
                   ? h.span.class(css(web.subtitle)).children('Not set')
                   : h.span
+                      .attr('role', 'group')
                       .attr(
                         'aria-label',
                         `${e.label} fingerprint ${model.prints[value] ?? 'pending'}`,

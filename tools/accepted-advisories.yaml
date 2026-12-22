@@ -14,3 +14,11 @@
 #     1.2.3 is the latest release. Only a build tool on a developer machine
 #     runs the flawed code, and it never ships.
 #   revisit: A fixed some-package ships.
+
+- id: GHSA-rwwr-mcmf-whxp
+  package: plist
+  reason: >-
+    plist 3.1.1 is pulled only at build and prebuild time via
+    @expo/config-plugins -> xcode -> simple-plist. The fix ships only in major
+    version 5.0.1, and plist never ships in production runtime bundles.
+  revisit: '@expo/config-plugins upgrades to plist 5.0.1 or later or drops plist.'

@@ -6,6 +6,15 @@ import type { Outcome, Payload, Run } from '@tools/agent-hooks/payload';
 
 const lintable = /\.[cm]?[jt]sx?$/u;
 const styles = /\.css$/u;
+const formattable = /\.(?:[cm]?[jt]sx?|jsonc?|md|ya?ml|css)$/u;
+const workflowFile = /^\.github\/workflows\/.+\.ya?ml$/u;
+
+/** Whether an edited file feeds `tools/design-tokens.ts`. */
+const isTokenSource = (file: string) =>
+  file === 'packages/design-system/ui/theme.css' ||
+  (file.startsWith('packages/design-system/ui/styles/') &&
+    file.endsWith('.ts') &&
+    !file.endsWith('.test.ts'));
 
 /**
  * The edited files that the design-system validator reads: metadata, the
@@ -41,7 +50,27 @@ export function afterEdit(
   const files = AgentHooksPayload.editedFiles(payload, root).filter(
     (file) => !file.split('/').includes('node_modules') && existsSync(path.join(root, file)),
   );
+  if (files.length === 0) {
+    return { exitCode: 0 };
+  }
   const problems: string[] = [];
+  const toFormat = files.filter((file) => formattable.test(file));
+  if (toFormat.length) {
+    const result = runner(
+      [path.join(root, 'node_modules/.bin/oxfmt'), '--no-error-on-unmatched-pattern', ...toFormat],
+      root,
+    );
+    // Defer JS/TS syntax errors to oxlint so the agent gets one diagnostic.
+    if (result.exitCode !== 0 && toFormat.every((file) => !lintable.test(file))) {
+      problems.push(result.output);
+    }
+  }
+  if (files.some(isTokenSource)) {
+    const result = runner(['bun', 'tools/design-tokens.ts', '--check'], root);
+    if (result.exitCode !== 0) {
+      problems.push(result.output);
+    }
+  }
   const design = designFiles(files, root);
   if (design.length) {
     const result = runner(['bun', 'tools/check-design-system.ts', '--hook', ...design], root);
@@ -61,6 +90,26 @@ export function afterEdit(
     const result = runner([path.join(root, 'node_modules/.bin/stylelint'), ...css], root);
     if (result.exitCode !== 0) {
       problems.push(result.output);
+    }
+  }
+  const fileChecks = runner(['bun', 'tools/agent-hooks/check-files.ts', ...files], root);
+  if (fileChecks.exitCode !== 0) {
+    problems.push(fileChecks.output);
+  }
+  const workflows = files.filter((file) => workflowFile.test(file));
+  if (workflows.length) {
+    const result = runner(['actionlint', ...workflows], root);
+    if (result.exitCode !== 0) {
+      problems.push(result.output);
+    }
+  }
+  for (const file of files) {
+    const secretScan = runner(
+      ['gitleaks', 'dir', '--redact', '--no-banner', '--config', '.gitleaks.toml', file],
+      root,
+    );
+    if (secretScan.exitCode !== 0) {
+      problems.push(secretScan.output);
     }
   }
   if (!problems.length) {

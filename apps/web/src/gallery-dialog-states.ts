@@ -1,7 +1,6 @@
 import * as GalleryDialog from '@repo/application/ui/gallery-dialog';
 import { button } from '@repo/design-system/ui/web/button';
 import * as WebDialog from '@repo/design-system/ui/web/dialog';
-import { text } from '@repo/design-system/ui/web/text';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
@@ -24,7 +23,10 @@ export const DialogStates = Html.component(GalleryDialog.dialogSampleSpec).make(
         label: GalleryDialog.dialogSampleCopy.renameTrigger,
         onPress: GalleryDialog.dialogSampleMessage.Opened({ dialog: 'rename' }),
       }),
-      model.note !== '' && text(h).attr('role', 'status').children(model.note),
+      h.span
+        .attr('role', 'status')
+        .class(model.note === '' ? 'sr-only' : 'text-caption text-fg')
+        .children(model.note),
       WebDialog.dialog(h, {
         key: 'delete-draft',
         open: model.open === 'delete',

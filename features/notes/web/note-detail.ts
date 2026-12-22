@@ -19,7 +19,7 @@ function properties(h: H, note: ContractNotes.Note, spaceName: string) {
     ['Updated', Notes.noteTimestamp(note.updatedAt)],
   ] as const;
   return h.dl
-    .class('text-caption')
+    .class('@container text-caption')
     .children(
       rows.map(([label, value]) =>
         h.div
@@ -28,7 +28,7 @@ function properties(h: H, note: ContractNotes.Note, spaceName: string) {
           .children(
             h.dt.class('w-17 shrink-0 text-fg-muted').children(label),
             h.dd
-              .class('min-w-0 grow text-right wrap-anywhere tabular-nums desktop:text-left')
+              .class('min-w-0 grow text-right wrap-anywhere tabular-nums @lg:text-left')
               .children(value),
           ),
       ),

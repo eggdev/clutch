@@ -97,6 +97,7 @@ export function ixDrawer<M, R = never>(
         .attrs({
           role: 'dialog',
           'aria-modal': `${defaults.modal}`,
+          'aria-label': 'Drawer',
           'aria-describedby': hintId,
           'data-slot': 'ix-drawer',
           'data-side': defaults.side,

@@ -54,6 +54,7 @@ const renderWebActionPill = (
     return [
       h.span
         .key('spinner')
+        .attr('role', 'status')
         .attr('aria-label', 'Enhancing prompt')
         .class(css(styles.iconBtn))
         .children(

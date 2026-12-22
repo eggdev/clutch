@@ -142,7 +142,10 @@ test('the pr commands run in a project made by clutch init', async () => {
       'tools/deploy.ts',
       'tools/deploy-lock.ts',
       'tools/check-proposals.ts',
+      'tools/check-base.ts',
+      'tools/journeys/selector-drift.ts',
     ]) {
+      await mkdir(path.join(dir, path.dirname(file)), { recursive: true });
       await cp(path.join(root, file), path.join(dir, file));
     }
     await writeFile(

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { availableParallelism, totalmem } from 'node:os';
 import path from 'node:path';
 
@@ -7,6 +8,7 @@ import type { Finding } from '@tools/findings';
 import * as PathsMjs from '@tools/hooks/paths.mjs';
 import * as HostGate from '@tools/host-gate';
 import * as OutTsc from '@tools/out-tsc';
+import * as TaskTimings from '@tools/task-timings';
 
 /**
  * Runs Nx targets for `validate`, `check` and the pre-push hook, so each one
@@ -41,6 +43,10 @@ export const observedTargets: string[] = [
   'check-terms',
   'check-docs-temporal',
   'check-ticket-ids',
+  'test-browser',
+  'check-effect-copies',
+  'check-destructive-automation',
+  'check-native-fingerprint',
 ];
 
 /**
@@ -92,9 +98,15 @@ function runNx(args: string[], env: Env, stdout: 'inherit' | 2 = 'inherit') {
   }).exitCode;
 }
 
-/** Runs `targets` with Nx and returns its exit code. */
-export function runTargets(targets: string[], env: Env) {
-  return runNx(runManyArgs(targets), env);
+/** Runs `targets` with Nx, prints slowest task timings, and returns its exit code. */
+export function runTargets(targets: string[], env: Env, root = process.cwd()) {
+  const profile = TaskTimings.profileFile(root, 0);
+  const code = runNx(runManyArgs(targets), { ...env, NX_PROFILE: profile });
+  const report = TaskTimings.slowestReport(TaskTimings.readTimings(root, [profile]));
+  if (report.length > 0) {
+    console.log(report.join('\n'));
+  }
+  return code;
 }
 
 /**
@@ -303,56 +315,84 @@ function validateJson(root: string, env: Record<string, string | undefined>) {
 /**
  * What `validate --changed` runs for the files that differ from the base.
  * Without a base or a file list, everything runs. A docs-only change runs the
- * root checks. Any other change runs the validate targets of the affected Nx
- * projects, and the root checks, which read the whole tree.
+ * root checks. Any other change runs every validate target on the affected Nx
+ * projects and the root project in one Nx run.
  */
-export function changedPlan(base: string | null, files: string[] | null) {
+export function changedPlan(
+  base: string | null,
+  files: string[] | null,
+  projects: () => string[] = () => [],
+) {
   if (base === null || files === null) {
     return { kind: 'full' as const, steps: [runManyArgs(validateTargets)] };
   }
   if (files.length === 0) {
     return { kind: 'none' as const, steps: [] };
   }
-  const checks = runManyArgs(['checks']);
   if (files.every(PathsMjs.isDocsOnly)) {
-    return { kind: 'docs' as const, steps: [checks] };
+    return { kind: 'docs' as const, steps: [runManyArgs(['checks'])] };
   }
-  const affected = validateTargets.filter((target) => target !== 'checks');
   return {
     kind: 'affected' as const,
     steps: [
-      ['affected', `--base=${base}`, '--outputStyle=static-failures-only', '-t', ...affected],
-      checks,
+      [
+        'run-many',
+        '--outputStyle=static-failures-only',
+        `--projects=${projects().join(',')}`,
+        '-t',
+        ...validateTargets,
+      ],
     ],
   };
+}
+
+/** The Nx projects that the change since `base` affects, with the root project. */
+function affectedProjects(root: string, base: string, env: Env) {
+  const run = Bun.spawnSync(
+    [process.execPath, 'x', 'nx', 'show', 'projects', '--affected', `--base=${base}`, '--json'],
+    { cwd: root, env, stderr: 'inherit' },
+  );
+  if (run.exitCode !== 0) {
+    throw new Error('nx show projects --affected failed. Read its output above.');
+  }
+  const affected: string[] = JSON.parse(run.stdout.toString());
+  const { name } = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf-8')) as {
+    name: string;
+  };
+  return [...new Set([...affected, name])].toSorted();
 }
 
 /** Runs the plan for the change at `root` and reports the time against the budget. */
 async function validateChanged(root: string, explicitBase?: string, extraEnv: Env = {}) {
   const base = CheckBase.findBase(root, explicitBase ?? process.env['CHECK_BASE']);
-  const plan = changedPlan(base, base === null ? null : CheckBase.changedFiles(root, base));
+  const parallel = HostGate.loadAdjustedParallel(defaultParallelCount());
+  const env = validateEnv(process.env, { NX_PARALLEL: String(parallel), CI: '1', ...extraEnv });
+  const plan = changedPlan(base, base === null ? null : CheckBase.changedFiles(root, base), () =>
+    affectedProjects(root, base ?? '', env),
+  );
   const why = {
     full: 'no base to compare with, so everything runs',
     none: 'nothing changed',
     docs: 'a docs-only change, so only the root checks run',
-    affected: `the affected projects since ${base?.slice(0, 7)}, and the root checks`,
+    affected: `the affected projects since ${base?.slice(0, 7)}, with the root checks`,
   }[plan.kind];
   console.log(`validate --changed: ${why}.`);
   const started = performance.now();
-  const parallel = HostGate.loadAdjustedParallel(defaultParallelCount());
-  const concurrent = parallel >= 6 && plan.steps.length > 1;
-  const stepParallel = concurrent
-    ? Math.max(2, Math.floor(parallel / plan.steps.length))
-    : parallel;
-  const env = validateEnv(process.env, { NX_PARALLEL: String(stepParallel), CI: '1', ...extraEnv });
-  const runStep = (step: string[]) =>
-    Bun.spawn([process.execPath, 'x', 'nx', ...step], { env, stdout: 'inherit', stderr: 'inherit' })
-      .exited;
-  const exits = concurrent ? await Promise.all(plan.steps.map(runStep)) : [];
-  if (!concurrent) {
-    for (const step of plan.steps) {
-      exits.push(await runStep(step));
-    }
+  const profiles = plan.steps.map((_, index) => TaskTimings.profileFile(root, index));
+  const exits: number[] = [];
+  for (const [index, step] of plan.steps.entries()) {
+    const profileEnv = profiles[index] ? { NX_PROFILE: profiles[index] } : {};
+    exits.push(
+      await Bun.spawn([process.execPath, 'x', 'nx', ...step], {
+        env: validateEnv(env, profileEnv),
+        stdout: 'inherit',
+        stderr: 'inherit',
+      }).exited,
+    );
+  }
+  const report = TaskTimings.slowestReport(TaskTimings.readTimings(root, profiles));
+  if (report.length > 0) {
+    console.log(report.join('\n'));
   }
   const code = await observe(exits.find((exit) => exit !== 0) ?? 0, env, {
     targets: plan.kind === 'none' ? [] : observedTargets,

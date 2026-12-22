@@ -168,6 +168,7 @@ export function ixLightbox<M>(h: Html.H<M>, options: IxLightboxOptions<M>): View
         .attrs({
           role: 'dialog',
           'aria-modal': 'true',
+          'aria-label': item.alt || 'Image viewer',
           'aria-describedby': hintId,
           'data-slot': 'ix-lightbox',
           'data-state': kit.open ? 'open' : 'closed',

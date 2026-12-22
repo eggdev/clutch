@@ -93,6 +93,44 @@ export function collectReferences(file: string, content: string): Reference[] {
   return references;
 }
 
+export async function checkDocsFileRefsForFiles(
+  root: string,
+  files: ReadonlyArray<string>,
+): Promise<string[]> {
+  const errors: string[] = [];
+  const checkout = realpathSync(root);
+  const is = (target: string, kind: 'file' | 'directory') =>
+    existsSync(path.join(root, target)) &&
+    (kind === 'file'
+      ? statSync(path.join(root, target)).isFile()
+      : statSync(path.join(root, target)).isDirectory());
+  for (const file of files) {
+    if (!existsSync(path.join(root, file))) {
+      continue;
+    }
+    const content = await Bun.file(path.join(root, file)).text();
+    for (const ref of collectReferences(file, content)) {
+      if (ignored.test(ref.path)) {
+        continue;
+      }
+      if (ref.kind === 'directory') {
+        const problem = directoryProblem(checkout, ref.path);
+        if (problem) {
+          errors.push(`${ref.file}:${ref.line}: directory \`${ref.path}/\` ${problem}`);
+        }
+        continue;
+      }
+      if (ref.kind === 'code' && !is(path.dirname(ref.path), 'directory')) {
+        continue;
+      }
+      if (!is(ref.path, 'file')) {
+        errors.push(`${ref.file}:${ref.line}: \`${ref.path}\` does not exist.`);
+      }
+    }
+  }
+  return errors;
+}
+
 export async function checkDocsFileRefs(root: string): Promise<string[]> {
   const errors: string[] = [];
   const checkout = realpathSync(root);

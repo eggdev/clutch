@@ -179,6 +179,7 @@ const Control = Html.component(BlockWebhookTesterState.blockWebhookTesterSpec).m
               .children('Signing secret'),
             h.div.class(css(s.secretBox)).children(
               h.span
+                .attr('role', 'group')
                 .attr('aria-labelledby', 'webhook-tester-secret-label')
                 .class(css(s.secretText, blockChromeWeb.truncate))
                 .children(

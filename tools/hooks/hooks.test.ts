@@ -30,7 +30,7 @@ test('pre-commit scans for secrets, lints, formats, then typechecks the staged t
     'stylelint --fix "/repo/apps/web/app.css"',
     'oxfmt --no-error-on-unmatched-pattern "/repo/tools/a b.ts" "/repo/apps/web/app.css" "/repo/README.md"',
     'bun install --frozen-lockfile',
-    'nx run-many -t typecheck',
+    'env NX_TUI=false nx run-many --outputStyle=static-failures-only -t typecheck',
   ]);
   expect(PathsMjs.stagedCommands(['/repo/docs/x.md'], '/repo')).toEqual([
     'gitleaks git --staged --redact --no-banner',

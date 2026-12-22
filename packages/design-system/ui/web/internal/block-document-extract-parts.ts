@@ -28,9 +28,12 @@ export const ScrollToSource = Mount.make(
         if (at.top >= box.top + 8 && at.bottom <= box.bottom - 8) {
           return;
         }
+        const reduced =
+          typeof window !== 'undefined' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         node.scrollTo({
           top: node.scrollTop + (at.top - box.top) - box.height / 2 + at.height / 2,
-          behavior: 'smooth',
+          behavior: reduced ? 'auto' : 'smooth',
         });
       });
       return Component.noop;

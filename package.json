@@ -18,6 +18,10 @@
     "hooks:commit-msg": "bun tools/hooks/commit-msg.ts",
     "validate": "bun tools/validate.ts",
     "check": "bun tools/validate.ts --quick",
+    "check:files": "bun tools/agent-hooks/check-files.ts",
+    "check:journey-drift": "bun tools/journeys/selector-drift.ts",
+    "test:browser": "bun tools/journeys/run-browser-tests.ts",
+    "sast": "bun tools/sast-local.ts",
     "dev": "bun tools/dev.ts",
     "native:build": "bun tools/native/build.ts",
     "native:preflight": "bun tools/native/preflight.ts",
@@ -645,6 +649,60 @@
           "command": "bun tools/check-proofs.ts --manifest-only"
         },
         "cache": false
+      },
+      "check-effect-copies": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "bun tools/check-effect-copies.ts"
+        },
+        "cache": false
+      },
+      "check-destructive-automation": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "bun tools/check-destructive-automation.ts"
+        },
+        "cache": false
+      },
+      "check-native-fingerprint": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "bun tools/check-native-fingerprint.ts"
+        },
+        "cache": false
+      },
+      "checks-fast": {
+        "executor": "nx:noop",
+        "dependsOn": [
+          "check-docs-file-refs",
+          "check-managed-links",
+          "check-suppressions",
+          "check-docs-claims",
+          "check-agent-hooks",
+          "check-structure",
+          "check-contract",
+          "check-decisions",
+          "check-proposals",
+          "check-scope",
+          "check-file-size",
+          "check-kickoff-slots",
+          "check-primitives",
+          "check-workflows",
+          "check-flaky-tests",
+          "check-dependency-overrides",
+          "check-user-docs",
+          "check-migrations",
+          "check-db",
+          "check-skills",
+          "check-transaction-safe",
+          "check-journeys",
+          "check-copy",
+          "check-design-tokens",
+          "check-design-system",
+          "check-effect-copies",
+          "check-destructive-automation",
+          "check-native-fingerprint"
+        ]
       }
     }
   }

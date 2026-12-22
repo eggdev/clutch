@@ -108,7 +108,7 @@ function controls(h: H, content: Notes.NotesContent) {
         icon(h, { icon: ChevronDown, size: 16 }),
         h.span.class('truncate').children(content.spaceName),
       ),
-    h.div.class('flex min-w-16 flex-1 justify-end desktop:min-w-24').children(
+    h.div.class('flex min-w-16 flex-1 justify-end @3xl:min-w-24').children(
       content.incoming > 0 &&
         content.rows.length > 1 &&
         button(h, {
@@ -117,8 +117,8 @@ function controls(h: H, content: Notes.NotesContent) {
           size: 'sm',
           onPress: Notes.NotesMessage.ClickedLatest(),
         }).children(
-          h.span.class('desktop:hidden').children('Latest'),
-          h.span.class('hidden desktop:inline').children('Show latest'),
+          h.span.class('@3xl:hidden').children('Latest'),
+          h.span.class('hidden @3xl:inline').children('Show latest'),
         ),
     ),
     button(h, {
@@ -160,7 +160,7 @@ export const NotesScreen = Html.component(Notes.notesDefinition)
         }),
         search,
         content: showingNotes
-          ? h.div.children(
+          ? h.div.class('@container').children(
               Workspace.collection(h, {
                 title: 'Notes',
                 count: content.state === 'ready' ? content.rows.length : undefined,

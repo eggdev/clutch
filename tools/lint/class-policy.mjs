@@ -56,6 +56,40 @@ export function splitClass(token) {
   return { variants: parts, utility };
 }
 
+/** The transition utilities that name the properties they tween. */
+const namedTransitions = new Set(['colors', 'opacity', 'transform', 'control', 'field', 'none']);
+
+const pressElements = new Set([
+  'Pressable',
+  'Checkbox',
+  'RadioGroupItem',
+  'Switch',
+  'Slider',
+  'Toggle',
+  'ToggleGroupItem',
+  'IconButton',
+  'iconButton',
+]);
+const pressRoles = new Set([
+  'button',
+  'link',
+  'checkbox',
+  'radio',
+  'switch',
+  'tab',
+  'menuitem',
+  'slider',
+]);
+const touchSteps = 11;
+const viewportVariant = /^(?:max-)?(?:sm|md|lg|xl|2xl|wide|tablet|desktop)$|^(?:min|max)-\[/u;
+const clientCode = /\/(?:apps\/web\/src|features|packages\/[\w-]+\/ui)\//u;
+const appShell = new Set(['apps/web/src/app.ts']);
+
+/** Whether a variant names a viewport breakpoint, not a container one. */
+export function isViewportVariant(variant) {
+  return viewportVariant.test(variant);
+}
+
 /**
  * The rule that a class breaks, or null. A duration or a delay reads a speed
  * token through the variable shorthand, such as `duration-(--speed-quick)`.
@@ -76,6 +110,14 @@ export function classProblem(token) {
   }
   if (utility === 'transition-all') {
     return 'no-transition-all';
+  }
+  if (
+    utility === 'transition' ||
+    (utility.startsWith('transition-') &&
+      !namedTransitions.has(utility.slice('transition-'.length)) &&
+      !/^(?:duration|delay|ease|behavior)-/u.test(utility.slice('transition-'.length)))
+  ) {
+    return 'no-unnamed-transition';
   }
   return null;
 }
@@ -781,9 +823,248 @@ const rawStyleValues = {
   },
 };
 
+function elementName(opening) {
+  return opening.name.type === 'JSXMemberExpression'
+    ? opening.name.property.name
+    : opening.name.name;
+}
+
+function takesPress(opening) {
+  const name = elementName(opening);
+  if (pressElements.has(name) || /(?:Trigger|Button|Close|Link)$/u.test(name)) {
+    return true;
+  }
+  return opening.attributes.some(
+    (attribute) =>
+      attribute.type === 'JSXAttribute' &&
+      attribute.name.name === 'role' &&
+      pressRoles.has(attribute.value?.value),
+  );
+}
+
+function touchSize(token) {
+  const { variants, utility } = splitClass(token);
+  if (variants.length > 0 && !(variants.length === 1 && variants[0] === 'pointer-coarse')) {
+    return null;
+  }
+  const match = /^(size|h|w|min-h|min-w)-(touch|\d+(?:\.\d+)?)$/u.exec(utility);
+  if (!match) {
+    return null;
+  }
+  const axes =
+    match[1] === 'size' ? ['width', 'height'] : [match[1].endsWith('h') ? 'height' : 'width'];
+  const px = match[2] === 'touch' ? touchSteps * 4 : Number(match[2]) * 4;
+  return px > 0 ? { axes, px, base: variants.length === 0 } : null;
+}
+
+function smallTouchTargetTokens(tokens) {
+  if (tokens.some(({ token }) => splitClass(token).utility === 'touch-target')) {
+    return [];
+  }
+  const reached = new Set();
+  for (const { token } of tokens) {
+    const size = touchSize(token);
+    if (size && size.px >= touchSteps * 4) {
+      for (const axis of size.axes) {
+        reached.add(axis);
+      }
+    }
+  }
+  return tokens.flatMap(({ token, node }) => {
+    const size = touchSize(token);
+    if (!size?.base || size.px >= touchSteps * 4) {
+      return [];
+    }
+    return size.axes.some((axis) => !reached.has(axis)) ? [{ token, node }] : [];
+  });
+}
+
+function smallTouchTargets(attribute) {
+  const opening = attribute.parent;
+  if (!takesPress(opening)) {
+    return [];
+  }
+  const tokens = [];
+  for (const { node, text } of strings(attribute.value)) {
+    for (const token of text.split(/\s+/u).filter(Boolean)) {
+      tokens.push({ token, node });
+    }
+  }
+  return smallTouchTargetTokens(tokens);
+}
+
+const effectUiTouchTags = new Set(['button', 'a']);
+
+function isInnerChainCall(node) {
+  const { parent } = node;
+  return (
+    parent?.type === 'MemberExpression' &&
+    parent.object === node &&
+    !parent.computed &&
+    parent.parent?.type === 'CallExpression' &&
+    parent.parent.callee === parent &&
+    !/^[A-Z]/u.test(parent.property.name)
+  );
+}
+
+const hasPressRoleInObject = (object) =>
+  object?.type === 'ObjectExpression' &&
+  object.properties.some(
+    (prop) =>
+      keyOf(prop) === 'role' && prop.value?.type === 'Literal' && pressRoles.has(prop.value.value),
+  );
+
+function chainHasPressRole(calls, rootOpts) {
+  if (rootOpts?.type === 'ObjectExpression') {
+    const attrsProp = rootOpts.properties.find((prop) => keyOf(prop) === 'attrs')?.value;
+    if (hasPressRoleInObject(attrsProp)) {
+      return true;
+    }
+  }
+  return calls.some(({ method, call }) => {
+    if (
+      (method === 'attr' || method === 'prop') &&
+      call.arguments[0]?.type === 'Literal' &&
+      call.arguments[0].value === 'role' &&
+      call.arguments[1]?.type === 'Literal'
+    ) {
+      return pressRoles.has(call.arguments[1].value);
+    }
+    return (method === 'attrs' || method === 'props') && hasPressRoleInObject(call.arguments[0]);
+  });
+}
+
+function chainRootComponent(node) {
+  if (node?.type !== 'CallExpression') {
+    return null;
+  }
+  if (node.callee.type === 'Identifier') {
+    return node.callee.name;
+  }
+  if (node.callee.type === 'MemberExpression' && !node.callee.computed) {
+    return node.callee.property.name;
+  }
+  return null;
+}
+
+function isTouchChainRoot(current, calls) {
+  if (
+    current?.type === 'MemberExpression' &&
+    !current.computed &&
+    current.object.type === 'Identifier' &&
+    current.object.name === 'h'
+  ) {
+    return { interactive: effectUiTouchTags.has(current.property.name), rootOpts: null };
+  }
+  const compName = chainRootComponent(current);
+  const rootOpts = current?.type === 'CallExpression' ? current.arguments[1] : null;
+  const interactive = pressElements.has(compName ?? '') || chainHasPressRole(calls, rootOpts);
+  return { interactive, rootOpts };
+}
+
+function collectChainClassTokens(calls, rootOpts) {
+  const tokens = [];
+  const collect = (node) => {
+    for (const { node: literal, text } of strings(node)) {
+      for (const token of text.split(/\s+/u).filter(Boolean)) {
+        tokens.push({ token, node: literal });
+      }
+    }
+  };
+  if (rootOpts?.type === 'ObjectExpression') {
+    for (const prop of rootOpts.properties) {
+      if (classAttributes.has(keyOf(prop))) {
+        collect(prop.value);
+      }
+    }
+  }
+  for (const { method, call } of calls) {
+    if (method === 'class') {
+      collect(call.arguments);
+    }
+  }
+  return tokens;
+}
+
+function effectUiTouchTargets(outerCall) {
+  if (isInnerChainCall(outerCall)) {
+    return [];
+  }
+  const calls = [];
+  let current = outerCall;
+  while (
+    current?.type === 'CallExpression' &&
+    current.callee.type === 'MemberExpression' &&
+    !current.callee.computed &&
+    !/^[A-Z]/u.test(current.callee.property.name)
+  ) {
+    calls.push({ method: current.callee.property.name, call: current });
+    current = current.callee.object;
+  }
+  const { interactive, rootOpts } = isTouchChainRoot(current, calls);
+  if (!interactive) {
+    return [];
+  }
+  return smallTouchTargetTokens(collectChainClassTokens(calls, rootOpts));
+}
+
+const touchTargetRule = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: {
+      'no-small-touch-target':
+        '`{{token}}` leaves a control smaller than 44 px on a touch screen. Use `touch-target` on the web or a size of `touch` or more, because smaller targets miss taps on phones. See docs/principles/mobile-first.md.',
+    },
+  },
+  create(context) {
+    return {
+      JSXAttribute(node) {
+        if (node.name.type !== 'JSXIdentifier' || node.name.name !== 'className') {
+          return;
+        }
+        for (const { token, node: literal } of smallTouchTargets(node)) {
+          context.report({ node: literal, messageId: 'no-small-touch-target', data: { token } });
+        }
+      },
+      CallExpression(node) {
+        for (const { token, node: literal } of effectUiTouchTargets(node)) {
+          context.report({ node: literal, messageId: 'no-small-touch-target', data: { token } });
+        }
+      },
+    };
+  },
+};
+
+const viewportRule = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: {
+      'no-viewport-variant':
+        '`{{token}}` lays out by the viewport outside the app shell. Use a container variant such as `@md:` under a `@container`, so components adapt to their container width. See docs/principles/mobile-first.md.',
+    },
+  },
+  create(context) {
+    const file = (context.filename ?? context.getFilename()).replaceAll('\\', '/');
+    if (!clientCode.test(file) || [...appShell].some((shell) => file.endsWith(`/${shell}`))) {
+      return {};
+    }
+    return classStrings(({ node, text }) => {
+      for (const token of text.split(/\s+/u).filter(Boolean)) {
+        if (splitClass(token).variants.some(isViewportVariant)) {
+          context.report({ node, messageId: 'no-viewport-variant', data: { token } });
+        }
+      }
+    });
+  },
+};
+
 export default {
   meta: { name: 'repo-classes' },
   rules: {
+    'no-small-touch-target': touchTargetRule,
+    'no-viewport-variant': viewportRule,
     'no-arbitrary-values': tokenRule(
       'no-arbitrary-values',
       '`{{token}}` holds an arbitrary value. Use a token role, or add one, so each value stays on the shared scale and changes in one place. See docs/principles/design-tokens.md.',
@@ -795,6 +1076,10 @@ export default {
     'no-transition-all': tokenRule(
       'no-transition-all',
       '`{{token}}` animates layout properties too. Name the property, such as `transition-colors` or `transition-transform`, because an animated layout property drops frames. See docs/principles/compositor-only-motion.md.',
+    ),
+    'no-unnamed-transition': tokenRule(
+      'no-unnamed-transition',
+      '`{{token}}` animates a broad default property set. Name the animated property such as `transition-colors` or `transition-transform`, because broad transitions can animate non-composited properties. See docs/principles/compositor-only-motion.md.',
     ),
     'no-dark-variant': tokenRule(
       'no-dark-variant',
